@@ -9,6 +9,8 @@ Version tiers (`vA.B.C.D`), most- to least-significant:
 
 Bumping a tier resets every tier to its right to `0`. Each entry below corresponds to a git tag of the same name.
 
+**Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
+
 ## v0.0.4.3 — 2026-07-23
 
 Baseline entry marking the switch from filename-based versioning to git tags + this changelog. Repo structure simplified: the prototype now lives at `index.html` in the repo root (previously duplicated into a `docs/` folder to work around GitHub Pages' naming requirement — no longer needed since there's just one file now).
