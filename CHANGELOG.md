@@ -11,6 +11,32 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.6.0 — 2026-07-23
+
+Sign-in becomes a real page, and the sign-in experience is rebuilt around what actually goes wrong.
+
+**Two pages instead of an overlay.** The portal used to sit in the same document as the sign-in
+screen, merely hidden — anyone could reveal it from devtools. It now lives in its own `app.html`,
+and `index.html` carries no portal markup at all (10 KB against 135 KB). `app.html` runs a guard in
+`<head>` that bounces to sign-in before any markup parses; signing in navigates to it for real and
+logging out clears the session and returns. Shared code moved to `assets/css/app.css` and
+`assets/js/core.js`, with `login.js` and `app.js` per page — the sign-in page fetches only the demo
+credential and the crest, so nothing about the portal is loaded until you are through the door.
+The guard is a page boundary, not a security boundary; Supabase Auth is what will make it enforceable.
+
+**A second prompt when sign-in fails.** Skipping the welcome notice and then failing to sign in used
+to leave only a one-line error. A failed attempt now explains the likely cause — that a real BMU ID
+or password cannot work, because the portal is not connected to the university's login system yet —
+shows the demo account, and offers to fill it in. Accepting fills both fields with the same
+highlight flash a browser autofill gives. Declining reveals a demo-account card beneath the sign-in
+card, with a copy button per field. A "Trouble signing in?" link keeps the explanation reachable
+without nagging on every attempt, and the permanent hint under the form is gone.
+
+**Browser password manager.** The form is now a real `<form>` with `autocomplete="username"` and
+`autocomplete="current-password"`, and a successful sign-in calls `navigator.credentials.store()`,
+so the browser can offer to remember the login. Storage is the browser's own — the app never
+persists a credential itself.
+
 ## v0.0.5.0 — 2026-07-23
 
 Restructured the prototype around a real data layer and made every control actually work.

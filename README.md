@@ -21,21 +21,28 @@ python3 -m http.server 8000
 ## Layout
 
 ```
-index.html      the app — markup, styles, behaviour
+index.html      sign-in page
+app.html        the portal
+assets/css/     app.css — every style, shared by both pages
+assets/js/      core.js (shared) · login.js · app.js
 data/           content as JSON tables (see docs/SCHEMA.md)
 assets/brand/   crest and lion artwork
 storage/        buckets for user uploads (empty; mirrors Supabase Storage)
 docs/           SCHEMA.md · ARCHITECTURE.md
 ```
 
-Content lives outside `index.html`, so adding a club or a listing means editing JSON, not markup.
+Sign-in is a separate page and the portal is guarded behind it — `app.html` bounces you back if you
+are not signed in. Content lives in `data/`, so adding a club or a listing means editing JSON, not
+markup.
+
+Note the guard is a page boundary, not a security boundary; see ARCHITECTURE.md.
 
 ## Docs
 
 - [`docs/SCHEMA.md`](docs/SCHEMA.md) — every table, as Postgres DDL, plus the storage buckets and
   the notes that matter for moving to Supabase (auth, RLS, timestamps).
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how a page renders, where the backend seam is,
-  and which collections are data-driven versus markup-with-filters.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the two-page split and its guard, how a page
+  renders, and where the Supabase seam is.
 
 ## Status
 

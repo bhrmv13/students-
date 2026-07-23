@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  /* Guard: bounce to sign-in before any of the portal renders. */
+  if(!sessionStorage.getItem('bmuSession')) location.replace('index.html');
+</script>
+<title>Students' BMU</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" id="faviconLink" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<div id="mainApp">
+<header class="hdr">
+    <button class="sb-toggle" id="lsbToggle" onclick="toggleLsb()" aria-label="Toggle navigation">
+      <svg id="lsbIcon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="hdr-brand" onclick="showAnnouncements()">
+      <div class="hdr-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.6 96.35" shape-rendering="geometricPrecision" role="img" aria-label="BMU Logo">
+    <defs>
+      <clipPath id="bmu-cp1">
+        <rect y="0" width="85.6" height="96.35" fill="none"/>
+      </clipPath>
+      <clipPath id="bmu-cp2">
+        <rect y="0" width="85.6" height="96.35" fill="none"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#bmu-cp1)">
+      <g clip-path="url(#bmu-cp2)">
+        <path d="M85.58,64.97c.3,4.5-2.33,8.59-5.26,11.76-5.2,5.61-13,10.33-19.85,13.72-3.88,1.92-12.65,5.9-16.96,5.9-2.81,0-7.25-1.48-9.9-2.42-4.86-1.72-9.68-3.9-14.19-6.39-4.66-2.58-9.4-5.73-13.14-9.55-3.41-3.48-6.28-7.88-6.28-12.91V0h85.57v64.97h.01Z" fill="#fff" fill-rule="evenodd"/>
+        <path d="M3.08,65.07c0,8.6,11.17,16.07,17.83,19.76,9.43,5.22,19.52,8.43,22.59,8.43,4.85,0,25.5-8.86,34.55-18.63,3.17-3.42,4.66-6.64,4.44-9.55V2.87H3.08v62.2ZM43.5,93.7c-3.12,0-13.31-3.23-22.81-8.49-5.27-2.92-9.48-5.97-12.53-9.09-3.66-3.74-5.52-7.46-5.52-11.06V2.43h80.29v62.64c.23,3.02-1.3,6.35-4.56,9.87-5.5,5.94-14.32,10.78-19.08,13.14-6.58,3.26-13.22,5.62-15.79,5.62" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M19.62,22.48h2.89c2.12,0,3.69,1.12,4.67,3.32.92,2.09.95,4.38.95,4.63,0,.43-.04,2.66-.86,4.77-.44,1.14-1.03,2.04-1.76,2.68-.88.77-1.97,1.16-3.24,1.16h-2.65v-16.57h0ZM25.63,19.68c-.33.61-.78,1.06-1.36,1.38-.65.35-1.48.53-2.48.53h-2.17v-12.15h2.17c.97,0,1.8.22,2.46.66.57.37,1.03.91,1.37,1.59.62,1.23.75,2.7.75,3.72,0,1.43-.09,3.06-.75,4.28h0ZM34.5,25.77c-.71-1.15-1.74-2.02-3.08-2.6-1.34-.6-2.85-.99-4.49-1.16,1.14-.26,2.18-.62,3.16-1.09,2.55-1.24,3.84-3.09,3.84-5.5,0-1.96-.96-3.63-2.76-4.82-2.04-1.34-5.03-2.03-8.9-2.03h-13.36v.89h2.13c1.06,0,1.93.79,1.93,1.77v26.07c0,.98-.86,1.77-1.93,1.77h-2.13v.89h14.07c4.32,0,7.61-.9,9.78-2.67,1.94-1.59,2.92-3.81,2.92-6.61,0-1.97-.4-3.61-1.19-4.89v-.02Z" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M52.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c0-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18.12.12.18.27.18.48,0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M56.4,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h0ZM55.82,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M77.87,36.1l-.31-.14c-3.94-1.8-8.26-2.44-12.48-1.87l-.1-.42c1.93-.7,3.94-1.04,5.97-1,1.45,0,2.91.14,4.35.38.11.02.22,0,.31-.08.11-.08.19-.22.21-.37V13.12h2.08l-.03,23v-.02ZM61.8,34.22l.35-.25c1.52-1.1,4.29-2.4,8.79-2.4,1.23,0,2.46.1,3.68.27l.25.04V11.33l-.17-.04c-1.35-.34-2.74-.51-4.12-.51-2.58,0-6.19.66-8.73,3.83l-.05.06v19.55ZM60.52,33.98c-1.5-1.1-4.25-2.4-8.79-2.4-1.23,0-2.48.09-3.7.27l-.25.03V11.34l.16-.04c1.35-.34,2.74-.51,4.12-.51,2.6,0,6.22.66,8.73,3.83l.05.06.02,19.56-.35-.25h0ZM57.56,34.09l.1-.42c-1.92-.7-3.92-1.04-5.94-1-1.44,0-2.9.14-4.32.38h-.07c-.26,0-.47-.25-.46-.55V13.1h-2.08v23l.31-.14c3.93-1.79,8.24-2.44,12.46-1.87M78.35,12.02h-2.55v-1.11c.01-.26-.13-.49-.34-.56-1.59-.46-3.24-.7-4.88-.69-2.64,0-6.35.65-9.08,3.75l-.17.19-.16-.19c-2.68-3.1-6.42-3.75-9.08-3.75-1.65,0-3.29.23-4.88.7-.21.07-.35.29-.34.55v1.11h-2.53c-.26,0-.47.25-.47.55v24.42c0,.3.21.55.47.55.07,0,.15-.02.22-.07.75-.44,7.43-4.14,16.65-1.56h.25c5.01-1.41,9.26-.93,11.93-.28,2.58.63,4.35,1.56,4.73,1.84.14.09.31.09.45,0,.15-.09.24-.28.24-.47V12.58c0-.3-.21-.54-.47-.54v-.02Z" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M45.9,60.89c-.58-2.11-1.5-4.11-1.46-6.08.08-5.24,4.5-9.28,10.66-8.05.29.06.51.44.81.92-2.65,1.95-2.07,5.05-1.67,6.05.28.71,2.85,4,4.83,6.49,1.12,1.95,1.76,4.19,1.3,6.85-.03.17-.26,1.2-.47,1.4,0,0,0,.01-.02.02l-.9,1.03-2.22-1.26h.09l-10.96-7.37h0ZM56.45,48.38c-1.09.81-2.62,3.02-1,5.68.96,1.57,1.79,2.65,2.47,3.35.84-.16,1.71-.26,1.95-.7.57-1.34.98-2.74,1.22-4.17-1.88-1.21-2.37-4.03-4.63-4.17h-.01ZM55.82,68.23l-10.53-7.02c-6.22,0-12.66.08-19.1.03-.94,0-1.85-.33-2.59-.91-.74-.58-1.26-1.39-1.48-2.29-.25-.77-.22-1.61.07-2.36.29-.76.82-1.4,1.52-1.82.85-.61,1.86-.95,2.9-.99,1.05-.04,2.08.23,2.97.77,1.98,1.21,3.63,2.98,5.5,4.37,1.04.86,2.37,1.29,3.72,1.22,1.35-.07,2.63-.64,3.57-1.6.29-.36.21-1.07.29-1.61-.58,0-1.29-.25-1.71,0-.81.66-1.85.99-2.9.91-1.05-.08-2.03-.56-2.72-1.34-1.53-1.38-3.14-2.67-4.82-3.87-1.67-.94-3.64-1.22-5.52-.78-1.87.44-3.5,1.57-4.56,3.16-.78,1.44-.96,3.13-.48,4.69.47,1.56,1.56,2.88,3.01,3.65.98.51,1.03.93.38,1.9-.51.93-1.3,1.67-2.27,2.12-.97.44-2.06.56-3.1.35-.56-.05-1.13-.05-1.69,0-1.73.01-1.97.49-1.41,2.11.56,1.63,1.07,3.27,1.73,4.85,1.94,4.6,0,4.27,5.62,4.27,1.41.01,2.04-.36,2.04-1.86-.03-1.99-.31-2.45-2-2.57l-2.12-.14c.31-1.19.93-1.79,1.87-1.79h5.4c1.75.07,3.47-.44,4.9-1.45,1.43-1.01,2.47-2.46,2.97-4.12.14-.38.73-.7,1.13-1.02l3.2,1.32h-.01c2.63.88,5.26,1.72,7.87,2.64,2.05.72,4.08,1.7,4.72,3.91.17.76.58,1.46,1.17,1.98.59.52,1.33.85,2.12.94,3.6.74,6.97,2.53,10.8,2.24,2.02-.14,3.01-1.64,1.79-3.21-.73-.64-1.64-1.06-2.6-1.2-.93-.24-2.09.1-2.81-.36-2.36-1.59-4.61-3.32-6.86-5.09l.02-.03ZM38.75,66.58c-.7-.24-1.98-.69-2.33-.81,0,.83,0,1.43,0,2,.14.8.19,1.62.17,2.43-.22,1.28-1.31,2.7-.87,3.67.44.97,2.14,1.42,3.35,1.99,2.02.93,3.8,2.35,6.24,2.16,1.38-.11,2.07-.49,2.08-1.93.01-1.45-.38-2.39-1.97-2.52h-1.41c-.91,0-1.31-.4-.91-1.39.82-2.13.2-3.46-1.9-4.41-.74-.27-1.46-.67-2.44-1.19M61.07,67.02c0-1.21.08-2.43,0-3.63-.1-.57-.03-1.16.2-1.69.24-.53.63-.98,1.12-1.3.9-.46,1.63-1.18,2.1-2.07.47-.89.65-1.89.53-2.88,0-.32.05-.64.18-.94.13-.3.32-.56.57-.78.24-.21.53-.37.85-.47.32-.1.64-.12.97-.07,1.6.1,1.41,1.29,1.41,2.32.12,1.08.02,2.16-.29,3.2-.31,1.04-.83,2-1.52,2.84-1.41,1.86-2.59,3.88-3.85,5.84-.12.31-.31.58-.56.8-.24.22-.54.38-.86.47-.29.08-.59.1-.88.06l.04-1.71h0Z" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M66.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c.01-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18.12.12.18.27.18.48,0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35" fill="#25356f" fill-rule="evenodd"/>
+        <path d="M70.39,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h0ZM69.81,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7" fill="#25356f" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg></div>
+    <div class="hdr-name">Students'<small>British Management University</small></div>
+  </div>
+  <div class="hdr-sp"></div>
+  <div class="hdr-acts">
+    <button class="hdr-btn active" id="rsbToggle" onclick="toggleRsb()" aria-label="Toggle notifications panel">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><div class="hdr-badge" id="notifBadge">3</div>
+    </button>
+    <div class="hdr-btn" onclick="showPage('groups')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><div class="hdr-badge">7</div></div>
+    <div class="hdr-options-wrap" id="hdrOptionsWrap">
+      <div class="hdr-av" onclick="toggleOptionsMenu(event)">AS</div>
+      <div class="hdr-options-menu" id="hdrOptionsMenu">
+        <div class="hom-profile" onclick="showPage('profile');closeOptionsMenu()">
+          <div class="hom-av" id="homAv">AS</div>
+          <div><div class="hom-name">Alex Smirnov</div><div class="hom-role">View profile</div></div>
+        </div>
+        <div class="hom-sec">
+          <div class="hom-item" onclick="openEditProfileModal();closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>Edit profile</div>
+          <div class="hom-item" onclick="toggleRsb();closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications</div>
+          <div class="hom-item" onclick="openSettingsModal();closeOptionsMenu()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</div>
+        </div>
+        <div class="hom-sec">
+          <div class="hom-item" onclick="showPage('helpdesk');closeOptionsMenu()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>HelpDesk &amp; Support</div>
+          <div class="hom-item" onclick="showPage('su');closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Students' Union</div>
+        </div>
+        <div class="hom-sec">
+          <div class="hom-item hom-logout" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-backdrop" id="mobileBackdrop" onclick="closeMobileDrawers()"></div>
+
+<div class="app">
+
+<aside class="lsb collapsed">
+  <div class="lsb-user" onclick="showPage('profile')">
+    <div class="lsb-av">AS</div>
+    <div><div class="lsb-uname">Alex Smirnov</div><div class="lsb-role">BBA · Year 3 · Group 2301</div></div>
+  </div>
+  <nav class="lsb-nav">
+    <div class="nlbl">Main</div>
+    <div class="nl" data-page="groups" onclick="showPage('groups')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Groups &amp; Messages<span class="npip">7</span>
+    </div>
+    <div class="nl" data-page="clubs" onclick="showPage('clubs')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Clubs &amp; Societies
+    </div>
+    <div class="nl" data-page="profile" onclick="showPage('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Profile
+    </div>
+    <div class="nlbl">Tools</div>
+    <div class="nl" data-page="calendar" onclick="showPage('calendar')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar
+    </div>
+    <div class="nl" data-page="marketplace" onclick="showPage('marketplace')">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Marketplace
+    </div>
+    <div class="nl" data-page="media" onclick="showPage('media')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Media
+    </div>
+    <div class="nlbl">Community</div>
+    <div class="nl" data-page="map" onclick="showPage('map')">
+      <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Map
+    </div>
+    <div class="nl" data-page="journal" onclick="showPage('journal')">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Journal
+    </div>
+    <div class="nlbl">Wellbeing</div>
+    <div class="nl" data-page="therapist" onclick="showPage('therapist')">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Therapist
+    </div>
+    <div class="nl" data-page="gym" onclick="showPage('gym')">
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/><path d="M3 9v6M21 9v6M6.5 12h11"/></svg>Gym
+    </div>
+    <div class="nlbl">Services</div>
+    <div class="nl" data-page="helpdesk" onclick="showPage('helpdesk')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>HelpDesk
+    </div>
+    <div class="nl" data-page="career" onclick="showPage('career')">
+      <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Career Centre
+    </div>
+    <div class="nl" data-page="lrc" onclick="showPage('lrc')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Learning Centre
+    </div>
+    <div class="nl" data-page="su" onclick="showPage('su')">
+      <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Students' Union
+    </div>
+    <div class="nlbl">Account</div>
+    <div class="nl" onclick="logout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log out
+    </div>
+  </nav>
+</aside>
+
+<div class="main-area">
+
+<!-- GROUPS & MESSAGES -->
+<div class="page-groups-wrap" id="page-groups">
+  <div class="pg-hd">
+    <div><div class="pg-title">Groups &amp; Messages</div><div class="pg-sub">Academic groups, friends and BMU community</div></div>
+    <div class="pg-action" onclick="createNewGroup()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New group</div>
+  </div>
+  <div class="groups-layout">
+    <div class="groups-panel">
+      <div class="gp-hd">All conversations<div class="gp-hd-action" onclick="openAddChatModal()" title="Add chat by BMU ID or email"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg></div></div>
+      <div class="gp-search"><div class="gp-si"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="chatListSearchInput" placeholder="Search chats…" oninput="searchChats(this.value)"></div></div>
+      <div class="tabs" id="chatFilterTabs" style="margin:0 var(--sp-1h) var(--sp-1h)">
+        <div class="tab active" onclick="filterChats('all',this)">All</div>
+        <div class="tab" onclick="filterChats('personal',this)">Personal</div>
+        <div class="tab" onclick="filterChats('academic',this)">Academic</div>
+        <div class="tab" onclick="filterChats('clubs',this)">Clubs</div>
+        <div class="tab" onclick="filterChats('official',this)">Official</div>
+      </div>
+      <div class="gp-list" id="chatList"></div>
+    </div>
+    <div class="chat-win">
+      <div class="chat-hd">
+        <div class="chat-back-btn" onclick="closeMobileChat()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="chat-hd-ico" id="chatIco" style="background:linear-gradient(135deg,#0B2444,#16366A)">2301</div>
+        <div><div class="chat-hd-name" id="chatName">BBA-2301 (Group 2)</div><div class="chat-hd-meta" id="chatMeta">43 members · 8 online</div></div>
+        <div class="chat-hd-acts">
+          <div class="chat-hd-btn" onclick="showChatParticipants()"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="chat-hd-btn" onclick="focusChatSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+          <div class="chat-hd-btn" onclick="openChatCustomize()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+        </div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="date-sep">Today, June 12</div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div class="msg-col"><div class="msg-sender">Aizat Karimova</div><div class="msg-bubble">Hey everyone! Anyone joining the strategic management study session tonight?</div><div class="msg-t">10:15</div></div></div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div><div class="msg-col"><div class="msg-sender">Timur Bekov</div><div class="msg-bubble">I'm in! Library or Starbucks?</div><div class="msg-t">10:18</div></div></div>
+        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Library 3rd floor, 17:00? I'll bring the past papers</div><div class="msg-t">10:22</div></div></div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div class="msg-col"><div class="msg-sender">Dmitri Volkov</div><div class="msg-bubble">Can someone share lecture 8 slides? Missed that class 😅</div><div class="msg-t">10:25</div></div></div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div class="msg-col"><div class="msg-sender">Aizat Karimova</div><div class="msg-bubble">Sending now 📎</div><div class="msg-t">10:27</div></div></div>
+        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">See everyone at 5 👍</div><div class="msg-t">10:30</div></div></div>
+      </div>
+      <div class="chat-inp">
+        <input class="chat-inp-box" id="chatInput" type="text" placeholder="Message BBA-2301…" onkeydown="if(event.key==='Enter')sendMsg()">
+        <div class="chat-send" onclick="sendMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLUBS -->
+<div class="page" id="page-clubs">
+  <div class="pg-hd">
+    <div><div class="pg-title">Clubs &amp; Societies</div><div class="pg-sub">Explore and join BMU student communities</div></div>
+    <div class="pg-action" onclick="openProposeClubModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Propose a club</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="clubs" onclick="filterClubs('all',this)">All</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Academic',this)">Academic</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Sports',this)">Sports</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Arts &amp; Media',this)">Arts &amp; Media</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Tech',this)">Tech</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Cultural',this)">Cultural</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Charity',this)">Charity</div>
+  </div>
+  <div class="clubs-grid" id="clubsGrid"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="profile-wrap">
+    <div class="profile-header">
+      <div class="p-cover" id="pCover">
+        <div class="p-cover-badge" id="pCoverBadge">🎓 Class Representative · BBA-2301</div>
+        <div class="p-cover-edit-btn" onclick="openBannerModal()" title="Change banner"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      </div>
+      <div class="p-av-wrap">
+        <div class="p-av" id="pAv">AS</div>
+        <div class="p-av-edit-btn" onclick="document.getElementById('avatarUpload').click()" title="Change photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <div class="p-av-remove-btn" id="pAvRemoveBtn" onclick="removeAvatarPhoto()" title="Remove photo" style="display:none">✕</div>
+        <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+      </div>
+    </div>
+    <div class="p-card">
+      <button class="p-edit" onclick="openEditProfileModal()">Edit profile</button>
+      <div class="p-name">Alex Smirnov</div>
+      <div class="p-role">Business Administration · Year 3 · Group BBA-2301</div>
+      <div class="p-bio">Passionate about corporate finance, emerging markets and entrepreneurship. Part-time barista. Always up for a good debate.</div>
+      <div class="p-pills">
+        <span class="pill p-accent">🏛 BMU Class of 2027</span>
+        <span class="pill p-accent">🎓 Class Representative</span>
+        <span class="pill p-navy">📈 Finance Club · Member</span>
+        <span class="pill p-navy">📊 Analytics Club · Member</span>
+        <span class="pill p-green">📸 Media Club · Member</span>
+      </div>
+      <div class="p-stats">
+        <div class="pst" onclick="switchPTab('posts')"><div class="pst-n">142</div><div class="pst-l">Posts</div></div>
+        <div class="pst" onclick="switchPTab('friends')"><div class="pst-n">481</div><div class="pst-l">Connections</div></div>
+        <div class="pst" onclick="showPage('groups')"><div class="pst-n">12</div><div class="pst-l">Groups</div></div>
+        <div class="pst" onclick="showPage('clubs')"><div class="pst-n">18</div><div class="pst-l">Clubs</div></div>
+      </div>
+    </div>
+    <div class="p-tabs">
+      <div class="ptab active" data-pt="posts" onclick="switchPTab('posts')">Posts</div>
+      <div class="ptab" data-pt="about" onclick="switchPTab('about')">About</div>
+      <div class="ptab" data-pt="friends" onclick="switchPTab('friends')">Friends</div>
+    </div>
+    <div class="ptab-content active" id="ptab-posts">
+      <div class="post"><div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div><div class="post-by"><div class="post-name">Alex Smirnov</div><div class="post-when">2 days ago · BBA-2301</div></div></div><div class="post-body">Just submitted my Corporate Finance coursework! 🎉 Big thanks to everyone in the study group for the late-night sessions.</div><div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>38 reactions</div><div class="ps-c">9 comments</div></div></div>
+      <div class="post"><div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div><div class="post-by"><div class="post-name">Alex Smirnov</div><div class="post-when">5 days ago · Marketplace</div></div></div><div class="post-body">Looking for a flatmate near campus for next semester 🏠 DM if interested — splitting rent + utilities, walking distance to BMU.</div><div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#2563EB">👍</div></div>14 reactions</div><div class="ps-c">6 comments</div></div></div>
+    </div>
+    <div class="ptab-content" id="ptab-about">
+      <div class="card" style="margin-bottom:0"><div class="card-hd"><div class="card-title">About Alex</div></div><div style="padding:0 var(--sp-2) var(--sp-1h)"><div class="about-row"><div class="al">Programme</div><div class="ar">BBA in Business Administration</div></div><div class="about-row"><div class="al">Faculty</div><div class="ar">Faculty of Management</div></div><div class="about-row"><div class="al">Group</div><div class="ar">BBA-2301</div></div><div class="about-row"><div class="al">Year</div><div class="ar">3rd Year (2023 – 2027)</div></div><div class="about-row"><div class="al">Student email</div><div class="ar">a.smirnov@bmu-edu.uz</div></div><div class="about-row"><div class="al">Phone</div><div class="ar">+998 90 123 45 67</div></div><div class="about-row"><div class="al">Joined BMU</div><div class="ar">September 2023</div></div><div class="about-row"><div class="al">Birthday</div><div class="ar" id="aboutBirthday">March 15, 2004</div></div><div class="about-row"><div class="al">Position</div><div class="ar">🎓 Class Representative, BBA-2301</div></div><div class="about-row"><div class="al">Status</div><div class="ar">🏛 Dean's List — Spring 2026</div></div></div></div>
+    </div>
+    <div class="ptab-content" id="ptab-friends">
+      <div class="friends-grid">
+        <div class="friend-item" onclick="goToChat('timur')"><div class="friend-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div><div><div class="friend-name">Timur Bekov</div><div class="friend-meta">BBA-2301</div></div></div>
+        <div class="friend-item" onclick="goToChat('aizat')"><div class="friend-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div><div class="friend-name">Aizat Karimova</div><div class="friend-meta">BBA-2301</div></div></div>
+        <div class="friend-item" onclick="goToChat('dmitri')"><div class="friend-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div><div class="friend-name">Dmitri Volkov</div><div class="friend-meta">BBA-2301</div></div></div>
+        <div class="friend-item" onclick="goToChat('maria')"><div class="friend-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div><div><div class="friend-name">Maria Nurgali</div><div class="friend-meta">Media Club</div></div></div>
+        <div class="friend-item" onclick="goToChat('sabina')"><div class="friend-av" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">SA</div><div><div class="friend-name">Sabina Akhmetova</div><div class="friend-meta">Finance Club</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-calendar">
+  <div class="pg-hd">
+    <div><div class="pg-title">Calendar</div><div class="pg-sub">Your academic and social schedule</div></div>
+    <div class="pg-action" onclick="openAddEventModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add event</div>
+  </div>
+
+  <div class="mode-switch">
+    <div class="mode-btn active" onclick="switchCalMode('overview')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Overview</div>
+    <div class="mode-btn" onclick="switchCalMode('classes')"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Classes</div>
+    <div class="mode-btn" onclick="switchCalMode('clubs')"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Clubs</div>
+  </div>
+
+  <div class="calmode-content active" id="calmode-overview">
+    <div class="cal-layout">
+      <div>
+        <div class="cal-card">
+          <div class="cal-nav-row">
+            <div class="cal-month" id="calMonthLabel">June 2026</div>
+            <div class="cal-arrs"><div class="cal-arr" onclick="navCalMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" onclick="navCalMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+          <div class="cal-grid-wrap">
+            <div class="cal-dow"><div class="cal-dow-c">Mo</div><div class="cal-dow-c">Tu</div><div class="cal-dow-c">We</div><div class="cal-dow-c">Th</div><div class="cal-dow-c">Fr</div><div class="cal-dow-c">Sa</div><div class="cal-dow-c">Su</div></div>
+            <div class="cal-days" id="calDays"></div>
+          </div>
+        </div>
+        <div class="tabs" style="margin-top:var(--sp-1h)">
+          <div class="tab active" data-g="cal" onclick="filterCalEvents('all',this)">All events</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('academic',this)">Academic</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('social',this)">Social</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('deadline',this)">Deadlines</div>
+        </div>
+      </div>
+      <div class="ev-list-card">
+        <div class="ev-list-hd" id="calEventsHd">Upcoming — June 2026</div>
+        <div id="calEventsJune"></div>
+        <div id="calEventsExtra"></div>
+        <div id="calEventsEmpty" style="display:none;padding:var(--sp-2h) var(--sp-2);text-align:center;color:var(--t3);font-size:var(--fs-sm)">No events scheduled this month.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calmode-content" id="calmode-classes">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Recurring weekly timetable — BBA-2301, Semester 2</div>
+    <div class="tt-week">
+      <div class="tt-day">
+        <div class="tt-day-hd">Monday</div>
+        <div class="tt-class" style="border-left-color:#0B2444"><div class="tt-time">10:00 – 11:30</div><div class="tt-course">Strategic Management</div><div class="tt-meta">Room B204 · Prof. Ellis</div></div>
+        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">13:00 – 14:30</div><div class="tt-course">Marketing Fundamentals</div><div class="tt-meta">Room C302</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Tuesday</div>
+        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">09:00 – 10:30</div><div class="tt-course">Corporate Finance</div><div class="tt-meta">Room A101</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Wednesday</div>
+        <div class="tt-class" style="border-left-color:#0B2444"><div class="tt-time">10:00 – 11:30</div><div class="tt-course">Strategic Management</div><div class="tt-meta">Room B204 · Prof. Ellis</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Thursday</div>
+        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">09:00 – 10:30</div><div class="tt-course">Corporate Finance</div><div class="tt-meta">Room A101</div></div>
+      </div>
+      <div class="tt-day today">
+        <div class="tt-day-hd">Friday <span class="tt-today-badge">Today</span></div>
+        <div class="tt-class" style="border-left-color:#0B2444"><div class="tt-time">11:00 – 12:00</div><div class="tt-course">Strategic Management — Seminar</div><div class="tt-meta">Room B204</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calmode-content" id="calmode-clubs">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Recurring meetings for clubs you've joined</div>
+    <div class="clubs-grid">
+      <div class="club-card" style="cursor:default">
+        <div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div>
+        <div class="club-body">
+          <div class="club-name">Finance &amp; Investment Club</div>
+          <div class="tt-class" style="border-left-color:#0B2444;margin-left:0;margin-right:0"><div class="tt-time">Every Wednesday · 18:00</div><div class="tt-meta">Room D110</div></div>
+          <div class="club-sched-note"><b>Next:</b> Investment Summit 2026 — Jun 13, 14:00</div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Investment Summit 2026" data-ev-day="13" data-ev-det="14:00 · Room D110" data-ev-color="#0B2444" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
+        </div>
+      </div>
+      <div class="club-card" style="cursor:default">
+        <div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">📊</div>
+        <div class="club-body">
+          <div class="club-name">Business Analytics Club</div>
+          <div class="tt-class" style="border-left-color:#7C3AED;margin-left:0;margin-right:0"><div class="tt-time">Every Tuesday · 17:30</div><div class="tt-meta">Computer Lab 2</div></div>
+          <div class="club-sched-note"><b>Next:</b> Power BI Workshop — Jun 16, 17:30</div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Power BI Workshop" data-ev-day="16" data-ev-det="17:30 · Computer Lab 2" data-ev-color="#7C3AED" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
+        </div>
+      </div>
+      <div class="club-card" style="cursor:default">
+        <div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">📸</div>
+        <div class="club-body">
+          <div class="club-name">Media Club</div>
+          <div class="tt-class" style="border-left-color:#DC2626;margin-left:0;margin-right:0"><div class="tt-time">Every Thursday · 19:00</div><div class="tt-meta">Media Room</div></div>
+          <div class="club-sched-note"><b>Next:</b> Campus Photo Walk — Jun 20, 16:00</div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Campus Photo Walk" data-ev-day="20" data-ev-det="16:00 · Media Room" data-ev-color="#DC2626" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="pg-sub" style="margin-top:var(--sp-1h)">Want more? <span class="card-link" onclick="showPage('clubs')" style="cursor:pointer">Browse all clubs →</span></div>
+  </div>
+</div>
+
+<!-- MARKETPLACE -->
+<div class="page" id="page-marketplace">
+  <div class="pg-hd">
+    <div><div class="pg-title">Marketplace</div><div class="pg-sub">Buy and sell with fellow BMU students · prices in UZS</div></div>
+    <div class="pg-action" onclick="openPostListingModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post a listing</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="mkt" onclick="filterMkt('all',this)">All</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('textbooks',this)">Textbooks</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('electronics',this)">Electronics</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('clothing',this)">Clothing</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('housing',this)">Housing</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('services',this)">Services</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('other',this)">Other</div>
+  </div>
+  <div class="mkt-grid" id="mktGrid"></div>
+</div>
+
+<!-- MEDIA -->
+<div class="page" id="page-media">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Media</div>
+      <div class="pg-sub">Photos and videos shared by BMU students</div>
+      <div class="mod-badge" onclick="showPage('clubs')">📸 Moderated by Media Club</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
+      <div class="pg-action" onclick="openMediaUploadModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Upload</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="med" onclick="filterMedia('all',this)">All</div>
+    <div class="tab" data-g="med" onclick="filterMedia('photo',this)">Photos</div>
+    <div class="tab" data-g="med" onclick="filterMedia('video',this)">Videos</div>
+    <div class="tab" data-g="med" onclick="filterMedia('mine',this)">My uploads</div>
+  </div>
+  <div class="media-layout">
+    <div class="media-grid" id="mediaGrid"></div>
+    <div class="media-sidebar">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hd"><div class="card-title">Albums</div><div class="card-link" onclick="openNewAlbumModal()">New album</div></div>
+        <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
+          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Campus Life',48)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#0B2444,#16366A);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Campus Life</div><div style="font-size:var(--fs-xs);color:var(--t3)">48 items</div></div></div>
+          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Events 2026',24)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#0B2444,#16366A);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Events 2026</div><div style="font-size:var(--fs-xs);color:var(--t3)">24 items</div></div></div>
+          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Newspaper Archive',67)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#374151,#0B2444);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Newspaper Archive</div><div style="font-size:var(--fs-xs);color:var(--t3)">67 items</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="page" id="page-map">
+  <div class="pg-hd">
+    <div><div class="pg-title">Map</div><div class="pg-sub">Find your friends on campus and see what's planned nearby</div></div>
+    <div class="pg-action-outline sharing" id="locBtn" onclick="toggleLocationShare(this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Sharing location</div>
+  </div>
+  <div class="map-layout">
+    <div>
+      <div class="map-card">
+        <div class="map-canvas" id="mapCanvas">
+          <svg class="map-bg" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <path d="M150 140 L410 245 L700 130" stroke="#D8DCEA" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M410 245 L780 330" stroke="#D8DCEA" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M410 245 L165 380" stroke="#D8DCEA" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <ellipse cx="430" cy="400" rx="150" ry="75" fill="rgba(22,163,74,.10)"/>
+            <rect x="60" y="60" width="180" height="110" rx="10" fill="rgba(11,36,68,.10)"/>
+            <text x="150" y="120" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="20" fill="#0B2444" opacity=".55">Library</text>
+            <rect x="300" y="180" width="220" height="130" rx="10" fill="rgba(11,36,68,.14)"/>
+            <text x="410" y="250" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="22" fill="#0B2444" opacity=".6">Main Building</text>
+            <rect x="620" y="80" width="160" height="90" rx="10" fill="rgba(11,36,68,.10)"/>
+            <text x="700" y="130" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="18" fill="#0B2444" opacity=".55">Student Union</text>
+            <rect x="680" y="260" width="200" height="140" rx="10" fill="rgba(11,36,68,.10)"/>
+            <text x="780" y="335" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="18" fill="#0B2444" opacity=".55">Sports Complex</text>
+            <rect x="80" y="320" width="170" height="100" rx="10" fill="rgba(11,36,68,.10)"/>
+            <text x="165" y="375" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="18" fill="#0B2444" opacity=".55">Innovation Hub</text>
+          </svg>
+          <div class="map-pin pin-me" style="left:15%;top:32%" title="You are here">
+            <div class="pin-dot"><span>AS</span></div>
+            <div class="pin-label">You</div>
+          </div>
+          <div class="map-pin" style="left:14%;top:23%" onclick="goToChat('timur')">
+            <div class="pin-dot" style="background:linear-gradient(135deg,#0B2444,#16366A)"><span>TB</span></div>
+            <div class="pin-label">Timur · Library</div>
+          </div>
+          <div class="map-pin" style="left:70%;top:21%" onclick="goToChat('aizat')">
+            <div class="pin-dot" style="background:linear-gradient(135deg,#7C3AED,#C026D3)"><span>AK</span></div>
+            <div class="pin-label">Aizat · Student Union</div>
+          </div>
+          <div class="map-pin" style="left:78%;top:57%" onclick="goToChat('dmitri')">
+            <div class="pin-dot" style="background:linear-gradient(135deg,#DC2626,#EF4444)"><span>DV</span></div>
+            <div class="pin-label">Dmitri · Sports Complex</div>
+          </div>
+          <div class="map-pin" style="left:16.5%;top:66%" onclick="goToChat('maria')">
+            <div class="pin-dot" style="background:linear-gradient(135deg,#16A34A,#065F46)"><span>MN</span></div>
+            <div class="pin-label">Maria · Innovation Hub</div>
+          </div>
+          <div class="map-pin pin-evt" style="left:41%;top:41%" onclick="focusMapEvent('summit')">
+            <div class="pin-dot"><span>🎤</span></div>
+            <div class="pin-label">Investment Summit</div>
+          </div>
+          <div class="map-pin pin-evt" style="left:15%;top:60%" onclick="focusMapEvent('hackathon')">
+            <div class="pin-dot"><span>💻</span></div>
+            <div class="pin-label">Hackathon 2026</div>
+          </div>
+          <div class="map-pin pin-evt" style="left:69%;top:17%" onclick="focusMapEvent('social')">
+            <div class="pin-dot"><span>🎉</span></div>
+            <div class="pin-label">End-of-Year Social</div>
+          </div>
+        </div>
+        <div class="map-legend">
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--green)"></div>You</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:#7C3AED"></div>Friends</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy)"></div>Planned events</div>
+        </div>
+      </div>
+    </div>
+    <div class="map-side">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hd"><div class="card-title">Friends nearby</div></div>
+        <div style="padding:0 0 var(--sp-1h)">
+          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('timur')"><div class="on-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB<div class="on-dot on-g"></div></div><div><div class="on-name">Timur Bekov</div><div class="on-st">📍 Library, 2nd floor</div></div></div>
+          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('aizat')"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK<div class="on-dot on-g"></div></div><div><div class="on-name">Aizat Karimova</div><div class="on-st">📍 Student Union</div></div></div>
+          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('dmitri')"><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV<div class="on-dot on-away"></div></div><div><div class="on-name">Dmitri Volkov</div><div class="on-st">📍 Sports Complex</div></div></div>
+          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('maria')"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN<div class="on-dot on-gr"></div></div><div><div class="on-name">Maria Nurgali</div><div class="on-st">📍 Innovation Hub</div></div></div>
+        </div>
+      </div>
+      <div class="ev-list-card">
+        <div class="ev-list-hd" style="display:flex;align-items:center;justify-content:space-between">Planned events<span class="card-link" onclick="showPage('calendar')">Open calendar</span></div>
+        <div class="ev-row" id="mapev-summit" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">13</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Investment Summit 2026</div><div class="ev-det">14:00 · Main Building Auditorium</div></div></div>
+        <div class="ev-row" id="mapev-social" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">21</div></div><div class="ev-clr" style="background:#16A34A"></div><div class="ev-inf"><div class="ev-tit">End-of-Year Social Evening</div><div class="ev-det">19:00 · Student Union</div></div></div>
+        <div class="ev-row" id="mapev-hackathon" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">28</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">BMU Hackathon 2026</div><div class="ev-det">09:00 – 48h · Innovation Hub</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div class="page" id="page-journal">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Journal</div>
+      <div class="pg-sub">BMU Magazine — student journalism, radio &amp; campus culture</div>
+      <div class="mod-badge" onclick="showPage('clubs')">📰 Run by BMU Magazine Club · supported by Media Club</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
+      <div class="pg-action" onclick="switchJTab('archive')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Submit content</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="journal" onclick="switchJTab('newspaper')">Newspaper</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('news')">Campus News</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('announcements')">Announcements</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('radio')">Radio</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('archive')">Media Archive</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('quiz')">Quiz</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('lifestyle')">Lifestyle</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('studies')">Studies</div>
+  </div>
+
+  <div class="jtab-content active" id="jtab-newspaper">
+    <div class="j-hero">
+      <div class="j-hero-tag">📰 Issue No. 14 · Out now</div>
+      <div class="j-hero-title">Inside BMU's Hackathon Season — Who's Building What</div>
+      <div class="j-hero-sub">Our cover story dives into six student teams prepping for the 48-hour Innovation Hub hackathon, plus exam season survival tips and a Dean's List interview.</div>
+      <div class="j-hero-cta" onclick="readIssue(&quot;Issue No. 14 — Inside BMU's Hackathon Season&quot;,&quot;Out now · 12 min read&quot;,&quot;Our cover story dives into six student teams prepping for the 48-hour Innovation Hub hackathon, plus exam season survival tips and a Dean's List interview. Full issue coming soon in print around campus.&quot;)">Read Issue 14 →</div>
+    </div>
+    <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Past issues</div></div>
+    <div class="issue-grid">
+      <div class="issue-card" onclick="readIssue(&quot;Exam Season Survival Guide&quot;,&quot;Issue 13 · May 2026 · 8 min read&quot;,&quot;Peer mentors and the Wellbeing Office share their best tips for surviving finals — from sleep schedules to library hacks.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📰</div><div class="issue-body"><div class="issue-num">Issue 13</div><div class="issue-title">Exam Season Survival Guide</div><div class="issue-meta">May 2026 · 8 min read</div></div></div>
+      <div class="issue-card" onclick="readIssue(&quot;Meet the Class of 2026&quot;,&quot;Issue 12 · April 2026 · 6 min read&quot;,&quot;Profiles of five graduating seniors on what they will miss most about BMU and where they are headed next.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🎓</div><div class="issue-body"><div class="issue-num">Issue 12</div><div class="issue-title">Meet the Class of 2026</div><div class="issue-meta">April 2026 · 6 min read</div></div></div>
+      <div class="issue-card" onclick="readIssue(&quot;Culture Week Recap&quot;,&quot;Issue 11 · March 2026 · 5 min read&quot;,&quot;Photos and highlights from Culture Week, celebrating the 40+ nationalities that make up the BMU community.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🌍</div><div class="issue-body"><div class="issue-num">Issue 11</div><div class="issue-title">Culture Week Recap</div><div class="issue-meta">March 2026 · 5 min read</div></div></div>
+      <div class="issue-card" onclick="readIssue(&quot;Sport Season Wrap-Up&quot;,&quot;Issue 10 · Feb 2026 · 4 min read&quot;,&quot;A look back at the football, basketball and debate tournaments BMU competed in this season.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#DC2626,#F97316)">🏆</div><div class="issue-body"><div class="issue-num">Issue 10</div><div class="issue-title">Sport Season Wrap-Up</div><div class="issue-meta">Feb 2026 · 4 min read</div></div></div>
+    </div>
+  </div>
+
+  <div class="jtab-content" id="jtab-news">
+    <div class="card" style="margin-bottom:0"><div class="card-hd"><div class="card-title">Latest campus news</div></div><div style="padding:0 var(--sp-2) var(--sp-1h)">
+      <div class="news-item" onclick="showPage('career')"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title">Annual Career Fair returns this October</div><div class="news-excerpt">50+ employers, on-campus interviews and free CV clinics — mark your calendar for the biggest recruitment event of the year.</div><div class="news-meta">Career Development Centre · 1h ago</div></div></div>
+      <div class="news-item"><div class="news-thumb" style="background:#EEF1F8">🏛️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Library extends opening hours during finals&quot;,&quot;Campus News&quot;,&quot;The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.&quot;)" style="cursor:pointer">Library extends opening hours during finals</div><div class="news-excerpt">The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.</div><div class="news-meta">Campus News · 2h ago</div></div></div>
+      <div class="news-item"><div class="news-thumb" style="background:#F0FDF4">🌱</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;New rooftop garden opens above the Innovation Hub&quot;,&quot;Campus News&quot;,&quot;A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.&quot;)" style="cursor:pointer">New rooftop garden opens above the Innovation Hub</div><div class="news-excerpt">A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.</div><div class="news-meta">Campus News · Yesterday</div></div></div>
+      <div class="news-item"><div class="news-thumb" style="background:#FEF2F2">🚌</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Shuttle bus route adds a stop near Riverside dorms&quot;,&quot;Campus News&quot;,&quot;Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.&quot;)" style="cursor:pointer">Shuttle bus route adds a stop near Riverside dorms</div><div class="news-excerpt">Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.</div><div class="news-meta">Campus News · 2 days ago</div></div></div>
+      <div class="news-item"><div class="news-thumb" style="background:#EFF6FF">🍽️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Cafeteria adds a new vegan station&quot;,&quot;Campus News&quot;,&quot;Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.&quot;)" style="cursor:pointer">Cafeteria adds a new vegan station</div><div class="news-excerpt">Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.</div><div class="news-meta">Campus News · 3 days ago</div></div></div>
+    </div></div>
+  </div>
+
+  <div class="jtab-content" id="jtab-announcements">
+    <div class="pg-hd">
+      <div class="mod-badge" onclick="showPage('clubs')" style="margin-top:0">🗞️ Moderated by Newspaper Club</div>
+      <div class="pg-actions">
+        <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
+        <div class="pg-action" onclick="submitAnnouncement()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-g="ann" onclick="filterAnn('all',this)">All</div><div class="tab" data-g="ann" onclick="filterAnn('academic',this)">Academic</div>
+      <div class="tab" data-g="ann" onclick="filterAnn('cultural',this)">Cultural</div><div class="tab" data-g="ann" onclick="filterAnn('sport',this)">Sport</div><div class="tab" data-g="ann" onclick="filterAnn('trip',this)">Trip</div><div class="tab" data-g="ann" onclick="filterAnn('student',this)">Student</div>
+    </div>
+    <div class="create-box">
+      <div class="cb-row">
+        <div class="cb-av" onclick="showPage('profile')">AS</div>
+        <input class="cb-in" id="annInput" type="text" placeholder="Share something with BMU students…" onkeydown="if(event.key==='Enter')submitAnnouncement()">
+      </div>
+      <div class="cb-btns">
+        <div class="cb-btn" onclick="showPage('media')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Photo</div>
+        <div class="cb-btn" onclick="openAddEventModal()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Event</div>
+        <div class="cb-btn" onclick="this.closest('.create-box').querySelector('.cb-in').focus()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Announcement</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="jtab-content" id="jtab-radio">
+    <div class="radio-player">
+      <div class="radio-play-btn" id="radioBtn" onclick="toggleRadio(this)"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+      <div class="radio-info">
+        <div class="radio-live"><div class="radio-live-dot"></div>ON AIR</div>
+        <div class="radio-show">Morning Waves with Sabina</div>
+        <div class="radio-track" id="radioTrack">Paused · tap play to tune in</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Today's schedule</div></div>
+      <div class="radio-sched" style="padding-bottom:var(--sp-1h)">
+        <div class="rsh-row"><div class="rsh-time">08:00</div><div class="rsh-name">Morning Waves with Sabina</div><span class="pill p-green">Live now</span></div>
+        <div class="rsh-row"><div class="rsh-time">11:00</div><div class="rsh-name">Study Beats — Lo-fi &amp; Focus</div></div>
+        <div class="rsh-row"><div class="rsh-time">14:00</div><div class="rsh-name">Club Corner — interviews</div></div>
+        <div class="rsh-row"><div class="rsh-time">17:00</div><div class="rsh-name">BMU Top 10 Countdown</div></div>
+        <div class="rsh-row"><div class="rsh-time">20:00</div><div class="rsh-name">Late Talk with Timur &amp; Dmitri</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="jtab-content" id="jtab-archive">
+    <div class="create-box">
+      <div class="cb-row">
+        <div class="cb-av">AS</div>
+        <input class="cb-in" type="text" id="archiveInput" placeholder="Describe your photo or video for the archive…">
+      </div>
+      <div class="cb-btns">
+        <div class="cb-btn" onclick="submitToArchive()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Upload photo/video</div>
+      </div>
+    </div>
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Every upload enters a checking stage — Media Club reviews it before it's published to the archive.</div>
+    <div class="arch-grid" id="archiveGrid">
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B2444"/><stop offset="100%" stop-color="#16366A"/></linearGradient></defs><rect width="1" height="1" fill="url(#a1)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs><rect width="1" height="1" fill="url(#a2)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Aizat K.</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><rect width="1" height="1" fill="url(#a3)"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">Dmitri V.</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16A34A"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="1" height="1" fill="url(#a4)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect width="1" height="1" fill="url(#a5)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Sabina A.</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#a6)"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">Maria N.</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DB2777"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs><rect width="1" height="1" fill="url(#a7)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Kanat Z.</div></div>
+      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#a8)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
+    </div>
+  </div>
+
+  <div class="jtab-content" id="jtab-quiz">
+    <div class="mod-badge" onclick="showPage('clubs')" style="margin-bottom:var(--sp-1h)">🧠 Moderated by Intellectual Games Club</div>
+    <div class="card">
+      <div style="padding:var(--sp-1h) var(--sp-2) var(--sp-2h)">
+        <div class="quiz-hero">
+          <div>
+            <div class="issue-num">This week's quiz</div>
+            <div class="card-title" style="margin-top:var(--sp-h)">General Knowledge Battle — Week 24</div>
+          </div>
+          <div class="pg-action" onclick="startQuiz(this)">Start quiz</div>
+        </div>
+        <div class="quiz-meta-row">
+          <div class="quiz-meta"><b>12</b>Questions</div>
+          <div class="quiz-meta"><b>8 min</b>Duration</div>
+          <div class="quiz-meta"><b>312</b>Played</div>
+          <div class="quiz-meta"><b>50 pts</b>Top prize</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Leaderboard</div></div>
+      <div style="padding-bottom:var(--sp-1h)">
+        <div class="lb-row top"><div class="lb-rank">1</div><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div class="lb-name">Aizat Karimova</div><div class="lb-score">980 pts</div></div>
+        <div class="lb-row top"><div class="lb-rank">2</div><div class="on-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div><div class="lb-name">Timur Bekov</div><div class="lb-score">915 pts</div></div>
+        <div class="lb-row top"><div class="lb-rank">3</div><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div><div class="lb-name">Maria Nurgali</div><div class="lb-score">870 pts</div></div>
+        <div class="lb-row"><div class="lb-rank">4</div><div class="on-av" style="background:#fff;color:#0B2444;border:1px solid var(--border)">AS</div><div class="lb-name">Alex Smirnov (you)</div><div class="lb-score">640 pts</div></div>
+        <div class="lb-row"><div class="lb-rank">5</div><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div class="lb-name">Dmitri Volkov</div><div class="lb-score">590 pts</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="jtab-content" id="jtab-lifestyle">
+    <div class="lifestyle-grid">
+      <div class="club-card" onclick="showPage('career')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💼</div><div class="club-body"><div class="club-name">Cracking Your First Internship Interview</div><div class="club-desc">Career Development Centre advisors share the questions Uzbek employers actually ask — and how to answer them.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🥗</div><div class="club-body"><div class="club-name">5 Budget Meals Near Campus</div><div class="club-desc">Where BMU students actually eat between classes — under 30,000 so'm.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🧘</div><div class="club-body"><div class="club-name">Beating Exam Season Burnout</div><div class="club-desc">Peer counsellors share five habits that actually reduce finals stress.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#DB2777,#9D174D)">👗</div><div class="club-body"><div class="club-name">Campus Style: Spring Edit</div><div class="club-desc">What BMU students are wearing to lectures this season.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">🎧</div><div class="club-body"><div class="club-name">The Study Playlist Everyone's Using</div><div class="club-desc">A student-curated focus playlist with 40k+ plays this month.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">✈️</div><div class="club-body"><div class="club-name">Weekend Trips Under 2 Hours Away</div><div class="club-desc">Where to go when you need a break from campus.</div></div></div>
+      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💬</div><div class="club-body"><div class="club-name">Confessions: Anonymous Column</div><div class="club-desc">This week's anonymous submissions from the BMU community.</div></div></div>
+    </div>
+  </div>
+
+  <div class="jtab-content" id="jtab-studies">
+    <div class="study-item">
+      <div class="study-title">Consumer Behaviour Shifts in Central Asian E-Commerce</div>
+      <div class="study-authors">By Sabina Akhmetova &amp; Roman Tsoi · Faculty of Management · Published May 2026</div>
+      <div class="study-abs">A survey of 420 respondents across Tashkent and Almaty finds mobile-first checkout and social proof drive 68% of purchase decisions among students aged 18–24.</div>
+      <div class="study-foot">
+        <div class="study-fb">
+          <div class="star-row" data-rated="0">
+            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+          </div>
+          <div class="fb-count">86 ratings · 14 comments</div>
+        </div>
+        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
+      </div>
+      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
+    </div>
+    <div class="study-item">
+      <div class="study-title">Mental Health Stigma Among First-Year Students</div>
+      <div class="study-authors">By Maria Nurgali · Faculty of Social Sciences · Published April 2026</div>
+      <div class="study-abs">Qualitative interviews with 30 first-years reveal that peer-led support groups reduce reported stigma by a significant margin over one semester.</div>
+      <div class="study-foot">
+        <div class="study-fb">
+          <div class="star-row" data-rated="0">
+            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+          </div>
+          <div class="fb-count">54 ratings · 9 comments</div>
+        </div>
+        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
+      </div>
+      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- THERAPIST -->
+<div class="page" id="page-therapist">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Therapist</div>
+      <div class="pg-sub">Confidential counselling and wellbeing support for BMU students</div>
+      <div class="mod-badge" style="cursor:default">🩺 Provided by BMU Student Wellbeing Office</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="goToJournal('studies')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read research</div>
+    </div>
+  </div>
+
+  <div class="confid-note">🔒 Everything you share is confidential — never shown on your public profile or to any club. Sessions are free for enrolled BMU students.</div>
+
+  <div class="therapist-grid">
+    <div class="therapist-card active" data-therapist="amina">
+      <div class="therapist-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">AR</div>
+      <div class="therapist-body">
+        <div class="therapist-name" onclick="viewTherapistProfile('amina')">Dr. Amina Rashidova</div>
+        <div class="therapist-role">Clinical Psychologist · Anxiety &amp; academic stress</div>
+        <div class="therapist-desc">8 years supporting university students. Sessions available in English &amp; Uzbek.</div>
+        <div class="therapist-actions">
+          <button class="jbtn join" onclick="selectTherapist(this,'amina','Dr. Amina Rashidova')">Book with Amina</button>
+          <span class="therapist-link" onclick="viewTherapistProfile('amina')">View full profile →</span>
+        </div>
+      </div>
+    </div>
+    <div class="therapist-card" data-therapist="jack">
+      <div class="therapist-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">JH</div>
+      <div class="therapist-body">
+        <div class="therapist-name" onclick="viewTherapistProfile('jack')">Jack Holloway, MSc</div>
+        <div class="therapist-role">Counsellor · Burnout &amp; relationships</div>
+        <div class="therapist-desc">Specialises in first-year adjustment and exam-season burnout.</div>
+        <div class="therapist-actions">
+          <button class="jbtn join" onclick="selectTherapist(this,'jack','Jack Holloway')">Book with Jack</button>
+          <span class="therapist-link" onclick="viewTherapistProfile('jack')">View full profile →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="therapist-detail" id="therapistDetail" style="display:none">
+    <div class="td-hd">
+      <div class="td-av" id="tdAv">AR</div>
+      <div class="td-info">
+        <div class="td-name" id="tdName">Dr. Amina Rashidova</div>
+        <div class="td-cred" id="tdCred">PhD in Clinical Psychology</div>
+        <div class="td-rating" id="tdRating">⭐ 4.9 · 126 student reviews</div>
+      </div>
+      <div class="pg-action" onclick="bookFromProfile()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Book appointment</div>
+      <div class="td-close" onclick="closeTherapistProfile()">✕ Close</div>
+    </div>
+    <div class="td-stats" id="tdStats"></div>
+    <div class="td-section">
+      <div class="td-label">Education</div>
+      <ul class="td-list" id="tdEducation"></ul>
+    </div>
+    <div class="td-section">
+      <div class="td-label">Certifications</div>
+      <div class="td-pills" id="tdCerts"></div>
+    </div>
+    <div class="td-section">
+      <div class="td-label">Specialises in</div>
+      <div class="td-pills" id="tdSpecialties"></div>
+    </div>
+    <div class="td-section">
+      <div class="td-label">About</div>
+      <div class="td-bio" id="tdBio"></div>
+    </div>
+  </div>
+
+  <div class="therapist-layout">
+    <div>
+      <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Book an appointment — <span id="bookingWithName">Dr. Amina Rashidova</span></div></div>
+      <div class="cal-card">
+        <div class="cal-nav-row">
+          <div class="cal-month" id="therMonthLabel">June 2026</div>
+          <div class="cal-arrs"><div class="cal-arr" onclick="navTherMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" onclick="navTherMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        </div>
+        <div class="cal-grid-wrap">
+          <div class="cal-dow"><div class="cal-dow-c">Mo</div><div class="cal-dow-c">Tu</div><div class="cal-dow-c">We</div><div class="cal-dow-c">Th</div><div class="cal-dow-c">Fr</div><div class="cal-dow-c">Sa</div><div class="cal-dow-c">Su</div></div>
+          <div class="cal-days" id="therapistCalDays"></div>
+        </div>
+        <div class="map-legend">
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--green)"></div>Therapist available</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy)"></div>Your booked session</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Times on <span id="slotsDayLabel">Jun 12</span></div></div>
+        <div class="slot-grid" id="slotGrid"></div>
+      </div>
+      <div class="confirm-card" id="confirmCard" style="display:none">
+        <div class="card-title">Confirm your appointment</div>
+        <div class="confirm-row"><span>Therapist</span><b id="confirmTherapist">—</b></div>
+        <div class="confirm-row"><span>When</span><b id="confirmWhen">—</b></div>
+        <div class="confirm-row"><span>Format</span><span class="fmt-toggle"><button class="fmt-btn active" onclick="setFormat(this)">In person</button><button class="fmt-btn" onclick="setFormat(this)">Online</button></span></div>
+        <div class="pg-action" onclick="confirmBooking()" style="margin-top:var(--sp-1h)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirm booking</div>
+        <div class="confirm-note">✅ We checked this slot against your BMU Calendar — no conflicts. Once confirmed, the session is added to your Calendar automatically.</div>
+      </div>
+    </div>
+    <div class="map-side">
+      <div class="ev-list-card">
+        <div class="ev-list-hd" style="display:flex;align-items:center;justify-content:space-between">Your appointments<span class="card-link" onclick="showPage('calendar')">Open calendar</span></div>
+        <div id="myAppointments">
+          <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">—</div><div class="ev-dy">–</div></div><div class="ev-clr" style="background:var(--border)"></div><div class="ev-inf"><div class="ev-tit" style="color:var(--t3);font-weight:500">No appointments booked yet</div></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-hd"><div class="card-title">From the Journal</div></div>
+        <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
+          <div class="news-item" onclick="goToJournal('studies')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#F0FDF4">🧠</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Mental Health Stigma Among First-Year Students</div><div class="news-meta">Published study · Journal</div></div></div>
+          <div class="news-item" onclick="goToJournal('lifestyle')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#F5F3FF">🧘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Beating Exam Season Burnout</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HELPDESK -->
+<div class="page" id="page-helpdesk">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">HelpDesk</div>
+      <div class="pg-sub">ID cards, IT issues, lost &amp; found and general enquiries</div>
+      <div class="mod-badge" style="cursor:default">🛎️ Staffed by BMU Student Services</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action" onclick="switchHDTab('report')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Report an item</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="hd" onclick="switchHDTab('chat')">Direct Chat</div>
+    <div class="tab" data-g="hd" onclick="switchHDTab('lf')">Lost &amp; Found</div>
+    <div class="tab" data-g="hd" onclick="switchHDTab('report')">Report Item</div>
+    <div class="tab" data-g="hd" onclick="switchHDTab('about')">About</div>
+  </div>
+
+  <div class="svc-tab-content active" id="hd-chat">
+    <div class="chat-win" style="height:min(58vh,520px)">
+      <div class="chat-hd">
+        <div class="chat-hd-ico" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div>
+        <div><div class="chat-hd-name">BMU HelpDesk</div><div class="chat-hd-meta">Usually replies within 12 min · Online</div></div>
+      </div>
+      <div class="chat-msgs" id="hdMsgs">
+        <div class="date-sep">Today</div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div><div class="msg-col"><div class="msg-sender">BMU HelpDesk</div><div class="msg-bubble">Hi Alex! 👋 How can we help you today?</div><div class="msg-t">09:02</div></div></div>
+        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Hi, I lost my student ID card near the library yesterday.</div><div class="msg-t">09:05</div></div></div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div><div class="msg-col"><div class="msg-sender">BMU HelpDesk</div><div class="msg-bubble">Sorry to hear that! Check the Lost &amp; Found tab first — if it's not there, we can issue a replacement for 25,000 so'm at the counter.</div><div class="msg-t">09:06</div></div></div>
+      </div>
+      <div class="chat-inp">
+        <input class="chat-inp-box" id="hdInput" type="text" placeholder="Message HelpDesk…" onkeydown="if(event.key==='Enter')sendHelpDeskMsg()">
+        <div class="chat-send" onclick="sendHelpDeskMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="hd-lf">
+    <div class="tabs">
+      <div class="tab active" data-g="lf" onclick="filterLF('all',this)">All</div>
+      <div class="tab" data-g="lf" onclick="filterLF('Lost',this)">Lost</div>
+      <div class="tab" data-g="lf" onclick="filterLF('Found',this)">Found</div>
+    </div>
+    <div id="lfList"></div>
+  </div>
+
+  <div class="svc-tab-content" id="hd-report">
+    <div class="form-card">
+      <div class="form-row">
+        <label class="form-label">What happened?</label>
+        <span class="fmt-toggle" id="lfTypeToggle"><button class="fmt-btn active" onclick="setLFType(this,'Lost')">I lost something</button><button class="fmt-btn" onclick="setLFType(this,'Found')">I found something</button></span>
+      </div>
+      <div class="form-row"><label class="form-label">Item name</label><input class="form-input" id="lfItemName" type="text" placeholder="e.g. Black umbrella"></div>
+      <div class="form-2col">
+        <div class="form-row"><label class="form-label">Category</label>
+          <select class="form-select" id="lfCategory">
+            <option>Electronics</option><option>ID / Cards</option><option>Bag / Backpack</option><option>Keys</option><option>Clothing</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-row"><label class="form-label">Location</label><input class="form-input" id="lfLocation" type="text" placeholder="e.g. Library, 2nd floor"></div>
+      </div>
+      <div class="form-row"><label class="form-label">Date</label><input class="form-input" id="lfDate" type="date"></div>
+      <div class="form-row"><label class="form-label">Description</label><textarea class="form-textarea" id="lfDesc" placeholder="Colour, brand, distinguishing details…"></textarea></div>
+      <div class="form-row"><label class="form-label">Your contact</label><input class="form-input" id="lfContact" type="text" value="a.smirnov@bmu-edu.uz"></div>
+      <div class="pg-action" onclick="submitLostFound()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Submit report</div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="hd-about">
+    <div class="therapist-detail">
+      <div class="td-hd">
+        <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div>
+        <div class="td-info">
+          <div class="td-name">BMU HelpDesk</div>
+          <div class="td-cred">Student Services · Ground Floor, Room G12</div>
+          <div class="td-rating">⭐ 4.7 · 340 requests resolved this semester</div>
+        </div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>12 min</b>Avg. response</div>
+        <div class="td-stat"><b>Mon–Fri</b>08:00 – 20:00</div>
+        <div class="td-stat"><b>Sat</b>09:00 – 14:00</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">What we help with</div>
+        <div class="td-pills"><span class="pill p-navy">ID cards</span><span class="pill p-navy">IT &amp; Wi-Fi</span><span class="pill p-navy">Lost &amp; Found</span><span class="pill p-navy">Facilities</span><span class="pill p-navy">General enquiries</span></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">On duty today</div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">ER</div><div><div class="on-name">Elyor Rashidov</div><div class="on-st">IT Support</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">NX</div><div><div class="on-name">Nilufar Xolova</div><div class="on-st">General Enquiries</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📞 +998 71 200 10 10 &nbsp;·&nbsp; ✉️ helpdesk@bmu-edu.uz</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAREER DEVELOPMENT CENTRE -->
+<div class="page" id="page-career">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Career Development Centre</div>
+      <div class="pg-sub">Internships, jobs and CV support for BMU students</div>
+      <div class="mod-badge" style="cursor:default">🎯 Run by the BMU Career Development Centre</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="goToJournal('lifestyle')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read tips</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="cdc" onclick="switchCDCTab('vac')">Vacancies</div>
+    <div class="tab" data-g="cdc" onclick="switchCDCTab('cv')">CV Builder</div>
+    <div class="tab" data-g="cdc" onclick="switchCDCTab('chat')">Chat</div>
+    <div class="tab" data-g="cdc" onclick="switchCDCTab('about')">About</div>
+  </div>
+
+  <div class="svc-tab-content active" id="cdc-vac">
+    <div class="svc-layout">
+      <div>
+        <div class="tabs">
+          <div class="tab active" data-g="jobs" onclick="filterJobs('all',this)">All</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('internship',this)">Internships</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('fulltime',this)">Full-time</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('remote',this)">Remote</div>
+        </div>
+        <div id="jobList"></div>
+      </div>
+      <div class="map-side">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd"><div class="card-title">From the Journal</div></div>
+          <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
+            <div class="news-item" onclick="goToJournal('lifestyle')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#EEF1F8">💼</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Cracking Your First Internship Interview</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+            <div class="news-item" onclick="goToJournal('news')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Annual Career Fair returns this October</div><div class="news-meta">Campus News · Journal</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="cdc-cv">
+    <div class="cv-layout">
+      <div class="form-card">
+        <div class="form-row"><label class="form-label">Full name</label><input class="form-input" id="cvName" type="text" value="Alex Smirnov" oninput="renderCVPreview()"></div>
+        <div class="form-row"><label class="form-label">Target role</label><input class="form-input" id="cvRole" type="text" placeholder="e.g. Junior Financial Analyst" oninput="renderCVPreview()"></div>
+        <div class="form-2col">
+          <div class="form-row"><label class="form-label">Email</label><input class="form-input" id="cvEmail" type="text" value="a.smirnov@bmu-edu.uz" oninput="renderCVPreview()"></div>
+          <div class="form-row"><label class="form-label">Phone</label><input class="form-input" id="cvPhone" type="text" value="+998 90 123 45 67" oninput="renderCVPreview()"></div>
+        </div>
+        <div class="form-row"><label class="form-label">Education</label><div style="font-size:var(--fs-sm);color:var(--t2)">🎓 BBA in Business Administration — British Management University, 2023–2027 <span style="color:var(--t3)">(auto-filled from your profile)</span></div></div>
+        <div class="form-row">
+          <label class="form-label">Experience</label>
+          <div id="cvExpList">
+            <div class="cv-exp-item">
+              <span class="cv-exp-remove" onclick="this.parentElement.remove();renderCVPreview()">✕</span>
+              <div class="form-row"><label class="form-label">Job title</label><input class="form-input cv-exp-title-input" type="text" placeholder="e.g. Marketing Intern" oninput="renderCVPreview()"></div>
+              <div class="form-2col">
+                <div class="form-row"><label class="form-label">Company</label><input class="form-input cv-exp-company-input" type="text" placeholder="Company name" oninput="renderCVPreview()"></div>
+                <div class="form-row"><label class="form-label">Dates</label><input class="form-input cv-exp-dates-input" type="text" placeholder="e.g. Jun 2025 – Aug 2025" oninput="renderCVPreview()"></div>
+              </div>
+              <div class="form-row"><label class="form-label">Description</label><textarea class="form-textarea cv-exp-desc-input" placeholder="What did you do?" oninput="renderCVPreview()"></textarea></div>
+            </div>
+          </div>
+          <div class="pg-action-outline" onclick="addCVExperience()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add another experience</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Skills</label>
+          <div id="cvSkillsList"></div>
+          <div class="cv-skill-add"><input class="form-input" id="cvSkillInput" type="text" placeholder="e.g. Excel, Power BI…" onkeydown="if(event.key==='Enter'){event.preventDefault();addCVSkill()}"><div class="pg-action-outline" onclick="addCVSkill()">Add</div></div>
+        </div>
+        <div class="pg-action" onclick="downloadCV()" style="margin-top:var(--sp-1h)"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download CV</div>
+      </div>
+      <div class="cv-preview" id="cvPreview">
+        <div class="cv-pv-name" id="cvPvName">Alex Smirnov</div>
+        <div class="cv-pv-role" id="cvPvRole">Target role</div>
+        <div class="cv-pv-contact" id="cvPvContact">a.smirnov@bmu-edu.uz  ·  +998 90 123 45 67</div>
+        <div class="cv-pv-sec">
+          <div class="cv-pv-sec-title">Education</div>
+          <div class="cv-pv-exp"><div class="cv-pv-exp-title">BBA in Business Administration</div><div class="cv-pv-exp-meta">British Management University · 2023 – 2027</div></div>
+        </div>
+        <div class="cv-pv-sec">
+          <div class="cv-pv-sec-title">Experience</div>
+          <div id="cvPvExp"><div class="cv-pv-empty">No experience added yet</div></div>
+        </div>
+        <div class="cv-pv-sec">
+          <div class="cv-pv-sec-title">Skills</div>
+          <div class="cv-pv-skills" id="cvPvSkills"><div class="cv-pv-empty">No skills added yet</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="cdc-chat">
+    <div class="chat-win" style="height:min(58vh,520px)">
+      <div class="chat-hd">
+        <div class="chat-hd-ico" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div>
+        <div><div class="chat-hd-name">Nodira Yusupova</div><div class="chat-hd-meta">Career Advisor · Usually replies within 1h</div></div>
+      </div>
+      <div class="chat-msgs" id="cdcMsgs">
+        <div class="date-sep">Today</div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div><div class="msg-col"><div class="msg-sender">Nodira Yusupova</div><div class="msg-bubble">Hi Alex! I saw you're interested in the Deloitte internship. Want help tailoring your CV for it?</div><div class="msg-t">11:10</div></div></div>
+        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Yes please! Not sure my CV is strong enough yet.</div><div class="msg-t">11:14</div></div></div>
+        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div><div class="msg-col"><div class="msg-sender">Nodira Yusupova</div><div class="msg-bubble">No worries — try the CV Builder tab first, then send it my way and I'll review it before the deadline 🙂</div><div class="msg-t">11:15</div></div></div>
+      </div>
+      <div class="chat-inp">
+        <input class="chat-inp-box" id="cdcInput" type="text" placeholder="Message Nodira…" onkeydown="if(event.key==='Enter')sendCDCMsg()">
+        <div class="chat-send" onclick="sendCDCMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="cdc-about">
+    <div class="therapist-detail">
+      <div class="td-hd">
+        <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">CDC</div>
+        <div class="td-info">
+          <div class="td-name">BMU Career Development Centre</div>
+          <div class="td-cred">Student Services · 3rd Floor, Room 305</div>
+          <div class="td-rating">⭐ 4.8 · Rated by 210 students</div>
+        </div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>89%</b>Employed within 6mo</div>
+        <div class="td-stat"><b>120+</b>Partner employers</div>
+        <div class="td-stat"><b>340</b>Students placed in 2025/26</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Services</div>
+        <div class="td-pills"><span class="pill p-navy">CV reviews</span><span class="pill p-navy">Mock interviews</span><span class="pill p-navy">Employer connections</span><span class="pill p-navy">Career fairs</span></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Meet the team</div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div><div><div class="on-name">Nodira Yusupova</div><div class="on-st">Career Advisor</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">JT</div><div><div class="on-name">Jasur Tashkentov</div><div class="on-st">Employer Relations</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📞 +998 71 200 10 20 &nbsp;·&nbsp; ✉️ careers@bmu-edu.uz &nbsp;·&nbsp; Mon–Fri 09:00 – 18:00</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLUB DETAIL -->
+<div class="page" id="page-club">
+  <div class="pg-hd">
+    <div><span class="card-link" onclick="showPage('clubs')" style="cursor:pointer">← All clubs</span></div>
+  </div>
+  <div class="club-detail-cover" id="clubCover"><div class="club-detail-emoji" id="clubEmoji">🎸</div></div>
+  <div class="club-detail-hd">
+    <div>
+      <div class="club-detail-name" id="clubName">Club name</div>
+      <div class="club-detail-meta"><span class="pill p-navy" id="clubCategory">Category</span><span id="clubMemberCount">0 members</span></div>
+    </div>
+    <button class="jbtn joined" id="clubJoinBtn" onclick="toggleClubJoin(this)">✓ Joined</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="clubdetail" onclick="switchClubTab('about')">About</div>
+    <div class="tab" data-g="clubdetail" onclick="switchClubTab('feed')">Feed</div>
+    <div class="tab" data-g="clubdetail" onclick="switchClubTab('members')">Members</div>
+  </div>
+
+  <div class="svc-tab-content active" id="club-about">
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">About</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h)"><div class="td-bio" id="clubDesc"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">Meets</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h)"><div class="tt-class" style="margin:0" id="clubSchedule"></div></div>
+    </div>
+    <div class="card" id="clubModLinkCard" style="display:none;margin-bottom:0">
+      <div style="padding:var(--sp-1h) var(--sp-2)">
+        <div class="club-sched-note" id="clubModLinkText"></div>
+        <div class="pg-action-outline" id="clubModLinkBtn" style="margin-top:var(--sp-1h)">Open →</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="club-feed">
+    <div id="clubFeedList"></div>
+  </div>
+
+  <div class="svc-tab-content" id="club-members">
+    <div class="card" style="margin-bottom:0">
+      <div style="padding:var(--sp-1h) var(--sp-2)" id="clubMembersList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GYM -->
+<div class="page" id="page-gym">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Gym</div>
+      <div class="pg-sub">BMU Fitness Centre — classes, training and membership</div>
+      <div class="mod-badge" style="cursor:default">🏋️ Run by BMU Sports &amp; Wellness</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="gym" onclick="switchGymTab('profile')">Profile</div>
+    <div class="tab" data-g="gym" onclick="switchGymTab('schedule')">Schedule</div>
+    <div class="tab" data-g="gym" onclick="switchGymTab('sub')">Subscription</div>
+  </div>
+
+  <div class="svc-tab-content active" id="gym-profile">
+    <div class="therapist-detail">
+      <div class="td-hd">
+        <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">🏋️</div>
+        <div class="td-info">
+          <div class="td-name">BMU Fitness Centre</div>
+          <div class="td-cred">Sports Complex · Basement Level</div>
+          <div class="td-rating">⭐ 4.6 · 512 active members</div>
+        </div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>06:00–23:00</b>Daily</div>
+        <div class="td-stat"><b>14</b>Classes / week</div>
+        <div class="td-stat"><b>3</b>Personal trainers</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Amenities</div>
+        <div class="td-pills"><span class="pill p-navy">Cardio zone</span><span class="pill p-navy">Free weights</span><span class="pill p-navy">Group classes</span><span class="pill p-navy">Sauna</span><span class="pill p-navy">Lockers</span></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Trainers</div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">BR</div><div><div class="on-name">Bekzod Rashidov</div><div class="on-st">Strength &amp; Conditioning</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">LK</div><div><div class="on-name">Lola Karimova</div><div class="on-st">Yoga &amp; Mobility</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">JB</div><div><div class="on-name">Jasur Bekov</div><div class="on-st">Boxing &amp; HIIT</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📞 +998 71 200 10 30 &nbsp;·&nbsp; ✉️ gym@bmu-edu.uz</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="gym-schedule">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Weekly class schedule — drop in, no signup required</div>
+    <div class="tt-week">
+      <div class="tt-day">
+        <div class="tt-day-hd">Monday</div>
+        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">07:00 – 08:00</div><div class="tt-course">Yoga</div><div class="tt-meta">Studio 1 · Lola K.</div></div>
+        <div class="tt-class" style="border-left-color:#DC2626"><div class="tt-time">18:00 – 19:00</div><div class="tt-course">HIIT</div><div class="tt-meta">Studio 2 · Jasur B.</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Tuesday</div>
+        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">19:00 – 20:00</div><div class="tt-course">Boxing</div><div class="tt-meta">Studio 2 · Jasur B.</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Wednesday</div>
+        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">07:00 – 08:00</div><div class="tt-course">Yoga</div><div class="tt-meta">Studio 1 · Lola K.</div></div>
+        <div class="tt-class" style="border-left-color:#0EA5E9"><div class="tt-time">18:00 – 19:00</div><div class="tt-course">Spin</div><div class="tt-meta">Studio 3 · Bekzod R.</div></div>
+      </div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Thursday</div>
+        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">19:00 – 20:00</div><div class="tt-course">Boxing</div><div class="tt-meta">Studio 2 · Jasur B.</div></div>
+      </div>
+      <div class="tt-day today">
+        <div class="tt-day-hd">Friday <span class="tt-today-badge">Today</span></div>
+        <div class="tt-class" style="border-left-color:#F97316"><div class="tt-time">17:00 – 18:00</div><div class="tt-course">Zumba</div><div class="tt-meta">Studio 1 · Lola K.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="gym-sub">
+    <div class="sub-card">
+      <div class="sub-row">
+        <div>
+          <div class="sub-plan-name" id="gymPlanName">Monthly Unlimited</div>
+          <div class="sub-status" id="gymPlanStatus">Active · Renews Jun 30, 2026</div>
+        </div>
+        <span class="pill" id="gymStatusPill" style="background:rgba(255,255,255,.16);color:#fff">Active</span>
+      </div>
+      <div class="sub-progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="gymProgressFill" style="width:60%"></div></div>
+        <div class="sub-progress-label"><span id="gymDaysLeft">18 days left</span><span>Payment method: Visa •••• 4242</span></div>
+      </div>
+    </div>
+    <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Choose a plan</div></div>
+    <div class="plan-grid" style="margin-bottom:var(--sp-1h)">
+      <div class="plan-card current" id="plan-monthly">
+        <div class="plan-name">Monthly</div>
+        <div class="plan-price">180,000<span> so'm/mo</span></div>
+        <div class="plan-desc">Full access, cancel anytime</div>
+        <button class="jbtn join" style="margin-top:var(--sp-1h)" onclick="selectGymPlan('monthly','Monthly Unlimited',180000)">Select</button>
+      </div>
+      <div class="plan-card" id="plan-semester">
+        <div class="plan-name">Semester</div>
+        <div class="plan-price">650,000<span> so'm</span></div>
+        <div class="plan-desc">Save 15% · 5 months</div>
+        <button class="jbtn join" style="margin-top:var(--sp-1h)" onclick="selectGymPlan('semester','Semester Pass',650000)">Select</button>
+      </div>
+      <div class="plan-card" id="plan-annual">
+        <div class="plan-name">Annual</div>
+        <div class="plan-price">1,900,000<span> so'm</span></div>
+        <div class="plan-desc">Save 30% · Best value</div>
+        <button class="jbtn join" style="margin-top:var(--sp-1h)" onclick="selectGymPlan('annual','Annual Membership',1900000)">Select</button>
+      </div>
+    </div>
+    <div class="pg-action" onclick="renewGymSub()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Pay &amp; renew now</div>
+    <div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)"><div class="card-title">Payment history</div></div>
+    <div class="ev-list-card">
+      <div id="gymPaymentHistory">
+        <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">May</div><div class="ev-dy">25</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">Monthly Unlimited — 180,000 so'm</div><div class="ev-det">Paid · Visa •••• 4242</div></div></div>
+        <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">Apr</div><div class="ev-dy">25</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">Monthly Unlimited — 180,000 so'm</div><div class="ev-det">Paid · Visa •••• 4242</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEARNING RESOURCE CENTRE -->
+<div class="page" id="page-lrc">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Learning Resource Centre</div>
+      <div class="pg-sub">Digital library, academic materials and study spaces</div>
+      <div class="mod-badge" style="cursor:default">🔌 Connected to BMU Library Database · demo mode</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="lrc" onclick="switchLRCTab('library')">Library</div>
+    <div class="tab" data-g="lrc" onclick="switchLRCTab('rentals')">My Rentals</div>
+    <div class="tab" data-g="lrc" onclick="switchLRCTab('profile')">Profile</div>
+  </div>
+
+  <div class="svc-tab-content active" id="lrc-library">
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">Recommended for your programme</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
+        <div class="news-item" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#EEF1F8">📗</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Principles of Corporate Finance</div><div class="news-meta">Brealey, Myers · Recommended for BBA-2301</div></div></div>
+        <div class="news-item" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#F5F3FF">📘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Strategic Management: Concepts &amp; Cases</div><div class="news-meta">Johnson &amp; Scholes · Recommended for BBA-2301</div></div></div>
+      </div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h);font-size:var(--fs-xs);color:var(--t3)">Personalised using your BMU programme (BBA — Business Administration) · Full Moodle/ERP sync coming soon</div>
+    </div>
+
+    <div class="gp-si" style="margin-bottom:var(--sp-1h);background:var(--surface)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="lrcSearchInput" placeholder="Search by title, author or tag…" oninput="filterLibrary()"></div>
+    <div class="tabs" id="lrcTagBar">
+      <div class="tab active" data-tag="all" onclick="filterLibraryTag(this)">All</div>
+      <div class="tab" data-tag="Business" onclick="filterLibraryTag(this)">Business</div>
+      <div class="tab" data-tag="Finance" onclick="filterLibraryTag(this)">Finance</div>
+      <div class="tab" data-tag="Research" onclick="filterLibraryTag(this)">Research</div>
+      <div class="tab" data-tag="Tech" onclick="filterLibraryTag(this)">Tech</div>
+      <div class="tab" data-tag="Journals" onclick="filterLibraryTag(this)">Journals</div>
+    </div>
+    <div id="lrcCatalog"></div>
+  </div>
+
+  <div class="svc-tab-content" id="lrc-rentals">
+    <div class="ev-list-card">
+      <div class="ev-list-hd">Currently borrowed</div>
+      <div id="lrcRentalsList">
+        <div class="ev-row" style="cursor:default">
+          <div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">26</div></div>
+          <div class="ev-clr" style="background:#2563EB"></div>
+          <div class="ev-inf"><div class="ev-tit">Introduction to Marketing — Kotler</div><div class="ev-det">Due Jun 26 · <span style="color:var(--t2)">14 days left</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="lrc-profile">
+    <div class="therapist-detail">
+      <div class="td-hd">
+        <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">LRC</div>
+        <div class="td-info">
+          <div class="td-name">BMU Learning Resource Centre</div>
+          <div class="td-cred">Library Building · All floors</div>
+          <div class="td-rating">⭐ 4.7 · Open 7 days a week</div>
+        </div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>12,400+</b>E-books</div>
+        <div class="td-stat"><b>8,600+</b>Physical volumes</div>
+        <div class="td-stat"><b>18</b>Study rooms</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Hours</div>
+        <div class="td-pills"><span class="pill p-navy">Mon–Fri 08:00–22:00</span><span class="pill p-navy">Sat–Sun 10:00–18:00</span></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Librarians</div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#0D9488,#065F46)">GN</div><div><div class="on-name">Gulnora Nazarova</div><div class="on-st">Head Librarian</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">OT</div><div><div class="on-name">Otabek Tursunov</div><div class="on-st">Digital Resources</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📞 +998 71 200 10 40 &nbsp;·&nbsp; ✉️ library@bmu-edu.uz</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOLUNTEERS CLUB -->
+<div class="page" id="page-volclub">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Volunteers Club</div>
+      <div class="pg-sub">Campus and city-wide volunteering, organised by cause</div>
+      <div class="mod-badge" onclick="showPage('clubs')">🤝 BMU Student Club · 95 members</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="switchVolTab('fund')"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Start a fundraiser</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="vol" onclick="switchVolTab('profile')">Profile</div>
+    <div class="tab" data-g="vol" onclick="switchVolTab('communities')">Communities</div>
+    <div class="tab" data-g="vol" onclick="switchVolTab('fund')">Fundraising</div>
+    <div class="tab" data-g="vol" onclick="switchVolTab('research')">Research</div>
+  </div>
+
+  <div class="svc-tab-content active" id="vol-profile">
+    <div class="therapist-detail">
+      <div class="td-hd">
+        <div class="td-av" style="background:linear-gradient(135deg,#F43F5E,#EC4899)">🤝</div>
+        <div class="td-info">
+          <div class="td-name">Volunteers Club</div>
+          <div class="td-cred">Student Services · Room G20</div>
+          <div class="td-rating">⭐ 4.9 · 95 members</div>
+        </div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>2,340</b>Volunteer hours (2025/26)</div>
+        <div class="td-stat"><b>5</b>Active communities</div>
+        <div class="td-stat"><b>12</b>Campaigns run this year</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Coordinators</div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#F43F5E,#EC4899)">D</div><div><div class="on-name">Dildora Yusupova</div><div class="on-st">Club Coordinator</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📞 +998 90 555 12 34 &nbsp;·&nbsp; ✉️ volunteers@bmu-edu.uz</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="vol-communities">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Join a community that matches the cause you care about</div>
+    <div class="lf-item">
+      <div class="lf-thumb">🌳</div>
+      <div class="lf-body">
+        <div class="lf-hd"><div class="lf-title">Environmental Action</div></div>
+        <div class="lf-meta">42 members · Tree planting, clean-ups, recycling drives</div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Saturdays · 10:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+      </div>
+    </div>
+    <div class="lf-item">
+      <div class="lf-thumb">👵</div>
+      <div class="lf-body">
+        <div class="lf-hd"><div class="lf-title">Elderly Care Visits</div></div>
+        <div class="lf-meta">28 members · Weekly visits to Tashkent care homes</div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Sundays · 14:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+      </div>
+    </div>
+    <div class="lf-item">
+      <div class="lf-thumb">🐾</div>
+      <div class="lf-body">
+        <div class="lf-hd"><div class="lf-title">Animal Shelter Support</div></div>
+        <div class="lf-meta">19 members · Feeding, walks and adoption events</div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Bi-weekly · Saturdays</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+      </div>
+    </div>
+    <div class="lf-item">
+      <div class="lf-thumb">📖</div>
+      <div class="lf-body">
+        <div class="lf-hd"><div class="lf-title">Education Outreach</div></div>
+        <div class="lf-meta">31 members · Free tutoring for local schoolchildren</div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Wednesdays · 17:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+      </div>
+    </div>
+    <div class="lf-item">
+      <div class="lf-thumb">🚨</div>
+      <div class="lf-body">
+        <div class="lf-hd"><div class="lf-title">Disaster Relief Response</div></div>
+        <div class="lf-meta">15 members · On-call for emergency response campaigns</div>
+        <div class="lf-foot"><div class="lf-poster">Meets: As needed</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="vol-fund">
+    <div class="fund-card">
+      <div class="fund-hd">
+        <div class="fund-emoji">🏫</div>
+        <div>
+          <div class="fund-title">Books for Riverside School</div>
+          <div class="fund-org">Education Outreach community</div>
+        </div>
+      </div>
+      <div class="fund-desc">Help us stock a new library corner for 120 schoolchildren in the Riverside district.</div>
+      <div class="fund-progress">
+        <div class="fund-amounts"><span><b>3,240,000</b> so'm raised</span><span>Goal: 5,000,000 so'm</span></div>
+        <div class="progress-track"><div class="progress-fill green" style="width:65%"></div></div>
+      </div>
+      <div class="fund-foot">
+        <div class="fund-days">12 days left · 84 donors</div>
+        <div class="donate-amounts">
+          <div class="donate-amt" onclick="pickDonateAmt(this)">10,000</div>
+          <div class="donate-amt" onclick="pickDonateAmt(this)">25,000</div>
+          <div class="donate-amt" onclick="pickDonateAmt(this)">50,000</div>
+          <button class="jbtn join" onclick="donateToFund(this)">Donate</button>
+        </div>
+      </div>
+    </div>
+    <div class="fund-card">
+      <div class="fund-hd">
+        <div class="fund-emoji">🐕</div>
+        <div>
+          <div class="fund-title">Winter Shelter for Strays</div>
+          <div class="fund-org">Animal Shelter Support community</div>
+        </div>
+      </div>
+      <div class="fund-desc">Building insulated shelters before winter hits — every donation buys materials for one shelter.</div>
+      <div class="fund-progress">
+        <div class="fund-amounts"><span><b>980,000</b> so'm raised</span><span>Goal: 2,000,000 so'm</span></div>
+        <div class="progress-track"><div class="progress-fill green" style="width:49%"></div></div>
+      </div>
+      <div class="fund-foot">
+        <div class="fund-days">25 days left · 37 donors</div>
+        <div class="donate-amounts">
+          <div class="donate-amt" onclick="pickDonateAmt(this)">10,000</div>
+          <div class="donate-amt" onclick="pickDonateAmt(this)">25,000</div>
+          <div class="donate-amt" onclick="pickDonateAmt(this)">50,000</div>
+          <button class="jbtn join" onclick="donateToFund(this)">Donate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-tab-content" id="vol-research">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Help fellow students finish their research — volunteer as a respondent or interviewee</div>
+    <div class="job-item">
+      <div class="job-hd">
+        <div class="job-logo" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div>
+        <div class="job-info">
+          <div class="job-title">Survey respondents needed</div>
+          <div class="job-company">Consumer Behaviour Shifts in Central Asian E-Commerce — Sabina Akhmetova &amp; Roman Tsoi</div>
+          <div class="job-tags"><span class="pill p-navy">10 min survey</span><span class="pill p-blue">Anonymous</span></div>
+        </div>
+      </div>
+      <div class="job-desc">Answer a short survey about your online shopping habits. Helps a published BMU study — read it in the Journal.</div>
+      <div class="job-foot"><div class="job-deadline">Open until Jul 20, 2026</div><button class="jbtn join" onclick="toggleVolunteerSignup(this)">Volunteer</button></div>
+    </div>
+    <div class="job-item">
+      <div class="job-hd">
+        <div class="job-logo" style="background:linear-gradient(135deg,#16A34A,#065F46)">🧠</div>
+        <div class="job-info">
+          <div class="job-title">Interviewees needed</div>
+          <div class="job-company">Mental Health Stigma Among First-Year Students — Maria Nurgali</div>
+          <div class="job-tags"><span class="pill p-navy">30 min interview</span><span class="pill p-blue">Confidential</span></div>
+        </div>
+      </div>
+      <div class="job-desc">A one-on-one conversation about your first year at BMU. Fully confidential, results published anonymously.</div>
+      <div class="job-foot"><div class="job-deadline">Open until Jul 25, 2026</div><button class="jbtn join" onclick="toggleVolunteerSignup(this)">Volunteer</button></div>
+    </div>
+    <div class="pg-sub" style="margin-top:var(--sp-1h)">Curious about the findings? <span class="card-link" onclick="goToJournal('studies')" style="cursor:pointer">Read published studies in the Journal →</span></div>
+  </div>
+</div>
+
+<!-- STUDENTS' UNION -->
+<div class="page" id="page-su">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Students' Union</div>
+      <div class="pg-sub">The elected, independent voice of every BMU student</div>
+      <div class="mod-badge" onclick="goToChat('suofficial')">🛡️ Official BMU body · chat with us</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="switchSUTab('feedback')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Give feedback</div>
+      <div class="pg-action" onclick="switchSUTab('tickets')"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/></svg>Buy tickets</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="su" onclick="switchSUTab('about')">About</div>
+    <div class="tab" data-g="su" onclick="switchSUTab('team')">Team</div>
+    <div class="tab" data-g="su" onclick="switchSUTab('contacts')">Contacts</div>
+    <div class="tab" data-g="su" onclick="switchSUTab('elections')">Elections History</div>
+    <div class="tab" data-g="su" onclick="switchSUTab('feedback')">Feedback</div>
+    <div class="tab" data-g="su" onclick="switchSUTab('tickets')">Tickets</div>
+  </div>
+
+  <!-- About -->
+  <div class="svc-tab-content active" id="su-about">
+    <div class="card" style="text-align:center;padding:var(--sp-3) var(--sp-2);margin-bottom:var(--sp-1h)">
+      <div class="su-logo" style="width:88px;margin:0 auto var(--sp-1h)">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.6 96.35" role="img" aria-label="BMU Students' Union crest">
+          <path d="M85.58,64.97c.3,4.5-2.33,8.59-5.26,11.76-5.2,5.61-13,10.33-19.85,13.72-3.88,1.92-12.65,5.9-16.96,5.9-2.81,0-7.25-1.48-9.9-2.42-4.86-1.72-9.68-3.9-14.19-6.39-4.66-2.58-9.4-5.73-13.14-9.55-3.41-3.48-6.28-7.88-6.28-12.91V0h85.57v64.97h0Z" fill="#25356f" fill-rule="evenodd"/>
+          <path d="M3.08,65.07c0,8.6,11.17,16.07,17.83,19.76,9.43,5.22,19.52,8.43,22.59,8.43,4.85,0,25.5-8.86,34.55-18.63,3.17-3.42,4.66-6.64,4.44-9.55V2.87H3.08v62.2ZM43.5,93.7c-3.12,0-13.31-3.23-22.81-8.49-5.27-2.92-9.48-5.97-12.53-9.09-3.66-3.74-5.52-7.46-5.52-11.06V2.43h80.29v62.64c.23,3.02-1.3,6.35-4.56,9.87-5.5,5.94-14.32,10.78-19.08,13.14-6.58,3.26-13.22,5.62-15.79,5.62Z" fill="#fff" fill-rule="evenodd"/>
+          <path d="M19.62,22.48h2.89c2.12,0,3.69,1.12,4.67,3.32.92,2.09.95,4.38.95,4.63,0,.43-.04,2.66-.86,4.77-.44,1.14-1.03,2.04-1.76,2.68-.88.77-1.97,1.16-3.24,1.16h-2.65v-16.57h0ZM25.63,19.68c-.33.61-.78,1.06-1.36,1.38-.65.35-1.48.53-2.48.53h-2.17v-12.15h2.17c.97,0,1.8.22,2.46.66.57.37,1.03.91,1.37,1.59.62,1.23.75,2.7.75,3.72,0,1.43-.09,3.06-.75,4.28h.01ZM34.5,25.77c-.71-1.15-1.74-2.02-3.08-2.6-1.34-.6-2.85-.99-4.49-1.16,1.14-.26,2.18-.62,3.16-1.09,2.55-1.24,3.84-3.09,3.84-5.5,0-1.96-.96-3.63-2.76-4.82-2.04-1.34-5.03-2.03-8.9-2.03h-13.36v.89h2.13c1.06,0,1.93.79,1.93,1.77v26.07c0,.98-.86,1.77-1.93,1.77h-2.13v.89h14.07c4.32,0,7.61-.9,9.78-2.67,1.94-1.59,2.92-3.81,2.92-6.61,0-1.97-.4-3.61-1.19-4.89v-.02Z" fill="#fff" fill-rule="evenodd"/>
+          <path d="M77.87,36.1l-.31-.14c-3.94-1.8-8.26-2.44-12.48-1.87l-.1-.42c1.93-.7,3.94-1.04,5.97-1,1.45,0,2.91.14,4.35.38.11.02.22,0,.31-.08.11-.08.19-.22.21-.37V13.12h2.08l-.03,23v-.02ZM61.8,34.22l.35-.25c1.52-1.1,4.29-2.4,8.79-2.4,1.23,0,2.46.1,3.68.27l.25.04V11.33l-.17-.04c-1.35-.34-2.74-.51-4.12-.51-2.58,0-6.19.66-8.73,3.83l-.05.06v19.55ZM60.52,33.98c-1.5-1.1-4.25-2.4-8.79-2.4-1.23,0-2.48.09-3.7.27l-.25.03V11.34l.16-.04c1.35-.34,2.74-.51,4.12-.51,2.6,0,6.22.66,8.73,3.83l.05.06.02,19.56-.35-.25h0ZM57.56,34.09l.1-.42c-1.92-.7-3.92-1.04-5.94-1-1.44.01-2.9.14-4.32.38h-.07c-.26,0-.47-.25-.46-.55V13.1h-2.08v23l.31-.14c3.93-1.79,8.24-2.44,12.46-1.87ZM78.35,12.02h-2.55v-1.11c.01-.26-.13-.49-.34-.56-1.59-.46-3.24-.7-4.88-.69-2.64,0-6.35.65-9.08,3.75l-.17.19-.16-.19c-2.68-3.1-6.42-3.75-9.08-3.75-1.65,0-3.29.23-4.88.7-.21.07-.35.29-.34.55v1.11h-2.53c-.26,0-.47.25-.47.55v24.42c0,.3.21.55.47.55.07,0,.15-.02.22-.07.75-.44,7.43-4.14,16.65-1.56h.25c5.01-1.41,9.26-.93,11.93-.28,2.58.63,4.35,1.56,4.73,1.84.14.09.31.09.45,0,.15-.09.24-.28.24-.47V12.58c0-.3-.21-.54-.47-.54v-.02Z" fill="#fff" fill-rule="evenodd"/>
+          <path d="M45.9,60.89c-.58-2.11-1.5-4.11-1.46-6.08.08-5.24,4.5-9.28,10.66-8.05.29.06.51.44.81.92-2.65,1.95-2.07,5.05-1.67,6.05.28.71,2.85,4,4.83,6.49,1.12,1.95,1.76,4.19,1.3,6.85-.03.17-.26,1.2-.47,1.4,0,0,0,.01-.02.02l-.9,1.03-2.22-1.26h.09l-10.96-7.37h0ZM56.45,48.38c-1.09.81-2.62,3.02-1,5.68.96,1.57,1.79,2.65,2.47,3.35.84-.16,1.71-.26,1.95-.7.57-1.34.98-2.74,1.22-4.17-1.88-1.21-2.37-4.03-4.63-4.17h-.01ZM55.82,68.23l-10.53-7.02c-6.22,0-12.66.08-19.1.03-.94,0-1.85-.33-2.59-.91-.74-.58-1.26-1.39-1.48-2.29-.25-.77-.22-1.61.07-2.36.29-.76.82-1.4,1.52-1.82.85-.61,1.86-.95,2.9-.99,1.05-.04,2.08.23,2.97.77,1.98,1.21,3.63,2.98,5.5,4.37,1.04.86,2.37,1.29,3.72,1.22,1.35-.07,2.63-.64,3.57-1.6.29-.36.21-1.07.29-1.61-.58,0-1.29-.25-1.71,0-.81.66-1.85.99-2.9.91-1.05-.08-2.03-.56-2.72-1.34-1.53-1.38-3.14-2.67-4.82-3.87-1.67-.94-3.64-1.22-5.52-.78-1.87.44-3.5,1.57-4.56,3.16-.78,1.44-.96,3.13-.48,4.69.47,1.56,1.56,2.88,3.01,3.65.98.51,1.03.93.38,1.9-.51.93-1.3,1.67-2.27,2.12-.97.44-2.06.56-3.1.35-.56-.05-1.13-.05-1.69,0-1.73.01-1.97.49-1.41,2.11.56,1.63,1.07,3.27,1.73,4.85,1.94,4.6,0,4.27,5.62,4.27,1.41.01,2.04-.36,2.04-1.86-.03-1.99-.31-2.45-2-2.57l-2.12-.14c.31-1.19.93-1.79,1.87-1.79h5.4c1.75.07,3.47-.44,4.9-1.45,1.43-1.01,2.47-2.46,2.97-4.12.14-.38.73-.7,1.13-1.02l3.2,1.32h-.01c2.63.88,5.26,1.72,7.87,2.64,2.05.72,4.08,1.7,4.72,3.91.17.76.58,1.46,1.17,1.98.59.52,1.33.85,2.12.94,3.6.74,6.97,2.53,10.8,2.24,2.02-.14,3.01-1.64,1.79-3.21-.73-.64-1.64-1.06-2.6-1.2-.93-.24-2.09.1-2.81-.36-2.36-1.59-4.61-3.32-6.86-5.09l.02-.03ZM38.75,66.58c-.7-.24-1.98-.69-2.33-.81,0,.83,0,1.43,0,2,.14.8.19,1.62.17,2.43-.22,1.28-1.31,2.7-.87,3.67.44.97,2.14,1.42,3.35,1.99,2.02.93,3.8,2.35,6.24,2.16,1.38-.11,2.07-.49,2.08-1.93.01-1.45-.38-2.39-1.97-2.52h-1.41c-.91,0-1.31-.4-.91-1.39.82-2.13.2-3.46-1.9-4.41-.74-.27-1.46-.67-2.44-1.19ZM61.07,67.02c0-1.21.08-2.43,0-3.63-.1-.57-.03-1.16.2-1.69.24-.53.63-.98,1.12-1.3.9-.46,1.63-1.18,2.1-2.07.47-.89.65-1.89.53-2.88,0-.32.05-.64.18-.94.13-.3.32-.56.57-.78.24-.21.53-.37.85-.47.32-.1.64-.12.97-.07,1.6.1,1.41,1.29,1.41,2.32.12,1.08.02,2.16-.29,3.2s-.83,2-1.52,2.84c-1.41,1.86-2.59,3.88-3.85,5.84-.12.31-.31.58-.56.8-.24.22-.54.38-.86.47-.29.08-.59.1-.88.06l.04-1.71h0Z" fill="#fff" fill-rule="evenodd"/>
+        </svg>
+      </div>
+      <div class="club-detail-name">BMU Students' Union</div>
+      <div class="pg-sub" style="margin-top:var(--sp-h)">The elected voice of every BMU student</div>
+    </div>
+    <div class="therapist-detail">
+      <div class="td-section">
+        <div class="td-label">About</div>
+        <div class="td-bio">The BMU Students' Union (SU) is the independent, student-led body that represents every student's interests to university management — running annual elections, funding clubs and societies, organising campus-wide events, and campaigning on the issues that matter to you. Every enrolled student is automatically a member.</div>
+      </div>
+      <div class="td-stats">
+        <div class="td-stat"><b>1998</b>Founded</div>
+        <div class="td-stat"><b>7,400+</b>Students represented</div>
+        <div class="td-stat"><b>28</b>Events run in 2025/26</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Official channels</div>
+        <div class="on-item on-item-link" onclick="goToChat('suofficial')"><div class="on-av" style="background:linear-gradient(135deg,#25356F,#0B2444)">SU</div><div><div class="on-name">Chat with us on this app</div><div class="on-st">BMU Students' Union · 5,100 members</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:#26A5E4">TG</div><div><div class="on-name">Telegram</div><div class="on-st">@bmu_su_official</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</div><div><div class="on-name">Instagram</div><div class="on-st">@bmu.su</div></div></div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Contact</div>
+        <div class="td-bio">📍 Student Union Building, Room 101 &nbsp;·&nbsp; 📞 +998 71 200 10 50 &nbsp;·&nbsp; ✉️ su@bmu-edu.uz</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team -->
+  <div class="svc-tab-content" id="su-team">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Elected for the 2025/26 term</div>
+    <div class="card" style="margin-bottom:0">
+      <div style="padding:var(--sp-1h) var(--sp-2)">
+        <div id="suTeamList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contacts -->
+  <div class="svc-tab-content" id="su-contacts">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Club leaders and key university contacts</div>
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">University offices</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h)">
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">SA</div><div><div class="on-name">Student Affairs Office</div><div class="on-st">Room G05 · studentaffairs@bmu-edu.uz</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">RO</div><div><div class="on-name">Registrar's Office</div><div class="on-st">Room G10 · registrar@bmu-edu.uz</div></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Club leaders</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h)" id="suClubContacts"></div>
+    </div>
+  </div>
+
+  <!-- Elections History -->
+  <div class="svc-tab-content" id="su-elections">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Every SU election on record — winners and everyone who officially stood</div>
+    <div id="suElectionsList"></div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="svc-tab-content" id="su-feedback">
+    <div class="form-card" style="margin-bottom:var(--sp-1h)">
+      <div class="form-row"><label class="form-label">Category</label><select class="form-select" id="fbCategory"><option>Facilities</option><option>Academics</option><option>Events</option><option>Clubs &amp; Societies</option><option>Other</option></select></div>
+      <div class="form-row"><label class="form-label">Your feedback or suggestion</label><textarea class="form-textarea" id="fbMessage" placeholder="Tell us what's on your mind…"></textarea></div>
+      <div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="fbAnon" style="width:16px;height:16px"><label for="fbAnon" style="font-size:var(--fs-sm);color:var(--t2)">Submit anonymously</label></div>
+      <div class="pg-action" onclick="submitSUFeedback()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Submit to the SU</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Recently acted on</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
+        <div class="news-item" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#F0FDF4">✅</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Extended library hours during finals</div><div class="news-excerpt">Suggested by 40+ students — now live in the Learning Centre.</div></div></div>
+        <div class="news-item" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#EFF6FF">✅</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Vegan station in the cafeteria</div><div class="news-excerpt">Raised at last term's town hall — rolled out this semester.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tickets -->
+  <div class="svc-tab-content" id="su-tickets">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">SU-run events — tickets are added straight to your Calendar</div>
+    <div id="suTicketsList"></div>
+    <div class="ev-list-card">
+      <div class="ev-list-hd">My tickets</div>
+      <div id="myTicketsList">
+        <div class="ev-row" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3);font-weight:500">No tickets purchased yet</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-area -->
+
+<aside class="rsb collapsed" id="rightSidebar">
+  <div class="rsb-sec">
+    <div class="rsb-hd-row">
+      <div class="rsb-title">Notifications</div>
+      <span class="notif-markall" onclick="markAllRead()">Mark all read</span>
+    </div>
+    <div id="notifList">
+      <div class="notif-item unread" onclick="showPage('groups')"><div class="notif-ico">💬</div><div class="notif-body"><div class="notif-text">Aizat Karimova commented on your post</div><div class="notif-time">15m ago</div></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread" onclick="goToJournal('archive')"><div class="notif-ico">📸</div><div class="notif-body"><div class="notif-text">Your upload to Media Archive was approved</div><div class="notif-time">1h ago</div></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread" onclick="goToJournal('quiz')"><div class="notif-ico">🧠</div><div class="notif-body"><div class="notif-text">New quiz: General Knowledge Battle — Week 24</div><div class="notif-time">3h ago</div></div><div class="notif-dot"></div></div>
+      <div class="notif-item" onclick="showPage('calendar')"><div class="notif-ico">🏛️</div><div class="notif-body"><div class="notif-text">Finance &amp; Investment Club: Investment Summit starts tomorrow</div><div class="notif-time">5h ago</div></div></div>
+      <div class="notif-item" onclick="showPage('profile')"><div class="notif-ico">👥</div><div class="notif-body"><div class="notif-text">Kanat Zhumagulov wants to connect</div><div class="notif-time">Yesterday</div></div></div>
+    </div>
+  </div>
+</aside>
+
+</div><!-- /app -->
+</div><!-- /mainApp -->
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modalTitle">Title</div>
+      <div class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

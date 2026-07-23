@@ -3,26 +3,61 @@
 ## Layout
 
 ```
-index.html            the whole app: markup, styles, behaviour
+index.html            sign-in page  (markup only)
+app.html              the portal    (markup only)
+assets/css/app.css    every style, shared by both pages
+assets/js/core.js     shared runtime: data access, theme, modal, session
+assets/js/login.js    sign-in behaviour
+assets/js/app.js      portal behaviour
 data/*.json           content, one file per table   → docs/SCHEMA.md
 assets/brand/         crest + lion artwork, SU vector
 storage/              buckets for user-generated files (empty; mirrors Supabase Storage)
 docs/                 this file + SCHEMA.md
 ```
 
-`index.html` holds only functional code. Content and artwork live outside it, which is why the file
-shrank by roughly a third even as features were added.
+## Two pages, and the guard
+
+Sign-in is a real page, not an overlay. `index.html` contains no portal markup at all — roughly
+10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
+
+```
+index.html ──[ correct credentials ]──> sets session ──> app.html
+     ^                                                      │
+     └──────────[ no session, or Log out ]──────────────────┘
+```
+
+`app.html` runs its guard in `<head>`, before any markup parses:
+
+```html
+<script>
+  if(!sessionStorage.getItem('bmuSession')) location.replace('index.html');
+</script>
+```
+
+**This is a page boundary, not a security boundary.** The session flag lives in `sessionStorage`, so
+anyone who wants to can set it by hand and open `app.html` directly. Nothing here is secret — the
+demo credential is printed on the sign-in page — and a static site cannot enforce more than this.
+Real enforcement arrives with Supabase Auth: the guard becomes a session check against the server,
+and Row Level Security decides what data comes back at all. The page split is what makes that swap
+small.
+
+Because the session is `sessionStorage` rather than `localStorage`, closing the tab signs you out.
 
 ## How a page renders
 
+The sign-in page loads only what it needs — the demo credential from `config.json` and the crest —
+rather than the whole dataset. The portal loads everything, and only once you are through the door:
+
 ```
-bootstrap()
+app.html · bootstrap()
   └─ loadData()
        ├─ fetch data/*.json         (20 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
-  └─ render*() for each collection, then the existing init calls
+  └─ render*() for each collection, then the init calls, landing on the Journal
 ```
+
+Nothing about the portal is fetched, parsed or rendered until sign-in succeeds.
 
 `assembleViews()` is the seam that matters. The JSON files are *normalized* (separate
 `clubs` / `club_posts` / `club_team` tables, `conversations` / `messages`), but render code wants

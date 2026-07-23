@@ -1,0 +1,1919 @@
+function logout(){
+  clearSession();
+  location.replace('index.html');
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeModal();closeOptionsMenu();}
+});
+/* ── header options dropdown ── */
+function toggleOptionsMenu(e){
+  if(e) e.stopPropagation();
+  document.getElementById('hdrOptionsMenu').classList.toggle('open');
+}
+function closeOptionsMenu(){
+  document.getElementById('hdrOptionsMenu').classList.remove('open');
+}
+document.addEventListener('click',function(e){
+  const wrap=document.getElementById('hdrOptionsWrap');
+  if(wrap&&!wrap.contains(e.target)) closeOptionsMenu();
+});
+function openSettingsModal(){
+  openModal('Settings',
+    '<div class="form-row"><label class="form-label">Theme</label><div class="theme-opt-list">'+
+      THEME_MODES.map(function(m){
+        return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode(\''+m.key+'\')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';
+      }).join('')+
+    '</div></div>'
+  );
+}
+/* ── GROUPS & MESSAGES ── */
+function createNewGroup(){
+  const name=prompt('Name your new group:');
+  if(!name||!name.trim()) return;
+  const clean=name.trim();
+  const key='grp'+Date.now();
+  const grad='linear-gradient(135deg,#0B2444,#16366A)';
+  const initials=clean.split(' ').map(function(w){return w[0]}).join('').slice(0,3).toUpperCase();
+  const label=document.querySelector('.gp-list .gs-lbl');
+  const div=document.createElement('div');
+  div.className='gr';
+  div.dataset.chat=key;
+  div.setAttribute('onclick',"loadChat(this,'"+clean.replace(/'/g,"\\'")+"','"+grad+"','"+initials+"','You created this group')");
+  div.innerHTML='<div class="gr-ico" style="background:'+grad+'">'+initials+'</div><div class="gr-body"><div class="gr-name">'+clean+'</div><div class="gr-prev">You created this group</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
+  label.insertAdjacentElement('afterend',div);
+  div.click();
+}
+/* ── Add chat by BMU ID / email — the small + next to "All conversations"
+   now does this, distinct from the "New group" action above it. ── */
+let bmuDirectory=[];
+let addChatMatches=[];
+function openAddChatModal(){
+  openModal('Add chat',
+    '<div class="form-row"><label class="form-label">BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. BMU2301012 or t.bekov@bmu-edu.uz" oninput="renderAddChatResults()" autofocus></div>'+
+    '<div id="addChatResults"></div>'
+  );
+  renderAddChatResults();
+}
+function renderAddChatResults(){
+  const q=(document.getElementById('addChatQuery').value||'').toLowerCase().trim();
+  const box=document.getElementById('addChatResults');
+  if(!q){box.innerHTML='<div class="cv-pv-empty">Search by BMU ID or email to start a conversation</div>';return;}
+  addChatMatches=bmuDirectory.filter(function(e){
+    return e.id.toLowerCase().indexOf(q)!==-1||e.email.toLowerCase().indexOf(q)!==-1||e.name.toLowerCase().indexOf(q)!==-1;
+  });
+  if(!addChatMatches.length){box.innerHTML='<div class="cv-pv-empty">No student found with that BMU ID or email</div>';return;}
+  box.innerHTML=addChatMatches.map(function(e,i){
+    return '<div class="on-item" style="cursor:pointer" onclick="startDirectChat('+i+')"><div class="on-av" style="background:'+e.grad+'">'+e.init+'</div><div><div class="on-name">'+e.name+'</div><div class="on-st">'+e.id+' · '+e.email+'</div></div></div>';
+  }).join('');
+}
+function startDirectChat(i){
+  const entry=addChatMatches[i];
+  if(!entry) return;
+  closeModal();
+  showPage('groups');
+  const key=entry.chatKey||('dm-'+entry.init.toLowerCase());
+  let el=document.querySelector('.gr[data-chat="'+key+'"]');
+  if(!el){
+    const friendsLabel=[...document.querySelectorAll('#chatList .gs-lbl')].find(function(l){return l.textContent.indexOf('Friends')!==-1;});
+    const div=document.createElement('div');
+    div.className='gr';
+    div.dataset.chat=key;
+    div.dataset.cat='personal';
+    div.setAttribute('onclick',"loadChat(this,'"+entry.name.replace(/'/g,"\\'")+"','"+entry.grad+"','"+entry.init+"','"+entry.id+"')");
+    div.innerHTML='<div class="gr-ico" style="background:'+entry.grad+'">'+entry.init+'</div><div class="gr-body"><div class="gr-name">'+entry.name+'</div><div class="gr-prev">Say hello 👋</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
+    friendsLabel.insertAdjacentElement('afterend',div);
+    el=div;
+  }
+  el.click();
+}
+function showChatParticipants(){
+  const senders=new Set();
+  document.querySelectorAll('#chatMsgs .msg-sender').forEach(function(s){senders.add(s.textContent);});
+  senders.add('You');
+  const name=document.getElementById('chatName').textContent;
+  const meta=document.getElementById('chatMeta').textContent;
+  const list=[...senders].map(function(n){
+    const init=n.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
+    return '<div class="on-item"><div class="on-av" style="background:var(--navy)">'+init+'</div><div><div class="on-name">'+n+'</div></div></div>';
+  }).join('');
+  openModal(name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div>'+list);
+}
+function focusChatSearch(){
+  document.getElementById('chatListSearchInput').focus();
+}
+/* ── chat list filtering (category tabs + search, combined) ── */
+let chatActiveCat='all';
+function filterChats(cat,btn){
+  chatActiveCat=cat;
+  document.querySelectorAll('#chatFilterTabs .tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyChatFilters();
+}
+function searchChats(){
+  applyChatFilters();
+}
+function applyChatFilters(){
+  const q=(document.getElementById('chatListSearchInput').value||'').toLowerCase().trim();
+  const list=document.getElementById('chatList');
+  let lastLabel=null,labelHasVisible=false;
+  [...list.children].forEach(function(el){
+    if(el.classList.contains('gs-lbl')){
+      if(lastLabel) lastLabel.style.display=labelHasVisible?'':'none';
+      lastLabel=el;labelHasVisible=false;
+      return;
+    }
+    if(!el.classList.contains('gr')) return;
+    const matchesCat=chatActiveCat==='all'||el.dataset.cat===chatActiveCat;
+    const nameEl=el.querySelector('.gr-name');
+    const name=nameEl?nameEl.textContent.toLowerCase():'';
+    const matchesQ=!q||name.indexOf(q)!==-1;
+    const show=matchesCat&&matchesQ;
+    el.style.display=show?'':'none';
+    if(show) labelHasVisible=true;
+  });
+  if(lastLabel) lastLabel.style.display=labelHasVisible?'':'none';
+}
+/* ── Clubs section of the chat list — reuses clubsData so every club a
+   student belongs to shows up as a chat, with real thread content pulled
+   from that club's own feed (see renderChatMessages). ── */
+function renderClubChats(){
+  const anchor=document.getElementById('chatClubsAnchor');
+  if(!anchor) return;
+  const html=Object.keys(clubsData).map(function(key){
+    const c=clubsData[key];
+    const prev=c.posts&&c.posts.length?c.posts[0].text:c.desc;
+    const safeName=c.name.replace(/'/g,"\\'");
+    return '<div class="gr" data-chat="club-'+key+'" data-cat="clubs" onclick="loadChat(this,\''+safeName+'\',\''+c.gradient+'\',\''+c.emoji+'\',\''+c.members+' members\')">'+
+      '<div class="gr-ico" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
+      '<div class="gr-body"><div class="gr-name">'+c.name+'</div><div class="gr-prev">'+prev+'</div></div>'+
+      '<div class="gr-meta"><div class="gr-time">Club</div></div>'+
+    '</div>';
+  }).join('');
+  anchor.insertAdjacentHTML('afterend',html);
+}
+
+/* ── CLUBS & SOCIETIES ── */
+function openProposeClubModal(){
+  openModal('Propose a new club',
+    '<div class="form-row"><label class="form-label">Club name</label><input class="form-input" id="propName" type="text" placeholder="e.g. Chess Club"></div>'+
+    '<div class="form-row"><label class="form-label">Category</label><select class="form-select" id="propCategory"><option>Academic</option><option>Sports</option><option>Arts &amp; Media</option><option>Tech</option><option>Cultural</option><option>Charity</option></select></div>'+
+    '<div class="form-row"><label class="form-label">Why should BMU have this club?</label><textarea class="form-textarea" id="propDesc" placeholder="Tell the Student Council about your idea…"></textarea></div>'+
+    '<div class="pg-action" onclick="submitClubProposal()">Submit proposal</div>'
+  );
+}
+function submitClubProposal(){
+  const name=document.getElementById('propName').value.trim();
+  if(!name){document.getElementById('propName').focus();return;}
+  addNotification('🗳️','Your proposal for "'+name+'" club was submitted for Student Council review',function(){showPage('clubs')});
+  closeModal();
+}
+
+/* ── PROFILE ── */
+function openEditProfileModal(){
+  const name=document.querySelector('.p-name').textContent;
+  const role=document.querySelector('.p-role').textContent;
+  const bio=document.querySelector('.p-bio').textContent;
+  openModal('Edit profile',
+    '<div class="form-row"><label class="form-label">Name</label><input class="form-input" id="editName" type="text" value="'+name+'"></div>'+
+    '<div class="form-row"><label class="form-label">Role / Programme</label><input class="form-input" id="editRole" type="text" value="'+role+'"></div>'+
+    '<div class="form-row"><label class="form-label">Bio</label><textarea class="form-textarea" id="editBio">'+bio+'</textarea></div>'+
+    '<div class="form-row"><label class="form-label">Birthdate</label><input class="form-input" id="editBirthday" type="date" value="'+myBirthday+'"></div>'+
+    '<div class="pg-action" onclick="saveProfileEdit()">Save changes</div>'
+  );
+}
+function saveProfileEdit(){
+  document.querySelector('.p-name').textContent=document.getElementById('editName').value;
+  document.querySelector('.p-role').textContent=document.getElementById('editRole').value;
+  document.querySelector('.p-bio').textContent=document.getElementById('editBio').value;
+  const bday=document.getElementById('editBirthday').value;
+  if(bday) setBirthday(bday);
+  closeModal();
+}
+/* ── profile picture ── */
+function handleAvatarUpload(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){setAvatarPhoto(ev.target.result);};
+  reader.readAsDataURL(file);
+}
+function allAvatarEls(){
+  return [document.getElementById('pAv'),document.querySelector('.hdr-av'),document.querySelector('.lsb-av'),document.getElementById('homAv')];
+}
+function setAvatarPhoto(url){
+  allAvatarEls().forEach(function(el){
+    if(!el) return;
+    el.style.backgroundImage='url('+url+')';
+    el.textContent='';
+  });
+  document.getElementById('pAvRemoveBtn').style.display='flex';
+}
+function removeAvatarPhoto(){
+  allAvatarEls().forEach(function(el){
+    if(!el) return;
+    el.style.backgroundImage='';
+    el.textContent='AS';
+  });
+  document.getElementById('avatarUpload').value='';
+  document.getElementById('pAvRemoveBtn').style.display='none';
+}
+/* ── banner (cover) customization ── */
+let BANNER_PRESETS=[];
+function openBannerModal(){
+  openModal('Change banner',
+    '<div class="form-row"><label class="form-label">Preset colours</label><div class="cust-color-row">'+
+      BANNER_PRESETS.map(function(g){return '<div class="cust-color-swatch" style="width:48px;height:32px;border-radius:8px;background:'+g+'" onclick="applyBannerPreset(\''+g+'\')"></div>';}).join('')+
+    '</div></div>'+
+    '<div class="form-row"><label class="form-label">Or upload a custom image</label><input class="form-input" type="file" accept="image/*" onchange="handleBannerUpload(event)"></div>'
+  );
+}
+function applyBannerPreset(gradient){
+  const cover=document.getElementById('pCover');
+  cover.style.backgroundImage='none';
+  cover.style.background=gradient;
+  closeModal();
+}
+function handleBannerUpload(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const cover=document.getElementById('pCover');
+    cover.style.background='none';
+    cover.style.backgroundImage='url('+ev.target.result+')';
+    closeModal();
+  };
+  reader.readAsDataURL(file);
+}
+/* ── birthday ── */
+let myBirthday='2004-03-15';
+function setBirthday(iso){
+  myBirthday=iso;
+  const d=new Date(iso+'T00:00:00');
+  const formatted=MONTH_NAMES[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+  const row=document.getElementById('aboutBirthday');
+  if(row) row.textContent=formatted;
+}
+
+/* ── CALENDAR: ADD EVENT ── */
+function openAddEventModal(){
+  openModal('Add an event',
+    '<div class="form-row"><label class="form-label">Event title</label><input class="form-input" id="evTitle" type="text" placeholder="e.g. Study group meetup"></div>'+
+    '<div class="form-2col"><div class="form-row"><label class="form-label">Date</label><input class="form-input" id="evDate" type="date" value="2026-06-12"></div><div class="form-row"><label class="form-label">Time</label><input class="form-input" id="evTime" type="time" value="12:00"></div></div>'+
+    '<div class="form-row"><label class="form-label">Location</label><input class="form-input" id="evLoc" type="text" placeholder="e.g. Library 3rd floor"></div>'+
+    '<div class="pg-action" onclick="submitNewEvent()">Add to calendar</div>'
+  );
+}
+function submitNewEvent(){
+  const title=document.getElementById('evTitle').value.trim();
+  if(!title){document.getElementById('evTitle').focus();return;}
+  const dateVal=document.getElementById('evDate').value;
+  const timeVal=document.getElementById('evTime').value;
+  const loc=document.getElementById('evLoc').value.trim();
+  let mo='Jun', dy='12';
+  if(dateVal){
+    const d=new Date(dateVal+'T00:00:00');
+    mo=MONTH_ABBR[d.getMonth()]; dy=d.getDate();
+    if(d.getFullYear()===2026&&d.getMonth()===5){ CAL_EVENT_DAYS[d.getDate()]=1; renderMainCalendar(); }
+  }
+  const row=document.createElement('div');
+  row.className='ev-row';
+  row.dataset.cat='academic'; /* user-added events land in Academic */
+  row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+mo+'</div><div class="ev-dy">'+dy+'</div></div><div class="ev-clr" style="background:#7C3AED"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">'+(timeVal||'All day')+(loc?' · '+loc:'')+'</div></div>';
+  document.getElementById('calEventsExtra').prepend(row);
+  applyCalFilter();
+  document.getElementById('calEventsEmpty').style.display='none';
+  addNotification('🗓️','Your event "'+title+'" was added to the Calendar',function(){showPage('calendar')});
+  closeModal();
+}
+
+/* ── MARKETPLACE ── */
+const SELLER_CHAT_KEYS={'Timur B.':'timur','Aizat K.':'aizat','Dmitri V.':'dmitri','Maria N.':'maria'};
+function openMktDetail(card){
+  const title=card.querySelector('.mkt-title').textContent;
+  const price=card.querySelector('.mkt-price').textContent;
+  const cond=card.querySelector('.mkt-cond').textContent;
+  const sellerEl=card.querySelector('.mkt-seller').cloneNode(true);
+  sellerEl.querySelector('.mkt-av').remove();
+  const seller=sellerEl.textContent.trim();
+  const emoji=card.querySelector('.mkt-img').textContent;
+  const isMe=seller.indexOf('Alex S.')!==-1;
+  const chatKey=SELLER_CHAT_KEYS[seller];
+  const actionBtn=isMe
+    ?'<div class="pg-action-outline" style="margin-top:var(--sp-1h)">This is your listing</div>'
+    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();goToChat(\''+(chatKey||'mktchat')+'\')">Message seller</div>';
+  openModal(title,
+    '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+emoji+'</div>'+
+    '<div class="plan-price" style="text-align:left">'+price+'</div>'+
+    '<div class="td-bio" style="margin-top:var(--sp-1)">Condition: '+cond+' · Seller: '+seller+'</div>'+
+    actionBtn
+  );
+}
+function openPostListingModal(){
+  openModal('Post a listing',
+    '<div class="form-row"><label class="form-label">Item title</label><input class="form-input" id="lstTitle" type="text" placeholder="e.g. Casio Scientific Calculator"></div>'+
+    '<div class="form-2col"><div class="form-row"><label class="form-label">Price</label><input class="form-input" id="lstPrice" type="text" placeholder="e.g. 80,000"></div><div class="form-row"><label class="form-label">Condition</label><select class="form-select" id="lstCond"><option>Like new</option><option>Excellent</option><option>Good condition</option><option>Minor wear</option></select></div></div>'+
+    '<div class="pg-action" onclick="submitListing()">Post listing</div>'
+  );
+}
+function submitListing(){
+  const title=document.getElementById('lstTitle').value.trim();
+  let price=document.getElementById('lstPrice').value.trim();
+  if(!title||!price){return;}
+  if(!/so.?m/i.test(price)) price+=" so'm";
+  const cond=document.getElementById('lstCond').value;
+  const emojis=['📦','📘','🎒','⌨️','🖱️','📐'];
+  const emoji=emojis[Math.floor(Math.random()*emojis.length)];
+  const div=document.createElement('div');
+  div.className='mkt-card';
+  div.dataset.cat='other';
+  div.setAttribute('onclick','openMktDetail(this)');
+  div.innerHTML='<div class="mkt-img" style="background:#EEF1F8">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div>';
+  document.querySelector('.mkt-grid').prepend(div);
+  applyMktFilter();
+  addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
+  closeModal();
+}
+
+/* ── MEDIA ── */
+function openMedDetail(el){
+  const uploaderEl=el.querySelector('.med-uploader').cloneNode(true);
+  uploaderEl.querySelector('.med-uploader-av').remove();
+  const uploader=uploaderEl.textContent.trim();
+  const vid=el.querySelector('.vid-badge');
+  const isVideo=!!vid;
+  const dur=isVideo?vid.textContent.replace('▶ ',''):null;
+  openModal(isVideo?'Video':'Photo',
+    '<div style="height:180px;border-radius:var(--rl);background:linear-gradient(135deg,#0B2444,#16366A);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin-bottom:var(--sp-1h)">'+(isVideo?'▶':'🖼️')+'</div>'+
+    '<div class="td-bio">Uploaded by '+uploader+(dur?' · '+dur:'')+'</div>'+
+    '<div class="post-acts" style="padding:var(--sp-1h) 0 0"><button class="act-btn" onclick="this.classList.toggle(\'liked\')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button></div>'
+  );
+}
+function openMediaUploadModal(){
+  openModal('Upload photo/video',
+    '<div class="form-row"><label class="form-label">Caption</label><input class="form-input" id="medCaption" type="text" placeholder="Say something about this photo…"></div>'+
+    '<div class="pg-action" onclick="submitMediaUpload()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Post</div>'
+  );
+}
+function submitMediaUpload(){
+  const grid=document.querySelector('.media-grid');
+  const gid='mu'+Date.now();
+  const colors=[['#0B2444','#16366A'],['#7C3AED','#A855F7'],['#16A34A','#065F46'],['#DC2626','#F97316']];
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  const div=document.createElement('div');
+  div.className='med-item';
+  div.dataset.media='photo'; div.dataset.mine='1';
+  div.setAttribute('onclick','openMedDetail(this)');
+  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#fff;color:#0B2444">AS</div>You</div></div>';
+  grid.prepend(div);
+  applyMediaFilter();
+  addNotification('📸','Your photo was posted to Media',function(){showPage('media')});
+  closeModal();
+}
+function openAlbumDetail(name,count){
+  openModal(name,'<div class="td-bio">'+count+' items in this album.</div>');
+}
+function openNewAlbumModal(){
+  openModal('New album','<div class="form-row"><label class="form-label">Album name</label><input class="form-input" id="albName" type="text" placeholder="e.g. Graduation Day"></div><div class="pg-action" onclick="submitNewAlbum()">Create album</div>');
+}
+function submitNewAlbum(){
+  const name=document.getElementById('albName').value.trim();
+  if(!name) return;
+  const wrap=document.querySelector('.media-sidebar .card > div:last-child');
+  const div=document.createElement('div');
+  div.style.cssText='display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s';
+  div.onmouseover=function(){this.style.background='var(--bg)'};
+  div.onmouseout=function(){this.style.background=''};
+  div.onclick=function(){openAlbumDetail(name,0)};
+  div.innerHTML='<div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#7C3AED,#A855F7);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">'+name+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">0 items</div></div>';
+  wrap.prepend(div);
+  closeModal();
+}
+
+/* ── JOURNAL ── */
+function readIssue(title,meta,summary){
+  openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div><div class="td-bio">'+summary+'</div>');
+}
+function openPostMenu(){
+  openModal('Post options',
+    '<div class="on-item on-item-link" onclick="closeModal();addNotification(\'🔖\',\'Post saved\',function(){})">🔖&nbsp; Save post</div>'+
+    '<div class="on-item on-item-link" onclick="closeModal();sharePost()">🔗&nbsp; Copy link</div>'+
+    '<div class="on-item on-item-link" onclick="closeModal();addNotification(\'🚩\',\'Thanks — we\\\'ll review this post\',function(){})">🚩&nbsp; Report post</div>'
+  );
+}
+function sharePost(){
+  try{ navigator.clipboard.writeText(window.location.href); }catch(e){}
+  addNotification('🔗','Post link copied to clipboard',function(){});
+}
+function openCommentModal(btn){
+  const post=btn.closest('.post');
+  openModal('Add a comment','<textarea class="form-textarea" id="newComment" placeholder="Write a comment…"></textarea><div class="pg-action" style="margin-top:var(--sp-1h)" id="submitCommentBtn">Post comment</div>');
+  document.getElementById('submitCommentBtn').onclick=function(){
+    const text=document.getElementById('newComment').value.trim();
+    if(!text) return;
+    const psc=post.querySelector('.ps-c');
+    const n=parseInt(psc.textContent,10)+1;
+    psc.textContent=n+' comments';
+    closeModal();
+  };
+}
+
+function toggleLsb(){
+  const lsb=document.querySelector('.lsb');
+  const collapsed=lsb.classList.toggle('collapsed');
+  // Swap icon: hamburger <-> arrow-right
+  document.getElementById('lsbIcon').innerHTML=collapsed
+    ?'<polyline points="9 18 15 12 9 6"/>'
+    :'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>';
+  syncMobileBackdrop();
+}
+function toggleRsb(){
+  const rsb=document.getElementById('rightSidebar');
+  const collapsed=rsb.classList.toggle('collapsed');
+  document.getElementById('rsbToggle').classList.toggle('active',collapsed);
+  syncMobileBackdrop();
+}
+/* ── mobile off-canvas drawers ── */
+function syncMobileBackdrop(){
+  const lsbOpen=!document.querySelector('.lsb').classList.contains('collapsed');
+  const rsbOpen=!document.getElementById('rightSidebar').classList.contains('collapsed');
+  document.getElementById('mobileBackdrop').classList.toggle('show',lsbOpen||rsbOpen);
+}
+function closeMobileDrawers(){
+  const lsb=document.querySelector('.lsb');
+  if(!lsb.classList.contains('collapsed')) toggleLsb();
+  const rsb=document.getElementById('rightSidebar');
+  if(!rsb.classList.contains('collapsed')) toggleRsb();
+}
+function closeMobileChat(){
+  document.querySelector('.groups-layout').classList.remove('chat-open');
+}
+/* swipe-right-to-go-back on the chat pane, mirroring the back button —
+   only acts while the mobile single-pane chat view is actually open */
+function initChatSwipeBack(){
+  const cw=document.querySelector('.groups-layout .chat-win');
+  if(!cw) return;
+  let startX=null,startY=null;
+  cw.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1) return;
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+  },{passive:true});
+  cw.addEventListener('touchend',function(e){
+    if(startX===null) return;
+    const dx=e.changedTouches[0].clientX-startX;
+    const dy=e.changedTouches[0].clientY-startY;
+    startX=null;
+    if(dx>70&&Math.abs(dy)<60&&document.querySelector('.groups-layout').classList.contains('chat-open')){
+      closeMobileChat();
+    }
+  },{passive:true});
+}
+
+/* ── NOTIFICATIONS (right sidebar) ── */
+function updateNotifBadge(){
+  const count=document.querySelectorAll('#notifList .notif-item.unread').length;
+  const badge=document.getElementById('notifBadge');
+  if(!badge) return;
+  if(count>0){badge.textContent=count;badge.style.display='flex';}
+  else{badge.style.display='none';}
+}
+function markAllRead(){
+  document.querySelectorAll('#notifList .notif-item').forEach(n=>{
+    n.classList.remove('unread');
+    const d=n.querySelector('.notif-dot');
+    if(d) d.remove();
+  });
+  updateNotifBadge();
+}
+function addNotification(icon,text,onClickFn){
+  const list=document.getElementById('notifList');
+  const div=document.createElement('div');
+  div.className='notif-item unread';
+  div.onclick=onClickFn;
+  div.innerHTML='<div class="notif-ico">'+icon+'</div><div class="notif-body"><div class="notif-text">'+text+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
+  list.prepend(div);
+  updateNotifBadge();
+}
+/* ── friend birthdays — auto-posted as a generic Admin announcement in the
+   BMU Family chat, with a matching notification (app's fixed "today" is
+   June 12, so Maria's birthday fires on load to demo the feature). ── */
+let friendsBirthdays={};
+function checkFriendBirthdays(){
+  const today='06-12';
+  Object.keys(friendsBirthdays).forEach(function(key){
+    const f=friendsBirthdays[key];
+    if(f.date!==today) return;
+    const msg='🎉 Today is '+f.name+"'s birthday! Join us in wishing them a wonderful year ahead 🎂";
+    if(chatMessages.bmufamily) chatMessages.bmufamily.messages.push({sender:'Admin',init:'AD',grad:'linear-gradient(135deg,#071A33,#16366A)',text:msg,time:'08:00'});
+    addNotification('🎂','Admin: '+msg,function(){goToChat('bmufamily')});
+  });
+}
+function markNotifRead(item){
+  if(!item.classList.contains('unread')) return;
+  item.classList.remove('unread');
+  const dot=item.querySelector('.notif-dot');
+  if(dot) dot.remove();
+  updateNotifBadge();
+}
+document.getElementById('notifList').addEventListener('click',function(e){
+  const item=e.target.closest('.notif-item');
+  if(item) markNotifRead(item);
+});
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.page-groups-wrap').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('active'));
+  const navEl=document.querySelector('[data-page="'+id+'"]');
+  if(navEl) navEl.classList.add('active');
+  if(id==='groups'){
+    document.getElementById('page-groups').classList.add('active');
+  } else {
+    document.getElementById('page-'+id).classList.add('active');
+  }
+  if(document.documentElement.clientWidth<=768) closeMobileDrawers();
+}
+/* ── per-chat message threads (fixes chat window not updating on switch) ── */
+let chatMessages={};
+let chatCustomizations={};
+function renderChatMessages(key){
+  const msgs=document.getElementById('chatMsgs');
+  if(key&&key.indexOf('club-')===0){
+    const c=clubsData[key.slice(5)];
+    if(c&&c.posts&&c.posts.length){
+      msgs.innerHTML='<div class="date-sep">Recent</div>'+c.posts.map(function(p){
+        return '<div class="msg"><div class="msg-av" style="background:'+p.grad+'">'+p.init+'</div><div class="msg-col"><div class="msg-sender">'+p.name+'</div><div class="msg-bubble">'+p.text+'</div><div class="msg-t">'+p.time+'</div></div></div>';
+      }).join('');
+      msgs.scrollTop=0;
+      return;
+    }
+  }
+  const data=chatMessages[key];
+  if(!data){
+    msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
+    return;
+  }
+  if(!data.messages||!data.messages.length){
+    msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
+    return;
+  }
+  msgs.innerHTML='<div class="date-sep">'+data.date+'</div>'+data.messages.map(function(m){
+    if(m.me) return '<div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">'+m.text+'</div><div class="msg-t">'+m.time+'</div></div></div>';
+    return '<div class="msg"><div class="msg-av" style="background:'+m.grad+'">'+m.init+'</div><div class="msg-col"><div class="msg-sender">'+m.sender+'</div><div class="msg-bubble">'+m.text+'</div><div class="msg-t">'+m.time+'</div></div></div>';
+  }).join('');
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function loadChat(el,name,bg,ico,meta){
+  document.querySelectorAll('.gr').forEach(g=>g.classList.remove('active'));
+  el.classList.add('active');
+  const key=el.dataset.chat;
+  const cust=chatCustomizations[key]||{};
+  const displayName=cust.nickname||name;
+  const displayColor=cust.color||bg;
+  document.getElementById('chatIco').textContent=ico;
+  document.getElementById('chatIco').style.background=displayColor;
+  document.getElementById('chatName').textContent=displayName;
+  document.getElementById('chatMeta').textContent=meta;
+  document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
+  renderChatMessages(key);
+  document.querySelector('.groups-layout').classList.add('chat-open');
+}
+/* ── chat customization (nickname, icon colour, mute) ── */
+let CUST_COLORS=[];
+let custSelectedColor=null;
+function openChatCustomize(){
+  const row=document.querySelector('.gr.active');
+  if(!row||!row.dataset.chat){
+    addNotification('🎨','Select a conversation first to customize it',function(){});
+    return;
+  }
+  const key=row.dataset.chat;
+  const cust=chatCustomizations[key]||{};
+  custSelectedColor=cust.color||null;
+  const currentName=document.getElementById('chatName').textContent;
+  openModal('Customize chat',
+    '<div class="form-row"><label class="form-label">Nickname</label><input class="form-input" id="custNickname" type="text" value="'+(cust.nickname||'')+'" placeholder="'+currentName+'"></div>'+
+    '<div class="form-row"><label class="form-label">Icon colour</label><div class="cust-color-row">'+
+      CUST_COLORS.map(function(c){return '<div class="cust-color-swatch'+(c===cust.color?' sel':'')+'" style="background:'+c+'" onclick="pickCustColor(this,\''+c+'\')"></div>';}).join('')+
+    '</div></div>'+
+    '<div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="custMute"'+(cust.muted?' checked':'')+' style="width:16px;height:16px"><label for="custMute" style="font-size:var(--fs-sm);color:var(--t2)">Mute notifications for this chat</label></div>'+
+    '<div class="pg-action" onclick="saveChatCustomization(\''+key+'\')">Save</div>'
+  );
+}
+function pickCustColor(el,color){
+  document.querySelectorAll('.cust-color-swatch').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+  custSelectedColor=color;
+}
+function saveChatCustomization(key){
+  const prev=chatCustomizations[key]||{};
+  const nicknameInput=document.getElementById('custNickname').value.trim();
+  const muted=document.getElementById('custMute').checked;
+  const color=custSelectedColor||prev.color||null;
+  chatCustomizations[key]={nickname:nicknameInput||null,color:color,muted:muted};
+  const displayName=nicknameInput||document.getElementById('chatName').textContent.replace(/ 🔕$/,'');
+  document.getElementById('chatName').textContent=displayName;
+  document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
+  if(color) document.getElementById('chatIco').style.background=color;
+  const row=document.querySelector('.gr[data-chat="'+key+'"]');
+  if(row){
+    const nameEl=row.querySelector('.gr-name');
+    nameEl.textContent=displayName+(muted?' 🔕':'');
+    if(color) row.querySelector('.gr-ico').style.background=color;
+  }
+  addNotification('🎨','Chat customized — changes saved for this session',function(){});
+  closeModal();
+}
+function goToChat(key){
+  showPage('groups');
+  const el=document.querySelector('.gr[data-chat="'+key+'"]');
+  if(el) el.click();
+}
+/* Shared by every 1:1/group chat window (Groups & Messages, HelpDesk,
+   Career Centre advisor) — appends a timestamped "me" bubble and scrolls. */
+function sendChatMsg(inputId,msgsId){
+  const inp=document.getElementById(inputId);
+  const txt=inp.value.trim();
+  if(!txt) return;
+  const msgs=document.getElementById(msgsId);
+  const d=document.createElement('div');
+  d.className='msg me';
+  const t=new Date();
+  const ts=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');
+  d.innerHTML='<div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble"></div><div class="msg-t">'+ts+'</div></div>';
+  d.querySelector('.msg-bubble').textContent=txt;
+  msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+  inp.value='';
+}
+function sendMsg(){sendChatMsg('chatInput','chatMsgs');}
+/* Shared by every join/apply/sign-up button (.jbtn.join <-> .jbtn.joined)
+   across Clubs, Marketplace-adjacent CDC jobs, Calendar clubs mode, Club
+   Detail and Volunteers Club — only the two labels differ per use. */
+function toggleJoinState(btn,onLabel,offLabel){
+  if(btn.classList.contains('join')){btn.classList.replace('join','joined');btn.textContent=onLabel;}
+  else{btn.classList.replace('joined','join');btn.textContent=offLabel;}
+}
+function toggleJoin(btn){toggleJoinState(btn,'✓ Joined','Join');}
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_ABBR=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function getMonthLayout(year,month){
+  let startWd=new Date(year,month,1).getDay();
+  startWd=(startWd+6)%7;
+  const numDays=new Date(year,month+1,0).getDate();
+  const prevNumDays=new Date(year,month,0).getDate();
+  return {startWd:startWd,numDays:numDays,prevNumDays:prevNumDays};
+}
+const CAL_EVENT_DAYS={5:1,11:1,12:1,13:1,15:1,18:1,20:1,21:1,25:1,28:1};
+let calYear=2026, calMonth=5;
+function navCalMonth(delta){
+  calMonth+=delta;
+  if(calMonth<0){calMonth=11;calYear--;}
+  else if(calMonth>11){calMonth=0;calYear++;}
+  renderMainCalendar();
+}
+function renderMainCalendar(){
+  const L=getMonthLayout(calYear,calMonth);
+  const june=(calYear===2026&&calMonth===5);
+  let html='';
+  for(let i=L.startWd;i>0;i--) html+='<div class="cd other">'+(L.prevNumDays-i+1)+'</div>';
+  for(let d=1;d<=L.numDays;d++){
+    let cls='cd';
+    if(june&&d===12) cls+=' today';
+    if(june&&CAL_EVENT_DAYS[d]) cls+=' has-ev';
+    html+='<div class="'+cls+'" onclick="selDay(this)">'+d+'</div>';
+  }
+  const trailing=(7-((L.startWd+L.numDays)%7))%7;
+  for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
+  document.getElementById('calDays').innerHTML=html;
+  document.getElementById('calMonthLabel').textContent=MONTH_NAMES[calMonth]+' '+calYear;
+  document.getElementById('calEventsHd').textContent='Upcoming — '+MONTH_NAMES[calMonth]+' '+calYear;
+  document.getElementById('calEventsJune').style.display=june?'':'none';
+  const extraCount=document.getElementById('calEventsExtra').children.length;
+  document.getElementById('calEventsEmpty').style.display=(!june&&extraCount===0)?'':'none';
+}
+let calSelectedDay=null;
+function selDay(el){
+  document.querySelectorAll('.cd').forEach(d=>d.classList.remove('sel'));
+  const day=parseInt(el.textContent,10);
+  if(calSelectedDay===day){        /* click the same day again to clear */
+    calSelectedDay=null;
+  } else {
+    el.classList.add('sel');
+    calSelectedDay=day;
+  }
+  applyCalFilter();
+}
+function switchCalMode(mode){
+  document.querySelectorAll('.calmode-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('calmode-'+mode).classList.add('active');
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.mode-btn[onclick*="\''+mode+'\'"]').classList.add('active');
+}
+function toggleClubCal(btn){
+  const adding=btn.classList.contains('join');
+  toggleJoinState(btn,'✓ Added to Calendar','+ Add to Calendar');
+  const title=btn.dataset.evTitle, day=parseInt(btn.dataset.evDay,10);
+  if(!title||!day) return;
+  const rowId='clubcal-'+day+'-'+title.replace(/\W+/g,'');
+  if(adding){
+    if(document.getElementById(rowId)) return;
+    const row=document.createElement('div');
+    row.id=rowId; row.className='ev-row'; row.dataset.cat='social'; row.style.cursor='default';
+    row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day+'</div></div>'+
+      '<div class="ev-clr" style="background:'+(btn.dataset.evColor||'#0B2444')+'"></div>'+
+      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    row.querySelector('.ev-tit').textContent=title;
+    row.querySelector('.ev-det').textContent=btn.dataset.evDet||'';
+    document.getElementById('calEventsExtra').prepend(row);
+    CAL_EVENT_DAYS[day]=1;
+    addNotification('🗓️','"'+title+'" was added to your Calendar',function(){showPage('calendar')});
+  } else {
+    const row=document.getElementById(rowId);
+    if(row) row.remove();
+    if(!document.querySelector('#calEventsExtra .ev-row[data-day="'+day+'"]')) delete CAL_EVENT_DAYS[day];
+  }
+  renderMainCalendar();
+  applyCalFilter();
+}
+function switchPTab(name){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.ptab[data-pt="'+name+'"]').classList.add('active');
+  document.querySelectorAll('.ptab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('ptab-'+name).classList.add('active');
+}
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',function(){
+    const g=this.dataset.g;
+    document.querySelectorAll('.tab[data-g="'+g+'"]').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* ── MAP ── */
+function toggleLocationShare(btn){
+  const sharing=btn.classList.toggle('sharing');
+  btn.innerHTML=sharing
+    ?'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Sharing location'
+    :'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>Location hidden';
+}
+function focusMapEvent(id){
+  document.querySelectorAll('.ev-row').forEach(r=>r.classList.remove('hl'));
+  const el=document.getElementById('mapev-'+id);
+  if(el){el.classList.add('hl');el.scrollIntoView({block:'nearest'});}
+}
+
+/* ── JOURNAL ── */
+/* Shared by every page's sub-tab bar (Journal, HelpDesk, Career Centre, Club
+   Detail, Gym, Learning Centre, Volunteers Club): swap the active content
+   pane + the active pill in the matching .tab[data-g] group. scopeSel scopes
+   the queries to one page when several pages reuse the same data-g value. */
+function switchTab(scopeSel,contentClass,group,idPrefix,name){
+  const root=scopeSel?document.querySelector(scopeSel):document;
+  root.querySelectorAll('.'+contentClass).forEach(c=>c.classList.remove('active'));
+  document.getElementById(idPrefix+name).classList.add('active');
+  root.querySelectorAll('.tab[data-g="'+group+'"]').forEach(t=>t.classList.remove('active'));
+  const tabBtn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
+  if(tabBtn) tabBtn.classList.add('active');
+}
+function switchJTab(name){switchTab(null,'jtab-content','journal','jtab-',name);}
+function goToJournal(tab){
+  showPage('journal');
+  switchJTab(tab);
+}
+function showAnnouncements(){
+  goToJournal('announcements');
+}
+
+/* ── THERAPIST ──
+   Two independent calendars are in play: the THERAPIST'S availability (green-dot days
+   below, set by the counsellor) and the STUDENT'S personal Calendar (the lectures/events
+   already on the Calendar page). Slot conflict checks are pre-computed here against that
+   real Calendar data, so a student can't accidentally double-book over class. */
+let therapistSlots={};
+let therapistProfiles={};
+function viewTherapistProfile(key){
+  const p=therapistProfiles[key];
+  document.getElementById('tdAv').textContent=p.initials;
+  document.getElementById('tdAv').style.background=p.avBg;
+  document.getElementById('tdName').textContent=p.name;
+  document.getElementById('tdCred').textContent=p.credentials;
+  document.getElementById('tdRating').textContent=p.rating;
+  document.getElementById('tdStats').innerHTML=p.stats.map(s=>'<div class="td-stat"><b>'+s.n+'</b>'+s.l+'</div>').join('');
+  document.getElementById('tdEducation').innerHTML=p.education.map(e=>'<li>'+e+'</li>').join('');
+  document.getElementById('tdCerts').innerHTML=p.certifications.map(c=>'<span class="pill p-navy">'+c+'</span>').join('');
+  document.getElementById('tdSpecialties').innerHTML=p.specialties.map(s=>'<span class="pill p-accent">'+s+'</span>').join('');
+  document.getElementById('tdBio').textContent=p.bio;
+  const panel=document.getElementById('therapistDetail');
+  panel.dataset.key=key;
+  panel.style.display='block';
+  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function closeTherapistProfile(){
+  document.getElementById('therapistDetail').style.display='none';
+}
+function bookFromProfile(){
+  const key=document.getElementById('therapistDetail').dataset.key;
+  const btn=document.querySelector('.therapist-card[data-therapist="'+key+'"] .jbtn');
+  if(btn) btn.click();
+  closeTherapistProfile();
+  document.querySelector('.cal-card').scrollIntoView({block:'start',behavior:'smooth'});
+}
+let currentTherapist='amina', currentTherapistName='Dr. Amina Rashidova', currentDay='12', selectedSlot=null;
+let therYear=2026, therMonth=5;
+let therBookedDays={};
+function isTherJune2026(){return therYear===2026&&therMonth===5;}
+function navTherMonth(delta){
+  therMonth+=delta;
+  if(therMonth<0){therMonth=11;therYear--;}
+  else if(therMonth>11){therMonth=0;therYear++;}
+  renderTherCalendar();
+}
+function renderTherCalendar(){
+  const L=getMonthLayout(therYear,therMonth);
+  const june=isTherJune2026();
+  let html='';
+  for(let i=L.startWd;i>0;i--) html+='<div class="cd other">'+(L.prevNumDays-i+1)+'</div>';
+  for(let d=1;d<=L.numDays;d++){
+    let cls='cd';
+    const isToday=june&&d===12;
+    if(isToday) cls+=' today';
+    if(june&&therapistSlots[currentTherapist]&&therapistSlots[currentTherapist][String(d)]) cls+=' avail';
+    if(therBookedDays[therYear+'-'+therMonth+'-'+d]) cls+=' booked';
+    html+='<div class="'+cls+'" onclick="selectTherapistDay(this,\''+d+'\')">'+d+'</div>';
+  }
+  const trailing=(7-((L.startWd+L.numDays)%7))%7;
+  for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
+  document.getElementById('therapistCalDays').innerHTML=html;
+  document.getElementById('therMonthLabel').textContent=MONTH_NAMES[therMonth]+' '+therYear;
+}
+function selectTherapist(btn,key,name){
+  document.querySelectorAll('.therapist-card').forEach(c=>c.classList.remove('active'));
+  btn.closest('.therapist-card').classList.add('active');
+  currentTherapist=key; currentTherapistName=name;
+  document.getElementById('bookingWithName').textContent=name;
+  document.getElementById('confirmCard').style.display='none';
+  selectedSlot=null;
+  renderTherCalendar();
+  renderSlots();
+}
+function selectTherapistDay(el,day){
+  document.querySelectorAll('#therapistCalDays .cd').forEach(d=>d.classList.remove('sel'));
+  if(!el.classList.contains('today')) el.classList.add('sel');
+  currentDay=day;
+  document.getElementById('slotsDayLabel').textContent=MONTH_ABBR[therMonth]+' '+day;
+  document.getElementById('confirmCard').style.display='none';
+  selectedSlot=null;
+  renderSlots();
+}
+function renderSlots(){
+  const grid=document.getElementById('slotGrid');
+  const slots=isTherJune2026() ? ((therapistSlots[currentTherapist]||{})[currentDay]||[]) : [];
+  if(!slots.length){
+    grid.innerHTML='<div style="grid-column:1/-1;color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-1) 0">No availability this day — pick a green-marked day on the calendar (June 2026 has this therapist\'s schedule).</div>';
+    return;
+  }
+  grid.innerHTML=slots.map(s=>{
+    if(s.conflict) return '<div class="slot conflict" title="'+s.conflict+'">'+s.t+'<div class="slot-note">⚠ Conflicts with your Calendar</div></div>';
+    return '<div class="slot" onclick="pickSlot(this,\''+s.t+'\')">'+s.t+'</div>';
+  }).join('');
+}
+function pickSlot(el,time){
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedSlot=time;
+  document.getElementById('confirmTherapist').textContent=currentTherapistName;
+  document.getElementById('confirmWhen').textContent=MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+time;
+  document.getElementById('confirmCard').style.display='block';
+  document.getElementById('confirmCard').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function setFormat(btn){
+  document.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function confirmBooking(){
+  if(!selectedSlot) return;
+  const list=document.getElementById('myAppointments');
+  const placeholder=list.querySelector('.ev-row');
+  if(placeholder && placeholder.textContent.includes('No appointments')) placeholder.remove();
+  const row=document.createElement('div');
+  row.className='ev-row';
+  row.onclick=function(){showPage('calendar')};
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+currentDay+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+currentTherapistName+'</div><div class="ev-det">'+selectedSlot+' · Added to your Calendar</div></div>';
+  list.prepend(row);
+  therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
+  renderTherCalendar();
+  document.querySelectorAll('.slot.sel').forEach(s=>{
+    s.classList.remove('sel');s.classList.add('booked');
+    s.onclick=null;s.textContent=s.textContent+' ✓';
+  });
+  addNotification('🩺','Your appointment with '+currentTherapistName+' is confirmed for '+MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+selectedSlot,function(){showPage('therapist')});
+  document.getElementById('confirmCard').style.display='none';
+  selectedSlot=null;
+}
+function toggleRadio(btn){
+  const playing=btn.classList.toggle('playing');
+  document.getElementById('radioTrack').textContent=playing?'Now playing · Morning Waves with Sabina':'Paused · tap play to tune in';
+  btn.innerHTML=playing
+    ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="var(--navy)"/><rect x="14" y="4" width="4" height="16" fill="var(--navy)"/></svg>'
+    :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+}
+function submitToArchive(){
+  const inp=document.getElementById('archiveInput');
+  const txt=inp.value.trim();
+  if(!txt) return;
+  const grid=document.getElementById('archiveGrid');
+  const colors=[['#0B2444','#16366A'],['#7C3AED','#A855F7'],['#16A34A','#065F46'],['#DC2626','#F97316']];
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  const gid='au'+Date.now();
+  const div=document.createElement('div');
+  div.className='arch-item';
+  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">You</div>';
+  grid.prepend(div);
+  inp.value='';
+}
+const QUIZ_QUESTIONS=[
+  {q:'Which BMU club runs the weekly Quiz in the Journal?',a:['Intellectual Games Club','Debate Club','Math Club'],correct:0},
+  {q:'What does WACC stand for in Corporate Finance?',a:['Weighted Average Cost of Capital','Working Asset Capital Cost','Weighted Annual Capital Charge'],correct:0},
+  {q:'In which room does Strategic Management meet?',a:['Room B204','Room A101','Room D110'],correct:0},
+  {q:'Which body runs the BMU student elections?',a:["Students' Union",'HelpDesk','Career Centre'],correct:0}
+];
+let quizIndex=0, quizScore=0;
+function startQuiz(btn){
+  quizIndex=0; quizScore=0;
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  if(quizIndex>=QUIZ_QUESTIONS.length){
+    openModal('Quiz complete',
+      '<div class="td-bio">You scored <b>'+quizScore+' / '+QUIZ_QUESTIONS.length+'</b>.</div>'+
+      '<div class="pg-action" onclick="closeModal();startQuiz()">Play again</div>');
+    addNotification('🧠','You finished this week\'s quiz — '+quizScore+'/'+QUIZ_QUESTIONS.length,function(){goToJournal('quiz')});
+    return;
+  }
+  const q=QUIZ_QUESTIONS[quizIndex];
+  openModal('Question '+(quizIndex+1)+' of '+QUIZ_QUESTIONS.length,
+    '<div class="td-bio" style="margin-bottom:var(--sp-1h)">'+q.q+'</div>'+
+    q.a.map(function(opt,i){
+      return '<div class="on-item on-item-link" onclick="answerQuiz('+i+')"><div>'+opt+'</div></div>';
+    }).join(''));
+}
+function answerQuiz(i){
+  if(i===QUIZ_QUESTIONS[quizIndex].correct) quizScore++;
+  quizIndex++;
+  renderQuizQuestion();
+}
+function toggleLike(btn){
+  const liked=btn.classList.toggle('liked');
+  const stats=btn.closest('.post') && btn.closest('.post').querySelector('.ps-l');
+  if(!stats) return;
+  /* the count is the trailing text node after the reaction bubbles */
+  const node=[...stats.childNodes].reverse().find(function(n){return n.nodeType===3&&/\d/.test(n.textContent);});
+  if(!node) return;
+  const n=parseInt(node.textContent.replace(/[^\d]/g,''),10);
+  if(isNaN(n)) return;
+  node.textContent=(liked?n+1:n-1)+' reactions';
+}
+function submitAnnouncement(){
+  const input=document.getElementById('annInput');
+  const text=(input.value||'').trim();
+  if(!text){ input.focus(); return; }
+  const host=document.getElementById('jtab-announcements');
+  const post=document.createElement('div');
+  post.className='post';
+  post.dataset.cat='student';
+  post.innerHTML='<div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div>'+
+    '<div class="post-by"><div class="post-name">Alex Smirnov <span class="ptag pt-stu">Student</span></div>'+
+    '<div class="post-when">Just now · BBA-2301</div></div></div>'+
+    '<div class="post-body"></div>'+
+    '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>0 reactions</div><div class="ps-c">0 comments</div></div>'+
+    '<div class="post-acts">'+
+      '<button class="act-btn" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>'+
+      '<button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>'+
+      '<button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>'+
+    '</div>';
+  post.querySelector('.post-body').textContent=text;
+  const firstPost=host.querySelector('.post');
+  if(firstPost) host.insertBefore(post,firstPost); else host.appendChild(post);
+  input.value='';
+  applyAnnFilter();
+  addNotification('📢','Your announcement was posted to the Journal',function(){goToJournal('announcements')});
+}
+function rateStudy(starEl,val){
+  const row=starEl.closest('.star-row');
+  row.dataset.rated=val;
+  row.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<val));
+}
+function toggleFeedback(btn){
+  btn.closest('.study-foot').nextElementSibling.classList.toggle('open');
+}
+function submitFeedback(btn){
+  const box=btn.closest('.fb-box');
+  const ta=box.querySelector('.fb-input');
+  if(!ta.value.trim()) return;
+  const countEl=box.previousElementSibling.querySelector('.fb-count');
+  const parts=countEl.textContent.split('·');
+  const commentsNum=parseInt(parts[1],10)+1;
+  countEl.textContent=parts[0].trim()+' · '+commentsNum+' comments';
+  ta.value='';
+  box.classList.remove('open');
+}
+
+/* ── HELPDESK ── */
+function switchHDTab(name){switchTab('#page-helpdesk','svc-tab-content','hd','hd-',name);}
+function sendHelpDeskMsg(){sendChatMsg('hdInput','hdMsgs');}
+let lfCurrentType='Lost';
+function setLFType(btn,type){
+  document.querySelectorAll('#lfTypeToggle .fmt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  lfCurrentType=type;
+}
+function submitLostFound(){
+  const name=document.getElementById('lfItemName').value.trim();
+  const loc=document.getElementById('lfLocation').value.trim();
+  if(!name||!loc){alert('Please add at least an item name and location.');return;}
+  const cat=document.getElementById('lfCategory').value;
+  const date=document.getElementById('lfDate').value||'Today';
+  const desc=document.getElementById('lfDesc').value.trim();
+  const icons={'Electronics':'🎧','ID / Cards':'💳','Bag / Backpack':'🎒','Keys':'🔑','Clothing':'🧥','Other':'📦'};
+  const list=document.getElementById('lfList');
+  const div=document.createElement('div');
+  div.className='lf-item';
+  div.dataset.status=lfCurrentType;
+  div.innerHTML='<div class="lf-thumb">'+(icons[cat]||'📦')+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+name+'</div><span class="pill '+(lfCurrentType==='Lost'?'p-red':'p-green')+'">'+lfCurrentType+'</span></div><div class="lf-meta">📍 '+loc+' · '+date+'</div>'+(desc?'<div class="lf-desc">'+desc+'</div>':'')+'<div class="lf-foot"><div class="lf-poster">Posted by you</div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')">'+(lfCurrentType==='Lost'?'I found this':'Claim')+'</button></div></div>';
+  list.prepend(div);
+  applyLFFilter();
+  addNotification('🔎','Your '+lfCurrentType.toLowerCase()+'-item report for "'+name+'" was submitted',function(){showPage('helpdesk');switchHDTab('lf');});
+  document.getElementById('lfItemName').value='';
+  document.getElementById('lfLocation').value='';
+  document.getElementById('lfDate').value='';
+  document.getElementById('lfDesc').value='';
+  switchHDTab('lf');
+}
+
+/* ── CAREER DEVELOPMENT CENTRE ── */
+function switchCDCTab(name){switchTab('#page-career','svc-tab-content','cdc','cdc-',name);}
+function sendCDCMsg(){sendChatMsg('cdcInput','cdcMsgs');}
+function toggleSaveJob(el){
+  el.classList.toggle('saved');
+}
+function toggleApplyJob(btn){toggleJoinState(btn,'✓ Applied','Apply');}
+function addCVExperience(){
+  const list=document.getElementById('cvExpList');
+  const div=document.createElement('div');
+  div.className='cv-exp-item';
+  div.innerHTML='<span class="cv-exp-remove" onclick="this.parentElement.remove();renderCVPreview()">✕</span>'+
+    '<div class="form-row"><label class="form-label">Job title</label><input class="form-input cv-exp-title-input" type="text" placeholder="e.g. Marketing Intern" oninput="renderCVPreview()"></div>'+
+    '<div class="form-2col"><div class="form-row"><label class="form-label">Company</label><input class="form-input cv-exp-company-input" type="text" placeholder="Company name" oninput="renderCVPreview()"></div>'+
+    '<div class="form-row"><label class="form-label">Dates</label><input class="form-input cv-exp-dates-input" type="text" placeholder="e.g. Jun 2025 – Aug 2025" oninput="renderCVPreview()"></div></div>'+
+    '<div class="form-row"><label class="form-label">Description</label><textarea class="form-textarea cv-exp-desc-input" placeholder="What did you do?" oninput="renderCVPreview()"></textarea></div>';
+  list.appendChild(div);
+  renderCVPreview();
+}
+function addCVSkill(){
+  const inp=document.getElementById('cvSkillInput');
+  const val=inp.value.trim();
+  if(!val) return;
+  const list=document.getElementById('cvSkillsList');
+  const span=document.createElement('span');
+  span.className='cv-skill';
+  span.innerHTML='<span class="sk-label">'+val+'</span><span class="sk-x" onclick="this.parentElement.remove();renderCVPreview()">✕</span>';
+  list.appendChild(span);
+  inp.value='';
+  renderCVPreview();
+}
+function renderCVPreview(){
+  const name=document.getElementById('cvName').value.trim()||'Your Name';
+  const role=document.getElementById('cvRole').value.trim()||'Target role';
+  const email=document.getElementById('cvEmail').value.trim()||'you@example.com';
+  const phone=document.getElementById('cvPhone').value.trim()||'+998 ..';
+  document.getElementById('cvPvName').textContent=name;
+  document.getElementById('cvPvRole').textContent=role;
+  document.getElementById('cvPvContact').textContent=email+'  ·  '+phone;
+
+  const expBlocks=[...document.querySelectorAll('#cvExpList .cv-exp-item')];
+  const expHTML=expBlocks.map(b=>{
+    const t=b.querySelector('.cv-exp-title-input').value.trim();
+    const c=b.querySelector('.cv-exp-company-input').value.trim();
+    const d=b.querySelector('.cv-exp-dates-input').value.trim();
+    const desc=b.querySelector('.cv-exp-desc-input').value.trim();
+    if(!t && !c) return '';
+    return '<div class="cv-pv-exp"><div class="cv-pv-exp-title">'+(t||'Job title')+(c?' · '+c:'')+'</div><div class="cv-pv-exp-meta">'+(d||'Dates')+'</div>'+(desc?'<div class="cv-pv-exp-desc">'+desc+'</div>':'')+'</div>';
+  }).filter(Boolean).join('');
+  document.getElementById('cvPvExp').innerHTML=expHTML||'<div class="cv-pv-empty">No experience added yet</div>';
+
+  const skills=[...document.querySelectorAll('#cvSkillsList .cv-skill .sk-label')].map(s=>s.textContent);
+  document.getElementById('cvPvSkills').innerHTML=skills.length?skills.map(s=>'<span class="pill p-navy">'+s+'</span>').join(''):'<div class="cv-pv-empty">No skills added yet</div>';
+}
+function downloadCV(){
+  window.print();
+}
+
+/* ── CLUB DETAIL ── */
+let clubsData={};
+let currentClubKey=null;
+function openClub(key){
+  const c=clubsData[key];
+  if(!c) return;
+  currentClubKey=key;
+  document.getElementById('clubCover').style.background=c.gradient;
+  document.getElementById('clubEmoji').textContent=c.emoji;
+  document.getElementById('clubName').textContent=c.name;
+  document.getElementById('clubCategory').textContent=c.category;
+  document.getElementById('clubMemberCount').textContent=c.members+' members';
+  document.getElementById('clubDesc').textContent=c.desc;
+  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+c.schedule+'</div><div class="tt-course">Next meeting</div><div class="tt-meta">'+c.location+'</div>';
+  const modCard=document.getElementById('clubModLinkCard');
+  if(c.moderates){
+    modCard.style.display='block';
+    document.getElementById('clubModLinkText').innerHTML='<b>'+c.name+'</b> '+c.moderates.label+'.';
+    document.getElementById('clubModLinkBtn').onclick=function(){goToJournal(c.moderates.tab)};
+  } else {
+    modCard.style.display='none';
+  }
+  document.getElementById('clubFeedList').innerHTML=c.posts.map(p=>
+    '<div class="lf-item"><div class="lf-thumb" style="background:'+p.grad+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+p.init+'</div><div class="lf-body"><div class="lf-title">'+p.name+'</div><div class="lf-meta">'+p.time+'</div><div class="lf-desc">'+p.text+'</div></div></div>'
+  ).join('');
+  document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
+    '<div class="on-item"><div class="on-av" style="background:'+m.grad+'">'+m.init+'</div><div><div class="on-name">'+m.name+'</div><div class="on-st">'+m.role+'</div></div></div>'
+  ).join('');
+  document.getElementById('clubJoinBtn').className='jbtn joined';
+  document.getElementById('clubJoinBtn').textContent='✓ Joined';
+  switchClubTab('about');
+  showPage('club');
+}
+function switchClubTab(name){switchTab('#page-club','svc-tab-content','clubdetail','club-',name);}
+function toggleClubJoin(btn){toggleJoinState(btn,'✓ Joined','Join');}
+
+/* ── GYM ── */
+function switchGymTab(name){switchTab('#page-gym','svc-tab-content','gym','gym-',name);}
+let gymCurrentPlan={key:'monthly',name:'Monthly Unlimited',price:180000};
+function selectGymPlan(key,name,price){
+  gymCurrentPlan={key:key,name:name,price:price};
+  document.querySelectorAll('.plan-card').forEach(p=>p.classList.remove('current'));
+  document.getElementById('plan-'+key).classList.add('current');
+  document.getElementById('gymPlanName').textContent=name;
+}
+function renewGymSub(){
+  document.getElementById('gymPlanStatus').textContent='Active · Renews Jul 12, 2026';
+  document.getElementById('gymDaysLeft').textContent='30 days left';
+  document.getElementById('gymProgressFill').style.width='100%';
+  const list=document.getElementById('gymPaymentHistory');
+  const row=document.createElement('div');
+  row.className='ev-row';
+  row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+gymCurrentPlan.name+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Paid · Visa •••• 4242</div></div>';
+  list.prepend(row);
+  addNotification('🏋️','Your gym subscription was renewed — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
+}
+
+/* ── LEARNING RESOURCE CENTRE ── */
+let libraryCatalog=[];
+let lrcActiveTag='all';
+function renderLibrary(){
+  const q=(document.getElementById('lrcSearchInput').value||'').toLowerCase();
+  const list=libraryCatalog.filter(function(b){
+    const matchesTag=lrcActiveTag==='all'||b.tags.indexOf(lrcActiveTag)!==-1;
+    const matchesQ=!q||b.title.toLowerCase().indexOf(q)!==-1||b.author.toLowerCase().indexOf(q)!==-1||b.tags.some(function(t){return t.toLowerCase().indexOf(q)!==-1});
+    return matchesTag&&matchesQ;
+  });
+  const grid=document.getElementById('lrcCatalog');
+  if(!list.length){grid.innerHTML='<div style="color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-2) 0">No materials match your search.</div>';return;}
+  grid.innerHTML=list.map(function(b){
+    const tagPills=b.tags.map(function(t){return '<span class="pill p-navy">'+t+'</span>'}).join('');
+    let actionBtn;
+    if(b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">✓ Borrowed</button>';
+    else if(b.action==='read') actionBtn='<button class="pg-action-outline" onclick="goToJournal(\''+b.journalTab+'\')">Read in Journal</button>';
+    else actionBtn='<button class="jbtn join" onclick="borrowBook(this,\''+b.title.replace(/'/g,"\\'")+'\')">Borrow</button>';
+    return '<div class="job-item"><div class="job-hd"><div class="job-logo" style="background:'+b.color+'">'+b.emoji+'</div><div class="job-info"><div class="job-title">'+b.title+'</div><div class="job-company">'+b.author+' · '+b.format+'</div><div class="job-tags">'+tagPills+'</div></div></div><div class="job-foot"><div class="job-deadline">'+b.status+'</div>'+actionBtn+'</div></div>';
+  }).join('');
+}
+function filterLibrary(){renderLibrary();}
+function filterLibraryTag(el){
+  document.querySelectorAll('#lrcTagBar .tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+  lrcActiveTag=el.dataset.tag;
+  renderLibrary();
+}
+function borrowBook(btn,title){
+  btn.className='jbtn joined';
+  btn.textContent='✓ Borrowed';
+  btn.disabled=true;
+  btn.onclick=null;
+  const list=document.getElementById('lrcRentalsList');
+  const row=document.createElement('div');
+  row.className='ev-row';
+  row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jul</div><div class="ev-dy">10</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">Due Jul 10 · <span style="color:var(--t2)">28 days left</span></div></div>';
+  list.prepend(row);
+  addNotification('📚','You borrowed "'+title+'" — due in 28 days',function(){showPage('lrc');switchLRCTab('rentals');});
+}
+function switchLRCTab(name){switchTab('#page-lrc','svc-tab-content','lrc','lrc-',name);}
+
+/* ── VOLUNTEERS CLUB ── */
+function switchVolTab(name){switchTab('#page-volclub','svc-tab-content','vol','vol-',name);}
+function pickDonateAmt(el){
+  el.parentElement.querySelectorAll('.donate-amt').forEach(function(a){a.classList.remove('sel')});
+  el.classList.add('sel');
+}
+function donateToFund(btn){
+  const wrap=btn.parentElement;
+  const sel=wrap.querySelector('.donate-amt.sel');
+  const amt=sel?parseInt(sel.textContent.replace(/,/g,''),10):10000;
+  const card=btn.closest('.fund-card');
+  const fill=card.querySelector('.progress-fill');
+  const amountsEl=card.querySelector('.fund-amounts span:first-child b');
+  const raised=parseInt(amountsEl.textContent.replace(/,/g,''),10)+amt;
+  amountsEl.textContent=raised.toLocaleString();
+  const goal=parseInt(card.querySelector('.fund-amounts span:last-child').textContent.replace(/[^\d]/g,''),10);
+  const pct=Math.min(100,Math.round(raised/goal*100));
+  fill.style.width=pct+'%';
+  const title=card.querySelector('.fund-title').textContent;
+  addNotification('💛','Thanks for donating '+amt.toLocaleString()+' so\'m to "'+title+'"!',function(){showPage('volclub');switchVolTab('fund');});
+  if(sel) sel.classList.remove('sel');
+}
+function toggleVolunteerSignup(btn){toggleJoinState(btn,'✓ Signed up','Volunteer');}
+
+/* ── STUDENTS' UNION ── */
+function switchSUTab(name){switchTab('#page-su','svc-tab-content','su','su-',name);}
+function renderSUContacts(){
+  const wrap=document.getElementById('suClubContacts');
+  wrap.innerHTML=Object.keys(clubsData).map(function(key){
+    const c=clubsData[key];
+    const lead=c.team&&c.team[0];
+    if(!lead) return '';
+    return '<div class="on-item on-item-link" onclick="openClub(\''+key+'\')"><div class="on-av" style="background:'+lead.grad+'">'+lead.init+'</div><div><div class="on-name">'+lead.name+'</div><div class="on-st">'+lead.role+' · '+c.name+'</div></div></div>';
+  }).join('');
+}
+function submitSUFeedback(){
+  const msg=document.getElementById('fbMessage').value.trim();
+  if(!msg) return;
+  const cat=document.getElementById('fbCategory').value;
+  const anon=document.getElementById('fbAnon').checked;
+  addNotification('🗳️','Your '+cat.toLowerCase()+' feedback was sent to the SU'+(anon?' anonymously':''),function(){showPage('su');switchSUTab('feedback');});
+  document.getElementById('fbMessage').value='';
+  document.getElementById('fbAnon').checked=false;
+}
+function changeTicketQty(btn,delta){
+  const span=btn.parentElement.querySelector('.ticket-qty-val');
+  let v=parseInt(span.textContent,10)+delta;
+  if(v<1) v=1;
+  if(v>10) v=10;
+  span.textContent=v;
+}
+function buySUTicket(btn,title,unitPrice){
+  const wrap=btn.parentElement;
+  const qty=parseInt(wrap.querySelector('.ticket-qty-val').textContent,10);
+  const total=qty*unitPrice;
+  const card=btn.closest('.fund-card');
+  const remainEl=card.querySelector('.fund-days');
+  const remain=parseInt(remainEl.textContent.replace(/[^\d]/g,''),10)-qty;
+  remainEl.textContent=Math.max(0,remain)+' tickets remaining';
+  const totalText=total===0?'Free':total.toLocaleString()+" so'm";
+  /* the UI promises this lands in the Calendar — make that true */
+  const org=card.querySelector('.fund-org');
+  const m=org?org.textContent.match(/([A-Za-z]{3})\s+(\d+),\s*2026/):null;
+  if(m&&MONTH_ABBR.indexOf(m[1])===5){
+    const dy=parseInt(m[2],10);
+    const crow=document.createElement('div');
+    crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
+    crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
+      '<div class="ev-clr" style="background:#25356F"></div>'+
+      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    crow.querySelector('.ev-tit').textContent=title;
+    crow.querySelector('.ev-det').textContent=org.textContent;
+    document.getElementById('calEventsExtra').prepend(crow);
+    CAL_EVENT_DAYS[dy]=1;
+    renderMainCalendar();
+    applyCalFilter();
+  }
+  const list=document.getElementById('myTicketsList');
+  const placeholder=list.querySelector('.ev-row');
+  if(placeholder&&placeholder.textContent.includes('No tickets')) placeholder.remove();
+  const row=document.createElement('div');
+  row.className='ev-row';
+  row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">×</div><div class="ev-dy">'+qty+'</div></div><div class="ev-clr" style="background:var(--navy)"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">'+totalText+' · Added to your Calendar</div></div>';
+  list.prepend(row);
+  addNotification('🎟️','You bought '+qty+' ticket'+(qty>1?'s':'')+' for "'+title+'"',function(){showPage('su');switchSUTab('tickets');});
+  wrap.querySelector('.ticket-qty-val').textContent='1';
+}
+
+/* ════════════════════════════════════════════════════════════
+   COLLECTION RENDERERS + FILTERS
+   Every filterable collection renders from its data table and
+   carries the field its filter keys on, so the filter bars are
+   real rather than decorative.
+   ════════════════════════════════════════════════════════════ */
+function setEmptyState(container,shown,message){
+  let el=container.querySelector('.filter-empty');
+  if(shown>0){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.className='filter-empty'; container.appendChild(el); }
+  el.textContent=message;
+}
+function applyCollectionFilter(container,sel,matchFn,emptyMsg){
+  if(!container) return;
+  let shown=0;
+  container.querySelectorAll(sel).forEach(function(el){
+    const ok=matchFn(el);
+    el.style.display=ok?'':'none';
+    if(ok) shown++;
+  });
+  setEmptyState(container,shown,emptyMsg);
+}
+
+/* ── Clubs ── */
+const MOD_TAB_LABEL={quiz:'Quiz',archive:'Media Archive',newspaper:'Newspaper'};
+let clubsFilter='all';
+function renderClubsGrid(){
+  const grid=document.getElementById('clubsGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.clubs||[]).map(function(c){
+    const go=c.target_page?"showPage('"+c.target_page+"')":"openClub('"+c.id+"')";
+    const mod=c.moderates_tab?'<div class="club-mod-tag">Moderates: '+(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+' in Journal</div>':'';
+    return '<div class="club-card" data-cat="'+c.category+'" onclick="'+go+'">'+
+      '<div class="club-cover" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
+      '<div class="club-body"><div class="club-name">'+c.name+'</div>'+mod+
+      '<div class="club-desc">'+c.description+'</div>'+
+      '<div class="club-foot"><div class="club-mems">'+c.members+' members</div>'+
+      '<button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button>'+
+      '</div></div></div>';
+  }).join('');
+  applyClubsFilter();
+}
+function applyClubsFilter(){
+  applyCollectionFilter(document.getElementById('clubsGrid'),'.club-card',
+    function(c){return clubsFilter==='all'||c.dataset.cat===clubsFilter;},
+    'No clubs in this category yet.');
+}
+function filterClubs(cat,btn){
+  clubsFilter=cat;
+  document.querySelectorAll('#page-clubs .tab[data-g="clubs"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyClubsFilter();
+}
+
+/* ── Marketplace ── */
+let mktFilter='all';
+function renderMarketplace(){
+  const grid=document.getElementById('mktGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.marketplace_items||[]).map(function(m){
+    return '<div class="mkt-card" data-cat="'+m.category+'" onclick="openMktDetail(this)">'+
+      '<div class="mkt-img" style="background:'+m.bg_color+'">'+m.emoji+'</div>'+
+      '<div class="mkt-body"><div class="mkt-title">'+m.title+'</div>'+
+      '<div class="mkt-price">'+m.price_label+'</div>'+
+      '<div class="mkt-row"><div class="mkt-cond">'+m.condition+'</div>'+
+      '<div class="mkt-seller"><div class="mkt-av">'+m.seller_initials+'</div>'+m.seller_name+'</div>'+
+      '</div></div></div>';
+  }).join('');
+  applyMktFilter();
+}
+function applyMktFilter(){
+  applyCollectionFilter(document.getElementById('mktGrid'),'.mkt-card',
+    function(c){return mktFilter==='all'||c.dataset.cat===mktFilter;},
+    'No listings in this category yet.');
+}
+function filterMkt(cat,btn){
+  mktFilter=cat;
+  document.querySelectorAll('#page-marketplace .tab[data-g="mkt"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMktFilter();
+}
+
+/* ── Media ── */
+let mediaFilter='all';
+function renderMediaGrid(){
+  const grid=document.getElementById('mediaGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.media_items||[]).map(function(m,i){
+    const gid='mg'+(i+1);
+    const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+m.duration+'</div>':'';
+    const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
+    return '<div class="med-item" data-media="'+m.media_type+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+      '<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0%" stop-color="'+m.gradient_from+'"/><stop offset="100%" stop-color="'+m.gradient_to+'"/>'+
+      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>'+badge+
+      '<div class="med-over">'+play+'<div class="med-uploader">'+
+      '<div class="med-uploader-av" style="background:'+m.uploader_color+'">'+m.uploader_initials+'</div>'+m.uploader_name+
+      '</div></div></div>';
+  }).join('');
+  applyMediaFilter();
+}
+function applyMediaFilter(){
+  applyCollectionFilter(document.getElementById('mediaGrid'),'.med-item',function(el){
+    if(mediaFilter==='all') return true;
+    if(mediaFilter==='mine') return el.dataset.mine==='1';
+    return el.dataset.media===mediaFilter;
+  },mediaFilter==='mine'?'You have not uploaded anything yet.':'Nothing here yet.');
+}
+function filterMedia(kind,btn){
+  mediaFilter=kind;
+  document.querySelectorAll('#page-media .tab[data-g="med"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMediaFilter();
+}
+
+/* ── Calendar events ── */
+let calFilter='all';
+function filterCalEvents(cat,btn){
+  calFilter=cat;
+  document.querySelectorAll('#page-calendar .tab[data-g="cal"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyCalFilter();
+}
+function applyCalFilter(){
+  const june=document.getElementById('calEventsJune');
+  const extra=document.getElementById('calEventsExtra');
+  let shown=0;
+  [june,extra].forEach(function(box){
+    if(!box) return;
+    box.querySelectorAll('.ev-row').forEach(function(r){
+      const catOk=calFilter==='all'||r.dataset.cat===calFilter;
+      const dyEl=r.querySelector('.ev-dy');
+      const dayOk=!calSelectedDay||(dyEl&&parseInt(dyEl.textContent,10)===calSelectedDay);
+      const ok=catOk&&dayOk;
+      r.style.display=ok?'':'none';
+      if(ok&&box.style.display!=='none') shown++;
+    });
+  });
+  const hd=document.getElementById('calEventsHd');
+  if(hd) hd.textContent=calSelectedDay?('Events — Jun '+calSelectedDay):'Upcoming — June 2026';
+  /* only speak for the empty state while the month with events is on screen */
+  const empty=document.getElementById('calEventsEmpty');
+  if(empty&&june&&june.style.display!=='none') empty.style.display=shown?'none':'block';
+}
+
+/* ── Journal announcements ── */
+let annFilter='all';
+function filterAnn(cat,btn){
+  annFilter=cat;
+  document.querySelectorAll('#jtab-announcements .tab[data-g="ann"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyAnnFilter();
+}
+function applyAnnFilter(){
+  const c=document.getElementById('jtab-announcements');
+  if(!c) return;
+  applyCollectionFilter(c,'.post',function(p){return annFilter==='all'||p.dataset.cat===annFilter;},
+    'No announcements in this category yet.');
+}
+
+/* ── HelpDesk Lost & Found ── */
+let lfFilter='all';
+function filterLF(status,btn){
+  lfFilter=status;
+  document.querySelectorAll('#page-helpdesk .tab[data-g="lf"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyLFFilter();
+}
+function applyLFFilter(){
+  applyCollectionFilter(document.getElementById('lfList'),'.lf-item',
+    function(i){return lfFilter==='all'||i.dataset.status===lfFilter;},
+    'Nothing reported in this category right now.');
+}
+
+/* ── Career vacancies ── */
+let jobFilter='all';
+function filterJobs(kind,btn){
+  jobFilter=kind;
+  document.querySelectorAll('#page-career .tab[data-g="jobs"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyJobFilter();
+}
+function applyJobFilter(){
+  applyCollectionFilter(document.getElementById('jobList'),'.job-item',
+    function(j){return jobFilter==='all'||j.dataset.job===jobFilter;},
+    'No vacancies in this category right now.');
+}
+
+/* ── Chat list (data-driven; club rows derived from the clubs table) ── */
+const CHAT_SECTIONS=[
+  {key:'academic', label:'📚 Academic groups'},
+  {key:'personal', label:'👥 Friends'},
+  {key:'official', label:'🏛 Official'},
+  {key:'clubs',    label:'🎓 Clubs'},
+  {key:'community',label:'🌐 BMU Community'}
+];
+function chatRow(c){
+  const el=document.createElement('div');
+  el.className='gr';
+  if(c.kind!=='shortcut') el.dataset.chat=c.id;
+  el.dataset.cat=c.category;
+  el.innerHTML='<div class="gr-ico"></div><div class="gr-body"><div class="gr-name"></div>'+
+    '<div class="gr-prev"></div></div><div class="gr-meta"><div class="gr-time"></div></div>';
+  const ico=el.querySelector('.gr-ico');
+  ico.style.background=c.gradient; ico.textContent=c.icon;
+  el.querySelector('.gr-name').textContent=c.title;
+  el.querySelector('.gr-prev').textContent=c.preview||'';
+  el.querySelector('.gr-time').textContent=c.time_label||'';
+  if(c.unread){
+    const b=document.createElement('div'); b.className='gr-badge'; b.textContent=c.unread;
+    el.querySelector('.gr-meta').appendChild(b);
+  }
+  if(c.kind==='shortcut'){
+    el.onclick=function(){
+      showPage(c.target_page);
+      if(c.target_page==='helpdesk') switchHDTab(c.target_tab); else switchCDCTab(c.target_tab);
+    };
+  } else {
+    el.onclick=function(){ loadChat(el,c.title,c.gradient,c.icon,c.meta); };
+  }
+  return el;
+}
+function renderChatList(){
+  const list=document.getElementById('chatList');
+  if(!list) return;
+  list.innerHTML='';
+  CHAT_SECTIONS.forEach(function(sec){
+    let rows;
+    if(sec.key==='clubs'){
+      rows=(DB.clubs||[]).map(function(c){
+        const d=clubsData[c.id];
+        return {id:'club-'+c.id,kind:'chat',category:'clubs',title:c.name,icon:c.emoji,
+                gradient:c.gradient,meta:c.members+' members',
+                preview:(d&&d.posts&&d.posts[0])?d.posts[0].text:c.description,
+                time_label:'Club',unread:0};
+      });
+    } else {
+      rows=(DB.conversations||[]).filter(function(c){return c.category===sec.key;});
+    }
+    if(!rows.length) return;
+    const lbl=document.createElement('div');
+    lbl.className='gs-lbl'; lbl.textContent=sec.label;
+    list.appendChild(lbl);
+    rows.forEach(function(c){ list.appendChild(chatRow(c)); });
+  });
+  /* open the first real conversation so the window reflects data, not markup */
+  const first=list.querySelector('.gr[data-chat]');
+  if(first){
+    first.click();
+    const layout=document.querySelector('.groups-layout');
+    if(layout) layout.classList.remove('chat-open'); /* don't auto-open the mobile pane */
+  }
+  applyChatFilters();
+}
+
+/* ── Calendar events ── */
+function renderCalendarEvents(){
+  const box=document.getElementById('calEventsJune');
+  if(!box) return;
+  box.innerHTML='';
+  (DB.calendar_events||[]).forEach(function(e){
+    const row=document.createElement('div');
+    row.className='ev-row'; row.dataset.cat=e.category;
+    row.innerHTML='<div class="ev-db"><div class="ev-mo"></div><div class="ev-dy"></div></div>'+
+      '<div class="ev-clr"></div><div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    row.querySelector('.ev-mo').textContent=e.month_abbr;
+    row.querySelector('.ev-dy').textContent=e.day;
+    row.querySelector('.ev-clr').style.background=e.accent_color;
+    row.querySelector('.ev-tit').textContent=e.title;
+    row.querySelector('.ev-det').textContent=e.time_label;
+    row.onclick=function(){
+      if(e.link_page){ showPage(e.link_page); if(e.link_tab) goToJournal(e.link_tab); return; }
+      openModal(e.title,'<div class="td-bio">'+escapeHtml(e.time_label)+(e.detail?'<br>'+escapeHtml(e.detail):'')+'</div>');
+    };
+    box.appendChild(row);
+  });
+  applyCalFilter();
+}
+
+/* ── Journal announcements ── */
+function journalPostEl(p){
+  const el=document.createElement('div');
+  el.className='post'; el.dataset.cat=p.category;
+  const go=p.author_link_page?function(){showPage(p.author_link_page);}
+          :p.author_link_chat?function(){goToChat(p.author_link_chat);}:null;
+
+  const hd=document.createElement('div'); hd.className='post-hd';
+  const av=document.createElement('div');
+  av.className='post-av'+(go?' clickable':'');
+  av.style.background=p.author_gradient; av.textContent=p.author_initials;
+  if(go) av.onclick=go;
+  const by=document.createElement('div'); by.className='post-by';
+  const nm=document.createElement('div'); nm.className='post-name';
+  if(go){ const s=document.createElement('span'); s.className='pname-link'; s.textContent=p.author_name; s.onclick=go; nm.appendChild(s); }
+  else nm.appendChild(document.createTextNode(p.author_name));
+  if(p.badge_text){
+    nm.appendChild(document.createTextNode(' '));
+    const b=document.createElement('span'); b.className='ptag '+p.badge_class; b.textContent=p.badge_text; nm.appendChild(b);
+  }
+  const wh=document.createElement('div'); wh.className='post-when'; wh.textContent=p.when_label;
+  by.appendChild(nm); by.appendChild(wh);
+  const more=document.createElement('div'); more.className='post-more';
+  more.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
+  more.onclick=openPostMenu;
+  hd.appendChild(av); hd.appendChild(by); hd.appendChild(more);
+  el.appendChild(hd);
+
+  const body=document.createElement('div'); body.className='post-body';
+  body.innerHTML=p.body_html; /* trusted seed copy — user-written posts use textContent */
+  el.appendChild(body);
+
+  if(p.visual){
+    const v=p.visual, gid='pv-'+p.id;
+    const vis=document.createElement('div');
+    vis.className='post-visual'+(v.link_page?' clickable':'');
+    vis.innerHTML='<svg class="pv-svg" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">'+
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
+      v.gradient.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>';}).join('')+
+      '</linearGradient></defs><rect width="640" height="180" fill="url(#'+gid+')"/>'+
+      '<circle cx="560" cy="0" r="110" fill="'+v.deco_circle_fill+'"/>'+
+      '<text x="30" y="95" font-family="Space Grotesk,sans-serif" font-size="60" font-weight="700" fill="'+v.deco_fill+'">'+escapeHtml(v.deco_text)+'</text>'+
+      '</svg><div class="pv-over"><div class="pv-chip"></div><div class="pv-hl"></div><div class="pv-sm"></div></div>';
+    vis.querySelector('.pv-chip').textContent=v.chip;
+    vis.querySelector('.pv-hl').textContent=v.headline;
+    vis.querySelector('.pv-sm').textContent=v.subline;
+    if(v.link_page) vis.onclick=function(){showPage(v.link_page);};
+    el.appendChild(vis);
+  }
+
+  const stats=document.createElement('div'); stats.className='post-stats';
+  const left=document.createElement('div'); left.className='ps-l';
+  const bubbles=document.createElement('div'); bubbles.className='lhrt';
+  (p.reaction_bubbles||[]).forEach(function(b){
+    const h=document.createElement('div'); h.className='lh'; h.style.background=b.color; h.textContent=b.emoji;
+    bubbles.appendChild(h);
+  });
+  left.appendChild(bubbles);
+  left.appendChild(document.createTextNode(p.reactions+' reactions')); /* toggleLike edits this node */
+  const cm=document.createElement('div'); cm.className='ps-c'; cm.textContent=p.comments+' comments';
+  stats.appendChild(left); stats.appendChild(cm);
+  el.appendChild(stats);
+
+  const acts=document.createElement('div'); acts.className='post-acts';
+  acts.innerHTML='<button class="act-btn'+(p.liked?' liked':'')+'" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>'+
+    '<button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>'+
+    '<button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>';
+  el.appendChild(acts);
+  return el;
+}
+function renderJournalPosts(){
+  const host=document.getElementById('jtab-announcements');
+  if(!host) return;
+  host.querySelectorAll('.post').forEach(function(p){p.remove();});
+  (DB.journal_posts||[]).forEach(function(p){ host.appendChild(journalPostEl(p)); });
+  applyAnnFilter();
+}
+
+/* ── Lost & Found ── */
+function renderLostFound(){
+  const list=document.getElementById('lfList');
+  if(!list) return;
+  list.innerHTML='';
+  (DB.lost_found||[]).forEach(function(i){
+    const el=document.createElement('div');
+    el.className='lf-item'; el.dataset.status=i.status;
+    el.innerHTML='<div class="lf-thumb"></div><div class="lf-body">'+
+      '<div class="lf-hd"><div class="lf-title"></div><span class="pill '+(i.status==='Found'?'p-green':'p-red')+'"></span></div>'+
+      '<div class="lf-meta"></div><div class="lf-desc"></div>'+
+      '<div class="lf-foot"><div class="lf-poster"></div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')"></button></div></div>';
+    el.querySelector('.lf-thumb').textContent=i.icon_emoji;
+    el.querySelector('.lf-title').textContent=i.title;
+    el.querySelector('.pill').textContent=i.status;
+    el.querySelector('.lf-meta').textContent='📍 '+i.location+' · '+i.date_label;
+    el.querySelector('.lf-desc').textContent=i.description||'';
+    el.querySelector('.lf-poster').textContent='Posted by '+i.posted_by;
+    el.querySelector('.pg-action-outline').textContent=i.action_label;
+    list.appendChild(el);
+  });
+  applyLFFilter();
+}
+
+/* ── Vacancies ── */
+function renderJobs(){
+  const host=document.getElementById('jobList');
+  if(!host) return;
+  host.innerHTML='';
+  (DB.jobs||[]).forEach(function(j){
+    const el=document.createElement('div');
+    el.className='job-item'; el.dataset.job=j.job_type;
+    el.innerHTML='<div class="job-hd"><div class="job-logo"></div>'+
+      '<div class="job-info"><div class="job-title"></div><div class="job-company"></div><div class="job-tags"></div></div>'+
+      '<div class="job-save" onclick="toggleSaveJob(this)"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div>'+
+      '<div class="job-desc"></div>'+
+      '<div class="job-foot"><div class="job-deadline"></div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>';
+    const logo=el.querySelector('.job-logo');
+    logo.style.background=j.logo_gradient; logo.textContent=j.logo_letter;
+    el.querySelector('.job-title').textContent=j.title;
+    el.querySelector('.job-company').textContent=j.company;
+    const tags=el.querySelector('.job-tags');
+    (j.tags||[]).forEach(function(t){
+      const s=document.createElement('span'); s.className='pill '+t.cls; s.textContent=t.text; tags.appendChild(s);
+    });
+    el.querySelector('.job-desc').textContent=j.description;
+    el.querySelector('.job-deadline').textContent=j.deadline_label;
+    host.appendChild(el);
+  });
+  applyJobFilter();
+}
+
+/* ── Students' Union ── */
+function renderSUTeam(){
+  const host=document.getElementById('suTeamList');
+  if(!host) return;
+  host.innerHTML='';
+  (DB.su_team||[]).forEach(function(m){
+    const el=document.createElement('div');
+    el.className='on-item'+(m.chat_key?' on-item-link':'');
+    el.innerHTML='<div class="on-av"></div><div><div class="on-name"></div><div class="on-st"></div></div>';
+    const av=el.querySelector('.on-av'); av.style.background=m.gradient; av.textContent=m.initials;
+    el.querySelector('.on-name').textContent=m.name;
+    el.querySelector('.on-st').textContent=m.role;
+    if(m.chat_key) el.onclick=function(){goToChat(m.chat_key);};
+    host.appendChild(el);
+  });
+}
+function renderSUElections(){
+  const host=document.getElementById('suElectionsList');
+  if(!host) return;
+  host.innerHTML='';
+  (DB.su_elections||[]).forEach(function(e){
+    const card=document.createElement('div');
+    card.className='elect-card';
+    card.innerHTML='<div class="elect-year"></div>'+
+      '<div class="on-item"><div class="on-av"></div><div><div class="on-name"><span class="win-name"></span> '+
+      '<span class="pill p-green">🏆 Winner</span></div><div class="on-st"></div></div></div>'+
+      '<div class="elect-also"><b>Also stood:</b> <span class="also-txt"></span></div>';
+    card.querySelector('.elect-year').textContent=e.year_label;
+    const av=card.querySelector('.on-av'); av.style.background=e.winner_gradient; av.textContent=e.winner_initials;
+    card.querySelector('.win-name').textContent=e.winner_name;
+    card.querySelector('.on-st').textContent=e.ticket_name;
+    card.querySelector('.also-txt').textContent=e.also_stood;
+    host.appendChild(card);
+  });
+}
+function renderSUTickets(){
+  const host=document.getElementById('suTicketsList');
+  if(!host) return;
+  host.innerHTML='';
+  (DB.su_tickets||[]).forEach(function(t){
+    const card=document.createElement('div');
+    card.className='fund-card';
+    card.innerHTML='<div class="fund-hd"><div class="fund-emoji"></div><div><div class="fund-title"></div><div class="fund-org"></div></div></div>'+
+      '<div class="fund-desc"></div><div class="fund-days" style="margin-top:var(--sp-1h)"></div>'+
+      '<div class="fund-foot"><div class="ticket-price"></div><div class="ticket-qty">'+
+      '<button class="ticket-qty-btn" onclick="changeTicketQty(this,-1)">−</button>'+
+      '<span class="ticket-qty-val">1</span>'+
+      '<button class="ticket-qty-btn" onclick="changeTicketQty(this,1)">+</button>'+
+      '<button class="jbtn join"></button></div></div>';
+    card.querySelector('.fund-emoji').textContent=t.emoji;
+    card.querySelector('.fund-title').textContent=t.title;
+    card.querySelector('.fund-org').textContent=t.when_label;
+    card.querySelector('.fund-desc').textContent=t.description;
+    card.querySelector('.fund-days').textContent=t.remaining+' tickets remaining';
+    card.querySelector('.ticket-price').textContent=t.price_label;
+    const buy=card.querySelector('.jbtn');
+    buy.textContent=t.action_label;
+    buy.onclick=function(){ buySUTicket(buy,t.title,t.price_value); };
+    host.appendChild(card);
+  });
+}
+
+/* ── Support threads that also live on their own pages, from the same table ── */
+function renderThreadInto(containerId,conversationId,dateLabel){
+  const box=document.getElementById(containerId);
+  if(!box) return;
+  const rows=(DB.messages||[]).filter(function(m){return m.conversation_id===conversationId;});
+  box.innerHTML='<div class="date-sep">'+escapeHtml(dateLabel)+'</div>'+rows.map(function(m){
+    return m.is_self
+      ? '<div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">'+escapeHtml(m.text)+'</div><div class="msg-t">'+escapeHtml(m.time_label)+'</div></div></div>'
+      : '<div class="msg"><div class="msg-av" style="background:'+m.sender_gradient+'">'+escapeHtml(m.sender_initials)+'</div><div class="msg-col"><div class="msg-sender">'+escapeHtml(m.sender_name)+'</div><div class="msg-bubble">'+escapeHtml(m.text)+'</div><div class="msg-t">'+escapeHtml(m.time_label)+'</div></div></div>';
+  }).join('');
+}
+function renderSupportThreads(){
+  renderThreadInto('hdMsgs','helpdesk','Today');
+  renderThreadInto('cdcMsgs','careeradvisor','Today');
+}
+
+/* ════════════════════════════════════════════════════════════
+   DATA LAYER
+   Loads the JSON tables in /data and assembles them into the
+   shapes the UI renders from. They are static files today; when
+   the Supabase backend lands only fetchTable() changes — every
+   shape produced below stays identical, so no UI code moves.
+   Table definitions live in docs/SCHEMA.md.
+   ════════════════════════════════════════════════════════════ */
+/* DB lives in core.js — shared by both pages */
+const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
+  'therapists','therapist_slots','library_items','marketplace_items','media_items','media_albums',
+  'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets'];
+
+async function loadData(){
+  const both=await Promise.all([
+    Promise.all(DATA_TABLES.map(fetchTable)),
+    fetchBrandSvg('crest-navy.svg'),
+    fetchBrandSvg('crest-white.svg')
+  ]);
+  DATA_TABLES.forEach(function(t,i){DB[t]=both[0][i];});
+  BMU_CREST_LIGHT=both[1];
+  BMU_CREST_DARK=both[2];
+  assembleViews();
+}
+
+/* Joins the normalized tables into the denormalized shapes the
+   render code expects — the same job a Supabase client does after
+   a multi-table query. */
+function assembleViews(){
+  const cfg=DB.config||{};
+  const auth=cfg.auth_demo||{};
+  LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),email:auth.email||'',password:auth.password||''};
+  BANNER_PRESETS=cfg.banner_presets||[];
+  CUST_COLORS=cfg.avatar_gradients||[];
+
+  clubsData={};
+  (DB.clubs||[]).forEach(function(c){
+    clubsData[c.id]={
+      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
+      desc:c.description,schedule:c.schedule,location:c.location,
+      moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
+      posts:(DB.club_posts||[]).filter(function(p){return p.club_id===c.id;})
+        .map(function(p){return {name:p.author_name,init:p.author_initials,grad:p.author_gradient,time:p.time_label,text:p.text};}),
+      team:(DB.club_team||[]).filter(function(t){return t.club_id===c.id;})
+        .map(function(t){return {name:t.name,role:t.role,init:t.initials,grad:t.gradient};})
+    };
+  });
+
+  chatMessages={};
+  (DB.conversations||[]).filter(function(c){return c.kind==='chat';}).forEach(function(c){
+    chatMessages[c.id]={
+      date:c.date_label,
+      messages:(DB.messages||[]).filter(function(m){return m.conversation_id===c.id;}).map(function(m){
+        return m.is_self?{me:true,text:m.text,time:m.time_label}
+                        :{sender:m.sender_name,init:m.sender_initials,grad:m.sender_gradient,text:m.text,time:m.time_label};
+      })
+    };
+  });
+
+  bmuDirectory=(DB.people||[]).filter(function(p){return !p.is_self;}).map(function(p){
+    const row={id:p.id,email:p.email,name:p.name,init:p.initials,grad:p.avatar_gradient};
+    if(p.chat_key) row.chatKey=p.chat_key;
+    return row;
+  });
+
+  friendsBirthdays={};
+  (DB.people||[]).forEach(function(p){
+    if(p.chat_key&&p.birthday) friendsBirthdays[p.chat_key]={name:p.name,date:p.birthday};
+  });
+
+  libraryCatalog=(DB.library_items||[]).map(function(b){
+    const row={emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
+               tags:b.tags,status:b.status,action:b.action};
+    if(b.journal_tab) row.journalTab=b.journal_tab;
+    return row;
+  });
+
+  therapistProfiles={};
+  (DB.therapists||[]).forEach(function(t){
+    therapistProfiles[t.id]={initials:t.initials,avBg:t.avatar_gradient,name:t.name,
+      credentials:t.credentials,rating:t.rating,stats:t.stats,education:t.education,
+      certifications:t.certifications,specialties:t.specialties,bio:t.bio};
+  });
+  therapistSlots={};
+  (DB.therapist_slots||[]).forEach(function(s){
+    const day=String(s.day);
+    if(!therapistSlots[s.therapist_id]) therapistSlots[s.therapist_id]={};
+    if(!therapistSlots[s.therapist_id][day]) therapistSlots[s.therapist_id][day]=[];
+    therapistSlots[s.therapist_id][day].push(s.conflict?{t:s.time,conflict:s.conflict}:{t:s.time});
+  });
+}
+
+/* ── BOOTSTRAP ──
+   Everything that used to run at parse time now runs here, once
+   the data it depends on has actually loaded. */
+async function bootstrap(){
+  try{
+    await loadData();
+  }catch(err){
+    console.error('[Students BMU] data load failed:',err);
+    document.body.innerHTML='<div style="padding:2rem;font-family:Inter,system-ui,sans-serif;text-align:center">'+
+      '<h1 style="font-size:1.1rem">Could not load app data</h1>'+
+      '<p style="color:#58617A;font-size:.9rem">Open this over http(s) — a copy opened straight from disk cannot fetch its data files.</p></div>';
+    return;
+  }
+  renderClubsGrid();
+  renderMarketplace();
+  renderMediaGrid();
+  renderChatList();
+  renderCalendarEvents();
+  renderJournalPosts();
+  renderLostFound();
+  renderJobs();
+  renderSUTeam();
+  renderSUElections();
+  renderSUTickets();
+  renderSupportThreads();
+  applyThemeMode(themeMode);
+  renderMainCalendar();
+  renderTherCalendar();
+  renderSlots();
+  renderCVPreview();
+  renderLibrary();
+  renderSUContacts();
+  updateNotifBadge();
+  checkFriendBirthdays();
+  initChatSwipeBack();
+  showAnnouncements();   /* land on the main page */
+}
+bootstrap();
