@@ -1,0 +1,154 @@
+[
+  {
+    "id": "finance-team-1",
+    "club_id": "finance",
+    "name": "Sabina Akhmetova",
+    "role": "President",
+    "initials": "SA",
+    "gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)"
+  },
+  {
+    "id": "finance-team-2",
+    "club_id": "finance",
+    "name": "Roman Tsoi",
+    "role": "Treasurer",
+    "initials": "RT",
+    "gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)"
+  },
+  {
+    "id": "analytics-team-1",
+    "club_id": "analytics",
+    "name": "Kanat Zhumagulov",
+    "role": "President",
+    "initials": "KZ",
+    "gradient": "linear-gradient(135deg,#0D9488,#065F46)"
+  },
+  {
+    "id": "intellectual-team-1",
+    "club_id": "intellectual",
+    "name": "Jasur Tashkentov",
+    "role": "Quizmaster",
+    "initials": "JT",
+    "gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)"
+  },
+  {
+    "id": "football-team-1",
+    "club_id": "football",
+    "name": "Salim Nazarov",
+    "role": "Team Captain",
+    "initials": "S",
+    "gradient": "linear-gradient(135deg,#16A34A,#065F46)"
+  },
+  {
+    "id": "media-team-1",
+    "club_id": "media",
+    "name": "Maria Nurgali",
+    "role": "Lead Photographer",
+    "initials": "MN",
+    "gradient": "linear-gradient(135deg,#16A34A,#065F46)"
+  },
+  {
+    "id": "newspaper-team-1",
+    "club_id": "newspaper",
+    "name": "Timur Bekov",
+    "role": "Editor-in-Chief",
+    "initials": "TB",
+    "gradient": "linear-gradient(135deg,#0B2444,#16366A)"
+  },
+  {
+    "id": "music-team-1",
+    "club_id": "music",
+    "name": "Youngblood",
+    "role": "Guitar & Vocals",
+    "initials": "Y",
+    "gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)"
+  },
+  {
+    "id": "music-team-2",
+    "club_id": "music",
+    "name": "Malika Yusupova",
+    "role": "Drums",
+    "initials": "MY",
+    "gradient": "linear-gradient(135deg,#DB2777,#9D174D)"
+  },
+  {
+    "id": "dance-team-1",
+    "club_id": "dance",
+    "name": "Ahmed Rustamov",
+    "role": "Choreographer",
+    "initials": "AR",
+    "gradient": "linear-gradient(135deg,#0B2444,#16366A)"
+  },
+  {
+    "id": "vocal-team-1",
+    "club_id": "vocal",
+    "name": "Salim Nazarov",
+    "role": "Vocal Coach",
+    "initials": "S",
+    "gradient": "linear-gradient(135deg,#16A34A,#065F46)"
+  },
+  {
+    "id": "cybersport-team-1",
+    "club_id": "cybersport",
+    "name": "Kanat Zhumagulov",
+    "role": "Team Captain",
+    "initials": "KZ",
+    "gradient": "linear-gradient(135deg,#0D9488,#065F46)"
+  },
+  {
+    "id": "math-team-1",
+    "club_id": "math",
+    "name": "Roman Tsoi",
+    "role": "President",
+    "initials": "RT",
+    "gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)"
+  },
+  {
+    "id": "books-team-1",
+    "club_id": "books",
+    "name": "Sabina Akhmetova",
+    "role": "Book Curator",
+    "initials": "SA",
+    "gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)"
+  },
+  {
+    "id": "boardgames-team-1",
+    "club_id": "boardgames",
+    "name": "Dmitri Volkov",
+    "role": "Game Master",
+    "initials": "DV",
+    "gradient": "linear-gradient(135deg,#DC2626,#EF4444)"
+  },
+  {
+    "id": "movie-team-1",
+    "club_id": "movie",
+    "name": "Dmitri Volkov",
+    "role": "Programme Lead",
+    "initials": "DV",
+    "gradient": "linear-gradient(135deg,#DC2626,#EF4444)"
+  },
+  {
+    "id": "debate-team-1",
+    "club_id": "debate",
+    "name": "Aizat Karimova",
+    "role": "President",
+    "initials": "AK",
+    "gradient": "linear-gradient(135deg,#7C3AED,#C026D3)"
+  },
+  {
+    "id": "hearthands-team-1",
+    "club_id": "hearthands",
+    "name": "Samia Yusupova",
+    "role": "Founder",
+    "initials": "S",
+    "gradient": "linear-gradient(135deg,#F97316,#DC2626)"
+  },
+  {
+    "id": "medclowns-team-1",
+    "club_id": "medclowns",
+    "name": "Danny Kim",
+    "role": "Coordinator",
+    "initials": "DK",
+    "gradient": "linear-gradient(135deg,#7C3AED,#C026D3)"
+  }
+]

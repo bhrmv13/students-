@@ -1,0 +1,255 @@
+# Students' BMU — data schema
+
+The app reads its content from JSON "tables" in [`/data`](../data). Each file is a flat array of
+records that maps 1:1 onto a Postgres table, so migrating to Supabase is a load-and-point exercise
+rather than a rewrite.
+
+**Conventions**
+
+- One file per table, named after the table. Each file is a JSON array of row objects.
+- `snake_case` column names, string `id` primary keys, `*_id` foreign keys.
+- Absent values are `null` — never `""` and never invented.
+- Colours/gradients are stored as complete CSS values (`linear-gradient(135deg,#0B2444,#16366A)`),
+  so presentation stays data-driven without a theme lookup table.
+- Message/post authorship is **denormalized** (`sender_name`, `sender_initials`, `sender_gradient`)
+  because senders include non-students — lecturers, club accounts, `Admin`. This mirrors how real
+  chat systems snapshot author identity at send time so history doesn't mutate when a profile changes.
+
+---
+
+## Live tables
+
+These are loaded by `loadData()` at startup and drive the UI today.
+
+```sql
+create table people (
+  id              text primary key,          -- BMU student id, e.g. 'BMU2301012'
+  name            text not null,
+  email           text not null unique,
+  initials        text not null,
+  avatar_gradient text,
+  chat_key        text unique,               -- null if no 1:1 conversation exists
+  birthday        text,                      -- 'MM-DD'; year withheld
+  is_self         boolean not null default false,
+  role            text
+);
+
+create table clubs (
+  id               text primary key,         -- slug, e.g. 'finance'
+  name             text not null,
+  emoji            text,
+  gradient         text,
+  category         text not null,            -- Academic | Sports | Arts & Media | Tech | Cultural | Charity
+  members          integer not null default 0,
+  description      text,
+  schedule         text,
+  location         text,
+  moderates_label  text,                     -- set when the club runs a Journal section
+  moderates_tab    text,                     -- quiz | archive | newspaper
+  target_page      text                      -- set when the club has a bespoke page instead of the generic one
+);
+
+create table club_posts (
+  id              text primary key,
+  club_id         text not null references clubs(id) on delete cascade,
+  author_name     text not null,
+  author_initials text,
+  author_gradient text,
+  time_label      text,
+  text            text not null
+);
+
+create table club_team (
+  id        text primary key,
+  club_id   text not null references clubs(id) on delete cascade,
+  name      text not null,
+  role      text not null,
+  initials  text,
+  gradient  text
+);
+
+create table conversations (
+  id          text primary key,              -- chat key, e.g. 'g2301'
+  kind        text not null,                 -- chat | shortcut
+  category    text not null,                 -- academic | personal | official | community
+  title       text not null,
+  icon        text,
+  gradient    text,
+  meta        text,
+  preview     text,
+  time_label  text,
+  unread      integer not null default 0,
+  date_label  text,
+  target_page text,                          -- kind='shortcut' only
+  target_tab  text                           -- kind='shortcut' only
+);
+
+create table messages (
+  id              text primary key,
+  conversation_id text not null references conversations(id) on delete cascade,
+  sender_name     text,                      -- null when is_self
+  sender_initials text,
+  sender_gradient text,
+  text            text not null,
+  time_label      text,
+  is_self         boolean not null default false
+);
+
+create table therapists (
+  id              text primary key,
+  name            text not null,
+  initials        text,
+  avatar_gradient text,
+  credentials     text,
+  rating          text,
+  stats           jsonb,                     -- [{n,l}]
+  education       jsonb,                     -- [text]
+  certifications  jsonb,                     -- [text]
+  specialties     jsonb,                     -- [text]
+  bio             text
+);
+
+create table therapist_slots (
+  id           text primary key,
+  therapist_id text not null references therapists(id) on delete cascade,
+  day          integer not null,             -- day of month (June 2026 in the prototype)
+  time         text not null,
+  conflict     text                          -- set when it clashes with the student's timetable
+);
+
+create table library_items (
+  id          text primary key,
+  emoji       text,
+  color       text,
+  title       text not null,
+  author      text,
+  format      text,                          -- Textbook | Book | Journal | Published Research
+  tags        jsonb,                         -- [text] — drives the tag filter
+  status      text,
+  action      text,                          -- borrow | borrowed | read
+  journal_tab text                           -- set when action='read'
+);
+
+create table marketplace_items (
+  id               text primary key,
+  title            text not null,
+  price_label      text,                     -- display string, e.g. "120,000 so'm"
+  price_value      integer,                  -- so'm, for sorting/filtering
+  condition        text,
+  category         text not null,            -- textbooks | electronics | clothing | housing | services | other
+  emoji            text,
+  bg_color         text,
+  seller_name      text,
+  seller_initials  text
+);
+
+create table media_items (
+  id                 text primary key,
+  media_type         text not null,          -- photo | video
+  duration           text,                   -- videos only
+  gradient_from      text,
+  gradient_to        text,
+  uploader_name      text,
+  uploader_initials  text,
+  uploader_color     text,
+  is_mine            boolean not null default false
+);
+
+create table media_albums (
+  id         text primary key,
+  name       text not null,
+  item_count integer not null default 0,
+  gradient   text
+);
+```
+
+`config.json` is a single settings document rather than a table — app metadata, the demo
+credential, and the avatar/banner palettes.
+
+---
+
+## Tables still to migrate
+
+These collections are **filter-enabled in markup but not yet data-backed**. They are listed here so
+the schema is complete and the migration order is explicit. No JSON file is shipped for them yet —
+shipping data nothing reads would just be dead weight.
+
+```sql
+create table calendar_events (
+  id           text primary key,
+  month_abbr   text, day integer, year integer,
+  title        text not null,
+  time_label   text,
+  location     text,
+  category     text not null,                -- academic | social | deadline
+  accent_color text
+);
+
+create table journal_posts (
+  id              text primary key,
+  category        text not null,             -- academic | cultural | sport | trip | student
+  author_name     text, author_initials text, author_gradient text,
+  badge           text,
+  time_label      text,
+  body_text       text not null,
+  reactions       integer default 0,
+  comments        integer default 0,
+  visual          jsonb                      -- {chip, headline, subline, gradient} or null
+);
+
+create table lost_found (
+  id          text primary key,
+  status      text not null,                 -- Lost | Found
+  title       text not null,
+  icon_emoji  text, location text, date_label text,
+  description text, posted_by text
+);
+
+create table jobs (
+  id         text primary key,
+  title      text not null, company text,
+  logo_emoji text, logo_bg text,
+  tags       jsonb,
+  job_type   text not null,                  -- internship | fulltime | remote
+  deadline_label text,
+  is_saved   boolean default false
+);
+
+create table su_team     (id text primary key, name text, role text, initials text, gradient text);
+create table su_elections(id text primary key, year integer, winner_name text, winner_role text, also_ran jsonb);
+create table su_tickets  (id text primary key, title text, date_label text,
+                          price_label text, price_value integer, description text, is_free boolean);
+```
+
+---
+
+## Storage buckets
+
+[`/storage`](../storage) mirrors the Supabase Storage buckets. Empty in the prototype (uploads are
+held in memory and vanish on reload); each maps to a bucket of the same name.
+
+| Bucket        | Holds                                    | Referenced by                     |
+|---------------|------------------------------------------|-----------------------------------|
+| `avatars`     | profile pictures                         | `people.avatar_url` *(to add)*    |
+| `banners`     | profile cover images                     | `people.banner_url` *(to add)*    |
+| `media`       | uploaded photos and video                | `media_items.file_url` *(to add)* |
+| `club-logos`  | club artwork beyond the emoji fallback   | `clubs.logo_url` *(to add)*       |
+| `uploads`     | attachments and anything uncategorised   | —                                 |
+
+Brand artwork (`assets/brand/`) is version-controlled rather than uploaded, since it ships with the
+app rather than being user content.
+
+---
+
+## Notes for the Supabase migration
+
+1. **Auth replaces `config.auth_demo`.** The single demo credential becomes Supabase Auth; `people`
+   gains a `user_id uuid references auth.users`. The `is_self` flag disappears — "self" becomes
+   `auth.uid()`.
+2. **Row Level Security.** `conversations`/`messages` need a membership join table
+   (`conversation_members`) before RLS can express "a student reads only their own threads". The
+   prototype has no such table because every conversation is visible to the single demo user.
+3. **`time_label` / `date_label` are display strings, not timestamps.** They exist because the
+   prototype pins "today" to 2026-06-12. Real tables should carry `timestamptz` and format at render.
+4. **Counters are denormalized** (`clubs.members`, `journal_posts.reactions`). In Postgres these
+   become views or triggers over the real membership/reaction tables.

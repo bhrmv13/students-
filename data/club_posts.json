@@ -1,0 +1,155 @@
+[
+  {
+    "id": "finance-post-1",
+    "club_id": "finance",
+    "author_name": "Sabina A.",
+    "author_initials": "SA",
+    "author_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "time_label": "Today",
+    "text": "Reminder: Investment Summit 2026 starts tomorrow at 14:00 in the Main Auditorium!"
+  },
+  {
+    "id": "analytics-post-1",
+    "club_id": "analytics",
+    "author_name": "Kanat Z.",
+    "author_initials": "KZ",
+    "author_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "time_label": "2d ago",
+    "text": "Power BI workshop slides are up — check the pinned message!"
+  },
+  {
+    "id": "intellectual-post-1",
+    "club_id": "intellectual",
+    "author_name": "Intellectual Games Club",
+    "author_initials": "IG",
+    "author_gradient": "linear-gradient(135deg,#1E293B,#0B2444)",
+    "time_label": "Jul 2",
+    "text": "📣 Dear BMU Students, this week's trivia night is on — see you there!"
+  },
+  {
+    "id": "football-post-1",
+    "club_id": "football",
+    "author_name": "Salim",
+    "author_initials": "S",
+    "author_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "time_label": "Sat",
+    "text": "📷 Match day photos from the weekend friendly are up!"
+  },
+  {
+    "id": "media-post-1",
+    "club_id": "media",
+    "author_name": "Media Club",
+    "author_initials": "MC",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "time_label": "1h ago",
+    "text": "If anyone has relevant photos please send them our way for the archive 📸"
+  },
+  {
+    "id": "newspaper-post-1",
+    "club_id": "newspaper",
+    "author_name": "Zzz",
+    "author_initials": "Z",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "time_label": "Jul 8",
+    "text": "✈️ Trip to Nanay + Mohna — photos from our reporting trip are in the archive!"
+  },
+  {
+    "id": "music-post-1",
+    "club_id": "music",
+    "author_name": "Youngblood",
+    "author_initials": "Y",
+    "author_gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "time_label": "Jul 2",
+    "text": "🎸 Classic Guitar workshop this Friday — bring your own or borrow one of ours!"
+  },
+  {
+    "id": "dance-post-1",
+    "club_id": "dance",
+    "author_name": "Ahmed",
+    "author_initials": "A",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "time_label": "Jul 2",
+    "text": "Excited to join the club — see everyone at practice!"
+  },
+  {
+    "id": "vocal-post-1",
+    "club_id": "vocal",
+    "author_name": "Salim",
+    "author_initials": "S",
+    "author_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "time_label": "Sat",
+    "text": "📷 Great turnout at rehearsal this week!"
+  },
+  {
+    "id": "cybersport-post-1",
+    "club_id": "cybersport",
+    "author_name": "BMU Cybersport",
+    "author_initials": "CS",
+    "author_gradient": "linear-gradient(135deg,#1E1B4B,#312E81)",
+    "time_label": "May 21",
+    "text": "🌺 FINAL PARTY — Hawaii Edition 📍 Santini Restaurant. See you there!"
+  },
+  {
+    "id": "math-post-1",
+    "club_id": "math",
+    "author_name": "BMU Math Club",
+    "author_initials": "MC",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#0D9488)",
+    "time_label": "May 6",
+    "text": "✏️ Link to the bot 👉 @bmu_studyhub_bot — get help with any math problem, any time."
+  },
+  {
+    "id": "books-post-1",
+    "club_id": "books",
+    "author_name": "BMU Book Lovers Club",
+    "author_initials": "BL",
+    "author_gradient": "linear-gradient(135deg,#92400E,#D97706)",
+    "time_label": "Apr 13",
+    "text": "💌 Blind Date with a Book 💌 ✨ Ready for a surprise? Choose a wrapped book and find your next read!"
+  },
+  {
+    "id": "boardgames-post-1",
+    "club_id": "boardgames",
+    "author_name": "The Brand",
+    "author_initials": "TB",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#374151)",
+    "time_label": "Thu",
+    "text": "Welcome to everyone who joined this week — grab a seat at Thursday's game night!"
+  },
+  {
+    "id": "movie-post-1",
+    "club_id": "movie",
+    "author_name": "BMU Movie Club",
+    "author_initials": "MC",
+    "author_gradient": "linear-gradient(135deg,#7C2D12,#DC2626)",
+    "time_label": "Apr 8",
+    "text": "🎬 We are waiting for you! 🍿"
+  },
+  {
+    "id": "debate-post-1",
+    "club_id": "debate",
+    "author_name": "BMU Debate Club",
+    "author_initials": "DC",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#1D4ED8)",
+    "time_label": "Jan 29",
+    "text": "🚀 Red Bull Basement 🇺🇿 — your chance to change the world. Sign-ups open now!"
+  },
+  {
+    "id": "hearthands-post-1",
+    "club_id": "hearthands",
+    "author_name": "Samia",
+    "author_initials": "S",
+    "author_gradient": "linear-gradient(135deg,#F97316,#DC2626)",
+    "time_label": "Apr 13",
+    "text": "Text me if u'd like to join our next campaign 💛"
+  },
+  {
+    "id": "medclowns-post-1",
+    "club_id": "medclowns",
+    "author_name": "Danny",
+    "author_initials": "D",
+    "author_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "time_label": "7:51 AM",
+    "text": "I think I'm too bad at this... 😅 any tips for my first hospital visit?"
+  }
+]

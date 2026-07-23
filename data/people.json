@@ -1,0 +1,101 @@
+[
+  {
+    "id": "BMU2301001",
+    "name": "Alex Smirnov",
+    "email": "a.smirnov@bmu-edu.uz",
+    "initials": "AS",
+    "avatar_gradient": "#ffffff",
+    "chat_key": null,
+    "birthday": "03-15",
+    "is_self": true,
+    "role": "BBA · Year 3 · Group BBA-2301"
+  },
+  {
+    "id": "BMU2301012",
+    "name": "Timur Bekov",
+    "email": "t.bekov@bmu-edu.uz",
+    "initials": "TB",
+    "avatar_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "chat_key": "timur",
+    "birthday": "09-02",
+    "is_self": false,
+    "role": "BBA-2301"
+  },
+  {
+    "id": "BMU2301008",
+    "name": "Aizat Karimova",
+    "email": "a.karimova@bmu-edu.uz",
+    "initials": "AK",
+    "avatar_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "chat_key": "aizat",
+    "birthday": "11-20",
+    "is_self": false,
+    "role": "BBA-2301"
+  },
+  {
+    "id": "BMU2301019",
+    "name": "Dmitri Volkov",
+    "email": "d.volkov@bmu-edu.uz",
+    "initials": "DV",
+    "avatar_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
+    "chat_key": "dmitri",
+    "birthday": "01-08",
+    "is_self": false,
+    "role": "BBA-2301"
+  },
+  {
+    "id": "BMU2201033",
+    "name": "Maria Nurgali",
+    "email": "m.nurgali@bmu-edu.uz",
+    "initials": "MN",
+    "avatar_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "chat_key": "maria",
+    "birthday": "06-12",
+    "is_self": false,
+    "role": "Media Club"
+  },
+  {
+    "id": "BMU2201007",
+    "name": "Sabina Akhmetova",
+    "email": "s.akhmetova@bmu-edu.uz",
+    "initials": "SA",
+    "avatar_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "chat_key": "sabina",
+    "birthday": null,
+    "is_self": false,
+    "role": "Finance Club"
+  },
+  {
+    "id": "BMU2201041",
+    "name": "Kanat Zhumagulov",
+    "email": "k.zhumagulov@bmu-edu.uz",
+    "initials": "KZ",
+    "avatar_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "chat_key": null,
+    "birthday": null,
+    "is_self": false,
+    "role": "Analytics Club"
+  },
+  {
+    "id": "BMU2201052",
+    "name": "Roman Tsoi",
+    "email": "r.tsoi@bmu-edu.uz",
+    "initials": "RT",
+    "avatar_gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)",
+    "chat_key": "roman",
+    "birthday": null,
+    "is_self": false,
+    "role": "Finance Club"
+  },
+  {
+    "id": "BMU2301027",
+    "name": "Jasur Tashkentov",
+    "email": "j.tashkentov@bmu-edu.uz",
+    "initials": "JT",
+    "avatar_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "chat_key": null,
+    "birthday": null,
+    "is_self": false,
+    "role": "Intellectual Games Club"
+  }
+]

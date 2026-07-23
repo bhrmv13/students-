@@ -1,0 +1,134 @@
+[
+  {
+    "id": "lib-1",
+    "emoji": "📗",
+    "color": "#0B2444",
+    "title": "Principles of Corporate Finance",
+    "author": "Brealey, Myers",
+    "format": "Textbook",
+    "tags": [
+      "Business",
+      "Finance"
+    ],
+    "status": "3 copies available",
+    "action": "borrow",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-2",
+    "emoji": "📘",
+    "color": "#1D4ED8",
+    "title": "Strategic Management: Concepts & Cases",
+    "author": "Johnson & Scholes",
+    "format": "Textbook",
+    "tags": [
+      "Business"
+    ],
+    "status": "2 copies available",
+    "action": "borrow",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-3",
+    "emoji": "📙",
+    "color": "#F97316",
+    "title": "Introduction to Marketing",
+    "author": "Philip Kotler",
+    "format": "Textbook",
+    "tags": [
+      "Business"
+    ],
+    "status": "On loan — you have this",
+    "action": "borrowed",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-4",
+    "emoji": "💻",
+    "color": "#0D9488",
+    "title": "Data Science for Business",
+    "author": "Provost & Fawcett",
+    "format": "Textbook",
+    "tags": [
+      "Tech",
+      "Business"
+    ],
+    "status": "5 copies available",
+    "action": "borrow",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-5",
+    "emoji": "📕",
+    "color": "#7C3AED",
+    "title": "Uzbekistan: A Modern History",
+    "author": "—",
+    "format": "Book",
+    "tags": [
+      "History"
+    ],
+    "status": "1 copy available",
+    "action": "borrow",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-6",
+    "emoji": "🧠",
+    "color": "#16A34A",
+    "title": "Mental Health Stigma Among First-Year Students",
+    "author": "Maria Nurgali",
+    "format": "Published Research",
+    "tags": [
+      "Research",
+      "Journals"
+    ],
+    "status": "Published in Journal",
+    "action": "read",
+    "journal_tab": "studies"
+  },
+  {
+    "id": "lib-7",
+    "emoji": "📈",
+    "color": "#0B2444",
+    "title": "Consumer Behaviour Shifts in Central Asian E-Commerce",
+    "author": "Sabina Akhmetova & Roman Tsoi",
+    "format": "Published Research",
+    "tags": [
+      "Research",
+      "Business",
+      "Journals"
+    ],
+    "status": "Published in Journal",
+    "action": "read",
+    "journal_tab": "studies"
+  },
+  {
+    "id": "lib-8",
+    "emoji": "🚀",
+    "color": "#DC2626",
+    "title": "The Lean Startup",
+    "author": "Eric Ries",
+    "format": "Book",
+    "tags": [
+      "Business"
+    ],
+    "status": "4 copies available",
+    "action": "borrow",
+    "journal_tab": null
+  },
+  {
+    "id": "lib-9",
+    "emoji": "📰",
+    "color": "#374151",
+    "title": "Financial Times: Weekly Digest",
+    "author": "Periodical",
+    "format": "Journal",
+    "tags": [
+      "Finance",
+      "Journals"
+    ],
+    "status": "Available online",
+    "action": "borrow",
+    "journal_tab": null
+  }
+]

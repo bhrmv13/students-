@@ -11,6 +11,37 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.5.0 — 2026-07-23
+
+Restructured the prototype around a real data layer and made every control actually work.
+
+**Data layer.** Content moved out of `index.html` into `data/*.json` — 13 normalized tables
+(people, clubs + posts + team, conversations + messages, therapists + slots, library, marketplace,
+media + albums, config) fetched at startup and joined by `assembleViews()`. That join is the single
+seam a Supabase backend swaps into; see `docs/SCHEMA.md` for the Postgres DDL and
+`docs/ARCHITECTURE.md` for the migration path. `index.html` now holds only functional code —
+the two inline crest SVGs moved to `assets/brand/` and are fetched per theme.
+
+**Filters — the headline fix.** An audit of all 414 interactive controls found 48 confirmed
+problems, most of them filter bars that were pure decoration: they carried no category data and had
+no handler, so clicking only moved the highlight pill. Now live on Clubs, Marketplace, Media,
+Calendar, Journal announcements, Lost & Found and Vacancies, each with an empty state when a
+category legitimately has no matches. Items created at runtime carry the same attributes, so new
+listings and uploads are never orphaned behind an active filter.
+
+**Other fixes.** Journal Post now publishes and Event opens the add-event modal; Like updates the
+reaction count instead of just recolouring; Start quiz runs a real quiz rather than sticking on
+"Loading…". Club "Add to Calendar" buttons genuinely add and remove events, calendar day cells
+filter the agenda, and SU ticket purchases appear in the Calendar as the UI promises. Profile →
+Sabina and SU → Roman Tsoi now open their own conversations instead of someone else's, and the map's
+"you are here" marker no longer pretends to be clickable.
+
+**Housekeeping.** Repo reorganised into `assets/`, `data/`, `storage/` (buckets mirroring Supabase
+Storage) and `docs/`; superseded prototypes deleted; README added.
+
+Note: because content is now fetched, the app must be served over http(s) — opening a downloaded
+copy directly from disk shows an explanatory message instead of failing silently.
+
 ## v0.0.4.3 — 2026-07-23
 
 Baseline entry marking the switch from filename-based versioning to git tags + this changelog. Repo structure simplified: the prototype now lives at `index.html` in the repo root (previously duplicated into a `docs/` folder to work around GitHub Pages' naming requirement — no longer needed since there's just one file now).

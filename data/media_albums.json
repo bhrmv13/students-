@@ -1,0 +1,20 @@
+[
+  {
+    "id": "alb-1",
+    "name": "Campus Life",
+    "item_count": 48,
+    "gradient": "linear-gradient(135deg,#0B2444,#16366A)"
+  },
+  {
+    "id": "alb-2",
+    "name": "Events 2026",
+    "item_count": 24,
+    "gradient": "linear-gradient(135deg,#0B2444,#16366A)"
+  },
+  {
+    "id": "alb-3",
+    "name": "Newspaper Archive",
+    "item_count": 67,
+    "gradient": "linear-gradient(135deg,#374151,#0B2444)"
+  }
+]

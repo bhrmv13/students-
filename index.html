@@ -710,6 +710,8 @@ input{font-family:inherit}
 .pin-dot span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xs);color:#fff}
 .pin-evt .pin-dot{border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--navy)}
 .pin-evt .pin-dot span{display:block;transform:rotate(45deg)}
+.pin-me{cursor:default}
+.pin-me:hover{transform:translate(-50%,-100%)} /* cancel the inherited hover-grow: this marker is not clickable */
 .pin-me .pin-dot{background:var(--green);position:relative}
 .pin-me .pin-dot::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:.5;animation:pinPulse 2s ease-out infinite}
 @keyframes pinPulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.8);opacity:0}}
@@ -1080,6 +1082,7 @@ input{font-family:inherit}
 .ticket-qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);font-weight:700;font-size:var(--fs-lg);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0}
 .ticket-qty-btn:hover{border-color:var(--navy);color:var(--navy)}
 .ticket-qty-val{min-width:18px;text-align:center;font-weight:700}
+.filter-empty{grid-column:1/-1;padding:var(--sp-3) var(--sp-2);text-align:center;color:var(--t3);font-size:var(--fs-md)}
 
 /* ════════════════════════
    LOGIN SCREEN
@@ -1302,79 +1305,7 @@ input{font-family:inherit}
         <div class="tab" onclick="filterChats('clubs',this)">Clubs</div>
         <div class="tab" onclick="filterChats('official',this)">Official</div>
       </div>
-      <div class="gp-list" id="chatList">
-        <div class="gs-lbl">📚 Academic groups</div>
-        <div class="gr active" data-chat="g2301" data-cat="academic" onclick="loadChat(this,'BBA-2301 (Group 2)','linear-gradient(135deg,#0B2444,#16366A)','2301','43 members')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#0B2444,#16366A)">2301</div>
-          <div class="gr-body"><div class="gr-name">BBA-2301 (Group 2)</div><div class="gr-prev">Aizat: anyone joining the study session?</div></div>
-          <div class="gr-meta"><div class="gr-time">2m</div><div class="gr-badge">3</div></div>
-        </div>
-        <div class="gr" data-chat="stratmgmt" data-cat="academic" onclick="loadChat(this,'Strategic Management – Prof. Ellis','linear-gradient(135deg,#1D4ED8,#2563EB)','SM','67 students enrolled')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#1D4ED8,#2563EB)">SM</div>
-          <div class="gr-body"><div class="gr-name">Strategic Management – Prof. Ellis</div><div class="gr-prev">Prof. Ellis: exam outline posted</div></div>
-          <div class="gr-meta"><div class="gr-time">1h</div><div class="gr-badge">1</div></div>
-        </div>
-        <div class="gr" data-chat="corpfin" data-cat="academic" onclick="loadChat(this,'Corporate Finance – BBA-2301','linear-gradient(135deg,#065F46,#16A34A)','CF','43 members')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#065F46,#16A34A)">CF</div>
-          <div class="gr-body"><div class="gr-name">Corporate Finance – BBA-2301</div><div class="gr-prev">You: thanks for the notes!</div></div>
-          <div class="gr-meta"><div class="gr-time">3h</div></div>
-        </div>
-        <div class="gr" data-chat="marketing" data-cat="academic" onclick="loadChat(this,'Marketing Fundamentals','linear-gradient(135deg,#7C3AED,#A855F7)','MF','43 members')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">MF</div>
-          <div class="gr-body"><div class="gr-name">Marketing Fundamentals</div><div class="gr-prev">Deadline extended to Friday</div></div>
-          <div class="gr-meta"><div class="gr-time">Yesterday</div></div>
-        </div>
-        <div class="gs-lbl">👥 Friends</div>
-        <div class="gr" data-chat="timur" data-cat="personal" onclick="loadChat(this,'Timur Bekov','linear-gradient(135deg,#0B2444,#16366A)','TB','Online now')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div>
-          <div class="gr-body"><div class="gr-name">Timur Bekov</div><div class="gr-prev">Timur: see you at the library 👍</div></div>
-          <div class="gr-meta"><div class="gr-time">Just now</div><div class="gr-badge">2</div></div>
-        </div>
-        <div class="gr" data-chat="aizat" data-cat="personal" onclick="loadChat(this,'Aizat Karimova','linear-gradient(135deg,#7C3AED,#C026D3)','AK','Active 10m ago')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div>
-          <div class="gr-body"><div class="gr-name">Aizat Karimova</div><div class="gr-prev">You: sounds good, 4pm?</div></div>
-          <div class="gr-meta"><div class="gr-time">15m</div></div>
-        </div>
-        <div class="gr" data-chat="dmitri" data-cat="personal" onclick="loadChat(this,'Dmitri Volkov','linear-gradient(135deg,#DC2626,#EF4444)','DV','Active 2h ago')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div>
-          <div class="gr-body"><div class="gr-name">Dmitri Volkov</div><div class="gr-prev">Dmitri: lmk if you find the textbook</div></div>
-          <div class="gr-meta"><div class="gr-time">2h</div></div>
-        </div>
-        <div class="gr" data-chat="maria" data-cat="personal" onclick="loadChat(this,'Maria Nurgali','linear-gradient(135deg,#16A34A,#065F46)','MN','Active 1h ago')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div>
-          <div class="gr-body"><div class="gr-name">Maria Nurgali</div><div class="gr-prev">Maria: thanks for the rec!</div></div>
-          <div class="gr-meta"><div class="gr-time">1h</div></div>
-        </div>
-        <div class="gs-lbl">🏛 Official</div>
-        <div class="gr" data-chat="suofficial" data-cat="official" onclick="loadChat(this,'BMU Students\' Union','linear-gradient(135deg,#25356F,#0B2444)','SU','Official · 5,100 members')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#25356F,#0B2444)">SU</div>
-          <div class="gr-body"><div class="gr-name">BMU Students' Union</div><div class="gr-prev">SU: Elections nomination window opens Monday!</div></div>
-          <div class="gr-meta"><div class="gr-time">20m</div><div class="gr-badge">4</div></div>
-        </div>
-        <div class="gr" data-chat="bmufamily" data-cat="official" onclick="loadChat(this,'BMU Family 🎓','linear-gradient(135deg,#071A33,#16366A)','BMU','4,820 members')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#071A33,#16366A)">BMU</div>
-          <div class="gr-body"><div class="gr-name">BMU Family 🎓</div><div class="gr-prev">Admin: Hackathon registrations open!</div></div>
-          <div class="gr-meta"><div class="gr-time">5m</div><div class="gr-badge">12</div></div>
-        </div>
-        <div class="gr" data-cat="official" onclick="showPage('helpdesk');switchHDTab('chat')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#0B2444,#16366A)">🛠️</div>
-          <div class="gr-body"><div class="gr-name">BMU HelpDesk</div><div class="gr-prev">Official support · opens in HelpDesk</div></div>
-          <div class="gr-meta"><div class="gr-time">Official</div></div>
-        </div>
-        <div class="gr" data-cat="official" onclick="showPage('career');switchCDCTab('chat')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#0D9488,#065F46)">NY</div>
-          <div class="gr-body"><div class="gr-name">Career Advisor — Nodira Y.</div><div class="gr-prev">Official support · opens in Career Centre</div></div>
-          <div class="gr-meta"><div class="gr-time">Official</div></div>
-        </div>
-        <div class="gs-lbl">🎓 Clubs</div>
-        <div id="chatClubsAnchor"></div>
-        <div class="gs-lbl">🌐 BMU Community</div>
-        <div class="gr" data-chat="mktchat" onclick="loadChat(this,'BMU Marketplace Chat','linear-gradient(135deg,#16A34A,#065F46)','🛒','All students')">
-          <div class="gr-ico" style="background:linear-gradient(135deg,#16A34A,#065F46)">🛒</div>
-          <div class="gr-body"><div class="gr-name">BMU Marketplace Chat</div><div class="gr-prev">Selling: CLRS 4th Ed — 120,000 so'm</div></div>
-          <div class="gr-meta"><div class="gr-time">12m</div></div>
-        </div>
-      </div>
+      <div class="gp-list" id="chatList"></div>
     </div>
     <div class="chat-win">
       <div class="chat-hd">
@@ -1410,27 +1341,16 @@ input{font-family:inherit}
     <div><div class="pg-title">Clubs &amp; Societies</div><div class="pg-sub">Explore and join BMU student communities</div></div>
     <div class="pg-action" onclick="openProposeClubModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Propose a club</div>
   </div>
-  <div class="tabs"><div class="tab active" data-g="clubs">All</div><div class="tab" data-g="clubs">Academic</div><div class="tab" data-g="clubs">Sports</div><div class="tab" data-g="clubs">Arts &amp; Media</div><div class="tab" data-g="clubs">Tech</div><div class="tab" data-g="clubs">Cultural</div><div class="tab" data-g="clubs">Charity</div></div>
-  <div class="clubs-grid">
-    <div class="club-card" onclick="openClub('finance')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div><div class="club-body"><div class="club-name">Finance &amp; Investment Club</div><div class="club-desc">Markets, portfolios and industry connections. Weekly trading simulations.</div><div class="club-foot"><div class="club-mems">284 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('debate')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#1D4ED8)">🗣️</div><div class="club-body"><div class="club-name">BMU Debate Club</div><div class="club-desc">British Parliamentary debate, public speaking and competitive tournaments.</div><div class="club-foot"><div class="club-mems">156 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('analytics')"><div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">📊</div><div class="club-body"><div class="club-name">Business Analytics Club</div><div class="club-desc">Data-driven decision making, Excel, Power BI and Python workshops.</div><div class="club-foot"><div class="club-mems">201 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('intellectual')"><div class="club-cover" style="background:linear-gradient(135deg,#1E293B,#0B2444)">🧠</div><div class="club-body"><div class="club-name">Intellectual Games Club</div><div class="club-mod-tag">Moderates: Quiz in Journal</div><div class="club-desc">Brain teasers, chess and trivia nights — home of BMU's weekly Quiz.</div><div class="club-foot"><div class="club-mems">96 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('football')"><div class="club-cover" style="background:linear-gradient(135deg,#DC2626,#EF4444)">⚽</div><div class="club-body"><div class="club-name">BMU Football Club</div><div class="club-desc">Training twice a week, inter-university league, futsal &amp; 11-a-side.</div><div class="club-foot"><div class="club-mems">142 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('media')"><div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">📸</div><div class="club-body"><div class="club-name">BMU Media Club</div><div class="club-mod-tag">Moderates: Media Archive in Journal</div><div class="club-desc">Official photo &amp; video coverage of campus life, events and societies.</div><div class="club-foot"><div class="club-mems">174 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('newspaper')"><div class="club-cover" style="background:linear-gradient(135deg,#374151,#0B2444)">📰</div><div class="club-body"><div class="club-name">BMU Newspaper Club</div><div class="club-mod-tag">Moderates: Newspaper in Journal</div><div class="club-desc">The voice of BMU — official news, interviews and student journalism.</div><div class="club-foot"><div class="club-mems">138 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('music')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">🎸</div><div class="club-body"><div class="club-name">BMU Music Club</div><div class="club-desc">Jam sessions, open mics and BMU's own Battle of the Bands.</div><div class="club-foot"><div class="club-mems">65 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('dance')"><div class="club-cover" style="background:linear-gradient(135deg,#DB2777,#9D174D)">💃</div><div class="club-body"><div class="club-name">BMU Dance Club</div><div class="club-desc">Hip-hop, contemporary and traditional Uzbek dance — all levels welcome.</div><div class="club-foot"><div class="club-mems">74 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('vocal')"><div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">🎤</div><div class="club-body"><div class="club-name">Vocal Club BMU</div><div class="club-desc">Choir, a cappella and solo vocal coaching — BMU's singing community.</div><div class="club-foot"><div class="club-mems">52 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('cybersport')"><div class="club-cover" style="background:linear-gradient(135deg,#1E1B4B,#312E81)">🎮</div><div class="club-body"><div class="club-name">BMU Cybersport Club</div><div class="club-desc">Competitive Valorant, Dota 2 and FIFA — BMU's official esports arena team.</div><div class="club-foot"><div class="club-mems">112 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('math')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#0D9488)">➗</div><div class="club-body"><div class="club-name">BMU Math Club</div><div class="club-desc">Olympiad training, problem-solving circles and a study-help bot for every course.</div><div class="club-foot"><div class="club-mems">58 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('books')"><div class="club-cover" style="background:linear-gradient(135deg,#92400E,#D97706)">📚</div><div class="club-body"><div class="club-name">BMU Book Lovers Club</div><div class="club-desc">Monthly reads, blind-date-with-a-book swaps and cosy discussion circles.</div><div class="club-foot"><div class="club-mems">47 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('boardgames')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#374151)">🎲</div><div class="club-body"><div class="club-name">Board Games Club</div><div class="club-desc">Catan, chess, Codenames and everything in between — bring a friend or make one.</div><div class="club-foot"><div class="club-mems">61 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('movie')"><div class="club-cover" style="background:linear-gradient(135deg,#7C2D12,#DC2626)">🎬</div><div class="club-body"><div class="club-name">BMU Movie Club</div><div class="club-desc">Weekly screenings, film discussions and the annual BMU Short Film Fest.</div><div class="club-foot"><div class="club-mems">68 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('hearthands')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#374151)">🤲</div><div class="club-body"><div class="club-name">BMU HEARTHANDS</div><div class="club-desc">BMU's charity arm — fundraisers, care packages and community outreach campaigns.</div><div class="club-foot"><div class="club-mems">83 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="openClub('medclowns')"><div class="club-cover" style="background:linear-gradient(135deg,#DC2626,#F97316)">🤡</div><div class="club-body"><div class="club-name">Medclowns</div><div class="club-desc">Bringing smiles to children's hospitals through clown therapy and play.</div><div class="club-foot"><div class="club-mems">134 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
-    <div class="club-card" onclick="showPage('volclub')"><div class="club-cover" style="background:linear-gradient(135deg,#F43F5E,#EC4899)">🤝</div><div class="club-body"><div class="club-name">Volunteers Club</div><div class="club-desc">Campus and city-wide volunteering — from tree planting to elderly care visits.</div><div class="club-foot"><div class="club-mems">95 members</div><button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button></div></div></div>
+  <div class="tabs">
+    <div class="tab active" data-g="clubs" onclick="filterClubs('all',this)">All</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Academic',this)">Academic</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Sports',this)">Sports</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Arts &amp; Media',this)">Arts &amp; Media</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Tech',this)">Tech</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Cultural',this)">Cultural</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Charity',this)">Charity</div>
   </div>
+  <div class="clubs-grid" id="clubsGrid"></div>
 </div>
 
 <!-- PROFILE -->
@@ -1485,7 +1405,7 @@ input{font-family:inherit}
         <div class="friend-item" onclick="goToChat('aizat')"><div class="friend-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div><div class="friend-name">Aizat Karimova</div><div class="friend-meta">BBA-2301</div></div></div>
         <div class="friend-item" onclick="goToChat('dmitri')"><div class="friend-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div><div class="friend-name">Dmitri Volkov</div><div class="friend-meta">BBA-2301</div></div></div>
         <div class="friend-item" onclick="goToChat('maria')"><div class="friend-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div><div><div class="friend-name">Maria Nurgali</div><div class="friend-meta">Media Club</div></div></div>
-        <div class="friend-item" onclick="goToChat('aizat')"><div class="friend-av" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">SA</div><div><div class="friend-name">Sabina Akhmetova</div><div class="friend-meta">Finance Club</div></div></div>
+        <div class="friend-item" onclick="goToChat('sabina')"><div class="friend-av" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">SA</div><div><div class="friend-name">Sabina Akhmetova</div><div class="friend-meta">Finance Club</div></div></div>
       </div>
     </div>
   </div>
@@ -1517,17 +1437,22 @@ input{font-family:inherit}
             <div class="cal-days" id="calDays"></div>
           </div>
         </div>
-        <div class="tabs" style="margin-top:var(--sp-1h)"><div class="tab active" data-g="cal">All events</div><div class="tab" data-g="cal">Academic</div><div class="tab" data-g="cal">Social</div><div class="tab" data-g="cal">Deadlines</div></div>
+        <div class="tabs" style="margin-top:var(--sp-1h)">
+          <div class="tab active" data-g="cal" onclick="filterCalEvents('all',this)">All events</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('academic',this)">Academic</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('social',this)">Social</div>
+          <div class="tab" data-g="cal" onclick="filterCalEvents('deadline',this)">Deadlines</div>
+        </div>
       </div>
       <div class="ev-list-card">
         <div class="ev-list-hd" id="calEventsHd">Upcoming — June 2026</div>
         <div id="calEventsJune">
-          <div class="ev-row" onclick="openModal('Strategic Management — Lecture 10','&lt;div class=&quot;td-bio&quot;&gt;10:00 · Room B204 · Prof. Ellis&lt;br&gt;Weekly lecture for BBA-2301.&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Strategic Management — Lecture 10</div><div class="ev-det">10:00 · Room B204 · Prof. Ellis</div></div></div>
-          <div class="ev-row" onclick="showPage('journal');goToJournal('announcements')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">13</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Investment Summit 2026</div><div class="ev-det">14:00 – 18:00 · Main Auditorium</div></div></div>
-          <div class="ev-row" onclick="openModal('Fall 2026 Registration Opens','&lt;div class=&quot;td-bio&quot;&gt;09:00 · Online Portal · Priority Y3+&lt;br&gt;Clear any outstanding tuition balance before registering.&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">15</div></div><div class="ev-clr" style="background:#DC2626"></div><div class="ev-inf"><div class="ev-tit">Fall 2026 Registration Opens</div><div class="ev-det">09:00 · Online Portal · Priority Y3+</div></div></div>
-          <div class="ev-row" onclick="openModal('Corporate Finance — Coursework Due','&lt;div class=&quot;td-bio&quot;&gt;23:59 · Turnitin submission&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">18</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">Corporate Finance — Coursework Due</div><div class="ev-det">23:59 · Turnitin submission</div></div></div>
-          <div class="ev-row" onclick="openModal('End-of-Year Social Evening','&lt;div class=&quot;td-bio&quot;&gt;19:00 – 23:00 · Student Union&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">21</div></div><div class="ev-clr" style="background:#16A34A"></div><div class="ev-inf"><div class="ev-tit">End-of-Year Social Evening</div><div class="ev-det">19:00 – 23:00 · Student Union</div></div></div>
-          <div class="ev-row" onclick="openModal('BMU Hackathon 2026','&lt;div class=&quot;td-bio&quot;&gt;09:00 – 48h · Innovation Hub&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">28</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">BMU Hackathon 2026</div><div class="ev-det">09:00 – 48h · Innovation Hub</div></div></div>
+          <div class="ev-row" data-cat="academic" onclick="openModal('Strategic Management — Lecture 10','&lt;div class=&quot;td-bio&quot;&gt;10:00 · Room B204 · Prof. Ellis&lt;br&gt;Weekly lecture for BBA-2301.&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Strategic Management — Lecture 10</div><div class="ev-det">10:00 · Room B204 · Prof. Ellis</div></div></div>
+          <div class="ev-row" data-cat="academic" onclick="showPage('journal');goToJournal('announcements')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">13</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Investment Summit 2026</div><div class="ev-det">14:00 – 18:00 · Main Auditorium</div></div></div>
+          <div class="ev-row" data-cat="deadline" onclick="openModal('Fall 2026 Registration Opens','&lt;div class=&quot;td-bio&quot;&gt;09:00 · Online Portal · Priority Y3+&lt;br&gt;Clear any outstanding tuition balance before registering.&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">15</div></div><div class="ev-clr" style="background:#DC2626"></div><div class="ev-inf"><div class="ev-tit">Fall 2026 Registration Opens</div><div class="ev-det">09:00 · Online Portal · Priority Y3+</div></div></div>
+          <div class="ev-row" data-cat="deadline" onclick="openModal('Corporate Finance — Coursework Due','&lt;div class=&quot;td-bio&quot;&gt;23:59 · Turnitin submission&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">18</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">Corporate Finance — Coursework Due</div><div class="ev-det">23:59 · Turnitin submission</div></div></div>
+          <div class="ev-row" data-cat="social" onclick="openModal('End-of-Year Social Evening','&lt;div class=&quot;td-bio&quot;&gt;19:00 – 23:00 · Student Union&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">21</div></div><div class="ev-clr" style="background:#16A34A"></div><div class="ev-inf"><div class="ev-tit">End-of-Year Social Evening</div><div class="ev-det">19:00 – 23:00 · Student Union</div></div></div>
+          <div class="ev-row" data-cat="social" onclick="openModal('BMU Hackathon 2026','&lt;div class=&quot;td-bio&quot;&gt;09:00 – 48h · Innovation Hub&lt;/div&gt;')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">28</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">BMU Hackathon 2026</div><div class="ev-det">09:00 – 48h · Innovation Hub</div></div></div>
         </div>
         <div id="calEventsExtra"></div>
         <div id="calEventsEmpty" style="display:none;padding:var(--sp-2h) var(--sp-2);text-align:center;color:var(--t3);font-size:var(--fs-sm)">No events scheduled this month.</div>
@@ -1571,7 +1496,7 @@ input{font-family:inherit}
           <div class="club-name">Finance &amp; Investment Club</div>
           <div class="tt-class" style="border-left-color:#0B2444;margin-left:0;margin-right:0"><div class="tt-time">Every Wednesday · 18:00</div><div class="tt-meta">Room D110</div></div>
           <div class="club-sched-note"><b>Next:</b> Investment Summit 2026 — Jun 13, 14:00</div>
-          <div class="club-foot"><button class="jbtn joined" onclick="toggleClubCal(this)">✓ Added to Calendar</button></div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Investment Summit 2026" data-ev-day="13" data-ev-det="14:00 · Room D110" data-ev-color="#0B2444" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
         </div>
       </div>
       <div class="club-card" style="cursor:default">
@@ -1580,7 +1505,7 @@ input{font-family:inherit}
           <div class="club-name">Business Analytics Club</div>
           <div class="tt-class" style="border-left-color:#7C3AED;margin-left:0;margin-right:0"><div class="tt-time">Every Tuesday · 17:30</div><div class="tt-meta">Computer Lab 2</div></div>
           <div class="club-sched-note"><b>Next:</b> Power BI Workshop — Jun 16, 17:30</div>
-          <div class="club-foot"><button class="jbtn joined" onclick="toggleClubCal(this)">✓ Added to Calendar</button></div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Power BI Workshop" data-ev-day="16" data-ev-det="17:30 · Computer Lab 2" data-ev-color="#7C3AED" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
         </div>
       </div>
       <div class="club-card" style="cursor:default">
@@ -1589,7 +1514,7 @@ input{font-family:inherit}
           <div class="club-name">Media Club</div>
           <div class="tt-class" style="border-left-color:#DC2626;margin-left:0;margin-right:0"><div class="tt-time">Every Thursday · 19:00</div><div class="tt-meta">Media Room</div></div>
           <div class="club-sched-note"><b>Next:</b> Campus Photo Walk — Jun 20, 16:00</div>
-          <div class="club-foot"><button class="jbtn joined" onclick="toggleClubCal(this)">✓ Added to Calendar</button></div>
+          <div class="club-foot"><button class="jbtn join" data-ev-title="Campus Photo Walk" data-ev-day="20" data-ev-det="16:00 · Media Room" data-ev-color="#DC2626" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
         </div>
       </div>
     </div>
@@ -1603,17 +1528,16 @@ input{font-family:inherit}
     <div><div class="pg-title">Marketplace</div><div class="pg-sub">Buy and sell with fellow BMU students · prices in UZS</div></div>
     <div class="pg-action" onclick="openPostListingModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post a listing</div>
   </div>
-  <div class="tabs"><div class="tab active" data-g="mkt">All</div><div class="tab" data-g="mkt">Textbooks</div><div class="tab" data-g="mkt">Electronics</div><div class="tab" data-g="mkt">Clothing</div><div class="tab" data-g="mkt">Housing</div><div class="tab" data-g="mkt">Services</div></div>
-  <div class="mkt-grid">
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#EEF2FF">📘</div><div class="mkt-body"><div class="mkt-title">Introduction to Finance (Berk &amp; DeMarzo)</div><div class="mkt-price">120,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Good condition</div><div class="mkt-seller"><div class="mkt-av">TB</div>Timur B.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#EEF1F8">📙</div><div class="mkt-body"><div class="mkt-title">Strategic Management — Johnson &amp; Scholes</div><div class="mkt-price">95,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Like new</div><div class="mkt-seller"><div class="mkt-av">AK</div>Aizat K.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#F0FDF4">🎧</div><div class="mkt-body"><div class="mkt-title">Sony WH-1000XM5 Headphones</div><div class="mkt-price">1,100,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Minor wear</div><div class="mkt-seller"><div class="mkt-av">DV</div>Dmitri V.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#FEF2F2">💻</div><div class="mkt-body"><div class="mkt-title">MacBook Air M2 13" (2023)</div><div class="mkt-price">6,800,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Excellent</div><div class="mkt-seller"><div class="mkt-av">MN</div>Maria N.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#EFF6FF">📗</div><div class="mkt-body"><div class="mkt-title">Principles of Marketing (Kotler)</div><div class="mkt-price">75,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Good condition</div><div class="mkt-seller"><div class="mkt-av">SA</div>Sabina A.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#FDF4FF">⌨️</div><div class="mkt-body"><div class="mkt-title">Keychron K3 Mechanical Keyboard</div><div class="mkt-price">650,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Excellent</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#FFF7ED">🚲</div><div class="mkt-body"><div class="mkt-title">Foldable City Bike</div><div class="mkt-price">1,300,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Good condition</div><div class="mkt-seller"><div class="mkt-av">KZ</div>Kanat Z.</div></div></div></div>
-    <div class="mkt-card" onclick="openMktDetail(this)"><div class="mkt-img" style="background:#F0FDF4">🖥️</div><div class="mkt-body"><div class="mkt-title">Dell 27" IPS Monitor</div><div class="mkt-price">1,500,000 so'm</div><div class="mkt-row"><div class="mkt-cond">Like new</div><div class="mkt-seller"><div class="mkt-av">RT</div>Roman T.</div></div></div></div>
+  <div class="tabs">
+    <div class="tab active" data-g="mkt" onclick="filterMkt('all',this)">All</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('textbooks',this)">Textbooks</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('electronics',this)">Electronics</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('clothing',this)">Clothing</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('housing',this)">Housing</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('services',this)">Services</div>
+    <div class="tab" data-g="mkt" onclick="filterMkt('other',this)">Other</div>
   </div>
+  <div class="mkt-grid" id="mktGrid"></div>
 </div>
 
 <!-- MEDIA -->
@@ -1629,22 +1553,14 @@ input{font-family:inherit}
       <div class="pg-action" onclick="openMediaUploadModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Upload</div>
     </div>
   </div>
-  <div class="tabs"><div class="tab active" data-g="med">All</div><div class="tab" data-g="med">Photos</div><div class="tab" data-g="med">Videos</div><div class="tab" data-g="med">My uploads</div></div>
+  <div class="tabs">
+    <div class="tab active" data-g="med" onclick="filterMedia('all',this)">All</div>
+    <div class="tab" data-g="med" onclick="filterMedia('photo',this)">Photos</div>
+    <div class="tab" data-g="med" onclick="filterMedia('video',this)">Videos</div>
+    <div class="tab" data-g="med" onclick="filterMedia('mine',this)">My uploads</div>
+  </div>
   <div class="media-layout">
-    <div class="media-grid">
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B2444"/><stop offset="100%" stop-color="#16366A"/></linearGradient></defs><rect width="1" height="1" fill="url(#m1)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">MC</div>Media Club</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16366A"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#m2)"/></svg><div class="vid-badge">▶ 0:45</div><div class="med-over"><svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><div class="med-uploader"><div class="med-uploader-av" style="background:#7C3AED">AK</div>Aizat K.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs><rect width="1" height="1" fill="url(#m3)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">TB</div>Timur B.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16A34A"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="1" height="1" fill="url(#m4)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">MC</div>Media Club</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><rect width="1" height="1" fill="url(#m5)"/></svg><div class="vid-badge">▶ 1:23</div><div class="med-over"><svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><div class="med-uploader"><div class="med-uploader-av" style="background:#DC2626">DV</div>Dmitri V.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect width="1" height="1" fill="url(#m6)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0EA5E9">SA</div>Sabina A.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DB2777"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs><rect width="1" height="1" fill="url(#m7)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#16A34A">MN</div>Maria N.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#m8)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">MC</div>Media Club</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16366A"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#m9)"/></svg><div class="vid-badge">▶ 2:08</div><div class="med-over"><svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><div class="med-uploader"><div class="med-uploader-av" style="background:#374151">NC</div>Newspaper Club</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#m10)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0D9488">KZ</div>Kanat Z.</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m11" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16A34A"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#m11)"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">MC</div>Media Club</div></div></div>
-      <div class="med-item" onclick="openMedDetail(this)"><svg viewBox="0 0 1 1"><defs><linearGradient id="m12" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#071A33"/><stop offset="100%" stop-color="#16366A"/></linearGradient></defs><rect width="1" height="1" fill="url(#m12)"/></svg><div class="vid-badge">▶ 0:32</div><div class="med-over"><svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><div class="med-uploader"><div class="med-uploader-av" style="background:#0B2444">MC</div>Media Club</div></div></div>
-    </div>
+    <div class="media-grid" id="mediaGrid"></div>
     <div class="media-sidebar">
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">Albums</div><div class="card-link" onclick="openNewAlbumModal()">New album</div></div>
@@ -1799,26 +1715,26 @@ input{font-family:inherit}
       <div class="mod-badge" onclick="showPage('clubs')" style="margin-top:0">🗞️ Moderated by Newspaper Club</div>
       <div class="pg-actions">
         <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
-        <div class="pg-action"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post</div>
+        <div class="pg-action" onclick="submitAnnouncement()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post</div>
       </div>
     </div>
     <div class="tabs">
-      <div class="tab active" data-g="ann">All</div><div class="tab" data-g="ann">Academic</div>
-      <div class="tab" data-g="ann">Cultural</div><div class="tab" data-g="ann">Sport</div><div class="tab" data-g="ann">Trip</div><div class="tab" data-g="ann">Student</div>
+      <div class="tab active" data-g="ann" onclick="filterAnn('all',this)">All</div><div class="tab" data-g="ann" onclick="filterAnn('academic',this)">Academic</div>
+      <div class="tab" data-g="ann" onclick="filterAnn('cultural',this)">Cultural</div><div class="tab" data-g="ann" onclick="filterAnn('sport',this)">Sport</div><div class="tab" data-g="ann" onclick="filterAnn('trip',this)">Trip</div><div class="tab" data-g="ann" onclick="filterAnn('student',this)">Student</div>
     </div>
     <div class="create-box">
       <div class="cb-row">
         <div class="cb-av" onclick="showPage('profile')">AS</div>
-        <input class="cb-in" type="text" placeholder="Share something with BMU students…">
+        <input class="cb-in" id="annInput" type="text" placeholder="Share something with BMU students…" onkeydown="if(event.key==='Enter')submitAnnouncement()">
       </div>
       <div class="cb-btns">
         <div class="cb-btn" onclick="showPage('media')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Photo</div>
-        <div class="cb-btn" onclick="showPage('calendar')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Event</div>
+        <div class="cb-btn" onclick="openAddEventModal()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Event</div>
         <div class="cb-btn" onclick="this.closest('.create-box').querySelector('.cb-in').focus()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Announcement</div>
       </div>
     </div>
 
-    <div class="post">
+    <div class="post" data-cat="academic">
       <div class="post-hd">
         <div class="post-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">BMU</div>
         <div class="post-by">
@@ -1839,13 +1755,13 @@ input{font-family:inherit}
       </div>
       <div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">📌</div><div class="lh" style="background:#2563EB">👍</div></div>342 reactions</div><div class="ps-c">56 comments</div></div>
       <div class="post-acts">
-        <button class="act-btn" onclick="this.classList.toggle('liked')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
+        <button class="act-btn" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
         <button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>
         <button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
       </div>
     </div>
 
-    <div class="post">
+    <div class="post" data-cat="academic">
       <div class="post-hd">
         <div class="post-av clickable" style="background:linear-gradient(135deg,#0B2444,#16366A)" onclick="showPage('clubs')">FIN</div>
         <div class="post-by">
@@ -1866,13 +1782,13 @@ input{font-family:inherit}
       </div>
       <div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>178 reactions</div><div class="ps-c">33 comments</div></div>
       <div class="post-acts">
-        <button class="act-btn liked" onclick="this.classList.toggle('liked')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
+        <button class="act-btn liked" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
         <button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>
         <button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
       </div>
     </div>
 
-    <div class="post">
+    <div class="post" data-cat="student">
       <div class="post-hd">
         <div class="post-av clickable" style="background:linear-gradient(135deg,#7C3AED,#C026D3)" onclick="goToChat('aizat')">AK</div>
         <div class="post-by">
@@ -1884,7 +1800,7 @@ input{font-family:inherit}
       <div class="post-body">Anyone from Group 2301 want to form a study group for the Strategic Management exam next week? I've got all the past papers and prof's slides organised. Reply here or DM me 📚</div>
       <div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#2563EB">👍</div></div>47 reactions</div><div class="ps-c">12 comments</div></div>
       <div class="post-acts">
-        <button class="act-btn" onclick="this.classList.toggle('liked')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
+        <button class="act-btn" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>
         <button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>
         <button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
       </div>
@@ -2179,9 +2095,13 @@ input{font-family:inherit}
   </div>
 
   <div class="svc-tab-content" id="hd-lf">
-    <div class="tabs"><div class="tab active" data-g="lf">All</div><div class="tab" data-g="lf">Lost</div><div class="tab" data-g="lf">Found</div></div>
+    <div class="tabs">
+      <div class="tab active" data-g="lf" onclick="filterLF('all',this)">All</div>
+      <div class="tab" data-g="lf" onclick="filterLF('Lost',this)">Lost</div>
+      <div class="tab" data-g="lf" onclick="filterLF('Found',this)">Found</div>
+    </div>
     <div id="lfList">
-      <div class="lf-item">
+      <div class="lf-item" data-status="Found">
         <div class="lf-thumb">💳</div>
         <div class="lf-body">
           <div class="lf-hd"><div class="lf-title">Student ID Card — A. Karimova</div><span class="pill p-green">Found</span></div>
@@ -2190,7 +2110,7 @@ input{font-family:inherit}
           <div class="lf-foot"><div class="lf-poster">Posted by HelpDesk Staff</div><button class="pg-action-outline" onclick="switchHDTab('chat')">Claim</button></div>
         </div>
       </div>
-      <div class="lf-item">
+      <div class="lf-item" data-status="Found">
         <div class="lf-thumb">🎒</div>
         <div class="lf-body">
           <div class="lf-hd"><div class="lf-title">Blue Jansport Backpack</div><span class="pill p-green">Found</span></div>
@@ -2199,7 +2119,7 @@ input{font-family:inherit}
           <div class="lf-foot"><div class="lf-poster">Posted by Timur B.</div><button class="pg-action-outline" onclick="switchHDTab('chat')">Claim</button></div>
         </div>
       </div>
-      <div class="lf-item">
+      <div class="lf-item" data-status="Lost">
         <div class="lf-thumb">🎧</div>
         <div class="lf-body">
           <div class="lf-hd"><div class="lf-title">Sony Headphones</div><span class="pill p-red">Lost</span></div>
@@ -2208,7 +2128,7 @@ input{font-family:inherit}
           <div class="lf-foot"><div class="lf-poster">Posted by Dmitri V.</div><button class="pg-action-outline" onclick="switchHDTab('chat')">I found this</button></div>
         </div>
       </div>
-      <div class="lf-item">
+      <div class="lf-item" data-status="Lost">
         <div class="lf-thumb">🔑</div>
         <div class="lf-body">
           <div class="lf-hd"><div class="lf-title">Keys with BMU Lion keychain</div><span class="pill p-red">Lost</span></div>
@@ -2296,8 +2216,13 @@ input{font-family:inherit}
   <div class="svc-tab-content active" id="cdc-vac">
     <div class="svc-layout">
       <div>
-        <div class="tabs"><div class="tab active" data-g="jobs">All</div><div class="tab" data-g="jobs">Internships</div><div class="tab" data-g="jobs">Full-time</div><div class="tab" data-g="jobs">Remote</div></div>
-        <div class="job-item">
+        <div class="tabs">
+          <div class="tab active" data-g="jobs" onclick="filterJobs('all',this)">All</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('internship',this)">Internships</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('fulltime',this)">Full-time</div>
+          <div class="tab" data-g="jobs" onclick="filterJobs('remote',this)">Remote</div>
+        </div>
+        <div class="job-item" data-job="internship">
           <div class="job-hd">
             <div class="job-logo" style="background:linear-gradient(135deg,#0B2444,#16366A)">D</div>
             <div class="job-info">
@@ -2310,7 +2235,7 @@ input{font-family:inherit}
           <div class="job-desc">Support the audit &amp; advisory team with financial modelling, client reporting and market research. Open to Year 2+ students.</div>
           <div class="job-foot"><div class="job-deadline">Apply by Jul 15, 2026</div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>
         </div>
-        <div class="job-item">
+        <div class="job-item" data-job="fulltime">
           <div class="job-hd">
             <div class="job-logo" style="background:linear-gradient(135deg,#16A34A,#065F46)">H</div>
             <div class="job-info">
@@ -2323,7 +2248,7 @@ input{font-family:inherit}
           <div class="job-desc">An 18-month rotational programme across retail banking, risk and digital products. For final-year students and recent graduates.</div>
           <div class="job-foot"><div class="job-deadline">Apply by Aug 1, 2026</div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>
         </div>
-        <div class="job-item">
+        <div class="job-item" data-job="remote">
           <div class="job-hd">
             <div class="job-logo" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">E</div>
             <div class="job-info">
@@ -2336,7 +2261,7 @@ input{font-family:inherit}
           <div class="job-desc">Gather requirements and support delivery teams on client projects. Strong Excel and communication skills required.</div>
           <div class="job-foot"><div class="job-deadline">Apply by Jul 30, 2026</div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>
         </div>
-        <div class="job-item">
+        <div class="job-item" data-job="internship">
           <div class="job-hd">
             <div class="job-logo" style="background:linear-gradient(135deg,#DC2626,#F97316)">U</div>
             <div class="job-info">
@@ -2349,7 +2274,7 @@ input{font-family:inherit}
           <div class="job-desc">Assist the growth team with campaign planning, social content and performance reporting.</div>
           <div class="job-foot"><div class="job-deadline">Apply by Jul 20, 2026</div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>
         </div>
-        <div class="job-item">
+        <div class="job-item" data-job="fulltime">
           <div class="job-hd">
             <div class="job-logo" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">P</div>
             <div class="job-info">
@@ -2962,7 +2887,7 @@ input{font-family:inherit}
     <div class="card" style="margin-bottom:0">
       <div style="padding:var(--sp-1h) var(--sp-2)">
         <div class="on-item on-item-link" onclick="goToChat('aizat')"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div><div class="on-name">Aizat Karimova</div><div class="on-st">President</div></div></div>
-        <div class="on-item on-item-link" onclick="goToChat('dmitri')"><div class="on-av" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">RT</div><div><div class="on-name">Roman Tsoi</div><div class="on-st">Treasurer</div></div></div>
+        <div class="on-item on-item-link" onclick="goToChat('roman')"><div class="on-av" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">RT</div><div><div class="on-name">Roman Tsoi</div><div class="on-st">Treasurer</div></div></div>
         <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#0D9488,#065F46)">KZ</div><div><div class="on-name">Kanat Zhumagulov</div><div class="on-st">Events Executive</div></div></div>
         <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">SN</div><div><div class="on-name">Salim Nazarov</div><div class="on-st">Sports Events Executive</div></div></div>
         <div class="on-item on-item-link" onclick="goToChat('maria')"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div><div><div class="on-name">Maria Nurgali</div><div class="on-st">Education &amp; Welfare Executive</div></div></div>
@@ -3127,7 +3052,7 @@ input{font-family:inherit}
 
 <script>
 /* ── LOGIN ── */
-const LOGIN_CREDENTIALS={id:'bmu2301001',email:'a.smirnov@bmu-edu.uz',password:'BMU@2026'};
+let LOGIN_CREDENTIALS={};
 function togglePasswordVisibility(){
   const input=document.getElementById('loginPassword');
   const icon=document.getElementById('pwToggleIcon');
@@ -3200,13 +3125,15 @@ document.addEventListener('click',function(e){
 /* ── theme: light / dark / system / daylight cycle ── */
 /* logo swaps between a navy badge (light surfaces) and a white badge
    (dark surfaces) — mirrors real BMU crest artwork, not a recolor. */
-const BMU_CREST_LIGHT="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 85.6 96.35\" role=\"img\" aria-label=\"BMU Logo\"><path d=\"M85.58,64.97c.3,4.5-2.33,8.59-5.26,11.76-5.2,5.61-13,10.33-19.85,13.72-3.88,1.92-12.65,5.9-16.96,5.9-2.81,0-7.25-1.48-9.9-2.42-4.86-1.72-9.68-3.9-14.19-6.39-4.66-2.58-9.4-5.73-13.14-9.55-3.41-3.48-6.28-7.88-6.28-12.91V0h85.57v64.97h0Z\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M3.08,65.07c0,8.6,11.17,16.07,17.83,19.76,9.43,5.22,19.52,8.43,22.59,8.43,4.85,0,25.5-8.86,34.55-18.63,3.17-3.42,4.66-6.64,4.44-9.55V2.87H3.08v62.2ZM43.5,93.7c-3.12,0-13.31-3.23-22.81-8.49-5.27-2.92-9.48-5.97-12.53-9.09-3.66-3.74-5.52-7.46-5.52-11.06V2.43h80.29v62.64c.23,3.02-1.3,6.35-4.56,9.87-5.5,5.94-14.32,10.78-19.08,13.14-6.58,3.26-13.22,5.62-15.79,5.62Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M19.62,22.48h2.89c2.12,0,3.69,1.12,4.67,3.32.92,2.09.95,4.38.95,4.63,0,.43-.04,2.66-.86,4.77-.44,1.14-1.03,2.04-1.76,2.68-.88.77-1.97,1.16-3.24,1.16h-2.65v-16.57h0ZM25.63,19.68c-.33.61-.78,1.06-1.36,1.38-.65.35-1.48.53-2.48.53h-2.17v-12.15h2.17c.97,0,1.8.22,2.46.66.57.37,1.03.91,1.37,1.59.62,1.23.75,2.7.75,3.72,0,1.43-.09,3.06-.75,4.28h.01ZM34.5,25.77c-.71-1.15-1.74-2.02-3.08-2.6-1.34-.6-2.85-.99-4.49-1.16,1.14-.26,2.18-.62,3.16-1.09,2.55-1.24,3.84-3.09,3.84-5.5,0-1.96-.96-3.63-2.76-4.82-2.04-1.34-5.03-2.03-8.9-2.03h-13.36v.89h2.13c1.06,0,1.93.79,1.93,1.77v26.07c0,.98-.86,1.77-1.93,1.77h-2.13v.89h14.07c4.32,0,7.61-.9,9.78-2.67,1.94-1.59,2.92-3.81,2.92-6.61,0-1.97-.4-3.61-1.19-4.89v-.02Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M52.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c0-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18s.18.27.18.48c0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M56.4,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h.01ZM55.82,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M77.87,36.1l-.31-.14c-3.94-1.8-8.26-2.44-12.48-1.87l-.1-.42c1.93-.7,3.94-1.04,5.97-1,1.45,0,2.91.14,4.35.38.11.02.22,0,.31-.08.11-.08.19-.22.21-.37V13.12h2.08l-.03,23v-.02ZM61.8,34.22l.35-.25c1.52-1.1,4.29-2.4,8.79-2.4,1.23,0,2.46.1,3.68.27l.25.04V11.33l-.17-.04c-1.35-.34-2.74-.51-4.12-.51-2.58,0-6.19.66-8.73,3.83l-.05.06v19.55ZM60.52,33.98c-1.5-1.1-4.25-2.4-8.79-2.4-1.23,0-2.48.09-3.7.27l-.25.03V11.34l.16-.04c1.35-.34,2.74-.51,4.12-.51,2.6,0,6.22.66,8.73,3.83l.05.06.02,19.56-.35-.25h0ZM57.56,34.09l.1-.42c-1.92-.7-3.92-1.04-5.94-1-1.44.01-2.9.14-4.32.38h-.07c-.26,0-.47-.25-.46-.55V13.1h-2.08v23l.31-.14c3.93-1.79,8.24-2.44,12.46-1.87ZM78.35,12.02h-2.55v-1.11c.01-.26-.13-.49-.34-.56-1.59-.46-3.24-.7-4.88-.69-2.64,0-6.35.65-9.08,3.75l-.17.19-.16-.19c-2.68-3.1-6.42-3.75-9.08-3.75-1.65,0-3.29.23-4.88.7-.21.07-.35.29-.34.55v1.11h-2.53c-.26,0-.47.25-.47.55v24.42c0,.3.21.55.47.55.07,0,.15-.02.22-.07.75-.44,7.43-4.14,16.65-1.56h.25c5.01-1.41,9.26-.93,11.93-.28,2.58.63,4.35,1.56,4.73,1.84.14.09.31.09.45,0,.15-.09.24-.28.24-.47V12.58c0-.3-.21-.54-.47-.54v-.02Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M45.9,60.89c-.58-2.11-1.5-4.11-1.46-6.08.08-5.24,4.5-9.28,10.66-8.05.29.06.51.44.81.92-2.65,1.95-2.07,5.05-1.67,6.05.28.71,2.85,4,4.83,6.49,1.12,1.95,1.76,4.19,1.3,6.85-.03.17-.26,1.2-.47,1.4,0,0,0,.01-.02.02l-.9,1.03-2.22-1.26h.09l-10.96-7.37h0ZM56.45,48.38c-1.09.81-2.62,3.02-1,5.68.96,1.57,1.79,2.65,2.47,3.35.84-.16,1.71-.26,1.95-.7.57-1.34.98-2.74,1.22-4.17-1.88-1.21-2.37-4.03-4.63-4.17h-.01ZM55.82,68.23l-10.53-7.02c-6.22,0-12.66.08-19.1.03-.94,0-1.85-.33-2.59-.91-.74-.58-1.26-1.39-1.48-2.29-.25-.77-.22-1.61.07-2.36.29-.76.82-1.4,1.52-1.82.85-.61,1.86-.95,2.9-.99,1.05-.04,2.08.23,2.97.77,1.98,1.21,3.63,2.98,5.5,4.37,1.04.86,2.37,1.29,3.72,1.22,1.35-.07,2.63-.64,3.57-1.6.29-.36.21-1.07.29-1.61-.58,0-1.29-.25-1.71,0-.81.66-1.85.99-2.9.91-1.05-.08-2.03-.56-2.72-1.34-1.53-1.38-3.14-2.67-4.82-3.87-1.67-.94-3.64-1.22-5.52-.78-1.87.44-3.5,1.57-4.56,3.16-.78,1.44-.96,3.13-.48,4.69.47,1.56,1.56,2.88,3.01,3.65.98.51,1.03.93.38,1.9-.51.93-1.3,1.67-2.27,2.12-.97.44-2.06.56-3.1.35-.56-.05-1.13-.05-1.69,0-1.73.01-1.97.49-1.41,2.11.56,1.63,1.07,3.27,1.73,4.85,1.94,4.6,0,4.27,5.62,4.27,1.41.01,2.04-.36,2.04-1.86-.03-1.99-.31-2.45-2-2.57l-2.12-.14c.31-1.19.93-1.79,1.87-1.79h5.4c1.75.07,3.47-.44,4.9-1.45,1.43-1.01,2.47-2.46,2.97-4.12.14-.38.73-.7,1.13-1.02l3.2,1.32h-.01c2.63.88,5.26,1.72,7.87,2.64,2.05.72,4.08,1.7,4.72,3.91.17.76.58,1.46,1.17,1.98.59.52,1.33.85,2.12.94,3.6.74,6.97,2.53,10.8,2.24,2.02-.14,3.01-1.64,1.79-3.21-.73-.64-1.64-1.06-2.6-1.2-.93-.24-2.09.1-2.81-.36-2.36-1.59-4.61-3.32-6.86-5.09l.02-.03ZM38.75,66.58c-.7-.24-1.98-.69-2.33-.81,0,.83,0,1.43,0,2,.14.8.19,1.62.17,2.43-.22,1.28-1.31,2.7-.87,3.67.44.97,2.14,1.42,3.35,1.99,2.02.93,3.8,2.35,6.24,2.16,1.38-.11,2.07-.49,2.08-1.93.01-1.45-.38-2.39-1.97-2.52h-1.41c-.91,0-1.31-.4-.91-1.39.82-2.13.2-3.46-1.9-4.41-.74-.27-1.46-.67-2.44-1.19ZM61.07,67.02c0-1.21.08-2.43,0-3.63-.1-.57-.03-1.16.2-1.69.24-.53.63-.98,1.12-1.3.9-.46,1.63-1.18,2.1-2.07.47-.89.65-1.89.53-2.88,0-.32.05-.64.18-.94.13-.3.32-.56.57-.78.24-.21.53-.37.85-.47.32-.1.64-.12.97-.07,1.6.1,1.41,1.29,1.41,2.32.12,1.08.02,2.16-.29,3.2s-.83,2-1.52,2.84c-1.41,1.86-2.59,3.88-3.85,5.84-.12.31-.31.58-.56.8-.24.22-.54.38-.86.47-.29.08-.59.1-.88.06l.04-1.71h0Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M66.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c.01-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18.12.12.18.27.18.48,0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M70.39,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h.01ZM69.81,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7Z\" fill=\"#fff\" fill-rule=\"evenodd\"/></svg>";
-const BMU_CREST_DARK="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 85.6 96.35\" role=\"img\" aria-label=\"BMU Logo\"><path d=\"M85.58,64.97c.3,4.5-2.33,8.59-5.26,11.76-5.2,5.61-13,10.33-19.85,13.72-3.88,1.92-12.65,5.9-16.96,5.9-2.81,0-7.25-1.48-9.9-2.42-4.86-1.72-9.68-3.9-14.19-6.39-4.66-2.58-9.4-5.73-13.14-9.55-3.41-3.48-6.28-7.88-6.28-12.91V0h85.57v64.97h.01Z\" fill=\"#fff\" fill-rule=\"evenodd\"/><path d=\"M3.08,65.07c0,8.6,11.17,16.07,17.83,19.76,9.43,5.22,19.52,8.43,22.59,8.43,4.85,0,25.5-8.86,34.55-18.63,3.17-3.42,4.66-6.64,4.44-9.55V2.87H3.08v62.2ZM43.5,93.7c-3.12,0-13.31-3.23-22.81-8.49-5.27-2.92-9.48-5.97-12.53-9.09-3.66-3.74-5.52-7.46-5.52-11.06V2.43h80.29v62.64c.23,3.02-1.3,6.35-4.56,9.87-5.5,5.94-14.32,10.78-19.08,13.14-6.58,3.26-13.22,5.62-15.79,5.62\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M19.62,22.48h2.89c2.12,0,3.69,1.12,4.67,3.32.92,2.09.95,4.38.95,4.63,0,.43-.04,2.66-.86,4.77-.44,1.14-1.03,2.04-1.76,2.68-.88.77-1.97,1.16-3.24,1.16h-2.65v-16.57h0ZM25.63,19.68c-.33.61-.78,1.06-1.36,1.38-.65.35-1.48.53-2.48.53h-2.17v-12.15h2.17c.97,0,1.8.22,2.46.66.57.37,1.03.91,1.37,1.59.62,1.23.75,2.7.75,3.72,0,1.43-.09,3.06-.75,4.28h0ZM34.5,25.77c-.71-1.15-1.74-2.02-3.08-2.6-1.34-.6-2.85-.99-4.49-1.16,1.14-.26,2.18-.62,3.16-1.09,2.55-1.24,3.84-3.09,3.84-5.5,0-1.96-.96-3.63-2.76-4.82-2.04-1.34-5.03-2.03-8.9-2.03h-13.36v.89h2.13c1.06,0,1.93.79,1.93,1.77v26.07c0,.98-.86,1.77-1.93,1.77h-2.13v.89h14.07c4.32,0,7.61-.9,9.78-2.67,1.94-1.59,2.92-3.81,2.92-6.61,0-1.97-.4-3.61-1.19-4.89v-.02Z\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M52.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c0-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18.12.12.18.27.18.48,0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M56.4,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h0ZM55.82,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M77.87,36.1l-.31-.14c-3.94-1.8-8.26-2.44-12.48-1.87l-.1-.42c1.93-.7,3.94-1.04,5.97-1,1.45,0,2.91.14,4.35.38.11.02.22,0,.31-.08.11-.08.19-.22.21-.37V13.12h2.08l-.03,23v-.02ZM61.8,34.22l.35-.25c1.52-1.1,4.29-2.4,8.79-2.4,1.23,0,2.46.1,3.68.27l.25.04V11.33l-.17-.04c-1.35-.34-2.74-.51-4.12-.51-2.58,0-6.19.66-8.73,3.83l-.05.06v19.55ZM60.52,33.98c-1.5-1.1-4.25-2.4-8.79-2.4-1.23,0-2.48.09-3.7.27l-.25.03V11.34l.16-.04c1.35-.34,2.74-.51,4.12-.51,2.6,0,6.22.66,8.73,3.83l.05.06.02,19.56-.35-.25h0ZM57.56,34.09l.1-.42c-1.92-.7-3.92-1.04-5.94-1-1.44,0-2.9.14-4.32.38h-.07c-.26,0-.47-.25-.46-.55V13.1h-2.08v23l.31-.14c3.93-1.79,8.24-2.44,12.46-1.87M78.35,12.02h-2.55v-1.11c.01-.26-.13-.49-.34-.56-1.59-.46-3.24-.7-4.88-.69-2.64,0-6.35.65-9.08,3.75l-.17.19-.16-.19c-2.68-3.1-6.42-3.75-9.08-3.75-1.65,0-3.29.23-4.88.7-.21.07-.35.29-.34.55v1.11h-2.53c-.26,0-.47.25-.47.55v24.42c0,.3.21.55.47.55.07,0,.15-.02.22-.07.75-.44,7.43-4.14,16.65-1.56h.25c5.01-1.41,9.26-.93,11.93-.28,2.58.63,4.35,1.56,4.73,1.84.14.09.31.09.45,0,.15-.09.24-.28.24-.47V12.58c0-.3-.21-.54-.47-.54v-.02Z\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M45.9,60.89c-.58-2.11-1.5-4.11-1.46-6.08.08-5.24,4.5-9.28,10.66-8.05.29.06.51.44.81.92-2.65,1.95-2.07,5.05-1.67,6.05.28.71,2.85,4,4.83,6.49,1.12,1.95,1.76,4.19,1.3,6.85-.03.17-.26,1.2-.47,1.4,0,0,0,.01-.02.02l-.9,1.03-2.22-1.26h.09l-10.96-7.37h0ZM56.45,48.38c-1.09.81-2.62,3.02-1,5.68.96,1.57,1.79,2.65,2.47,3.35.84-.16,1.71-.26,1.95-.7.57-1.34.98-2.74,1.22-4.17-1.88-1.21-2.37-4.03-4.63-4.17h-.01ZM55.82,68.23l-10.53-7.02c-6.22,0-12.66.08-19.1.03-.94,0-1.85-.33-2.59-.91-.74-.58-1.26-1.39-1.48-2.29-.25-.77-.22-1.61.07-2.36.29-.76.82-1.4,1.52-1.82.85-.61,1.86-.95,2.9-.99,1.05-.04,2.08.23,2.97.77,1.98,1.21,3.63,2.98,5.5,4.37,1.04.86,2.37,1.29,3.72,1.22,1.35-.07,2.63-.64,3.57-1.6.29-.36.21-1.07.29-1.61-.58,0-1.29-.25-1.71,0-.81.66-1.85.99-2.9.91-1.05-.08-2.03-.56-2.72-1.34-1.53-1.38-3.14-2.67-4.82-3.87-1.67-.94-3.64-1.22-5.52-.78-1.87.44-3.5,1.57-4.56,3.16-.78,1.44-.96,3.13-.48,4.69.47,1.56,1.56,2.88,3.01,3.65.98.51,1.03.93.38,1.9-.51.93-1.3,1.67-2.27,2.12-.97.44-2.06.56-3.1.35-.56-.05-1.13-.05-1.69,0-1.73.01-1.97.49-1.41,2.11.56,1.63,1.07,3.27,1.73,4.85,1.94,4.6,0,4.27,5.62,4.27,1.41.01,2.04-.36,2.04-1.86-.03-1.99-.31-2.45-2-2.57l-2.12-.14c.31-1.19.93-1.79,1.87-1.79h5.4c1.75.07,3.47-.44,4.9-1.45,1.43-1.01,2.47-2.46,2.97-4.12.14-.38.73-.7,1.13-1.02l3.2,1.32h-.01c2.63.88,5.26,1.72,7.87,2.64,2.05.72,4.08,1.7,4.72,3.91.17.76.58,1.46,1.17,1.98.59.52,1.33.85,2.12.94,3.6.74,6.97,2.53,10.8,2.24,2.02-.14,3.01-1.64,1.79-3.21-.73-.64-1.64-1.06-2.6-1.2-.93-.24-2.09.1-2.81-.36-2.36-1.59-4.61-3.32-6.86-5.09l.02-.03ZM38.75,66.58c-.7-.24-1.98-.69-2.33-.81,0,.83,0,1.43,0,2,.14.8.19,1.62.17,2.43-.22,1.28-1.31,2.7-.87,3.67.44.97,2.14,1.42,3.35,1.99,2.02.93,3.8,2.35,6.24,2.16,1.38-.11,2.07-.49,2.08-1.93.01-1.45-.38-2.39-1.97-2.52h-1.41c-.91,0-1.31-.4-.91-1.39.82-2.13.2-3.46-1.9-4.41-.74-.27-1.46-.67-2.44-1.19M61.07,67.02c0-1.21.08-2.43,0-3.63-.1-.57-.03-1.16.2-1.69.24-.53.63-.98,1.12-1.3.9-.46,1.63-1.18,2.1-2.07.47-.89.65-1.89.53-2.88,0-.32.05-.64.18-.94.13-.3.32-.56.57-.78.24-.21.53-.37.85-.47.32-.1.64-.12.97-.07,1.6.1,1.41,1.29,1.41,2.32.12,1.08.02,2.16-.29,3.2-.31,1.04-.83,2-1.52,2.84-1.41,1.86-2.59,3.88-3.85,5.84-.12.31-.31.58-.56.8-.24.22-.54.38-.86.47-.29.08-.59.1-.88.06l.04-1.71h0Z\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M66.24,22.65c.1-.09.24-.18.41-.28l.38-.21c.35-.2.59-.36.73-.5.25-.25.37-.56.37-.91,0-.33-.12-.64-.34-.91-.23-.27-.6-.41-1.09-.41-.59,0-1.01.22-1.25.64-.13.24-.2.54-.21.91v.11h.73v-.11c.01-.23.05-.41.11-.54.11-.23.32-.33.62-.33.2,0,.36.06.48.18.12.12.18.27.18.48,0,.17-.06.32-.2.46-.09.09-.25.21-.48.34l-.54.31c-.38.22-.64.47-.77.75-.13.27-.2.59-.22.95v.12h2.97v-.7h-2.15c.06-.13.15-.24.27-.35\" fill=\"#25356f\" fill-rule=\"evenodd\"/><path d=\"M70.39,20.49c.11.28.16.65.16,1.09,0,.61-.07,1.03-.21,1.24-.13.2-.31.3-.53.3-.28,0-.47-.16-.59-.5-.08-.24-.13-.56-.13-.96,0-.53.07-.93.19-1.19.12-.24.3-.36.55-.36.28,0,.45.12.55.38h0ZM69.81,19.44c-.63,0-1.06.33-1.3.99-.12.34-.18.75-.18,1.22,0,.61.1,1.1.31,1.47.25.46.65.69,1.17.69.58,0,1-.28,1.25-.84.17-.37.25-.85.25-1.41,0-.59-.09-1.07-.28-1.42-.25-.47-.66-.7-1.22-.7\" fill=\"#25356f\" fill-rule=\"evenodd\"/></svg>";
+let BMU_CREST_LIGHT='';
+let BMU_CREST_DARK='';
 function updateLogosForTheme(theme){
   const svg=theme==='dark'?BMU_CREST_DARK:BMU_CREST_LIGHT;
+  if(!svg) return; /* crests not fetched yet — bootstrap re-runs this after load */
   document.querySelectorAll('.login-logo,.su-logo').forEach(function(el){el.innerHTML=svg;});
   const favicon=document.getElementById('faviconLink');
-  if(favicon) favicon.href='data:image/svg+xml;base64,'+btoa(svg);
+  /* encodeURIComponent, not btoa: the crest SVGs contain non-Latin1 characters */
+  if(favicon) favicon.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 function setResolvedTheme(theme){
   document.documentElement.dataset.theme=theme;
@@ -3273,16 +3200,7 @@ function createNewGroup(){
 }
 /* ── Add chat by BMU ID / email — the small + next to "All conversations"
    now does this, distinct from the "New group" action above it. ── */
-const bmuDirectory=[
-  {id:'BMU2301012',email:'t.bekov@bmu-edu.uz',name:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',chatKey:'timur'},
-  {id:'BMU2301008',email:'a.karimova@bmu-edu.uz',name:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',chatKey:'aizat'},
-  {id:'BMU2301019',email:'d.volkov@bmu-edu.uz',name:'Dmitri Volkov',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)',chatKey:'dmitri'},
-  {id:'BMU2201033',email:'m.nurgali@bmu-edu.uz',name:'Maria Nurgali',init:'MN',grad:'linear-gradient(135deg,#16A34A,#065F46)',chatKey:'maria'},
-  {id:'BMU2201007',email:'s.akhmetova@bmu-edu.uz',name:'Sabina Akhmetova',init:'SA',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)'},
-  {id:'BMU2201041',email:'k.zhumagulov@bmu-edu.uz',name:'Kanat Zhumagulov',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)'},
-  {id:'BMU2201052',email:'r.tsoi@bmu-edu.uz',name:'Roman Tsoi',init:'RT',grad:'linear-gradient(135deg,#4F46E5,#7C3AED)'},
-  {id:'BMU2301027',email:'j.tashkentov@bmu-edu.uz',name:'Jasur Tashkentov',init:'JT',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)'}
-];
+let bmuDirectory=[];
 let addChatMatches=[];
 function openAddChatModal(){
   openModal('Add chat',
@@ -3455,14 +3373,7 @@ function removeAvatarPhoto(){
   document.getElementById('pAvRemoveBtn').style.display='none';
 }
 /* ── banner (cover) customization ── */
-const BANNER_PRESETS=[
-  'linear-gradient(130deg,var(--navy-dk) 0%,var(--navy-md) 55%,var(--accent) 100%)',
-  'linear-gradient(135deg,#7C3AED,#C026D3)',
-  'linear-gradient(135deg,#16A34A,#065F46)',
-  'linear-gradient(135deg,#DC2626,#EF4444)',
-  'linear-gradient(135deg,#0EA5E9,#0284C7)',
-  'linear-gradient(135deg,#374151,#0B2444)'
-];
+let BANNER_PRESETS=[];
 function openBannerModal(){
   openModal('Change banner',
     '<div class="form-row"><label class="form-label">Preset colours</label><div class="cust-color-row">'+
@@ -3522,9 +3433,11 @@ function submitNewEvent(){
   }
   const row=document.createElement('div');
   row.className='ev-row';
+  row.dataset.cat='academic'; /* user-added events land in Academic */
   row.style.cursor='default';
   row.innerHTML='<div class="ev-db"><div class="ev-mo">'+mo+'</div><div class="ev-dy">'+dy+'</div></div><div class="ev-clr" style="background:#7C3AED"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">'+(timeVal||'All day')+(loc?' · '+loc:'')+'</div></div>';
   document.getElementById('calEventsExtra').prepend(row);
+  applyCalFilter();
   document.getElementById('calEventsEmpty').style.display='none';
   addNotification('🗓️','Your event "'+title+'" was added to the Calendar',function(){showPage('calendar')});
   closeModal();
@@ -3569,9 +3482,11 @@ function submitListing(){
   const emoji=emojis[Math.floor(Math.random()*emojis.length)];
   const div=document.createElement('div');
   div.className='mkt-card';
+  div.dataset.cat='other';
   div.setAttribute('onclick','openMktDetail(this)');
   div.innerHTML='<div class="mkt-img" style="background:#EEF1F8">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div>';
   document.querySelector('.mkt-grid').prepend(div);
+  applyMktFilter();
   addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
   closeModal();
 }
@@ -3603,9 +3518,11 @@ function submitMediaUpload(){
   const c=colors[Math.floor(Math.random()*colors.length)];
   const div=document.createElement('div');
   div.className='med-item';
+  div.dataset.media='photo'; div.dataset.mine='1';
   div.setAttribute('onclick','openMedDetail(this)');
   div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#fff;color:#0B2444">AS</div>You</div></div>';
   grid.prepend(div);
+  applyMediaFilter();
   addNotification('📸','Your photo was posted to Media',function(){showPage('media')});
   closeModal();
 }
@@ -3708,7 +3625,6 @@ function initChatSwipeBack(){
     }
   },{passive:true});
 }
-initChatSwipeBack();
 
 /* ── NOTIFICATIONS (right sidebar) ── */
 function updateNotifBadge(){
@@ -3738,12 +3654,7 @@ function addNotification(icon,text,onClickFn){
 /* ── friend birthdays — auto-posted as a generic Admin announcement in the
    BMU Family chat, with a matching notification (app's fixed "today" is
    June 12, so Maria's birthday fires on load to demo the feature). ── */
-const friendsBirthdays={
-  maria:{name:'Maria Nurgali',date:'06-12'},
-  timur:{name:'Timur Bekov',date:'09-02'},
-  aizat:{name:'Aizat Karimova',date:'11-20'},
-  dmitri:{name:'Dmitri Volkov',date:'01-08'}
-};
+let friendsBirthdays={};
 function checkFriendBirthdays(){
   const today='06-12';
   Object.keys(friendsBirthdays).forEach(function(key){
@@ -3779,67 +3690,7 @@ function showPage(id){
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
 /* ── per-chat message threads (fixes chat window not updating on switch) ── */
-const chatMessages={
-  g2301:{date:'Today, June 12',messages:[
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Hey everyone! Anyone joining the strategic management study session tonight?',time:'10:15'},
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:"I'm in! Library or Starbucks?",time:'10:18'},
-    {me:true,text:"Library 3rd floor, 17:00? I'll bring the past papers",time:'10:22'},
-    {sender:'Dmitri Volkov',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)',text:'Can someone share lecture 8 slides? Missed that class 😅',time:'10:25'},
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Sending now 📎',time:'10:27'},
-    {me:true,text:'See everyone at 5 👍',time:'10:30'}
-  ]},
-  stratmgmt:{date:'Today, June 12',messages:[
-    {sender:'Prof. Ellis',init:'PE',grad:'linear-gradient(135deg,#1D4ED8,#2563EB)',text:"Exam outline has been posted to the shared drive — please review before Friday's lecture.",time:'09:40'},
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Thank you Professor! Will the case study be included?',time:'09:52'},
-    {sender:'Prof. Ellis',init:'PE',grad:'linear-gradient(135deg,#1D4ED8,#2563EB)',text:'Yes, Case 4 (Airline Industry) will be covered.',time:'10:03'}
-  ]},
-  corpfin:{date:'Today, June 12',messages:[
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:'Sharing my WACC notes from Tuesday 📎',time:'14:10'},
-    {me:true,text:'thanks for the notes!',time:'14:15'}
-  ]},
-  marketing:{date:'Yesterday, June 11',messages:[
-    {sender:'Course Admin',init:'CA',grad:'linear-gradient(135deg,#7C3AED,#A855F7)',text:'Reminder: the positioning-statement assignment deadline has been extended to Friday.',time:'11:00'},
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Phew, needed that extra day 😅',time:'11:04'},
-    {sender:'Sabina Akhmetova',init:'SA',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)',text:'Same here, thank you!',time:'11:06'}
-  ]},
-  timur:{date:'Today, June 12',messages:[
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:'Hey, you around later?',time:'18:40'},
-    {me:true,text:'Yeah what\'s up',time:'18:42'},
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:'Library at 5?',time:'18:43'},
-    {me:true,text:'Works for me',time:'18:44'},
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:'see you at the library 👍',time:'18:45'}
-  ]},
-  aizat:{date:'Today, June 12',messages:[
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Still on for coffee tomorrow?',time:'17:50'},
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'What time works for you?',time:'17:51'},
-    {me:true,text:'sounds good, 4pm?',time:'17:55'}
-  ]},
-  dmitri:{date:'Today, June 12',messages:[
-    {me:true,text:"Hey Dmitri, how's the search for the textbook going?",time:'12:00'},
-    {sender:'Dmitri Volkov',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)',text:'Still looking, no luck yet',time:'12:20'},
-    {sender:'Dmitri Volkov',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)',text:'lmk if you find the textbook',time:'12:21'}
-  ]},
-  maria:{date:'Today, June 12',messages:[
-    {me:true,text:'Found this great new study cafe near campus, you should check it out',time:'15:30'},
-    {sender:'Maria Nurgali',init:'MN',grad:'linear-gradient(135deg,#16A34A,#065F46)',text:'Oh nice, sending you my favorite one too',time:'15:40'},
-    {sender:'Maria Nurgali',init:'MN',grad:'linear-gradient(135deg,#16A34A,#065F46)',text:'thanks for the rec!',time:'15:41'}
-  ]},
-  suofficial:{date:'Today, June 12',messages:[
-    {sender:"BMU Students' Union",init:'SU',grad:'linear-gradient(135deg,#25356F,#0B2444)',text:'📢 Elections nomination window opens Monday! Want to run? DM us for the candidate pack.',time:'09:00'},
-    {sender:"BMU Students' Union",init:'SU',grad:'linear-gradient(135deg,#25356F,#0B2444)',text:'Info session this Thursday at 18:00, Student Union Hall.',time:'09:02'},
-    {sender:"BMU Students' Union",init:'SU',grad:'linear-gradient(135deg,#25356F,#0B2444)',text:'Questions? Reply here and our team will get back to you.',time:'09:03'}
-  ]},
-  bmufamily:{date:'Today, June 12',messages:[
-    {sender:'Admin',init:'AD',grad:'linear-gradient(135deg,#071A33,#16366A)',text:'🎉 Hackathon registrations open! Sign up your team of up to 4 before June 20.',time:'08:15'},
-    {sender:'Aizat Karimova',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',text:'Already assembling my team 🔥',time:'08:22'},
-    {sender:'Timur Bekov',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)',text:'Same, count me in for ours!',time:'08:30'}
-  ]},
-  mktchat:{date:'Today, June 12',messages:[
-    {sender:'Kanat Z.',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)',text:"Selling: CLRS 4th Ed — 120,000 so'm",time:'13:00'},
-    {sender:'Roman T.',init:'RT',grad:'linear-gradient(135deg,#4F46E5,#7C3AED)',text:'Still available?',time:'13:10'},
-    {sender:'Kanat Z.',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)',text:'Yes! DM me',time:'13:12'}
-  ]}
-};
+let chatMessages={};
 let chatCustomizations={};
 function renderChatMessages(key){
   const msgs=document.getElementById('chatMsgs');
@@ -3855,6 +3706,10 @@ function renderChatMessages(key){
   }
   const data=chatMessages[key];
   if(!data){
+    msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
+    return;
+  }
+  if(!data.messages||!data.messages.length){
     msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
     return;
   }
@@ -3880,7 +3735,7 @@ function loadChat(el,name,bg,ico,meta){
   document.querySelector('.groups-layout').classList.add('chat-open');
 }
 /* ── chat customization (nickname, icon colour, mute) ── */
-const CUST_COLORS=['linear-gradient(135deg,#0B2444,#16366A)','linear-gradient(135deg,#7C3AED,#C026D3)','linear-gradient(135deg,#16A34A,#065F46)','linear-gradient(135deg,#DC2626,#EF4444)','linear-gradient(135deg,#0EA5E9,#0284C7)','linear-gradient(135deg,#F97316,#DC2626)','linear-gradient(135deg,#DB2777,#9D174D)','linear-gradient(135deg,#374151,#0B2444)'];
+let CUST_COLORS=[];
 let custSelectedColor=null;
 function openChatCustomize(){
   const row=document.querySelector('.gr.active');
@@ -3993,10 +3848,17 @@ function renderMainCalendar(){
   const extraCount=document.getElementById('calEventsExtra').children.length;
   document.getElementById('calEventsEmpty').style.display=(!june&&extraCount===0)?'':'none';
 }
-renderMainCalendar();
+let calSelectedDay=null;
 function selDay(el){
   document.querySelectorAll('.cd').forEach(d=>d.classList.remove('sel'));
-  if(!el.classList.contains('today')) el.classList.add('sel');
+  const day=parseInt(el.textContent,10);
+  if(calSelectedDay===day){        /* click the same day again to clear */
+    calSelectedDay=null;
+  } else {
+    el.classList.add('sel');
+    calSelectedDay=day;
+  }
+  applyCalFilter();
 }
 function switchCalMode(mode){
   document.querySelectorAll('.calmode-content').forEach(c=>c.classList.remove('active'));
@@ -4004,7 +3866,32 @@ function switchCalMode(mode){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector('.mode-btn[onclick*="\''+mode+'\'"]').classList.add('active');
 }
-function toggleClubCal(btn){toggleJoinState(btn,'✓ Added to Calendar','+ Add to Calendar');}
+function toggleClubCal(btn){
+  const adding=btn.classList.contains('join');
+  toggleJoinState(btn,'✓ Added to Calendar','+ Add to Calendar');
+  const title=btn.dataset.evTitle, day=parseInt(btn.dataset.evDay,10);
+  if(!title||!day) return;
+  const rowId='clubcal-'+day+'-'+title.replace(/\W+/g,'');
+  if(adding){
+    if(document.getElementById(rowId)) return;
+    const row=document.createElement('div');
+    row.id=rowId; row.className='ev-row'; row.dataset.cat='social'; row.style.cursor='default';
+    row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day+'</div></div>'+
+      '<div class="ev-clr" style="background:'+(btn.dataset.evColor||'#0B2444')+'"></div>'+
+      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    row.querySelector('.ev-tit').textContent=title;
+    row.querySelector('.ev-det').textContent=btn.dataset.evDet||'';
+    document.getElementById('calEventsExtra').prepend(row);
+    CAL_EVENT_DAYS[day]=1;
+    addNotification('🗓️','"'+title+'" was added to your Calendar',function(){showPage('calendar')});
+  } else {
+    const row=document.getElementById(rowId);
+    if(row) row.remove();
+    if(!document.querySelector('#calEventsExtra .ev-row[data-day="'+day+'"]')) delete CAL_EVENT_DAYS[day];
+  }
+  renderMainCalendar();
+  applyCalFilter();
+}
 function switchPTab(name){
   document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
   document.querySelector('.ptab[data-pt="'+name+'"]').classList.add('active');
@@ -4059,55 +3946,8 @@ function showAnnouncements(){
    below, set by the counsellor) and the STUDENT'S personal Calendar (the lectures/events
    already on the Calendar page). Slot conflict checks are pre-computed here against that
    real Calendar data, so a student can't accidentally double-book over class. */
-const therapistSlots={
-  amina:{
-    '12':[{t:'09:00'},{t:'10:00',conflict:'Clashes with Strategic Management — Lecture 10, Room B204'},{t:'11:30'},{t:'14:00'},{t:'16:00'}],
-    '13':[{t:'09:30'},{t:'11:00'},{t:'14:30',conflict:'Clashes with Investment Summit 2026, Main Auditorium'},{t:'18:30'}],
-    '16':[{t:'09:00'},{t:'10:30'},{t:'13:00'},{t:'15:00'}],
-    '19':[{t:'09:30'},{t:'11:00'},{t:'14:00'}],
-    '23':[{t:'10:00'},{t:'12:00'},{t:'15:30'}]
-  },
-  jack:{
-    '12':[{t:'13:00'},{t:'15:00'},{t:'17:00'}],
-    '13':[{t:'09:00'},{t:'10:30'},{t:'16:00',conflict:'Clashes with Investment Summit 2026, Main Auditorium'}],
-    '16':[{t:'09:30'},{t:'11:30'},{t:'14:00'}],
-    '19':[{t:'10:00'},{t:'13:30'}],
-    '23':[{t:'09:00'},{t:'11:00'},{t:'14:30'}]
-  }
-};
-const therapistProfiles={
-  amina:{
-    initials:'AR',
-    avBg:'linear-gradient(135deg,#16A34A,#065F46)',
-    name:'Dr. Amina Rashidova',
-    credentials:'PhD in Clinical Psychology · Licensed Clinical Psychologist',
-    rating:'⭐ 4.9 · 126 student reviews',
-    stats:[{n:'8',l:'Years experience'},{n:'640+',l:'Students helped'},{n:'EN / UZ / RU',l:'Languages'}],
-    education:[
-      'PhD in Clinical Psychology — Tashkent State University (2016)',
-      'MSc in Psychology — Westminster International University in Tashkent (2012)',
-      'BSc in Psychology — National University of Uzbekistan (2010)'
-    ],
-    certifications:['Licensed Clinical Psychologist','Certified CBT Practitioner','Mental Health First Aid Instructor'],
-    specialties:['Anxiety disorders','Academic stress','Exam burnout','Adjustment issues'],
-    bio:'Amina has spent the last eight years helping university students manage anxiety and academic pressure using evidence-based CBT and mindfulness techniques. Before joining BMU, she led the student wellbeing programme at Tashkent Medical Academy. She believes therapy works best as a collaborative, judgement-free space.'
-  },
-  jack:{
-    initials:'JH',
-    avBg:'linear-gradient(135deg,#7C3AED,#4C1D95)',
-    name:'Jack Holloway',
-    credentials:'MSc in Counselling Psychology · BACP Accredited Counsellor',
-    rating:'⭐ 4.8 · 89 student reviews',
-    stats:[{n:'5',l:'Years experience'},{n:'310+',l:'Students helped'},{n:'EN',l:'Languages'}],
-    education:[
-      'MSc in Counselling Psychology — University of Manchester (2019)',
-      'BA in Psychology — University of Leeds (2016)'
-    ],
-    certifications:['BACP Accredited Counsellor','Trauma-Informed Care Certificate'],
-    specialties:['Burnout','Relationships','First-year adjustment','Homesickness'],
-    bio:'Jack specialises in helping students navigate the transition into university life — from homesickness and burnout to relationship strain. His approach is warm, practical and rooted in person-centred therapy.'
-  }
-};
+let therapistSlots={};
+let therapistProfiles={};
 function viewTherapistProfile(key){
   const p=therapistProfiles[key];
   document.getElementById('tdAv').textContent=p.initials;
@@ -4227,11 +4067,6 @@ function confirmBooking(){
   document.getElementById('confirmCard').style.display='none';
   selectedSlot=null;
 }
-renderTherCalendar();
-renderSlots();
-updateNotifBadge();
-checkFriendBirthdays();
-showDemoNotice();
 function toggleRadio(btn){
   const playing=btn.classList.toggle('playing');
   document.getElementById('radioTrack').textContent=playing?'Now playing · Morning Waves with Sabina':'Paused · tap play to tune in';
@@ -4253,9 +4088,72 @@ function submitToArchive(){
   grid.prepend(div);
   inp.value='';
 }
+const QUIZ_QUESTIONS=[
+  {q:'Which BMU club runs the weekly Quiz in the Journal?',a:['Intellectual Games Club','Debate Club','Math Club'],correct:0},
+  {q:'What does WACC stand for in Corporate Finance?',a:['Weighted Average Cost of Capital','Working Asset Capital Cost','Weighted Annual Capital Charge'],correct:0},
+  {q:'In which room does Strategic Management meet?',a:['Room B204','Room A101','Room D110'],correct:0},
+  {q:'Which body runs the BMU student elections?',a:["Students' Union",'HelpDesk','Career Centre'],correct:0}
+];
+let quizIndex=0, quizScore=0;
 function startQuiz(btn){
-  btn.textContent='Loading question 1 of 12…';
-  btn.style.pointerEvents='none';
+  quizIndex=0; quizScore=0;
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  if(quizIndex>=QUIZ_QUESTIONS.length){
+    openModal('Quiz complete',
+      '<div class="td-bio">You scored <b>'+quizScore+' / '+QUIZ_QUESTIONS.length+'</b>.</div>'+
+      '<div class="pg-action" onclick="closeModal();startQuiz()">Play again</div>');
+    addNotification('🧠','You finished this week\'s quiz — '+quizScore+'/'+QUIZ_QUESTIONS.length,function(){goToJournal('quiz')});
+    return;
+  }
+  const q=QUIZ_QUESTIONS[quizIndex];
+  openModal('Question '+(quizIndex+1)+' of '+QUIZ_QUESTIONS.length,
+    '<div class="td-bio" style="margin-bottom:var(--sp-1h)">'+q.q+'</div>'+
+    q.a.map(function(opt,i){
+      return '<div class="on-item on-item-link" onclick="answerQuiz('+i+')"><div>'+opt+'</div></div>';
+    }).join(''));
+}
+function answerQuiz(i){
+  if(i===QUIZ_QUESTIONS[quizIndex].correct) quizScore++;
+  quizIndex++;
+  renderQuizQuestion();
+}
+function toggleLike(btn){
+  const liked=btn.classList.toggle('liked');
+  const stats=btn.closest('.post') && btn.closest('.post').querySelector('.ps-l');
+  if(!stats) return;
+  /* the count is the trailing text node after the reaction bubbles */
+  const node=[...stats.childNodes].reverse().find(function(n){return n.nodeType===3&&/\d/.test(n.textContent);});
+  if(!node) return;
+  const n=parseInt(node.textContent.replace(/[^\d]/g,''),10);
+  if(isNaN(n)) return;
+  node.textContent=(liked?n+1:n-1)+' reactions';
+}
+function submitAnnouncement(){
+  const input=document.getElementById('annInput');
+  const text=(input.value||'').trim();
+  if(!text){ input.focus(); return; }
+  const host=document.getElementById('jtab-announcements');
+  const post=document.createElement('div');
+  post.className='post';
+  post.dataset.cat='student';
+  post.innerHTML='<div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div>'+
+    '<div class="post-by"><div class="post-name">Alex Smirnov <span class="ptag pt-stu">Student</span></div>'+
+    '<div class="post-when">Just now · BBA-2301</div></div></div>'+
+    '<div class="post-body"></div>'+
+    '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>0 reactions</div><div class="ps-c">0 comments</div></div>'+
+    '<div class="post-acts">'+
+      '<button class="act-btn" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>'+
+      '<button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>'+
+      '<button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>'+
+    '</div>';
+  post.querySelector('.post-body').textContent=text;
+  const firstPost=host.querySelector('.post');
+  if(firstPost) host.insertBefore(post,firstPost); else host.appendChild(post);
+  input.value='';
+  applyAnnFilter();
+  addNotification('📢','Your announcement was posted to the Journal',function(){goToJournal('announcements')});
 }
 function rateStudy(starEl,val){
   const row=starEl.closest('.star-row');
@@ -4297,8 +4195,10 @@ function submitLostFound(){
   const list=document.getElementById('lfList');
   const div=document.createElement('div');
   div.className='lf-item';
+  div.dataset.status=lfCurrentType;
   div.innerHTML='<div class="lf-thumb">'+(icons[cat]||'📦')+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+name+'</div><span class="pill '+(lfCurrentType==='Lost'?'p-red':'p-green')+'">'+lfCurrentType+'</span></div><div class="lf-meta">📍 '+loc+' · '+date+'</div>'+(desc?'<div class="lf-desc">'+desc+'</div>':'')+'<div class="lf-foot"><div class="lf-poster">Posted by you</div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')">'+(lfCurrentType==='Lost'?'I found this':'Claim')+'</button></div></div>';
   list.prepend(div);
+  applyLFFilter();
   addNotification('🔎','Your '+lfCurrentType.toLowerCase()+'-item report for "'+name+'" was submitted',function(){showPage('helpdesk');switchHDTab('lf');});
   document.getElementById('lfItemName').value='';
   document.getElementById('lfLocation').value='';
@@ -4364,29 +4264,9 @@ function renderCVPreview(){
 function downloadCV(){
   window.print();
 }
-renderCVPreview();
 
 /* ── CLUB DETAIL ── */
-const clubsData={
-  finance:{name:'Finance & Investment Club',emoji:'📈',gradient:'linear-gradient(135deg,#0B2444,#16366A)',category:'Academic',members:284,desc:'Markets, portfolios and industry connections. Weekly trading simulations and guest talks from Halyk Bank, Deloitte and other partners.',schedule:'Every Wednesday · 18:00',location:'Room D110',posts:[{name:'Sabina A.',init:'SA',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)',time:'Today',text:'Reminder: Investment Summit 2026 starts tomorrow at 14:00 in the Main Auditorium!'}],team:[{name:'Sabina Akhmetova',role:'President',init:'SA',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)'},{name:'Roman Tsoi',role:'Treasurer',init:'RT',grad:'linear-gradient(135deg,#4F46E5,#7C3AED)'}]},
-  analytics:{name:'Business Analytics Club',emoji:'📊',gradient:'linear-gradient(135deg,#7C3AED,#A855F7)',category:'Academic',members:201,desc:'Data-driven decision making — Excel, Power BI and Python workshops for every skill level.',schedule:'Every Tuesday · 17:30',location:'Computer Lab 2',posts:[{name:'Kanat Z.',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)',time:'2d ago',text:'Power BI workshop slides are up — check the pinned message!'}],team:[{name:'Kanat Zhumagulov',role:'President',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)'}]},
-  intellectual:{name:'Intellectual Games Club',emoji:'🧠',gradient:'linear-gradient(135deg,#1E293B,#0B2444)',category:'Academic',members:96,desc:'Brain teasers, chess and trivia nights — home of BMU\'s weekly Quiz.',schedule:'Every Sunday · 17:00',location:'Room A102',moderates:{label:'runs the weekly Quiz in Journal',tab:'quiz'},posts:[{name:'Intellectual Games Club',init:'IG',grad:'linear-gradient(135deg,#1E293B,#0B2444)',time:'Jul 2',text:'📣 Dear BMU Students, this week\'s trivia night is on — see you there!'}],team:[{name:'Jasur Tashkentov',role:'Quizmaster',init:'JT',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)'}]},
-  football:{name:'BMU Football Club',emoji:'⚽',gradient:'linear-gradient(135deg,#DC2626,#EF4444)',category:'Sports',members:142,desc:'Training twice a week, inter-university league, futsal & 11-a-side.',schedule:'Tue & Thu · 18:00',location:'Sports Complex',posts:[{name:'Salim',init:'S',grad:'linear-gradient(135deg,#16A34A,#065F46)',time:'Sat',text:'📷 Match day photos from the weekend friendly are up!'}],team:[{name:'Salim Nazarov',role:'Team Captain',init:'S',grad:'linear-gradient(135deg,#16A34A,#065F46)'}]},
-  media:{name:'BMU Media Club',emoji:'📸',gradient:'linear-gradient(135deg,#F97316,#DC2626)',category:'Arts & Media',members:174,desc:'Official photo & video coverage of campus life, events and societies.',schedule:'Every Thursday · 19:00',location:'Media Room',moderates:{label:'manages the Media Archive in Journal',tab:'archive'},posts:[{name:'Media Club',init:'MC',grad:'linear-gradient(135deg,#0B2444,#16366A)',time:'1h ago',text:'If anyone has relevant photos please send them our way for the archive 📸'}],team:[{name:'Maria Nurgali',role:'Lead Photographer',init:'MN',grad:'linear-gradient(135deg,#16A34A,#065F46)'}]},
-  newspaper:{name:'BMU Newspaper Club',emoji:'📰',gradient:'linear-gradient(135deg,#374151,#0B2444)',category:'Arts & Media',members:138,desc:'The voice of BMU — official news, interviews and student journalism.',schedule:'Every Monday · 18:00',location:'Room B110',moderates:{label:'publishes the Newspaper in Journal',tab:'newspaper'},posts:[{name:'Zzz',init:'Z',grad:'linear-gradient(135deg,#0B2444,#16366A)',time:'Jul 8',text:'✈️ Trip to Nanay + Mohna — photos from our reporting trip are in the archive!'}],team:[{name:'Timur Bekov',role:'Editor-in-Chief',init:'TB',grad:'linear-gradient(135deg,#0B2444,#16366A)'}]},
-  music:{name:'BMU Music Club',emoji:'🎸',gradient:'linear-gradient(135deg,#0B2444,#16366A)',category:'Arts & Media',members:65,desc:'Jam sessions, open mics and BMU\'s own Battle of the Bands.',schedule:'Every Friday · 18:00',location:'Music Room, Student Union',posts:[{name:'Youngblood',init:'Y',grad:'linear-gradient(135deg,#7C3AED,#4C1D95)',time:'Jul 2',text:'🎸 Classic Guitar workshop this Friday — bring your own or borrow one of ours!'}],team:[{name:'Youngblood',role:'Guitar & Vocals',init:'Y',grad:'linear-gradient(135deg,#7C3AED,#4C1D95)'},{name:'Malika Yusupova',role:'Drums',init:'MY',grad:'linear-gradient(135deg,#DB2777,#9D174D)'}]},
-  dance:{name:'BMU Dance Club',emoji:'💃',gradient:'linear-gradient(135deg,#DB2777,#9D174D)',category:'Arts & Media',members:74,desc:'Hip-hop, contemporary and traditional Uzbek dance — all levels welcome.',schedule:'Tue & Thu · 19:00',location:'Dance Studio, Sports Complex',posts:[{name:'Ahmed',init:'A',grad:'linear-gradient(135deg,#0B2444,#16366A)',time:'Jul 2',text:'Excited to join the club — see everyone at practice!'}],team:[{name:'Ahmed Rustamov',role:'Choreographer',init:'AR',grad:'linear-gradient(135deg,#0B2444,#16366A)'}]},
-  vocal:{name:'Vocal Club BMU',emoji:'🎤',gradient:'linear-gradient(135deg,#7C3AED,#C026D3)',category:'Arts & Media',members:52,desc:'Choir, a cappella and solo vocal coaching — BMU\'s singing community.',schedule:'Mon & Wed · 18:30',location:'Music Room',posts:[{name:'Salim',init:'S',grad:'linear-gradient(135deg,#16A34A,#065F46)',time:'Sat',text:'📷 Great turnout at rehearsal this week!'}],team:[{name:'Salim Nazarov',role:'Vocal Coach',init:'S',grad:'linear-gradient(135deg,#16A34A,#065F46)'}]},
-  cybersport:{name:'BMU Cybersport Club',emoji:'🎮',gradient:'linear-gradient(135deg,#1E1B4B,#312E81)',category:'Tech',members:112,desc:'Competitive Valorant, Dota 2 and FIFA — BMU\'s official esports arena team.',schedule:'Every Wednesday · 20:00',location:'Gaming Lounge, Innovation Hub',posts:[{name:'BMU Cybersport',init:'CS',grad:'linear-gradient(135deg,#1E1B4B,#312E81)',time:'May 21',text:'🌺 FINAL PARTY — Hawaii Edition 📍 Santini Restaurant. See you there!'}],team:[{name:'Kanat Zhumagulov',role:'Team Captain',init:'KZ',grad:'linear-gradient(135deg,#0D9488,#065F46)'}]},
-  math:{name:'BMU Math Club',emoji:'➗',gradient:'linear-gradient(135deg,#0B2444,#0D9488)',category:'Academic',members:58,desc:'Olympiad training, problem-solving circles and a study-help bot for every course.',schedule:'Every Monday · 17:00',location:'Room A203',posts:[{name:'BMU Math Club',init:'MC',grad:'linear-gradient(135deg,#0B2444,#0D9488)',time:'May 6',text:'✏️ Link to the bot 👉 @bmu_studyhub_bot — get help with any math problem, any time.'}],team:[{name:'Roman Tsoi',role:'President',init:'RT',grad:'linear-gradient(135deg,#4F46E5,#7C3AED)'}]},
-  books:{name:'BMU Book Lovers Club',emoji:'📚',gradient:'linear-gradient(135deg,#92400E,#D97706)',category:'Cultural',members:47,desc:'Monthly reads, blind-date-with-a-book swaps and cosy discussion circles.',schedule:'Every other Sunday · 16:00',location:'Library Reading Room',posts:[{name:'BMU Book Lovers Club',init:'BL',grad:'linear-gradient(135deg,#92400E,#D97706)',time:'Apr 13',text:'💌 Blind Date with a Book 💌 ✨ Ready for a surprise? Choose a wrapped book and find your next read!'}],team:[{name:'Sabina Akhmetova',role:'Book Curator',init:'SA',grad:'linear-gradient(135deg,#0EA5E9,#0284C7)'}]},
-  boardgames:{name:'Board Games Club',emoji:'🎲',gradient:'linear-gradient(135deg,#0B2444,#374151)',category:'Cultural',members:61,desc:'Catan, chess, Codenames and everything in between — bring a friend or make one.',schedule:'Every Thursday · 18:00',location:'Student Lounge',posts:[{name:'The Brand',init:'TB',grad:'linear-gradient(135deg,#0B2444,#374151)',time:'Thu',text:'Welcome to everyone who joined this week — grab a seat at Thursday\'s game night!'}],team:[{name:'Dmitri Volkov',role:'Game Master',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)'}]},
-  movie:{name:'BMU Movie Club',emoji:'🎬',gradient:'linear-gradient(135deg,#7C2D12,#DC2626)',category:'Arts & Media',members:68,desc:'Weekly screenings, film discussions and the annual BMU Short Film Fest.',schedule:'Every Saturday · 19:00',location:'Auditorium',posts:[{name:'BMU Movie Club',init:'MC',grad:'linear-gradient(135deg,#7C2D12,#DC2626)',time:'Apr 8',text:'🎬 We are waiting for you! 🍿'}],team:[{name:'Dmitri Volkov',role:'Programme Lead',init:'DV',grad:'linear-gradient(135deg,#DC2626,#EF4444)'}]},
-  debate:{name:'BMU Debate Club',emoji:'🗣️',gradient:'linear-gradient(135deg,#0B2444,#1D4ED8)',category:'Academic',members:156,desc:'British Parliamentary debate, public speaking and competitive tournaments.',schedule:'Every Wednesday · 19:00',location:'Room B204',posts:[{name:'BMU Debate Club',init:'DC',grad:'linear-gradient(135deg,#0B2444,#1D4ED8)',time:'Jan 29',text:'🚀 Red Bull Basement 🇺🇿 — your chance to change the world. Sign-ups open now!'}],team:[{name:'Aizat Karimova',role:'President',init:'AK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)'}]},
-  hearthands:{name:'BMU HEARTHANDS',emoji:'🤲',gradient:'linear-gradient(135deg,#0B2444,#374151)',category:'Charity',members:83,desc:'BMU\'s charity arm — fundraisers, care packages and community outreach campaigns.',schedule:'Campaigns announced in chat',location:'Varies by campaign',posts:[{name:'Samia',init:'S',grad:'linear-gradient(135deg,#F97316,#DC2626)',time:'Apr 13',text:'Text me if u\'d like to join our next campaign 💛'}],team:[{name:'Samia Yusupova',role:'Founder',init:'S',grad:'linear-gradient(135deg,#F97316,#DC2626)'}]},
-  medclowns:{name:'Medclowns',emoji:'🤡',gradient:'linear-gradient(135deg,#DC2626,#F97316)',category:'Charity',members:134,desc:'Bringing smiles to children\'s hospitals through clown therapy and play.',schedule:'Training every Sunday · Hospital visits monthly',location:'Meets at Student Union',posts:[{name:'Danny',init:'D',grad:'linear-gradient(135deg,#7C3AED,#C026D3)',time:'7:51 AM',text:'I think I\'m too bad at this... 😅 any tips for my first hospital visit?'}],team:[{name:'Danny Kim',role:'Coordinator',init:'DK',grad:'linear-gradient(135deg,#7C3AED,#C026D3)'}]}
-};
-renderClubChats();
+let clubsData={};
 let currentClubKey=null;
 function openClub(key){
   const c=clubsData[key];
@@ -4444,17 +4324,7 @@ function renewGymSub(){
 }
 
 /* ── LEARNING RESOURCE CENTRE ── */
-const libraryCatalog=[
-  {emoji:'📗',color:'#0B2444',title:'Principles of Corporate Finance',author:'Brealey, Myers',format:'Textbook',tags:['Business','Finance'],status:'3 copies available',action:'borrow'},
-  {emoji:'📘',color:'#1D4ED8',title:'Strategic Management: Concepts & Cases',author:'Johnson & Scholes',format:'Textbook',tags:['Business'],status:'2 copies available',action:'borrow'},
-  {emoji:'📙',color:'#F97316',title:'Introduction to Marketing',author:'Philip Kotler',format:'Textbook',tags:['Business'],status:'On loan — you have this',action:'borrowed'},
-  {emoji:'💻',color:'#0D9488',title:'Data Science for Business',author:'Provost & Fawcett',format:'Textbook',tags:['Tech','Business'],status:'5 copies available',action:'borrow'},
-  {emoji:'📕',color:'#7C3AED',title:'Uzbekistan: A Modern History',author:'—',format:'Book',tags:['History'],status:'1 copy available',action:'borrow'},
-  {emoji:'🧠',color:'#16A34A',title:'Mental Health Stigma Among First-Year Students',author:'Maria Nurgali',format:'Published Research',tags:['Research','Journals'],status:'Published in Journal',action:'read',journalTab:'studies'},
-  {emoji:'📈',color:'#0B2444',title:'Consumer Behaviour Shifts in Central Asian E-Commerce',author:'Sabina Akhmetova & Roman Tsoi',format:'Published Research',tags:['Research','Business','Journals'],status:'Published in Journal',action:'read',journalTab:'studies'},
-  {emoji:'🚀',color:'#DC2626',title:'The Lean Startup',author:'Eric Ries',format:'Book',tags:['Business'],status:'4 copies available',action:'borrow'},
-  {emoji:'📰',color:'#374151',title:'Financial Times: Weekly Digest',author:'Periodical',format:'Journal',tags:['Finance','Journals'],status:'Available online',action:'borrow'}
-];
+let libraryCatalog=[];
 let lrcActiveTag='all';
 function renderLibrary(){
   const q=(document.getElementById('lrcSearchInput').value||'').toLowerCase();
@@ -4495,7 +4365,6 @@ function borrowBook(btn,title){
   addNotification('📚','You borrowed "'+title+'" — due in 28 days',function(){showPage('lrc');switchLRCTab('rentals');});
 }
 function switchLRCTab(name){switchTab('#page-lrc','svc-tab-content','lrc','lrc-',name);}
-renderLibrary();
 
 /* ── VOLUNTEERS CLUB ── */
 function switchVolTab(name){switchTab('#page-volclub','svc-tab-content','vol','vol-',name);}
@@ -4532,7 +4401,6 @@ function renderSUContacts(){
     return '<div class="on-item on-item-link" onclick="openClub(\''+key+'\')"><div class="on-av" style="background:'+lead.grad+'">'+lead.init+'</div><div><div class="on-name">'+lead.name+'</div><div class="on-st">'+lead.role+' · '+c.name+'</div></div></div>';
   }).join('');
 }
-renderSUContacts();
 function submitSUFeedback(){
   const msg=document.getElementById('fbMessage').value.trim();
   if(!msg) return;
@@ -4558,6 +4426,23 @@ function buySUTicket(btn,title,unitPrice){
   const remain=parseInt(remainEl.textContent.replace(/[^\d]/g,''),10)-qty;
   remainEl.textContent=Math.max(0,remain)+' tickets remaining';
   const totalText=total===0?'Free':total.toLocaleString()+" so'm";
+  /* the UI promises this lands in the Calendar — make that true */
+  const org=card.querySelector('.fund-org');
+  const m=org?org.textContent.match(/([A-Za-z]{3})\s+(\d+),\s*2026/):null;
+  if(m&&MONTH_ABBR.indexOf(m[1])===5){
+    const dy=parseInt(m[2],10);
+    const crow=document.createElement('div');
+    crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
+    crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
+      '<div class="ev-clr" style="background:#25356F"></div>'+
+      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    crow.querySelector('.ev-tit').textContent=title;
+    crow.querySelector('.ev-det').textContent=org.textContent;
+    document.getElementById('calEventsExtra').prepend(crow);
+    CAL_EVENT_DAYS[dy]=1;
+    renderMainCalendar();
+    applyCalFilter();
+  }
   const list=document.getElementById('myTicketsList');
   const placeholder=list.querySelector('.ev-row');
   if(placeholder&&placeholder.textContent.includes('No tickets')) placeholder.remove();
@@ -4570,7 +4455,396 @@ function buySUTicket(btn,title,unitPrice){
   wrap.querySelector('.ticket-qty-val').textContent='1';
 }
 
-showAnnouncements();
+/* ════════════════════════════════════════════════════════════
+   COLLECTION RENDERERS + FILTERS
+   Every filterable collection renders from its data table and
+   carries the field its filter keys on, so the filter bars are
+   real rather than decorative.
+   ════════════════════════════════════════════════════════════ */
+function setEmptyState(container,shown,message){
+  let el=container.querySelector('.filter-empty');
+  if(shown>0){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.className='filter-empty'; container.appendChild(el); }
+  el.textContent=message;
+}
+function applyCollectionFilter(container,sel,matchFn,emptyMsg){
+  if(!container) return;
+  let shown=0;
+  container.querySelectorAll(sel).forEach(function(el){
+    const ok=matchFn(el);
+    el.style.display=ok?'':'none';
+    if(ok) shown++;
+  });
+  setEmptyState(container,shown,emptyMsg);
+}
+
+/* ── Clubs ── */
+const MOD_TAB_LABEL={quiz:'Quiz',archive:'Media Archive',newspaper:'Newspaper'};
+let clubsFilter='all';
+function renderClubsGrid(){
+  const grid=document.getElementById('clubsGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.clubs||[]).map(function(c){
+    const go=c.target_page?"showPage('"+c.target_page+"')":"openClub('"+c.id+"')";
+    const mod=c.moderates_tab?'<div class="club-mod-tag">Moderates: '+(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+' in Journal</div>':'';
+    return '<div class="club-card" data-cat="'+c.category+'" onclick="'+go+'">'+
+      '<div class="club-cover" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
+      '<div class="club-body"><div class="club-name">'+c.name+'</div>'+mod+
+      '<div class="club-desc">'+c.description+'</div>'+
+      '<div class="club-foot"><div class="club-mems">'+c.members+' members</div>'+
+      '<button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button>'+
+      '</div></div></div>';
+  }).join('');
+  applyClubsFilter();
+}
+function applyClubsFilter(){
+  applyCollectionFilter(document.getElementById('clubsGrid'),'.club-card',
+    function(c){return clubsFilter==='all'||c.dataset.cat===clubsFilter;},
+    'No clubs in this category yet.');
+}
+function filterClubs(cat,btn){
+  clubsFilter=cat;
+  document.querySelectorAll('#page-clubs .tab[data-g="clubs"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyClubsFilter();
+}
+
+/* ── Marketplace ── */
+let mktFilter='all';
+function renderMarketplace(){
+  const grid=document.getElementById('mktGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.marketplace_items||[]).map(function(m){
+    return '<div class="mkt-card" data-cat="'+m.category+'" onclick="openMktDetail(this)">'+
+      '<div class="mkt-img" style="background:'+m.bg_color+'">'+m.emoji+'</div>'+
+      '<div class="mkt-body"><div class="mkt-title">'+m.title+'</div>'+
+      '<div class="mkt-price">'+m.price_label+'</div>'+
+      '<div class="mkt-row"><div class="mkt-cond">'+m.condition+'</div>'+
+      '<div class="mkt-seller"><div class="mkt-av">'+m.seller_initials+'</div>'+m.seller_name+'</div>'+
+      '</div></div></div>';
+  }).join('');
+  applyMktFilter();
+}
+function applyMktFilter(){
+  applyCollectionFilter(document.getElementById('mktGrid'),'.mkt-card',
+    function(c){return mktFilter==='all'||c.dataset.cat===mktFilter;},
+    'No listings in this category yet.');
+}
+function filterMkt(cat,btn){
+  mktFilter=cat;
+  document.querySelectorAll('#page-marketplace .tab[data-g="mkt"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMktFilter();
+}
+
+/* ── Media ── */
+let mediaFilter='all';
+function renderMediaGrid(){
+  const grid=document.getElementById('mediaGrid');
+  if(!grid) return;
+  grid.innerHTML=(DB.media_items||[]).map(function(m,i){
+    const gid='mg'+(i+1);
+    const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+m.duration+'</div>':'';
+    const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
+    return '<div class="med-item" data-media="'+m.media_type+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+      '<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0%" stop-color="'+m.gradient_from+'"/><stop offset="100%" stop-color="'+m.gradient_to+'"/>'+
+      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>'+badge+
+      '<div class="med-over">'+play+'<div class="med-uploader">'+
+      '<div class="med-uploader-av" style="background:'+m.uploader_color+'">'+m.uploader_initials+'</div>'+m.uploader_name+
+      '</div></div></div>';
+  }).join('');
+  applyMediaFilter();
+}
+function applyMediaFilter(){
+  applyCollectionFilter(document.getElementById('mediaGrid'),'.med-item',function(el){
+    if(mediaFilter==='all') return true;
+    if(mediaFilter==='mine') return el.dataset.mine==='1';
+    return el.dataset.media===mediaFilter;
+  },mediaFilter==='mine'?'You have not uploaded anything yet.':'Nothing here yet.');
+}
+function filterMedia(kind,btn){
+  mediaFilter=kind;
+  document.querySelectorAll('#page-media .tab[data-g="med"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMediaFilter();
+}
+
+/* ── Calendar events ── */
+let calFilter='all';
+function filterCalEvents(cat,btn){
+  calFilter=cat;
+  document.querySelectorAll('#page-calendar .tab[data-g="cal"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyCalFilter();
+}
+function applyCalFilter(){
+  const june=document.getElementById('calEventsJune');
+  const extra=document.getElementById('calEventsExtra');
+  let shown=0;
+  [june,extra].forEach(function(box){
+    if(!box) return;
+    box.querySelectorAll('.ev-row').forEach(function(r){
+      const catOk=calFilter==='all'||r.dataset.cat===calFilter;
+      const dyEl=r.querySelector('.ev-dy');
+      const dayOk=!calSelectedDay||(dyEl&&parseInt(dyEl.textContent,10)===calSelectedDay);
+      const ok=catOk&&dayOk;
+      r.style.display=ok?'':'none';
+      if(ok&&box.style.display!=='none') shown++;
+    });
+  });
+  const hd=document.getElementById('calEventsHd');
+  if(hd) hd.textContent=calSelectedDay?('Events — Jun '+calSelectedDay):'Upcoming — June 2026';
+  /* only speak for the empty state while the month with events is on screen */
+  const empty=document.getElementById('calEventsEmpty');
+  if(empty&&june&&june.style.display!=='none') empty.style.display=shown?'none':'block';
+}
+
+/* ── Journal announcements ── */
+let annFilter='all';
+function filterAnn(cat,btn){
+  annFilter=cat;
+  document.querySelectorAll('#jtab-announcements .tab[data-g="ann"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyAnnFilter();
+}
+function applyAnnFilter(){
+  const c=document.getElementById('jtab-announcements');
+  if(!c) return;
+  applyCollectionFilter(c,'.post',function(p){return annFilter==='all'||p.dataset.cat===annFilter;},
+    'No announcements in this category yet.');
+}
+
+/* ── HelpDesk Lost & Found ── */
+let lfFilter='all';
+function filterLF(status,btn){
+  lfFilter=status;
+  document.querySelectorAll('#page-helpdesk .tab[data-g="lf"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyLFFilter();
+}
+function applyLFFilter(){
+  applyCollectionFilter(document.getElementById('lfList'),'.lf-item',
+    function(i){return lfFilter==='all'||i.dataset.status===lfFilter;},
+    'Nothing reported in this category right now.');
+}
+
+/* ── Career vacancies ── */
+let jobFilter='all';
+function filterJobs(kind,btn){
+  jobFilter=kind;
+  document.querySelectorAll('#page-career .tab[data-g="jobs"]').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyJobFilter();
+}
+function applyJobFilter(){
+  applyCollectionFilter(document.getElementById('cdc-vac'),'.job-item',
+    function(j){return jobFilter==='all'||j.dataset.job===jobFilter;},
+    'No vacancies in this category right now.');
+}
+
+/* ── Chat list (data-driven; club rows derived from the clubs table) ── */
+const CHAT_SECTIONS=[
+  {key:'academic', label:'📚 Academic groups'},
+  {key:'personal', label:'👥 Friends'},
+  {key:'official', label:'🏛 Official'},
+  {key:'clubs',    label:'🎓 Clubs'},
+  {key:'community',label:'🌐 BMU Community'}
+];
+function chatRow(c){
+  const el=document.createElement('div');
+  el.className='gr';
+  if(c.kind!=='shortcut') el.dataset.chat=c.id;
+  el.dataset.cat=c.category;
+  el.innerHTML='<div class="gr-ico"></div><div class="gr-body"><div class="gr-name"></div>'+
+    '<div class="gr-prev"></div></div><div class="gr-meta"><div class="gr-time"></div></div>';
+  const ico=el.querySelector('.gr-ico');
+  ico.style.background=c.gradient; ico.textContent=c.icon;
+  el.querySelector('.gr-name').textContent=c.title;
+  el.querySelector('.gr-prev').textContent=c.preview||'';
+  el.querySelector('.gr-time').textContent=c.time_label||'';
+  if(c.unread){
+    const b=document.createElement('div'); b.className='gr-badge'; b.textContent=c.unread;
+    el.querySelector('.gr-meta').appendChild(b);
+  }
+  if(c.kind==='shortcut'){
+    el.onclick=function(){
+      showPage(c.target_page);
+      if(c.target_page==='helpdesk') switchHDTab(c.target_tab); else switchCDCTab(c.target_tab);
+    };
+  } else {
+    el.onclick=function(){ loadChat(el,c.title,c.gradient,c.icon,c.meta); };
+  }
+  return el;
+}
+function renderChatList(){
+  const list=document.getElementById('chatList');
+  if(!list) return;
+  list.innerHTML='';
+  CHAT_SECTIONS.forEach(function(sec){
+    let rows;
+    if(sec.key==='clubs'){
+      rows=(DB.clubs||[]).filter(function(c){return !c.target_page;}).map(function(c){
+        const d=clubsData[c.id];
+        return {id:'club-'+c.id,kind:'chat',category:'clubs',title:c.name,icon:c.emoji,
+                gradient:c.gradient,meta:c.members+' members',
+                preview:(d&&d.posts&&d.posts[0])?d.posts[0].text:c.description,
+                time_label:'Club',unread:0};
+      });
+    } else {
+      rows=(DB.conversations||[]).filter(function(c){return c.category===sec.key;});
+    }
+    if(!rows.length) return;
+    const lbl=document.createElement('div');
+    lbl.className='gs-lbl'; lbl.textContent=sec.label;
+    list.appendChild(lbl);
+    rows.forEach(function(c){ list.appendChild(chatRow(c)); });
+  });
+  /* open the first real conversation so the window reflects data, not markup */
+  const first=list.querySelector('.gr[data-chat]');
+  if(first){
+    first.click();
+    const layout=document.querySelector('.groups-layout');
+    if(layout) layout.classList.remove('chat-open'); /* don't auto-open the mobile pane */
+  }
+  applyChatFilters();
+}
+
+/* ════════════════════════════════════════════════════════════
+   DATA LAYER
+   Loads the JSON tables in /data and assembles them into the
+   shapes the UI renders from. They are static files today; when
+   the Supabase backend lands only fetchTable() changes — every
+   shape produced below stays identical, so no UI code moves.
+   Table definitions live in docs/SCHEMA.md.
+   ════════════════════════════════════════════════════════════ */
+const DB={};
+const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
+  'therapists','therapist_slots','library_items','marketplace_items','media_items','media_albums'];
+
+async function fetchTable(name){
+  const res=await fetch('data/'+name+'.json',{cache:'no-cache'});
+  if(!res.ok) throw new Error('data/'+name+'.json -> HTTP '+res.status);
+  return res.json();
+}
+async function fetchBrandSvg(file){
+  const res=await fetch('assets/brand/'+file);
+  if(!res.ok) return '';
+  const raw=await res.text();
+  return raw.replace(/\s(?:width|height)="[^"]*"/g,'').trim(); /* let CSS size it */
+}
+async function loadData(){
+  const both=await Promise.all([
+    Promise.all(DATA_TABLES.map(fetchTable)),
+    fetchBrandSvg('crest-navy.svg'),
+    fetchBrandSvg('crest-white.svg')
+  ]);
+  DATA_TABLES.forEach(function(t,i){DB[t]=both[0][i];});
+  BMU_CREST_LIGHT=both[1];
+  BMU_CREST_DARK=both[2];
+  assembleViews();
+}
+
+/* Joins the normalized tables into the denormalized shapes the
+   render code expects — the same job a Supabase client does after
+   a multi-table query. */
+function assembleViews(){
+  const cfg=DB.config||{};
+  const auth=cfg.auth_demo||{};
+  LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),email:auth.email||'',password:auth.password||''};
+  BANNER_PRESETS=cfg.banner_presets||[];
+  CUST_COLORS=cfg.avatar_gradients||[];
+
+  clubsData={};
+  (DB.clubs||[]).forEach(function(c){
+    clubsData[c.id]={
+      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
+      desc:c.description,schedule:c.schedule,location:c.location,
+      moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
+      posts:(DB.club_posts||[]).filter(function(p){return p.club_id===c.id;})
+        .map(function(p){return {name:p.author_name,init:p.author_initials,grad:p.author_gradient,time:p.time_label,text:p.text};}),
+      team:(DB.club_team||[]).filter(function(t){return t.club_id===c.id;})
+        .map(function(t){return {name:t.name,role:t.role,init:t.initials,grad:t.gradient};})
+    };
+  });
+
+  chatMessages={};
+  (DB.conversations||[]).filter(function(c){return c.kind==='chat';}).forEach(function(c){
+    chatMessages[c.id]={
+      date:c.date_label,
+      messages:(DB.messages||[]).filter(function(m){return m.conversation_id===c.id;}).map(function(m){
+        return m.is_self?{me:true,text:m.text,time:m.time_label}
+                        :{sender:m.sender_name,init:m.sender_initials,grad:m.sender_gradient,text:m.text,time:m.time_label};
+      })
+    };
+  });
+
+  bmuDirectory=(DB.people||[]).filter(function(p){return !p.is_self;}).map(function(p){
+    const row={id:p.id,email:p.email,name:p.name,init:p.initials,grad:p.avatar_gradient};
+    if(p.chat_key) row.chatKey=p.chat_key;
+    return row;
+  });
+
+  friendsBirthdays={};
+  (DB.people||[]).forEach(function(p){
+    if(p.chat_key&&p.birthday) friendsBirthdays[p.chat_key]={name:p.name,date:p.birthday};
+  });
+
+  libraryCatalog=(DB.library_items||[]).map(function(b){
+    const row={emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
+               tags:b.tags,status:b.status,action:b.action};
+    if(b.journal_tab) row.journalTab=b.journal_tab;
+    return row;
+  });
+
+  therapistProfiles={};
+  (DB.therapists||[]).forEach(function(t){
+    therapistProfiles[t.id]={initials:t.initials,avBg:t.avatar_gradient,name:t.name,
+      credentials:t.credentials,rating:t.rating,stats:t.stats,education:t.education,
+      certifications:t.certifications,specialties:t.specialties,bio:t.bio};
+  });
+  therapistSlots={};
+  (DB.therapist_slots||[]).forEach(function(s){
+    const day=String(s.day);
+    if(!therapistSlots[s.therapist_id]) therapistSlots[s.therapist_id]={};
+    if(!therapistSlots[s.therapist_id][day]) therapistSlots[s.therapist_id][day]=[];
+    therapistSlots[s.therapist_id][day].push(s.conflict?{t:s.time,conflict:s.conflict}:{t:s.time});
+  });
+}
+
+/* ── BOOTSTRAP ──
+   Everything that used to run at parse time now runs here, once
+   the data it depends on has actually loaded. */
+async function bootstrap(){
+  try{
+    await loadData();
+  }catch(err){
+    console.error('[Students BMU] data load failed:',err);
+    const e=document.getElementById('loginError');
+    if(e){
+      e.textContent='Could not load app data. Open this over http(s) — a copy opened straight from disk cannot fetch its data files.';
+      e.classList.add('show');
+    }
+    return;
+  }
+  renderClubsGrid();
+  renderMarketplace();
+  renderMediaGrid();
+  renderChatList();
+  applyThemeMode(themeMode);
+  renderMainCalendar();
+  renderTherCalendar();
+  renderSlots();
+  renderCVPreview();
+  renderLibrary();
+  renderSUContacts();
+  updateNotifBadge();
+  checkFriendBirthdays();
+  initChatSwipeBack();
+  showAnnouncements();
+  showDemoNotice();
+}
+bootstrap();
 </script>
 </body>
 </html>

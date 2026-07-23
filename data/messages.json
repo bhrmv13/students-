@@ -1,0 +1,372 @@
+[
+  {
+    "id": "g2301-m1",
+    "conversation_id": "g2301",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Hey everyone! Anyone joining the strategic management study session tonight?",
+    "time_label": "10:15",
+    "is_self": false
+  },
+  {
+    "id": "g2301-m2",
+    "conversation_id": "g2301",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "I'm in! Library or Starbucks?",
+    "time_label": "10:18",
+    "is_self": false
+  },
+  {
+    "id": "g2301-m3",
+    "conversation_id": "g2301",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Library 3rd floor, 17:00? I'll bring the past papers",
+    "time_label": "10:22",
+    "is_self": true
+  },
+  {
+    "id": "g2301-m4",
+    "conversation_id": "g2301",
+    "sender_name": "Dmitri Volkov",
+    "sender_initials": "DV",
+    "sender_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
+    "text": "Can someone share lecture 8 slides? Missed that class 😅",
+    "time_label": "10:25",
+    "is_self": false
+  },
+  {
+    "id": "g2301-m5",
+    "conversation_id": "g2301",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Sending now 📎",
+    "time_label": "10:27",
+    "is_self": false
+  },
+  {
+    "id": "g2301-m6",
+    "conversation_id": "g2301",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "See everyone at 5 👍",
+    "time_label": "10:30",
+    "is_self": true
+  },
+  {
+    "id": "stratmgmt-m1",
+    "conversation_id": "stratmgmt",
+    "sender_name": "Prof. Ellis",
+    "sender_initials": "PE",
+    "sender_gradient": "linear-gradient(135deg,#1D4ED8,#2563EB)",
+    "text": "Exam outline has been posted to the shared drive — please review before Friday's lecture.",
+    "time_label": "09:40",
+    "is_self": false
+  },
+  {
+    "id": "stratmgmt-m2",
+    "conversation_id": "stratmgmt",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Thank you Professor! Will the case study be included?",
+    "time_label": "09:52",
+    "is_self": false
+  },
+  {
+    "id": "stratmgmt-m3",
+    "conversation_id": "stratmgmt",
+    "sender_name": "Prof. Ellis",
+    "sender_initials": "PE",
+    "sender_gradient": "linear-gradient(135deg,#1D4ED8,#2563EB)",
+    "text": "Yes, Case 4 (Airline Industry) will be covered.",
+    "time_label": "10:03",
+    "is_self": false
+  },
+  {
+    "id": "corpfin-m1",
+    "conversation_id": "corpfin",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Sharing my WACC notes from Tuesday 📎",
+    "time_label": "14:10",
+    "is_self": false
+  },
+  {
+    "id": "corpfin-m2",
+    "conversation_id": "corpfin",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "thanks for the notes!",
+    "time_label": "14:15",
+    "is_self": true
+  },
+  {
+    "id": "marketing-m1",
+    "conversation_id": "marketing",
+    "sender_name": "Course Admin",
+    "sender_initials": "CA",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#A855F7)",
+    "text": "Reminder: the positioning-statement assignment deadline has been extended to Friday.",
+    "time_label": "11:00",
+    "is_self": false
+  },
+  {
+    "id": "marketing-m2",
+    "conversation_id": "marketing",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Phew, needed that extra day 😅",
+    "time_label": "11:04",
+    "is_self": false
+  },
+  {
+    "id": "marketing-m3",
+    "conversation_id": "marketing",
+    "sender_name": "Sabina Akhmetova",
+    "sender_initials": "SA",
+    "sender_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "text": "Same here, thank you!",
+    "time_label": "11:06",
+    "is_self": false
+  },
+  {
+    "id": "timur-m1",
+    "conversation_id": "timur",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Hey, you around later?",
+    "time_label": "18:40",
+    "is_self": false
+  },
+  {
+    "id": "timur-m2",
+    "conversation_id": "timur",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Yeah what's up",
+    "time_label": "18:42",
+    "is_self": true
+  },
+  {
+    "id": "timur-m3",
+    "conversation_id": "timur",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Library at 5?",
+    "time_label": "18:43",
+    "is_self": false
+  },
+  {
+    "id": "timur-m4",
+    "conversation_id": "timur",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Works for me",
+    "time_label": "18:44",
+    "is_self": true
+  },
+  {
+    "id": "timur-m5",
+    "conversation_id": "timur",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "see you at the library 👍",
+    "time_label": "18:45",
+    "is_self": false
+  },
+  {
+    "id": "aizat-m1",
+    "conversation_id": "aizat",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Still on for coffee tomorrow?",
+    "time_label": "17:50",
+    "is_self": false
+  },
+  {
+    "id": "aizat-m2",
+    "conversation_id": "aizat",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "What time works for you?",
+    "time_label": "17:51",
+    "is_self": false
+  },
+  {
+    "id": "aizat-m3",
+    "conversation_id": "aizat",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "sounds good, 4pm?",
+    "time_label": "17:55",
+    "is_self": true
+  },
+  {
+    "id": "dmitri-m1",
+    "conversation_id": "dmitri",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Hey Dmitri, how's the search for the textbook going?",
+    "time_label": "12:00",
+    "is_self": true
+  },
+  {
+    "id": "dmitri-m2",
+    "conversation_id": "dmitri",
+    "sender_name": "Dmitri Volkov",
+    "sender_initials": "DV",
+    "sender_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
+    "text": "Still looking, no luck yet",
+    "time_label": "12:20",
+    "is_self": false
+  },
+  {
+    "id": "dmitri-m3",
+    "conversation_id": "dmitri",
+    "sender_name": "Dmitri Volkov",
+    "sender_initials": "DV",
+    "sender_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
+    "text": "lmk if you find the textbook",
+    "time_label": "12:21",
+    "is_self": false
+  },
+  {
+    "id": "maria-m1",
+    "conversation_id": "maria",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Found this great new study cafe near campus, you should check it out",
+    "time_label": "15:30",
+    "is_self": true
+  },
+  {
+    "id": "maria-m2",
+    "conversation_id": "maria",
+    "sender_name": "Maria Nurgali",
+    "sender_initials": "MN",
+    "sender_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "text": "Oh nice, sending you my favorite one too",
+    "time_label": "15:40",
+    "is_self": false
+  },
+  {
+    "id": "maria-m3",
+    "conversation_id": "maria",
+    "sender_name": "Maria Nurgali",
+    "sender_initials": "MN",
+    "sender_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "text": "thanks for the rec!",
+    "time_label": "15:41",
+    "is_self": false
+  },
+  {
+    "id": "suofficial-m1",
+    "conversation_id": "suofficial",
+    "sender_name": "BMU Students' Union",
+    "sender_initials": "SU",
+    "sender_gradient": "linear-gradient(135deg,#25356F,#0B2444)",
+    "text": "📢 Elections nomination window opens Monday! Want to run? DM us for the candidate pack.",
+    "time_label": "09:00",
+    "is_self": false
+  },
+  {
+    "id": "suofficial-m2",
+    "conversation_id": "suofficial",
+    "sender_name": "BMU Students' Union",
+    "sender_initials": "SU",
+    "sender_gradient": "linear-gradient(135deg,#25356F,#0B2444)",
+    "text": "Info session this Thursday at 18:00, Student Union Hall.",
+    "time_label": "09:02",
+    "is_self": false
+  },
+  {
+    "id": "suofficial-m3",
+    "conversation_id": "suofficial",
+    "sender_name": "BMU Students' Union",
+    "sender_initials": "SU",
+    "sender_gradient": "linear-gradient(135deg,#25356F,#0B2444)",
+    "text": "Questions? Reply here and our team will get back to you.",
+    "time_label": "09:03",
+    "is_self": false
+  },
+  {
+    "id": "bmufamily-m1",
+    "conversation_id": "bmufamily",
+    "sender_name": "Admin",
+    "sender_initials": "AD",
+    "sender_gradient": "linear-gradient(135deg,#071A33,#16366A)",
+    "text": "🎉 Hackathon registrations open! Sign up your team of up to 4 before June 20.",
+    "time_label": "08:15",
+    "is_self": false
+  },
+  {
+    "id": "bmufamily-m2",
+    "conversation_id": "bmufamily",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Already assembling my team 🔥",
+    "time_label": "08:22",
+    "is_self": false
+  },
+  {
+    "id": "bmufamily-m3",
+    "conversation_id": "bmufamily",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Same, count me in for ours!",
+    "time_label": "08:30",
+    "is_self": false
+  },
+  {
+    "id": "mktchat-m1",
+    "conversation_id": "mktchat",
+    "sender_name": "Kanat Z.",
+    "sender_initials": "KZ",
+    "sender_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "text": "Selling: CLRS 4th Ed — 120,000 so'm",
+    "time_label": "13:00",
+    "is_self": false
+  },
+  {
+    "id": "mktchat-m2",
+    "conversation_id": "mktchat",
+    "sender_name": "Roman T.",
+    "sender_initials": "RT",
+    "sender_gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)",
+    "text": "Still available?",
+    "time_label": "13:10",
+    "is_self": false
+  },
+  {
+    "id": "mktchat-m3",
+    "conversation_id": "mktchat",
+    "sender_name": "Kanat Z.",
+    "sender_initials": "KZ",
+    "sender_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "text": "Yes! DM me",
+    "time_label": "13:12",
+    "is_self": false
+  }
+]

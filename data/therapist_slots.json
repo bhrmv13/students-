@@ -1,0 +1,233 @@
+[
+  {
+    "id": "amina-12-1",
+    "therapist_id": "amina",
+    "day": 12,
+    "time": "09:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-12-2",
+    "therapist_id": "amina",
+    "day": 12,
+    "time": "10:00",
+    "conflict": "Clashes with Strategic Management — Lecture 10, Room B204"
+  },
+  {
+    "id": "amina-12-3",
+    "therapist_id": "amina",
+    "day": 12,
+    "time": "11:30",
+    "conflict": null
+  },
+  {
+    "id": "amina-12-4",
+    "therapist_id": "amina",
+    "day": 12,
+    "time": "14:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-12-5",
+    "therapist_id": "amina",
+    "day": 12,
+    "time": "16:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-13-1",
+    "therapist_id": "amina",
+    "day": 13,
+    "time": "09:30",
+    "conflict": null
+  },
+  {
+    "id": "amina-13-2",
+    "therapist_id": "amina",
+    "day": 13,
+    "time": "11:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-13-3",
+    "therapist_id": "amina",
+    "day": 13,
+    "time": "14:30",
+    "conflict": "Clashes with Investment Summit 2026, Main Auditorium"
+  },
+  {
+    "id": "amina-13-4",
+    "therapist_id": "amina",
+    "day": 13,
+    "time": "18:30",
+    "conflict": null
+  },
+  {
+    "id": "amina-16-1",
+    "therapist_id": "amina",
+    "day": 16,
+    "time": "09:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-16-2",
+    "therapist_id": "amina",
+    "day": 16,
+    "time": "10:30",
+    "conflict": null
+  },
+  {
+    "id": "amina-16-3",
+    "therapist_id": "amina",
+    "day": 16,
+    "time": "13:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-16-4",
+    "therapist_id": "amina",
+    "day": 16,
+    "time": "15:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-19-1",
+    "therapist_id": "amina",
+    "day": 19,
+    "time": "09:30",
+    "conflict": null
+  },
+  {
+    "id": "amina-19-2",
+    "therapist_id": "amina",
+    "day": 19,
+    "time": "11:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-19-3",
+    "therapist_id": "amina",
+    "day": 19,
+    "time": "14:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-23-1",
+    "therapist_id": "amina",
+    "day": 23,
+    "time": "10:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-23-2",
+    "therapist_id": "amina",
+    "day": 23,
+    "time": "12:00",
+    "conflict": null
+  },
+  {
+    "id": "amina-23-3",
+    "therapist_id": "amina",
+    "day": 23,
+    "time": "15:30",
+    "conflict": null
+  },
+  {
+    "id": "jack-12-1",
+    "therapist_id": "jack",
+    "day": 12,
+    "time": "13:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-12-2",
+    "therapist_id": "jack",
+    "day": 12,
+    "time": "15:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-12-3",
+    "therapist_id": "jack",
+    "day": 12,
+    "time": "17:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-13-1",
+    "therapist_id": "jack",
+    "day": 13,
+    "time": "09:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-13-2",
+    "therapist_id": "jack",
+    "day": 13,
+    "time": "10:30",
+    "conflict": null
+  },
+  {
+    "id": "jack-13-3",
+    "therapist_id": "jack",
+    "day": 13,
+    "time": "16:00",
+    "conflict": "Clashes with Investment Summit 2026, Main Auditorium"
+  },
+  {
+    "id": "jack-16-1",
+    "therapist_id": "jack",
+    "day": 16,
+    "time": "09:30",
+    "conflict": null
+  },
+  {
+    "id": "jack-16-2",
+    "therapist_id": "jack",
+    "day": 16,
+    "time": "11:30",
+    "conflict": null
+  },
+  {
+    "id": "jack-16-3",
+    "therapist_id": "jack",
+    "day": 16,
+    "time": "14:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-19-1",
+    "therapist_id": "jack",
+    "day": 19,
+    "time": "10:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-19-2",
+    "therapist_id": "jack",
+    "day": 19,
+    "time": "13:30",
+    "conflict": null
+  },
+  {
+    "id": "jack-23-1",
+    "therapist_id": "jack",
+    "day": 23,
+    "time": "09:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-23-2",
+    "therapist_id": "jack",
+    "day": 23,
+    "time": "11:00",
+    "conflict": null
+  },
+  {
+    "id": "jack-23-3",
+    "therapist_id": "jack",
+    "day": 23,
+    "time": "14:30",
+    "conflict": null
+  }
+]
