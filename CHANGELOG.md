@@ -15,12 +15,21 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 Restructured the prototype around a real data layer and made every control actually work.
 
-**Data layer.** Content moved out of `index.html` into `data/*.json` — 13 normalized tables
+**Data layer.** Content moved out of `index.html` into `data/*.json` — **20 normalized tables**
 (people, clubs + posts + team, conversations + messages, therapists + slots, library, marketplace,
-media + albums, config) fetched at startup and joined by `assembleViews()`. That join is the single
-seam a Supabase backend swaps into; see `docs/SCHEMA.md` for the Postgres DDL and
-`docs/ARCHITECTURE.md` for the migration path. `index.html` now holds only functional code —
-the two inline crest SVGs moved to `assets/brand/` and are fetched per theme.
+media + albums, calendar events, journal posts, Lost & Found, vacancies, SU team/elections/tickets,
+config) fetched at startup and joined by `assembleViews()`. That join is the single seam a Supabase
+backend swaps into; see `docs/SCHEMA.md` for the Postgres DDL — every documented column matches the
+shipped JSON, checked column-by-column — and `docs/ARCHITECTURE.md` for the migration path.
+`index.html` now holds only functional code; the two inline crest SVGs moved to `assets/brand/` and
+are fetched per theme.
+
+Every filterable, repeating collection renders from a table. Per-item behaviour that might have
+justified keeping markup is encoded as data instead: a calendar event carries either a `detail`
+string (opens a modal) or a `link_page`/`link_tab` pair (navigates), and a journal post carries an
+optional `visual` object plus an author link that is either a page or a chat key. A few one-off page
+blocks — the Calendar's club-schedule cards, the Journal's Lifestyle tab, and the Volunteers Club's
+communities and fundraising lists — remain as markup; none is filtered or reused.
 
 **Filters — the headline fix.** An audit of all 414 interactive controls found 48 confirmed
 problems, most of them filter bars that were pure decoration: they carried no category data and had
@@ -28,6 +37,14 @@ no handler, so clicking only moved the highlight pill. Now live on Clubs, Market
 Calendar, Journal announcements, Lost & Found and Vacancies, each with an empty state when a
 category legitimately has no matches. Items created at runtime carry the same attributes, so new
 listings and uploads are never orphaned behind an active filter.
+
+**Every chat lives on the Messages page.** The HelpDesk and Career Advisor conversations previously
+existed only on their own pages, reachable from Messages as navigation shortcuts rather than real
+threads. They are now real conversations rendered from `messages`, and the widgets on those pages
+render from the same table, so there is one source of truth. Also added: the Volunteers Club chat
+(previously excluded because the club has a bespoke page), and 1:1 chats for Kanat Zhumagulov and
+Jasur Tashkentov, who were in the directory without one — 35 conversations in total, and the
+`shortcut` conversation kind is gone.
 
 **Other fixes.** Journal Post now publishes and Event opens the add-event modal; Like updates the
 reaction count instead of just recolouring; Start quiz runs a real quiz rather than sticking on

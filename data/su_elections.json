@@ -1,0 +1,47 @@
+[
+  {
+    "id": "el-1",
+    "year_label": "2025 / 26",
+    "winner_name": "Aizat Karimova",
+    "winner_initials": "AK",
+    "winner_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "ticket_name": "\"Forward Together\" ticket",
+    "also_stood": "Roman Tsoi (\"Students First\"), Kanat Zhumagulov (\"New Horizons\")"
+  },
+  {
+    "id": "el-2",
+    "year_label": "2024 / 25",
+    "winner_name": "Dmitri Volkov",
+    "winner_initials": "DV",
+    "winner_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
+    "ticket_name": "\"Unity Party\" ticket",
+    "also_stood": "Sabina Akhmetova (\"Bright Future\")"
+  },
+  {
+    "id": "el-3",
+    "year_label": "2023 / 24",
+    "winner_name": "Malika Yusupova",
+    "winner_initials": "MY",
+    "winner_gradient": "linear-gradient(135deg,#DB2777,#9D174D)",
+    "ticket_name": "\"Change Makers\" ticket",
+    "also_stood": "Jasur Tashkentov (\"Student Voice\")"
+  },
+  {
+    "id": "el-4",
+    "year_label": "2022 / 23",
+    "winner_name": "Otabek Tursunov",
+    "winner_initials": "OT",
+    "winner_gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)",
+    "ticket_name": "\"One BMU\" ticket",
+    "also_stood": "Gulnora Nazarova (\"Progress Now\")"
+  },
+  {
+    "id": "el-5",
+    "year_label": "2021 / 22",
+    "winner_name": "Nodira Yusupova",
+    "winner_initials": "NY",
+    "winner_gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "ticket_name": "\"Fresh Start\" ticket",
+    "also_stood": "Bekzod Rashidov (\"Active Campus\")"
+  }
+]

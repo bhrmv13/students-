@@ -1,0 +1,46 @@
+[
+  {
+    "id": "tk-1",
+    "title": "Hackathon Closing Party",
+    "emoji": "🎉",
+    "when_label": "Jun 30, 2026 · 20:00 · Student Union Hall",
+    "description": "Celebrate the end of Hackathon weekend with live music, food trucks and the awards ceremony.",
+    "remaining": 142,
+    "price_label": "30,000 so'm",
+    "price_value": 30000,
+    "action_label": "Buy"
+  },
+  {
+    "id": "tk-2",
+    "title": "End-of-Year Social Evening",
+    "emoji": "🌆",
+    "when_label": "Jun 21, 2026 · 19:00 – 23:00 · Student Union",
+    "description": "The last big get-together of the academic year — already on your Calendar, grab your ticket here.",
+    "remaining": 89,
+    "price_label": "15,000 so'm",
+    "price_value": 15000,
+    "action_label": "Buy"
+  },
+  {
+    "id": "tk-3",
+    "title": "Summer Ball 2026",
+    "emoji": "🎊",
+    "when_label": "Jul 18, 2026 · 19:00 · Grand Ballroom, City Hotel",
+    "description": "Black tie, three-course dinner and a live band — BMU's biggest night out of the year.",
+    "remaining": 210,
+    "price_label": "80,000 so'm",
+    "price_value": 80000,
+    "action_label": "Buy"
+  },
+  {
+    "id": "tk-4",
+    "title": "Freshers' Welcome Fair",
+    "emoji": "🎈",
+    "when_label": "Sep 1, 2026 · 11:00 · Main Quad",
+    "description": "Free entry — meet every club and society in one afternoon. RSVP so we can plan catering.",
+    "remaining": 500,
+    "price_label": "Free",
+    "price_value": 0,
+    "action_label": "RSVP"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "job-1",
+    "title": "Summer Financial Analyst Intern",
+    "company": "Deloitte Tashkent",
+    "logo_letter": "D",
+    "logo_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "tags": [
+      {
+        "text": "Internship",
+        "cls": "p-navy"
+      },
+      {
+        "text": "On-site · Tashkent",
+        "cls": "p-blue"
+      }
+    ],
+    "job_type": "internship",
+    "description": "Support the audit & advisory team with financial modelling, client reporting and market research. Open to Year 2+ students.",
+    "deadline_label": "Apply by Jul 15, 2026"
+  },
+  {
+    "id": "job-2",
+    "title": "Graduate Trainee Programme",
+    "company": "Halyk Bank",
+    "logo_letter": "H",
+    "logo_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "tags": [
+      {
+        "text": "Full-time",
+        "cls": "p-blue"
+      },
+      {
+        "text": "On-site · Tashkent",
+        "cls": "p-blue"
+      }
+    ],
+    "job_type": "fulltime",
+    "description": "An 18-month rotational programme across retail banking, risk and digital products. For final-year students and recent graduates.",
+    "deadline_label": "Apply by Aug 1, 2026"
+  },
+  {
+    "id": "job-3",
+    "title": "Junior Business Analyst",
+    "company": "EPAM Systems",
+    "logo_letter": "E",
+    "logo_gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "tags": [
+      {
+        "text": "Full-time",
+        "cls": "p-blue"
+      },
+      {
+        "text": "Remote",
+        "cls": "p-green"
+      }
+    ],
+    "job_type": "remote",
+    "description": "Gather requirements and support delivery teams on client projects. Strong Excel and communication skills required.",
+    "deadline_label": "Apply by Jul 30, 2026"
+  },
+  {
+    "id": "job-4",
+    "title": "Marketing Intern",
+    "company": "Uzum Market",
+    "logo_letter": "U",
+    "logo_gradient": "linear-gradient(135deg,#DC2626,#F97316)",
+    "tags": [
+      {
+        "text": "Internship",
+        "cls": "p-navy"
+      },
+      {
+        "text": "On-site · Tashkent",
+        "cls": "p-blue"
+      }
+    ],
+    "job_type": "internship",
+    "description": "Assist the growth team with campaign planning, social content and performance reporting.",
+    "deadline_label": "Apply by Jul 20, 2026"
+  },
+  {
+    "id": "job-5",
+    "title": "Audit Associate",
+    "company": "PwC Uzbekistan",
+    "logo_letter": "P",
+    "logo_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "tags": [
+      {
+        "text": "Full-time",
+        "cls": "p-blue"
+      },
+      {
+        "text": "On-site · Tashkent",
+        "cls": "p-blue"
+      }
+    ],
+    "job_type": "fulltime",
+    "description": "Join the assurance practice working with clients across banking, retail and manufacturing.",
+    "deadline_label": "Apply by Aug 10, 2026"
+  }
+]

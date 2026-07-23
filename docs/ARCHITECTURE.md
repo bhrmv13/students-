@@ -18,7 +18,7 @@ shrank by roughly a third even as features were added.
 ```
 bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (13 tables, in parallel)
+       ├─ fetch data/*.json         (20 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the existing init calls
@@ -59,23 +59,26 @@ file directly.
 This was a deliberate trade: single-file portability in exchange for a real data layer. It also
 sidesteps the iOS Quick Look problem, where a previewed local file never runs JavaScript at all.
 
-## Data-driven vs. markup
+## Data-driven rendering
 
-Not every collection is rendered from data, and that is on purpose.
+Every repeating, filterable collection renders from its table — clubs, marketplace, media, chat
+list and threads, library, therapists, calendar events, journal announcements, Lost & Found,
+vacancies, and the Students' Union team, elections and tickets.
 
-**Rendered from data** — uniform, repeating cards where the shape is the same for every row:
-clubs grid, marketplace, media grid, chat list (including per-club chats derived from `clubs`),
-library, therapist profiles and slots, chat threads.
+A few page-specific blocks are still markup, and deliberately so: the Calendar's three
+club-schedule cards, the Journal's Lifestyle tab, and the Volunteers Club's communities and
+fundraising lists. None of them is filtered or reused, each is written once for the page it sits
+on, and none has a table in `SCHEMA.md`. They are the next candidates if those pages grow.
 
-**Still markup, but filter-enabled** — calendar events, journal announcements, Lost & Found,
-vacancies, Students' Union team/elections/tickets. Each item carries the attribute its filter keys
-on (`data-cat`, `data-status`, `data-job`), so the filters are real. Their tables are specified in
-`SCHEMA.md` and are the next migration step.
+Per-item behaviour that used to justify keeping markup is encoded as data instead of an
+action-dispatch format. A calendar event carries either a `detail` string (opens a modal) or a
+`link_page`/`link_tab` pair (navigates); the renderer picks. A journal post carries an optional
+`visual` object and an author link that is either a page or a chat key. Where content is trusted
+seed copy with inline emphasis, `body_html` is set with `innerHTML`; everything user-written goes
+through `textContent`.
 
-The line is drawn at bespoke per-item behaviour. Calendar rows, for instance, each open a different
-modal with hand-written copy; encoding that as data would mean inventing an action-dispatch format
-to describe markup that is currently just markup. Filters were the actual requirement, and those
-work either way.
+Bespoke page furniture — the About prose, the Journal's radio player and quiz, form panels — stays
+as markup for the same reason.
 
 ## Filters
 

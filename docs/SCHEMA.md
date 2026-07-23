@@ -19,7 +19,9 @@ rather than a rewrite.
 
 ## Live tables
 
-These are loaded by `loadData()` at startup and drive the UI today.
+All twenty tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+the UI renders from one of them; a few one-off page blocks are still markup and have no table here
+(see ARCHITECTURE.md).
 
 ```sql
 create table people (
@@ -70,7 +72,7 @@ create table club_team (
 
 create table conversations (
   id          text primary key,              -- chat key, e.g. 'g2301'
-  kind        text not null,                 -- chat | shortcut
+  kind        text not null,                 -- 'chat' (support desks are real chats too)
   category    text not null,                 -- academic | personal | official | community
   title       text not null,
   icon        text,
@@ -79,9 +81,7 @@ create table conversations (
   preview     text,
   time_label  text,
   unread      integer not null default 0,
-  date_label  text,
-  target_page text,                          -- kind='shortcut' only
-  target_tab  text                           -- kind='shortcut' only
+  date_label  text
 );
 
 create table messages (
@@ -168,57 +168,98 @@ credential, and the avatar/banner palettes.
 
 ---
 
-## Tables still to migrate
+## Live tables (continued)
 
-These collections are **filter-enabled in markup but not yet data-backed**. They are listed here so
-the schema is complete and the migration order is explicit. No JSON file is shipped for them yet —
-shipping data nothing reads would just be dead weight.
+The remaining collections, also loaded by `loadData()` and rendered from data.
 
 ```sql
 create table calendar_events (
   id           text primary key,
-  month_abbr   text, day integer, year integer,
+  month_abbr   text,
+  day          integer not null,
+  year         integer not null,
   title        text not null,
   time_label   text,
-  location     text,
+  detail       text,                         -- modal body; null when the row navigates instead
   category     text not null,                -- academic | social | deadline
-  accent_color text
+  accent_color text,
+  link_page    text,                         -- set instead of detail to navigate
+  link_tab     text
 );
 
 create table journal_posts (
-  id              text primary key,
-  category        text not null,             -- academic | cultural | sport | trip | student
-  author_name     text, author_initials text, author_gradient text,
-  badge           text,
-  time_label      text,
-  body_text       text not null,
-  reactions       integer default 0,
-  comments        integer default 0,
-  visual          jsonb                      -- {chip, headline, subline, gradient} or null
+  id                text primary key,
+  category          text not null,           -- academic | cultural | sport | trip | student
+  author_name       text not null,
+  author_initials   text,
+  author_gradient   text,
+  author_link_page  text,                    -- author opens a page…
+  author_link_chat  text,                    -- …or a conversation
+  badge_text        text,                    -- Official | Event | Student
+  badge_class       text,                    -- pt-off | pt-evt | pt-stu
+  when_label        text,
+  body_html         text not null,           -- trusted seed copy, may contain <strong>
+  visual            jsonb,                   -- {gradient,[[stop,color]], deco_text, chip, headline, subline, link_page} or null
+  reactions         integer not null default 0,
+  comments          integer not null default 0,
+  liked             boolean not null default false,
+  reaction_bubbles  jsonb                    -- [{emoji,color}]
 );
 
 create table lost_found (
-  id          text primary key,
-  status      text not null,                 -- Lost | Found
-  title       text not null,
-  icon_emoji  text, location text, date_label text,
-  description text, posted_by text
+  id           text primary key,
+  status       text not null,                -- Lost | Found
+  title        text not null,
+  icon_emoji   text,
+  location     text,
+  date_label   text,
+  description  text,
+  posted_by    text,
+  action_label text                           -- 'Claim' for found, 'I found this' for lost
 );
 
 create table jobs (
-  id         text primary key,
-  title      text not null, company text,
-  logo_emoji text, logo_bg text,
-  tags       jsonb,
-  job_type   text not null,                  -- internship | fulltime | remote
-  deadline_label text,
-  is_saved   boolean default false
+  id             text primary key,
+  title          text not null,
+  company        text,
+  logo_letter    text,
+  logo_gradient  text,
+  tags           jsonb,                       -- [{text,cls}]
+  job_type       text not null,               -- internship | fulltime | remote
+  description    text,
+  deadline_label text
 );
 
-create table su_team     (id text primary key, name text, role text, initials text, gradient text);
-create table su_elections(id text primary key, year integer, winner_name text, winner_role text, also_ran jsonb);
-create table su_tickets  (id text primary key, title text, date_label text,
-                          price_label text, price_value integer, description text, is_free boolean);
+create table su_team (
+  id       text primary key,
+  name     text not null,
+  role     text not null,
+  initials text,
+  gradient text,
+  chat_key text references conversations(id)   -- null when the member has no 1:1 chat
+);
+
+create table su_elections (
+  id              text primary key,
+  year_label      text not null,
+  winner_name     text not null,
+  winner_initials text,
+  winner_gradient text,
+  ticket_name     text,
+  also_stood      text
+);
+
+create table su_tickets (
+  id           text primary key,
+  title        text not null,
+  emoji        text,
+  when_label   text,
+  description  text,
+  remaining    integer not null default 0,
+  price_label  text,
+  price_value  integer not null default 0,
+  action_label text                            -- 'Buy', or 'RSVP' when free
+);
 ```
 
 ---

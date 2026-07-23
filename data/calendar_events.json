@@ -1,0 +1,80 @@
+[
+  {
+    "id": "ev-1",
+    "month_abbr": "Jun",
+    "day": 12,
+    "year": 2026,
+    "title": "Strategic Management — Lecture 10",
+    "time_label": "10:00 · Room B204 · Prof. Ellis",
+    "detail": "Weekly lecture for BBA-2301.",
+    "category": "academic",
+    "accent_color": "#0B2444",
+    "link_page": null,
+    "link_tab": null
+  },
+  {
+    "id": "ev-2",
+    "month_abbr": "Jun",
+    "day": 13,
+    "year": 2026,
+    "title": "Investment Summit 2026",
+    "time_label": "14:00 – 18:00 · Main Auditorium",
+    "detail": null,
+    "category": "academic",
+    "accent_color": "#0B2444",
+    "link_page": "journal",
+    "link_tab": "announcements"
+  },
+  {
+    "id": "ev-3",
+    "month_abbr": "Jun",
+    "day": 15,
+    "year": 2026,
+    "title": "Fall 2026 Registration Opens",
+    "time_label": "09:00 · Online Portal · Priority Y3+",
+    "detail": "Clear any outstanding tuition balance before registering.",
+    "category": "deadline",
+    "accent_color": "#DC2626",
+    "link_page": null,
+    "link_tab": null
+  },
+  {
+    "id": "ev-4",
+    "month_abbr": "Jun",
+    "day": 18,
+    "year": 2026,
+    "title": "Corporate Finance — Coursework Due",
+    "time_label": "23:59 · Turnitin submission",
+    "detail": null,
+    "category": "deadline",
+    "accent_color": "#2563EB",
+    "link_page": null,
+    "link_tab": null
+  },
+  {
+    "id": "ev-5",
+    "month_abbr": "Jun",
+    "day": 21,
+    "year": 2026,
+    "title": "End-of-Year Social Evening",
+    "time_label": "19:00 – 23:00 · Student Union",
+    "detail": null,
+    "category": "social",
+    "accent_color": "#16A34A",
+    "link_page": null,
+    "link_tab": null
+  },
+  {
+    "id": "ev-6",
+    "month_abbr": "Jun",
+    "day": 28,
+    "year": 2026,
+    "title": "BMU Hackathon 2026",
+    "time_label": "09:00 – 48h · Innovation Hub",
+    "detail": null,
+    "category": "social",
+    "accent_color": "#0B2444",
+    "link_page": null,
+    "link_tab": null
+  }
+]

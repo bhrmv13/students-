@@ -368,5 +368,65 @@
     "text": "Yes! DM me",
     "time_label": "13:12",
     "is_self": false
+  },
+  {
+    "id": "helpdesk-m1",
+    "conversation_id": "helpdesk",
+    "sender_name": "BMU HelpDesk",
+    "sender_initials": "HD",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Hi Alex! 👋 How can we help you today?",
+    "time_label": "09:02",
+    "is_self": false
+  },
+  {
+    "id": "helpdesk-m2",
+    "conversation_id": "helpdesk",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Hi, I lost my student ID card near the library yesterday.",
+    "time_label": "09:05",
+    "is_self": true
+  },
+  {
+    "id": "helpdesk-m3",
+    "conversation_id": "helpdesk",
+    "sender_name": "BMU HelpDesk",
+    "sender_initials": "HD",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "Sorry to hear that! Check the Lost & Found tab first — if it's not there, we can issue a replacement for 25,000 so'm at the counter.",
+    "time_label": "09:06",
+    "is_self": false
+  },
+  {
+    "id": "careeradvisor-m1",
+    "conversation_id": "careeradvisor",
+    "sender_name": "Nodira Yusupova",
+    "sender_initials": "NY",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "text": "Hi Alex! I saw you're interested in the Deloitte internship. Want help tailoring your CV for it?",
+    "time_label": "11:10",
+    "is_self": false
+  },
+  {
+    "id": "careeradvisor-m2",
+    "conversation_id": "careeradvisor",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "Yes please! Not sure my CV is strong enough yet.",
+    "time_label": "11:14",
+    "is_self": true
+  },
+  {
+    "id": "careeradvisor-m3",
+    "conversation_id": "careeradvisor",
+    "sender_name": "Nodira Yusupova",
+    "sender_initials": "NY",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "text": "No worries — try the CV Builder tab first, then send it my way and I'll review it before the deadline 🙂",
+    "time_label": "11:15",
+    "is_self": false
   }
 ]

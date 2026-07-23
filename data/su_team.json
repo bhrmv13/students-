@@ -1,0 +1,50 @@
+[
+  {
+    "id": "su-t1",
+    "name": "Aizat Karimova",
+    "role": "President",
+    "initials": "AK",
+    "gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "chat_key": "aizat"
+  },
+  {
+    "id": "su-t2",
+    "name": "Roman Tsoi",
+    "role": "Treasurer",
+    "initials": "RT",
+    "gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)",
+    "chat_key": "roman"
+  },
+  {
+    "id": "su-t3",
+    "name": "Kanat Zhumagulov",
+    "role": "Events Executive",
+    "initials": "KZ",
+    "gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "chat_key": null
+  },
+  {
+    "id": "su-t4",
+    "name": "Salim Nazarov",
+    "role": "Sports Events Executive",
+    "initials": "SN",
+    "gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "chat_key": null
+  },
+  {
+    "id": "su-t5",
+    "name": "Maria Nurgali",
+    "role": "Education & Welfare Executive",
+    "initials": "MN",
+    "gradient": "linear-gradient(135deg,#16A34A,#065F46)",
+    "chat_key": "maria"
+  },
+  {
+    "id": "su-t6",
+    "name": "Timur Bekov",
+    "role": "PR & Communications Executive",
+    "initials": "TB",
+    "gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "chat_key": "timur"
+  }
+]

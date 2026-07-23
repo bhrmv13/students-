@@ -130,6 +130,32 @@
     "date_label": "Today, June 12"
   },
   {
+    "id": "kanat",
+    "kind": "chat",
+    "category": "personal",
+    "title": "Kanat Zhumagulov",
+    "icon": "KZ",
+    "gradient": "linear-gradient(135deg,#0D9488,#065F46)",
+    "meta": "Analytics Club",
+    "preview": "Say hello 👋",
+    "time_label": "",
+    "unread": 0,
+    "date_label": "Today, June 12"
+  },
+  {
+    "id": "jasur",
+    "kind": "chat",
+    "category": "personal",
+    "title": "Jasur Tashkentov",
+    "icon": "JT",
+    "gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "meta": "Intellectual Games Club",
+    "preview": "Say hello 👋",
+    "time_label": "",
+    "unread": 0,
+    "date_label": "Today, June 12"
+  },
+  {
     "id": "suofficial",
     "kind": "chat",
     "category": "official",
@@ -156,32 +182,30 @@
     "date_label": "Today, June 12"
   },
   {
-    "id": "helpdesk-link",
-    "kind": "shortcut",
+    "id": "helpdesk",
+    "kind": "chat",
     "category": "official",
     "title": "BMU HelpDesk",
-    "icon": "🛠️",
+    "icon": "HD",
     "gradient": "linear-gradient(135deg,#0B2444,#16366A)",
-    "meta": "Official support · opens in HelpDesk",
-    "preview": "Official support · opens in HelpDesk",
-    "time_label": "Official",
+    "meta": "Official support · replies in minutes",
+    "preview": "HelpDesk: we can issue a replacement at the counter",
+    "time_label": "09:06",
     "unread": 0,
-    "target_page": "helpdesk",
-    "target_tab": "chat"
+    "date_label": "Today"
   },
   {
-    "id": "career-link",
-    "kind": "shortcut",
+    "id": "careeradvisor",
+    "kind": "chat",
     "category": "official",
     "title": "Career Advisor — Nodira Y.",
     "icon": "NY",
-    "gradient": "linear-gradient(135deg,#0D9488,#065F46)",
-    "meta": "Official support · opens in Career Centre",
-    "preview": "Official support · opens in Career Centre",
-    "time_label": "Official",
+    "gradient": "linear-gradient(135deg,#7C3AED,#4C1D95)",
+    "meta": "Career Development Centre",
+    "preview": "Nodira: send it my way and I'll review it",
+    "time_label": "11:15",
     "unread": 0,
-    "target_page": "career",
-    "target_tab": "chat"
+    "date_label": "Today"
   },
   {
     "id": "mktchat",

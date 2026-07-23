@@ -1,0 +1,115 @@
+[
+  {
+    "id": "jp-1",
+    "category": "academic",
+    "author_name": "BMU Administration",
+    "author_initials": "BMU",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "author_link_page": null,
+    "author_link_chat": null,
+    "badge_text": "Official",
+    "badge_class": "pt-off",
+    "when_label": "Today at 09:00 · British Management University",
+    "body_html": "📢 <strong>Important: Fall 2026 Registration opens June 15th.</strong> Priority enrolment is available for Year 3 and above students from 09:00. Please ensure your outstanding tuition balance is cleared before registering. Contact the Registrar's Office for queries.",
+    "visual": {
+      "gradient": [
+        [
+          "0%",
+          "#071A33"
+        ],
+        [
+          "60%",
+          "#0B2444"
+        ],
+        [
+          "100%",
+          "#1A4080"
+        ]
+      ],
+      "deco_text": "2026",
+      "deco_fill": "rgba(154,42,61,.2)",
+      "deco_circle_fill": "rgba(154,42,61,.14)",
+      "chip": "📋 Academic Affairs",
+      "headline": "Fall 2026 Enrolment Now Open",
+      "subline": "Priority registration for Year 3+ · Opens June 15, 09:00",
+      "link_page": "calendar"
+    },
+    "reactions": 342,
+    "comments": 56,
+    "liked": false,
+    "reaction_bubbles": [
+      {
+        "emoji": "📌",
+        "color": "#0B2444"
+      },
+      {
+        "emoji": "👍",
+        "color": "#2563EB"
+      }
+    ]
+  },
+  {
+    "id": "jp-2",
+    "category": "academic",
+    "author_name": "Finance & Investment Club",
+    "author_initials": "FIN",
+    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "author_link_page": "clubs",
+    "author_link_chat": null,
+    "badge_text": "Event",
+    "badge_class": "pt-evt",
+    "when_label": "3 hours ago · BMU Student Clubs",
+    "body_html": "🎤 <strong>Annual Investment Summit 2026</strong> is happening this Friday! Industry speakers from Goldman Sachs, Deloitte and Halyk Bank confirmed. Open to all BMU students — seats are limited.",
+    "visual": {
+      "gradient": [
+        [
+          "0%",
+          "#071A33"
+        ],
+        [
+          "100%",
+          "#16366A"
+        ]
+      ],
+      "deco_text": "SUMMIT",
+      "deco_fill": "rgba(255,255,255,.1)",
+      "deco_circle_fill": "rgba(255,255,255,.1)",
+      "chip": "📈 Finance & Investment",
+      "headline": "BMU Investment Summit 2026",
+      "subline": "Friday June 14 · 14:00 – 18:00 · Main Auditorium",
+      "link_page": "calendar"
+    },
+    "reactions": 178,
+    "comments": 33,
+    "liked": true,
+    "reaction_bubbles": [
+      {
+        "emoji": "❤",
+        "color": "#0B2444"
+      }
+    ]
+  },
+  {
+    "id": "jp-3",
+    "category": "student",
+    "author_name": "Aizat Karimova",
+    "author_initials": "AK",
+    "author_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "author_link_page": null,
+    "author_link_chat": "aizat",
+    "badge_text": "Student",
+    "badge_class": "pt-stu",
+    "when_label": "5 hours ago · BBA-2301",
+    "body_html": "Anyone from Group 2301 want to form a study group for the Strategic Management exam next week? I've got all the past papers and prof's slides organised. Reply here or DM me 📚",
+    "visual": null,
+    "reactions": 47,
+    "comments": 12,
+    "liked": false,
+    "reaction_bubbles": [
+      {
+        "emoji": "👍",
+        "color": "#2563EB"
+      }
+    ]
+  }
+]

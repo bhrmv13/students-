@@ -1,0 +1,46 @@
+[
+  {
+    "id": "lf-1",
+    "status": "Found",
+    "title": "Student ID Card — A. Karimova",
+    "icon_emoji": "💳",
+    "location": "Cafeteria",
+    "date_label": "Jun 11",
+    "description": "Handed in at the counter. Come by with your own ID to verify and collect.",
+    "posted_by": "HelpDesk Staff",
+    "action_label": "Claim"
+  },
+  {
+    "id": "lf-2",
+    "status": "Found",
+    "title": "Blue Jansport Backpack",
+    "icon_emoji": "🎒",
+    "location": "Library, 2nd floor",
+    "date_label": "Jun 10",
+    "description": "Left under a study desk. Contains a Corporate Finance textbook and a calculator.",
+    "posted_by": "Timur B.",
+    "action_label": "Claim"
+  },
+  {
+    "id": "lf-3",
+    "status": "Lost",
+    "title": "Sony Headphones",
+    "icon_emoji": "🎧",
+    "location": "Main Building, Room B204",
+    "date_label": "Jun 9",
+    "description": "Black over-ear headphones, left behind after Strategic Management lecture.",
+    "posted_by": "Dmitri V.",
+    "action_label": "I found this"
+  },
+  {
+    "id": "lf-4",
+    "status": "Lost",
+    "title": "Keys with BMU Lion keychain",
+    "icon_emoji": "🔑",
+    "location": "Sports Complex",
+    "date_label": "Jun 8",
+    "description": "Dorm key plus a small padlock key on a lion-shaped keychain.",
+    "posted_by": "Maria N.",
+    "action_label": "I found this"
+  }
+]

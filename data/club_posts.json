@@ -151,5 +151,14 @@
     "author_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
     "time_label": "7:51 AM",
     "text": "I think I'm too bad at this... 😅 any tips for my first hospital visit?"
+  },
+  {
+    "id": "volunteers-post-1",
+    "club_id": "volunteers",
+    "author_name": "Volunteers Club",
+    "author_initials": "VC",
+    "author_gradient": "linear-gradient(135deg,#F43F5E,#EC4899)",
+    "time_label": "Today",
+    "text": "🌳 Tree-planting drive this Saturday at 09:00 — sign up in the Volunteers page!"
   }
 ]

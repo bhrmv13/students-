@@ -71,7 +71,7 @@
     "email": "k.zhumagulov@bmu-edu.uz",
     "initials": "KZ",
     "avatar_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
-    "chat_key": null,
+    "chat_key": "kanat",
     "birthday": null,
     "is_self": false,
     "role": "Analytics Club"
@@ -93,7 +93,7 @@
     "email": "j.tashkentov@bmu-edu.uz",
     "initials": "JT",
     "avatar_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
-    "chat_key": null,
+    "chat_key": "jasur",
     "birthday": null,
     "is_self": false,
     "role": "Intellectual Games Club"
