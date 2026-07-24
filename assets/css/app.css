@@ -1251,3 +1251,29 @@ input{font-family:inherit}
   .mag-reader-body{padding:0}
   .mag-reader-body iframe{border-radius:0}
 }
+
+/* ── BMU Radio player + playlist ── */
+.radio-progress{height:4px;background:rgba(255,255,255,.18);border-radius:2px;margin-top:var(--sp-1);overflow:hidden}
+.radio-progress-fill{height:100%;width:0;background:#fff;border-radius:2px;transition:width .25s linear}
+.radio-nav{display:flex;gap:var(--sp-h);flex-shrink:0}
+.radio-nav-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .14s}
+.radio-nav-btn:hover{background:rgba(255,255,255,.28)}
+.radio-nav-btn svg{width:15px;height:15px;fill:#fff;stroke:none}
+.rt-row{display:flex;align-items:center;gap:var(--sp-1h);padding:var(--sp-1) var(--sp-1);border-radius:var(--rm);cursor:pointer;transition:background .12s}
+.rt-row:hover{background:var(--bg)}
+.rt-row.active{background:var(--accent-lt)}
+.rt-lead{width:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.rt-num{color:var(--t3);font-size:var(--fs-sm);font-weight:600}
+.rt-row.active .rt-num{color:var(--accent-dk)}
+.rt-row:hover .rt-num{color:var(--accent-dk)}
+.rt-body{flex:1;min-width:0}
+.rt-title{font-weight:600;font-size:var(--fs-md);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-artist{font-size:var(--fs-xs);color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rt-kind{font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--accent-dk);background:var(--accent-lt);padding:1px 5px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.rt-eq{display:none;align-items:flex-end;gap:2px;height:14px}
+.rt-row.playing .rt-eq{display:flex}
+.rt-row.playing .rt-num{display:none}
+.rt-eq i{width:3px;height:5px;background:var(--accent-dk);border-radius:1px;animation:rtEq .9s ease-in-out infinite}
+.rt-eq i:nth-child(2){animation-delay:.3s}
+.rt-eq i:nth-child(3){animation-delay:.6s}
+@keyframes rtEq{0%,100%{height:4px}50%{height:14px}}

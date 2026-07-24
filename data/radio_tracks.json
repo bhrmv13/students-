@@ -1,0 +1,72 @@
+[
+  {
+    "id": "rt-shine",
+    "title": "I Just Wanna Shine",
+    "artist": "Fitz and The Tantrums",
+    "kind": "original",
+    "file": "Fitz and The Tantrums - I Just Wanna Shine.mp3"
+  },
+  {
+    "id": "rt-affection",
+    "title": "affection",
+    "artist": "BETWEEN FRIENDS",
+    "kind": "original",
+    "file": "BETWEEN_FRIENDS_-_affection_62443960.mp3"
+  },
+  {
+    "id": "rt-vyzee",
+    "title": "VYZEE",
+    "artist": "SOPHIE",
+    "kind": "edit",
+    "file": "SOPHIE VYZEE [MELODIC PART EXTENTED EDIT].m4a"
+  },
+  {
+    "id": "rt-everyday",
+    "title": "every day is a game",
+    "artist": "Night Tapes",
+    "kind": "original",
+    "file": "every day is a game - Night Tapes.m4a"
+  },
+  {
+    "id": "rt-homesick",
+    "title": "homesick",
+    "artist": "Oscar Anton",
+    "kind": "original",
+    "file": "Oscar Anton - homesick.mp3"
+  },
+  {
+    "id": "rt-killerscene",
+    "title": "Killer Scene",
+    "artist": "Pale Honey",
+    "kind": "original",
+    "file": "Pale Honey - Killer Scene.mp3"
+  },
+  {
+    "id": "rt-teleport",
+    "title": "Телепорт",
+    "artist": "Иван Дорн",
+    "kind": "original",
+    "file": "Телепорт - Иван Дорн.mp3"
+  },
+  {
+    "id": "rt-domoy",
+    "title": "Пожалуйста, только не домой",
+    "artist": "Автоспорт",
+    "kind": "original",
+    "file": "Пожалуйста, только не домой - Автоспорт.mp3"
+  },
+  {
+    "id": "rt-pipopipo",
+    "title": "ぴぽぴぽ (Pipo Pipo)",
+    "artist": "Serani Poji",
+    "kind": "original",
+    "file": "ぴぽぴぽ（Pipo Pipo）.mp3"
+  },
+  {
+    "id": "rt-lindenbaum",
+    "title": "Der Lindenbaum",
+    "artist": "Franz Schubert",
+    "kind": "classical",
+    "file": "Der Lindenbaum - Franz Schubert.m4a"
+  }
+]

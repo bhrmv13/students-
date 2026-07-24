@@ -574,12 +574,22 @@
 
   <div class="jtab-content" id="jtab-radio">
     <div class="radio-player">
-      <div class="radio-play-btn" id="radioBtn" onclick="toggleRadio(this)"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+      <div class="radio-play-btn" id="radioBtn" onclick="toggleRadioPlay()"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
       <div class="radio-info">
         <div class="radio-live"><div class="radio-live-dot"></div>ON AIR</div>
-        <div class="radio-show">Morning Waves with Sabina</div>
-        <div class="radio-track" id="radioTrack">Paused · tap play to tune in</div>
+        <div class="radio-show" id="radioNowTitle">BMU Radio</div>
+        <div class="radio-track" id="radioTrack">Tap play to tune in · student picks</div>
+        <div class="radio-progress"><div class="radio-progress-fill" id="radioProgress"></div></div>
       </div>
+      <div class="radio-nav">
+        <button class="radio-nav-btn" onclick="radioPrev()" aria-label="Previous track"><svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><rect x="4" y="4" width="2.5" height="16"/></svg></button>
+        <button class="radio-nav-btn" onclick="radioNext()" aria-label="Next track"><svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17.5" y="4" width="2.5" height="16"/></svg></button>
+      </div>
+    </div>
+    <audio id="radioAudio" preload="none"></audio>
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">Playlist</div></div>
+      <div id="radioPlaylist" style="padding:0 var(--sp-1h) var(--sp-1h)"></div>
     </div>
     <div class="card" style="margin-bottom:0">
       <div class="card-hd"><div class="card-title">Today's schedule</div></div>

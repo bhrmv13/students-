@@ -926,12 +926,65 @@ function confirmBooking(){
   document.getElementById('confirmCard').style.display='none';
   selectedSlot=null;
 }
-function toggleRadio(btn){
-  const playing=btn.classList.toggle('playing');
-  document.getElementById('radioTrack').textContent=playing?'Now playing · Morning Waves with Sabina':'Paused · tap play to tune in';
-  btn.innerHTML=playing
-    ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="var(--navy)"/><rect x="14" y="4" width="4" height="16" fill="var(--navy)"/></svg>'
+/* ── BMU Radio — real audio player over the storage/music tracks ── */
+let radioIdx=-1;
+function radioTracks(){ return DB.radio_tracks||[]; }
+function radioSrc(t){ return 'storage/music/'+encodeURIComponent(t.file); }
+function renderRadioPlaylist(){
+  const box=document.getElementById('radioPlaylist');
+  if(!box) return;
+  box.innerHTML=radioTracks().map(function(t,i){
+    const tag=(t.kind&&t.kind!=='original')?'<span class="rt-kind">'+escapeHtml(t.kind)+'</span>':'';
+    return '<div class="rt-row" id="rt-'+i+'" onclick="radioPlayIndex('+i+')">'+
+      '<div class="rt-lead"><span class="rt-num">'+(i+1)+'</span><span class="rt-eq"><i></i><i></i><i></i></span></div>'+
+      '<div class="rt-body"><div class="rt-title">'+escapeHtml(t.title)+tag+'</div><div class="rt-artist">'+escapeHtml(t.artist)+'</div></div>'+
+    '</div>';
+  }).join('');
+}
+function radioPlayIndex(i){
+  const tracks=radioTracks(); if(!tracks[i]) return;
+  const a=document.getElementById('radioAudio');
+  if(radioIdx===i){ toggleRadioPlay(); return; }   /* tapping the current track toggles */
+  radioIdx=i;
+  a.src=radioSrc(tracks[i]);
+  const p=a.play(); if(p&&p.catch) p.catch(function(){});
+  updateRadioUI();
+}
+function toggleRadioPlay(){
+  const a=document.getElementById('radioAudio');
+  if(radioIdx<0){ radioPlayIndex(0); return; }
+  if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(function(){}); } else a.pause();
+}
+function radioNext(){ const n=radioTracks().length; if(n) radioPlayIndex(radioIdx<0?0:(radioIdx+1)%n); }
+function radioPrev(){ const n=radioTracks().length; if(n) radioPlayIndex(radioIdx<0?0:(radioIdx-1+n)%n); }
+function updateRadioUI(){
+  const a=document.getElementById('radioAudio');
+  if(!a) return;
+  const t=radioTracks()[radioIdx];
+  const playing=radioIdx>=0 && !a.paused;
+  const btn=document.getElementById('radioBtn');
+  if(btn) btn.innerHTML=playing
+    ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
     :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  if(t){
+    document.getElementById('radioNowTitle').textContent=t.title;
+    document.getElementById('radioTrack').textContent=(playing?'Now playing · ':'Paused · ')+t.artist;
+  }
+  document.querySelectorAll('.rt-row').forEach(function(r,i){
+    r.classList.toggle('active', i===radioIdx);
+    r.classList.toggle('playing', i===radioIdx && playing);
+  });
+}
+function initRadio(){
+  const a=document.getElementById('radioAudio');
+  if(!a) return;
+  a.addEventListener('play', updateRadioUI);
+  a.addEventListener('pause', updateRadioUI);
+  a.addEventListener('ended', radioNext);
+  a.addEventListener('timeupdate', function(){
+    const f=document.getElementById('radioProgress');
+    if(f&&a.duration) f.style.width=(a.currentTime/a.duration*100)+'%';
+  });
 }
 function submitToArchive(){
   const inp=document.getElementById('archiveInput');
@@ -2328,7 +2381,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2452,6 +2505,8 @@ async function bootstrap(){
   renderJeopardyRooms();
   renderJeopardyBoard();
   renderSportFacilities();
+  renderRadioPlaylist();
+  initRadio();
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();

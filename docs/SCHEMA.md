@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-three tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-four tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -435,6 +435,22 @@ Bookings are session-only in the prototype (an in-memory map keyed by facility, 
 and hour) and are not persisted. With Supabase they become a `facility_bookings` table
 (`facility_id`, `student_id`, `starts_at timestamptz`, `ends_at`), and slot availability
 is a query against it rather than the seeded `busy` array.
+
+## Radio
+
+```sql
+create table radio_tracks (
+  id     text primary key,
+  title  text not null,
+  artist text not null,
+  kind   text,                                   -- original | edit | remix | cover | live | classical
+  file   text not null                           -- filename under storage/music/ (played by the in-app radio)
+);
+```
+
+`file` names an object in the `music` storage bucket; the player builds the audio URL as
+`storage/music/` + the URL-encoded filename. Title/artist were verified against streaming
+services. The bucket holds the actual audio, which a licensed feed would replace in production.
 
 ## Storage buckets
 

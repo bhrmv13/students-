@@ -11,6 +11,19 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.11.0 — 2026-07-24
+
+The Journal → **Radio** tab now actually plays music.
+
+Ten student-uploaded tracks in `storage/music` are wired into a real audio player — play/pause,
+next/previous, a seek-progress bar, and a clickable playlist with a live equalizer on the now-playing
+row. Each track's **title and artist were verified against streaming services** before being labelled
+(so the file "SOPHIE VYZEE [MELODIC PART EXTENTED EDIT]" is correctly the song *VYZEE* by *SOPHIE*, an
+edit; "ぴぽぴぽ (Pipo Pipo)" is by *Serani Poji*; "affection" by *BETWEEN FRIENDS*), and stored in a new
+`radio_tracks` table (thirty-four tables now). It plays both `.mp3` and `.m4a`, and handles unicode
+filenames (Cyrillic, Japanese) by URL-encoding the audio path. The old placeholder that only toggled a
+label is gone. Note: the audio files ship in the repo, so a licensed feed would replace them in production.
+
 ## v0.0.10.0 — 2026-07-24
 
 Loaded the **official first issue of BMU Magazine** into Journal → Newspaper.
