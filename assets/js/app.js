@@ -49,7 +49,7 @@ let bmuDirectory=[];
 let addChatMatches=[];
 function openAddChatModal(){
   openModal('Add chat',
-    '<div class="form-row"><label class="form-label">BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. BMU2301012 or t.bekov@bmu-edu.uz" oninput="renderAddChatResults()" autofocus></div>'+
+    '<div class="form-row"><label class="form-label">BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. u050012 or t.bekov@bmu-edu.uz" oninput="renderAddChatResults()" autofocus></div>'+
     '<div id="addChatResults"></div>'
   );
   renderAddChatResults();
@@ -955,7 +955,7 @@ function submitAnnouncement(){
   post.dataset.cat='student';
   post.innerHTML='<div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div>'+
     '<div class="post-by"><div class="post-name">Alex Smirnov <span class="ptag pt-stu">Student</span></div>'+
-    '<div class="post-when">Just now · BBA-2301</div></div></div>'+
+    '<div class="post-when">Just now · BBA-2501</div></div></div>'+
     '<div class="post-body"></div>'+
     '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>0 reactions</div><div class="ps-c">0 comments</div></div>'+
     '<div class="post-acts">'+

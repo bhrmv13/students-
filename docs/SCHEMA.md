@@ -25,7 +25,11 @@ the UI renders from one of them; a few one-off page blocks are still markup and 
 
 ```sql
 create table people (
-  id              text primary key,          -- BMU student id, e.g. 'BMU2301012'
+  id              text primary key,          -- BMU id, format u0G0NNN: u=undergraduate,
+                                             -- G=enrolment generation, NNN=number in that generation.
+                                             -- Gen counts down with seniority (Year 2 = gen 5,
+                                             -- Year 3 = gen 4); foundation-year students are gen 7.
+                                             -- e.g. 'u050012'
   name            text not null,
   email           text not null unique,
   initials        text not null,
@@ -270,7 +274,7 @@ create table su_tickets (
 ## Study & Revise tables
 
 The Study & Revise page. Materials/quizzes/exams/podcasts/sessions carry a `course` matching the
-canonical BBA-2301 module names; child tables (flashcards, quiz_questions) use fixed parent ids.
+canonical BBA-2501 module names; child tables (flashcards, quiz_questions) use fixed parent ids.
 
 ```sql
 create table study_materials (
