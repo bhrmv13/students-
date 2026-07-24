@@ -11,6 +11,18 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.10.0 — 2026-07-24
+
+Loaded the **official first issue of BMU Magazine** into Journal → Newspaper.
+
+A featured card now leads the Newspaper tab — the real cover ("Study here — Succeed anywhere") with an
+*Official first issue* tag — and opens an in-app reader showing the imported 29-page PDF
+(`storage/newspaper/bmu-magazine-issue-01.pdf`), with an *Open in new tab* fallback. The reader is a
+deliberately self-contained module (one issue config + an isolated overlay) so it can be replaced by a
+native journal publisher/reader later without touching the rest of the Journal. It relies on the browser's
+built-in PDF viewer, so display is best on desktop Chrome/Safari; the imported file is heavy (~27 MB),
+which a later native reader will supersede.
+
 ## v0.0.9.0 — 2026-07-24
 
 Simplified the header and moved its actions into the left navigation.

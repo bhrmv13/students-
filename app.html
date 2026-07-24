@@ -518,11 +518,14 @@
   </div>
 
   <div class="jtab-content active" id="jtab-newspaper">
-    <div class="j-hero">
-      <div class="j-hero-tag">📰 Issue No. 14 · Out now</div>
-      <div class="j-hero-title">Inside BMU's Hackathon Season — Who's Building What</div>
-      <div class="j-hero-sub">Our cover story dives into six student teams prepping for the 48-hour Innovation Hub hackathon, plus exam season survival tips and a Dean's List interview.</div>
-      <div class="j-hero-cta" onclick="readIssue(&quot;Issue No. 14 — Inside BMU's Hackathon Season&quot;,&quot;Out now · 12 min read&quot;,&quot;Our cover story dives into six student teams prepping for the 48-hour Innovation Hub hackathon, plus exam season survival tips and a Dean's List interview. Full issue coming soon in print around campus.&quot;)">Read Issue 14 →</div>
+    <div class="mag-feature">
+      <img class="mag-feature-cover" src="storage/newspaper/bmu-magazine-issue-01-cover.jpg" alt="BMU Magazine Issue 1 cover" onclick="openMagazineReader('issue-01')">
+      <div class="mag-feature-info">
+        <div class="mag-feature-tag">📰 Official first issue</div>
+        <div class="mag-feature-title">BMU Magazine — Issue 1</div>
+        <div class="mag-feature-sub">“Study here — Succeed anywhere.” The inaugural issue of the BMU student magazine — 29 pages of campus stories, features and student voices.</div>
+        <button class="pg-action" onclick="openMagazineReader('issue-01')"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Read Issue 1</button>
+      </div>
     </div>
     <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Past issues</div></div>
     <div class="issue-grid">
@@ -1769,6 +1772,18 @@
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
+</div>
+
+<!-- Magazine reader — self-contained overlay; swappable for a native reader later -->
+<div class="mag-reader" id="magReader">
+  <div class="mag-reader-bar">
+    <div class="mag-reader-title" id="magReaderTitle">BMU Magazine</div>
+    <div class="mag-reader-acts">
+      <a class="mag-reader-link" id="magReaderTab" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+      <button class="mag-reader-close" onclick="closeMagazineReader()" aria-label="Close reader"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+  </div>
+  <div class="mag-reader-body"><iframe id="magReaderFrame" title="BMU Magazine reader" src="about:blank"></iframe></div>
 </div>
 
 <script src="assets/js/core.js"></script>

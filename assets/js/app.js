@@ -3,7 +3,7 @@ function logout(){
   location.replace('index.html');
 }
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){closeModal();}
+  if(e.key==='Escape'){closeModal();closeMagazineReader();}
 });
 function openSettingsModal(){
   openModal('Settings',
@@ -382,6 +382,31 @@ function submitNewAlbum(){
 /* ── JOURNAL ── */
 function readIssue(title,meta,summary){
   openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div><div class="td-bio">'+summary+'</div>');
+}
+/* ── Magazine reader (Journal → Newspaper). Deliberately self-contained: one
+   source config + an isolated overlay, so it can be swapped for a native
+   journal publisher/reader later without touching the rest of the Journal. */
+const MAGAZINE_ISSUES={
+  'issue-01':{
+    title:'BMU Magazine — Issue 1',
+    pdf:'storage/newspaper/bmu-magazine-issue-01.pdf',
+    cover:'storage/newspaper/bmu-magazine-issue-01-cover.jpg',
+    pages:29
+  }
+};
+function openMagazineReader(id){
+  const iss=MAGAZINE_ISSUES[id]; if(!iss) return;
+  document.getElementById('magReaderTitle').textContent=iss.title;
+  const tab=document.getElementById('magReaderTab'); if(tab) tab.href=iss.pdf;
+  document.getElementById('magReaderFrame').src=iss.pdf+'#view=FitH';
+  document.getElementById('magReader').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMagazineReader(){
+  const r=document.getElementById('magReader'); if(!r) return;
+  r.classList.remove('open');
+  document.getElementById('magReaderFrame').src='about:blank';  /* release the ~27MB PDF when closed */
+  document.body.style.overflow='';
 }
 function openPostMenu(){
   openModal('Post options',
