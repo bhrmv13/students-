@@ -210,34 +210,6 @@
     "target_page": null
   },
   {
-    "id": "hearthands",
-    "name": "BMU HEARTHANDS",
-    "emoji": "🤲",
-    "gradient": "linear-gradient(135deg,#0B2444,#374151)",
-    "category": "Charity",
-    "members": 83,
-    "description": "BMU's charity arm — fundraisers, care packages and community outreach campaigns.",
-    "schedule": "Campaigns announced in chat",
-    "location": "Varies by campaign",
-    "moderates_label": null,
-    "moderates_tab": null,
-    "target_page": null
-  },
-  {
-    "id": "medclowns",
-    "name": "Medclowns",
-    "emoji": "🤡",
-    "gradient": "linear-gradient(135deg,#DC2626,#F97316)",
-    "category": "Charity",
-    "members": 134,
-    "description": "Bringing smiles to children's hospitals through clown therapy and play.",
-    "schedule": "Training every Sunday · Hospital visits monthly",
-    "location": "Meets at Student Union",
-    "moderates_label": null,
-    "moderates_tab": null,
-    "target_page": null
-  },
-  {
     "id": "volunteers",
     "name": "Volunteers Club",
     "emoji": "🤝",

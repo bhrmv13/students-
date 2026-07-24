@@ -134,21 +134,5 @@
     "role": "President",
     "initials": "AK",
     "gradient": "linear-gradient(135deg,#7C3AED,#C026D3)"
-  },
-  {
-    "id": "hearthands-team-1",
-    "club_id": "hearthands",
-    "name": "Samia Yusupova",
-    "role": "Founder",
-    "initials": "S",
-    "gradient": "linear-gradient(135deg,#F97316,#DC2626)"
-  },
-  {
-    "id": "medclowns-team-1",
-    "club_id": "medclowns",
-    "name": "Danny Kim",
-    "role": "Coordinator",
-    "initials": "DK",
-    "gradient": "linear-gradient(135deg,#7C3AED,#C026D3)"
   }
 ]

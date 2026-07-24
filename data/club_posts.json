@@ -135,24 +135,6 @@
     "text": "🚀 Red Bull Basement 🇺🇿 — your chance to change the world. Sign-ups open now!"
   },
   {
-    "id": "hearthands-post-1",
-    "club_id": "hearthands",
-    "author_name": "Samia",
-    "author_initials": "S",
-    "author_gradient": "linear-gradient(135deg,#F97316,#DC2626)",
-    "time_label": "Apr 13",
-    "text": "Text me if u'd like to join our next campaign 💛"
-  },
-  {
-    "id": "medclowns-post-1",
-    "club_id": "medclowns",
-    "author_name": "Danny",
-    "author_initials": "D",
-    "author_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
-    "time_label": "7:51 AM",
-    "text": "I think I'm too bad at this... 😅 any tips for my first hospital visit?"
-  },
-  {
     "id": "volunteers-post-1",
     "club_id": "volunteers",
     "author_name": "Volunteers Club",
