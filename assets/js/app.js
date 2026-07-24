@@ -1138,6 +1138,128 @@ function renewGymSub(){
   addNotification('🏋️','Your gym subscription was renewed — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
 }
 
+/* ── Sports Centre · facility booking ── */
+const FAC_CAT_LABEL={court:'Court',pitch:'Pitch',pool:'Pool',studio:'Studio'};
+/* 7-day window from the pinned "today" (2026-06-12, Friday) — all fall in
+   June 2026, so a booking also lands on the main Calendar. */
+const FAC_DAYS=[
+  {d:12,dow:'Fri'},{d:13,dow:'Sat'},{d:14,dow:'Sun'},{d:15,dow:'Mon'},
+  {d:16,dow:'Tue'},{d:17,dow:'Wed'},{d:18,dow:'Thu'}];
+let facFilter='all';
+function renderSportFacilities(){
+  const grid=document.getElementById('facilitiesList');
+  if(!grid) return;
+  grid.innerHTML=(DB.sport_facilities||[]).map(function(f){
+    return '<div class="st-card" data-cat="'+f.category+'">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+f.color+'">'+f.emoji+'</div>'+
+      '<div><div class="st-title">'+escapeHtml(f.name)+'</div><div class="st-course">'+escapeHtml(f.venue)+'</div></div></div>'+
+      '<div class="st-desc">👥 '+escapeHtml(f.capacity)+'<br>🕑 '+escapeHtml(f.open_from)+'–'+escapeHtml(f.open_to)+' · hourly slots<br>💳 '+escapeHtml(f.price_label)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+escapeHtml(FAC_CAT_LABEL[f.category]||f.category)+'</span>'+
+      '<button class="jbtn join" onclick="openFacilityBooking(\''+f.id+'\')">Book a slot</button></div></div>';
+  }).join('');
+  applyFacFilter();
+}
+function applyFacFilter(){
+  applyCollectionFilter(document.getElementById('facilitiesList'),'.st-card',
+    function(el){return facFilter==='all'||el.dataset.cat===facFilter;},
+    'No facilities in this category.');
+}
+function filterFacilities(cat,btn){
+  facFilter=cat;
+  document.querySelectorAll('#facFilterTabs .tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyFacFilter();
+}
+const facBooked={};                 /* key: id|dayIdx|time -> true (this session) */
+let fbId=null, fbDayIdx=0, fbSlot=null;
+function facSlotsFor(f){
+  const from=parseInt(f.open_from,10), to=parseInt(f.open_to,10), out=[];
+  for(let h=from;h<to;h++) out.push((h<10?'0':'')+h+':00');
+  return out;
+}
+function openFacilityBooking(id){
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===id;});
+  if(!f) return;
+  fbId=id; fbDayIdx=0; fbSlot=null;
+  const days=FAC_DAYS.map(function(day,i){
+    return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>Jun '+day.d+'</small></div>';
+  }).join('');
+  openModal('Book · '+f.name,
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+f.emoji+' '+escapeHtml(f.venue)+' · '+escapeHtml(f.price_label)+'</div>'+
+    '<div class="td-label" style="margin-bottom:6px">Choose a day</div>'+
+    '<div class="fb-days">'+days+'</div>'+
+    '<div class="td-label" style="margin-bottom:6px">Choose a time</div>'+
+    '<div class="fb-slot-grid" id="fbSlotGrid"></div>'+
+    '<button class="pg-action" id="fbConfirmBtn" style="width:100%;justify-content:center;opacity:.5;pointer-events:none" onclick="confirmFacilityBooking()">Select a time to book</button>');
+  renderFbSlots();
+}
+function selectFacilityDay(i,el){
+  fbDayIdx=i; fbSlot=null;
+  document.querySelectorAll('.fb-day').forEach(function(d){d.classList.remove('active');});
+  if(el) el.classList.add('active');
+  renderFbSlots();
+  resetFbConfirm();
+}
+function renderFbSlots(){
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
+  const grid=document.getElementById('fbSlotGrid');
+  if(!f||!grid) return;
+  const busy=(fbDayIdx===0?(f.busy||[]):[]);
+  grid.innerHTML=facSlotsFor(f).map(function(t){
+    if(facBooked[fbId+'|'+fbDayIdx+'|'+t]) return '<div class="slot booked">'+t+' ✓</div>';
+    if(busy.indexOf(t)!==-1) return '<div class="slot booked" title="Already booked">'+t+'<div class="slot-note">Taken</div></div>';
+    return '<div class="slot" onclick="pickFacilitySlot(this,\''+t+'\')">'+t+'</div>';
+  }).join('');
+}
+function pickFacilitySlot(el,t){
+  document.querySelectorAll('#fbSlotGrid .slot').forEach(function(s){s.classList.remove('sel');});
+  el.classList.add('sel');
+  fbSlot=t;
+  const btn=document.getElementById('fbConfirmBtn');
+  btn.textContent='Confirm booking · '+t;
+  btn.style.opacity=''; btn.style.pointerEvents='';
+}
+function resetFbConfirm(){
+  const btn=document.getElementById('fbConfirmBtn');
+  if(!btn) return;
+  btn.textContent='Select a time to book';
+  btn.style.opacity='.5'; btn.style.pointerEvents='none';
+}
+function confirmFacilityBooking(){
+  if(!fbSlot||!fbId) return;
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
+  const day=FAC_DAYS[fbDayIdx];
+  facBooked[fbId+'|'+fbDayIdx+'|'+fbSlot]=true;
+  const list=document.getElementById('myBookingsList');
+  const ph=list.querySelector('.ev-row');
+  if(ph&&ph.textContent.indexOf('No bookings')!==-1) ph.remove();
+  const row=document.createElement('div');
+  row.className='ev-row'; row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
+    '<div class="ev-clr" style="background:'+f.color+'"></div>'+
+    '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+  row.querySelector('.ev-tit').textContent=f.name;
+  row.querySelector('.ev-det').textContent=day.dow+' · '+fbSlot+' · Added to your Calendar';
+  list.prepend(row);
+  const cx=document.getElementById('calEventsExtra');
+  if(cx){
+    const crow=document.createElement('div');
+    crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
+    crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
+      '<div class="ev-clr" style="background:'+f.color+'"></div>'+
+      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+    crow.querySelector('.ev-tit').textContent=f.name+' · '+fbSlot;
+    crow.querySelector('.ev-det').textContent=f.venue;
+    cx.prepend(crow); CAL_EVENT_DAYS[day.d]=1; renderMainCalendar();
+    if(typeof applyCalFilter==='function') applyCalFilter();
+  }
+  renderFbSlots();
+  resetFbConfirm();
+  addNotification('🏟️','Booked '+f.name+' · Jun '+day.d+' · '+fbSlot,function(){showPage('gym');switchGymTab('book');});
+  closeModal();
+  fbSlot=null;
+}
+
 /* ── LEARNING RESOURCE CENTRE ── */
 let libraryCatalog=[];
 let lrcActiveTag='all';
@@ -2186,7 +2308,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2309,6 +2431,7 @@ async function bootstrap(){
   renderLecturers();
   renderJeopardyRooms();
   renderJeopardyBoard();
+  renderSportFacilities();
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();

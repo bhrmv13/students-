@@ -119,7 +119,7 @@
       <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Therapist
     </div>
     <div class="nl" data-page="gym" onclick="showPage('gym')">
-      <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/><path d="M3 9v6M21 9v6M6.5 12h11"/></svg>Gym
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11v11h-11z"/><path d="M3 9v6M21 9v6M6.5 12h11"/></svg>Sports
     </div>
     <div class="nlbl">Services</div>
     <div class="nl" data-page="helpdesk" onclick="showPage('helpdesk')">
@@ -1133,18 +1133,37 @@
 <div class="page" id="page-gym">
   <div class="pg-hd">
     <div>
-      <div class="pg-title">Gym</div>
-      <div class="pg-sub">BMU Fitness Centre — classes, training and membership</div>
+      <div class="pg-title">Sports Centre</div>
+      <div class="pg-sub">Book facilities, join classes and manage your membership</div>
       <div class="mod-badge" style="cursor:default">🏋️ Run by BMU Sports &amp; Wellness</div>
     </div>
   </div>
   <div class="tabs">
-    <div class="tab active" data-g="gym" onclick="switchGymTab('profile')">Profile</div>
-    <div class="tab" data-g="gym" onclick="switchGymTab('schedule')">Schedule</div>
-    <div class="tab" data-g="gym" onclick="switchGymTab('sub')">Subscription</div>
+    <div class="tab active" data-g="gym" onclick="switchGymTab('book')">Book</div>
+    <div class="tab" data-g="gym" onclick="switchGymTab('profile')">Fitness centre</div>
+    <div class="tab" data-g="gym" onclick="switchGymTab('schedule')">Classes</div>
+    <div class="tab" data-g="gym" onclick="switchGymTab('sub')">Membership</div>
   </div>
 
-  <div class="svc-tab-content active" id="gym-profile">
+  <div class="svc-tab-content active" id="gym-book">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Reserve a court, pitch, lane or studio. Slots are hourly — pick a day and time, and it lands on your Calendar.</div>
+    <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Your bookings</div></div>
+    <div class="ev-list-card" style="margin-bottom:var(--sp-2)">
+      <div id="myBookingsList">
+        <div class="ev-row" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">No bookings yet</div><div class="ev-det">Reserve a facility below — it'll appear here and on your Calendar.</div></div></div>
+      </div>
+    </div>
+    <div class="tabs" id="facFilterTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1)">
+      <div class="tab active" data-g="fac" onclick="filterFacilities('all',this)">All</div>
+      <div class="tab" data-g="fac" onclick="filterFacilities('court',this)">Courts</div>
+      <div class="tab" data-g="fac" onclick="filterFacilities('pitch',this)">Pitches</div>
+      <div class="tab" data-g="fac" onclick="filterFacilities('pool',this)">Pool</div>
+      <div class="tab" data-g="fac" onclick="filterFacilities('studio',this)">Studios</div>
+    </div>
+    <div class="study-grid" id="facilitiesList"></div>
+  </div>
+
+  <div class="svc-tab-content" id="gym-profile">
     <div class="therapist-detail">
       <div class="td-hd">
         <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">🏋️</div>

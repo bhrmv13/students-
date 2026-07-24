@@ -11,6 +11,19 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.8.0 — 2026-07-24
+
+The **Gym** page becomes the **Sports Centre**, and gains facility booking.
+
+Renamed to cover more than the fitness room, the page now leads with a **Book** tab: nine bookable
+facilities (courts, a football pitch, a pool lane, a studio) rendered from a new `sport_facilities`
+table and filterable by type. Booking a facility opens a day-and-time picker — a seven-day window of
+hourly slots, with already-taken times greyed out — and a confirmed slot appears under *Your bookings*
+and on the main Calendar in one step. The old Profile / Schedule / Subscription tabs are folded in as
+*Fitness centre* / *Classes* / *Membership*. Sign-in copy from the previous release is unrelated;
+this is purely the Sports Centre. `docs/SCHEMA.md` documents the new table and the `facility_bookings`
+shape it becomes under Supabase.
+
 ## v0.0.7.0 — 2026-07-23
 
 New **Study & Revise** page — a study hub for BBA-2301, built entirely data-driven from 12 new tables.

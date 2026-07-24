@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-two tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-three tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -408,6 +408,29 @@ create table jeopardy_rooms (
   color       text
 );
 ```
+
+## Sports Centre
+
+```sql
+create table sport_facilities (
+  id          text primary key,
+  name        text not null,
+  emoji       text,
+  venue       text,                           -- building + floor / campus
+  category    text not null,                  -- court | pitch | pool | studio
+  capacity    text,
+  price_label text,                           -- "Free for students" or a per-hour price
+  open_from   text not null,                  -- "07:00"
+  open_to     text not null,                  -- "22:00"
+  color       text,
+  busy        text[]                          -- sample taken times for the demo's "today"
+);
+```
+
+Bookings are session-only in the prototype (an in-memory map keyed by facility, day
+and hour) and are not persisted. With Supabase they become a `facility_bookings` table
+(`facility_id`, `student_id`, `starts_at timestamptz`, `ends_at`), and slot availability
+is a query against it rather than the seeded `busy` array.
 
 ## Storage buckets
 
