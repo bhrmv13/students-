@@ -19,10 +19,11 @@ function handleLoginSubmit(e){
 }
 function attemptLogin(){
   const rawId=document.getElementById('loginIdentifier').value.trim();
-  const identifier=rawId.toLowerCase();
-  const identifierNoSep=identifier.replace(/[\s-]/g,'');
+  /* BMU IDs only — format u0G0NNN (u=undergraduate, G=enrolment generation,
+     NNN=id within that generation). Strip spaces so "u0 5 0 001" still works. */
+  const identifierNoSep=rawId.toLowerCase().replace(/\s/g,'');
   const password=document.getElementById('loginPassword').value.trim();
-  const idMatches=identifier===LOGIN_CREDENTIALS.email||identifierNoSep===LOGIN_CREDENTIALS.id;
+  const idMatches=identifierNoSep===LOGIN_CREDENTIALS.id;
   const errEl=document.getElementById('loginError');
   if(idMatches&&password===LOGIN_CREDENTIALS.password){
     errEl.classList.remove('show');
@@ -54,13 +55,12 @@ function rememberCredential(identifier,password){
 }
 function showLoginHelp(){
   loginHelpShown=true;
-  const demoId=(DB.config&&DB.config.auth_demo&&DB.config.auth_demo.student_id)||'BMU2301001';
+  const demoId=(DB.config&&DB.config.auth_demo&&DB.config.auth_demo.student_id)||'u050001';
   openModal("We couldn't sign you in",
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Those details didn\'t match. A typo is easy enough — but there is a likelier reason.</div>'+
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">If you just tried your <b>real BMU ID, email or password</b>: this portal is still in development and is not connected to the university\'s login system yet, so genuine credentials cannot work here. Please use the demo account instead:</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">If you just tried your <b>real BMU ID or password</b>: this portal is still in development and is not connected to the university\'s login system yet, so genuine credentials cannot work here. Please use the demo account instead:</div>'+
     '<div class="login-help-creds">'+
-      '<div><span>ID</span><b>'+escapeHtml(demoId)+'</b></div>'+
-      '<div><span>or email</span><b>'+escapeHtml(LOGIN_CREDENTIALS.email)+'</b></div>'+
+      '<div><span>BMU ID</span><b>'+escapeHtml(demoId)+'</b></div>'+
       '<div><span>Password</span><b>'+escapeHtml(LOGIN_CREDENTIALS.password)+'</b></div>'+
     '</div>'+
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Would you like me to fill it in for you?</div>'+
@@ -77,9 +77,8 @@ function declineLoginHelp(){
 function showDemoCredsCard(){
   const card=document.getElementById('demoCredsCard');
   if(!card) return;
-  const demoId=(DB.config&&DB.config.auth_demo&&DB.config.auth_demo.student_id)||'BMU2301001';
+  const demoId=(DB.config&&DB.config.auth_demo&&DB.config.auth_demo.student_id)||'u050001';
   document.getElementById('dccId').textContent=demoId;
-  document.getElementById('dccEmail').textContent=LOGIN_CREDENTIALS.email;
   document.getElementById('dccPassword').textContent=LOGIN_CREDENTIALS.password;
   card.classList.add('show');
 }
@@ -110,7 +109,7 @@ function acceptLoginHelp(){
 function fillDemoLogin(highlight){
   const id=document.getElementById('loginIdentifier');
   const pw=document.getElementById('loginPassword');
-  id.value=LOGIN_CREDENTIALS.email;
+  id.value=LOGIN_CREDENTIALS.id;
   pw.value=LOGIN_CREDENTIALS.password;
   const err=document.getElementById('loginError');
   if(err) err.classList.remove('show');
@@ -144,7 +143,7 @@ async function bootstrapLogin(){
     BMU_CREST_LIGHT=both[1];
     BMU_CREST_DARK=both[2];
     const auth=(DB.config&&DB.config.auth_demo)||{};
-    LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),email:auth.email||'',password:auth.password||''};
+    LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),password:auth.password||''};
   }catch(err){
     console.error('[Students BMU] could not load sign-in config:',err);
     const e=document.getElementById('loginError');

@@ -2206,7 +2206,7 @@ async function loadData(){
 function assembleViews(){
   const cfg=DB.config||{};
   const auth=cfg.auth_demo||{};
-  LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),email:auth.email||'',password:auth.password||''};
+  LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),password:auth.password||''};
   BANNER_PRESETS=cfg.banner_presets||[];
   CUST_COLORS=cfg.avatar_gradients||[];
 

@@ -5,7 +5,7 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 
 **Live:** https://bhrmv13.github.io/students-/
 
-> Demo access — ID `BMU2301001` (or `a.smirnov@bmu-edu.uz`), password `BMU@2026`.
+> Demo access — BMU ID `u050001`, password `BMU@2026`.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

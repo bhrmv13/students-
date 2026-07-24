@@ -41,9 +41,9 @@
     <div class="login-sub">Sign in to your student portal</div>
     <form id="loginForm" autocomplete="on" onsubmit="return handleLoginSubmit(event)">
       <div class="form-row">
-        <label class="form-label" for="loginIdentifier">University ID or email</label>
+        <label class="form-label" for="loginIdentifier">University ID</label>
         <input class="form-input" id="loginIdentifier" name="username" type="text"
-               autocomplete="username" placeholder="BMU2301001 or a.smirnov@bmu-edu.uz">
+               autocomplete="username" inputmode="latin" placeholder="e.g. u050001">
       </div>
       <div class="form-row">
         <label class="form-label" for="loginPassword">Password</label>
@@ -55,15 +55,14 @@
           </button>
         </div>
       </div>
-      <div class="login-error" id="loginError">Incorrect ID/email or password. Please try again.</div>
+      <div class="login-error" id="loginError">Incorrect BMU ID or password. Please try again.</div>
       <div class="login-help-link" id="loginHelpLink" onclick="showLoginHelp()">Trouble signing in?</div>
       <button type="submit" class="pg-action login-btn">Log in</button>
     </form>
   </div>
   <div class="demo-creds-card" id="demoCredsCard">
     <div class="dcc-hd">Demo account</div>
-    <div class="dcc-row"><span>ID</span><b id="dccId"></b><button type="button" class="dcc-copy" onclick="copyDemoField('dccId',this)">Copy</button></div>
-    <div class="dcc-row"><span>Email</span><b id="dccEmail"></b><button type="button" class="dcc-copy" onclick="copyDemoField('dccEmail',this)">Copy</button></div>
+    <div class="dcc-row"><span>BMU ID</span><b id="dccId"></b><button type="button" class="dcc-copy" onclick="copyDemoField('dccId',this)">Copy</button></div>
     <div class="dcc-row"><span>Password</span><b id="dccPassword"></b><button type="button" class="dcc-copy" onclick="copyDemoField('dccPassword',this)">Copy</button></div>
   </div>
 </div>
