@@ -158,5 +158,37 @@
     "registered": 33,
     "description": "Team-based quiz mixing strategy, finance, marketing and analytics revision questions.",
     "color": "#0EA5E9"
+  },
+  {
+    "id": "su-examskills-01",
+    "course": "Study skills",
+    "title": "Beat Exam Stress: Study-Skills Workshop",
+    "kind": "su_session",
+    "club_id": null,
+    "host_name": "Students' Union",
+    "day": 16,
+    "date_label": "Tue, Jun 16",
+    "time_label": "13:00 – 14:00",
+    "location": "SU Hub · Main Building",
+    "capacity": 60,
+    "registered": 44,
+    "description": "SU-run workshop on managing exam stress, time-boxing revision and active-recall techniques. Open to all years.",
+    "color": "#2563EB"
+  },
+  {
+    "id": "su-pastpaper-01",
+    "course": "All modules",
+    "title": "Past-Paper Marathon with Academic Reps",
+    "kind": "su_session",
+    "club_id": null,
+    "host_name": "Students' Union",
+    "day": 20,
+    "date_label": "Sat, Jun 20",
+    "time_label": "10:00 – 14:00",
+    "location": "Library · Zone A",
+    "capacity": 50,
+    "registered": 31,
+    "description": "Bring any module and work through real past papers, with SU academic reps on hand to compare answers and share technique.",
+    "color": "#2563EB"
   }
 ]

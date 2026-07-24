@@ -11,6 +11,22 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.9.0 — 2026-07-24
+
+Simplified the header and moved its actions into the left navigation.
+
+The header used to carry three controls on the right — a profile-photo menu, a notifications bell and a
+chat button. All three are gone. The photo's menu items already had homes (My Profile, HelpDesk,
+Students' Union and Log out are nav items; the profile page has its own Edit-profile button), so only
+**Settings** and **Edit profile** needed a place — both now sit in the sidebar's Account section.
+**Notifications** becomes a nav item too, carrying the unread-count pip and opening the same panel; the
+chat button was pure duplication of Groups & Messages and was just removed. The header is now the logo
+and the nav toggle alone, giving the crest room to breathe, and the page list is shown by default on
+desktop (still an off-canvas drawer on mobile).
+
+Also on the Study & Revise **Revisions** tab: a third session kind, **SU**, alongside Official and Club —
+Students'-Union-run study-skills and past-paper sessions, filterable like the rest.
+
 ## v0.0.8.0 — 2026-07-24
 
 The **Gym** page becomes the **Sports Centre**, and gains facility booking.

@@ -19,7 +19,7 @@
 <div id="mainApp">
 <header class="hdr">
     <button class="sb-toggle" id="lsbToggle" onclick="toggleLsb()" aria-label="Toggle navigation">
-      <svg id="lsbIcon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      <svg id="lsbIcon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="hdr-brand" onclick="showAnnouncements()">
       <div class="hdr-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85.6 96.35" shape-rendering="geometricPrecision" role="img" aria-label="BMU Logo">
@@ -48,40 +48,13 @@
     <div class="hdr-name">Students'<small>British Management University</small></div>
   </div>
   <div class="hdr-sp"></div>
-  <div class="hdr-acts">
-    <button class="hdr-btn active" id="rsbToggle" onclick="toggleRsb()" aria-label="Toggle notifications panel">
-      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><div class="hdr-badge" id="notifBadge">3</div>
-    </button>
-    <div class="hdr-btn" onclick="showPage('groups')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><div class="hdr-badge">7</div></div>
-    <div class="hdr-options-wrap" id="hdrOptionsWrap">
-      <div class="hdr-av" onclick="toggleOptionsMenu(event)">AS</div>
-      <div class="hdr-options-menu" id="hdrOptionsMenu">
-        <div class="hom-profile" onclick="showPage('profile');closeOptionsMenu()">
-          <div class="hom-av" id="homAv">AS</div>
-          <div><div class="hom-name">Alex Smirnov</div><div class="hom-role">View profile</div></div>
-        </div>
-        <div class="hom-sec">
-          <div class="hom-item" onclick="openEditProfileModal();closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>Edit profile</div>
-          <div class="hom-item" onclick="toggleRsb();closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications</div>
-          <div class="hom-item" onclick="openSettingsModal();closeOptionsMenu()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</div>
-        </div>
-        <div class="hom-sec">
-          <div class="hom-item" onclick="showPage('helpdesk');closeOptionsMenu()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>HelpDesk &amp; Support</div>
-          <div class="hom-item" onclick="showPage('su');closeOptionsMenu()"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Students' Union</div>
-        </div>
-        <div class="hom-sec">
-          <div class="hom-item hom-logout" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log out</div>
-        </div>
-      </div>
-    </div>
-  </div>
 </header>
 
 <div class="mobile-backdrop" id="mobileBackdrop" onclick="closeMobileDrawers()"></div>
 
 <div class="app">
 
-<aside class="lsb collapsed">
+<aside class="lsb">
   <div class="lsb-user" onclick="showPage('profile')">
     <div class="lsb-av">AS</div>
     <div><div class="lsb-uname">Alex Smirnov</div><div class="lsb-role">BBA · Year 2 · Group 2501</div></div>
@@ -90,6 +63,9 @@
     <div class="nlbl">Main</div>
     <div class="nl" data-page="groups" onclick="showPage('groups')">
       <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Groups &amp; Messages<span class="npip">7</span>
+    </div>
+    <div class="nl" id="notifNav" onclick="toggleRsb()">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications<span class="npip" id="notifBadge">3</span>
     </div>
     <div class="nl" data-page="clubs" onclick="showPage('clubs')">
       <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Clubs &amp; Societies
@@ -138,6 +114,12 @@
       <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Students' Union
     </div>
     <div class="nlbl">Account</div>
+    <div class="nl" onclick="openEditProfileModal()">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>Edit profile
+    </div>
+    <div class="nl" onclick="openSettingsModal()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+    </div>
     <div class="nl" onclick="logout()">
       <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log out
     </div>
@@ -1422,6 +1404,7 @@
           <div class="tab active" data-g="revkind" onclick="filterRevisions('all',this)">All sessions</div>
           <div class="tab" data-g="revkind" onclick="filterRevisions('revision',this)">Official revision</div>
           <div class="tab" data-g="revkind" onclick="filterRevisions('club_session',this)">Club sessions</div>
+          <div class="tab" data-g="revkind" onclick="filterRevisions('su_session',this)">SU sessions</div>
         </div>
         <div id="revSessionsList"></div>
       </div>
@@ -1499,19 +1482,19 @@
   <div class="svc-tab-content" id="vol-communities">
     <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Join a community that matches the cause you care about</div>
     <div class="lf-item">
-      <div class="lf-thumb">🫶</div>
+      <div class="lf-thumb">🤲</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">BMU HeartHands</div></div>
-        <div class="lf-meta">46 members · Care packages, hospital companionship &amp; kindness drives</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Thursdays · 16:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-meta">83 members · BMU's charity arm — fundraisers, care packages &amp; outreach</div>
+        <div class="lf-foot"><div class="lf-poster">Campaigns announced in chat</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
     <div class="lf-item">
       <div class="lf-thumb">🤡</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">MedClowns</div></div>
-        <div class="lf-meta">23 members · Hospital clowning to cheer up young patients on the children's ward</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Fridays · 15:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-meta">134 members · Bringing smiles to children's hospitals — clown therapy &amp; play</div>
+        <div class="lf-foot"><div class="lf-poster">Sundays training · monthly hospital visits</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
     <div class="lf-item">

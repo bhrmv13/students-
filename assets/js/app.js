@@ -3,19 +3,7 @@ function logout(){
   location.replace('index.html');
 }
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){closeModal();closeOptionsMenu();}
-});
-/* ── header options dropdown ── */
-function toggleOptionsMenu(e){
-  if(e) e.stopPropagation();
-  document.getElementById('hdrOptionsMenu').classList.toggle('open');
-}
-function closeOptionsMenu(){
-  document.getElementById('hdrOptionsMenu').classList.remove('open');
-}
-document.addEventListener('click',function(e){
-  const wrap=document.getElementById('hdrOptionsWrap');
-  if(wrap&&!wrap.contains(e.target)) closeOptionsMenu();
+  if(e.key==='Escape'){closeModal();}
 });
 function openSettingsModal(){
   openModal('Settings',
@@ -198,7 +186,7 @@ function handleAvatarUpload(e){
   reader.readAsDataURL(file);
 }
 function allAvatarEls(){
-  return [document.getElementById('pAv'),document.querySelector('.hdr-av'),document.querySelector('.lsb-av'),document.getElementById('homAv')];
+  return [document.getElementById('pAv'),document.querySelector('.lsb-av')];
 }
 function setAvatarPhoto(url){
   allAvatarEls().forEach(function(el){
@@ -431,7 +419,8 @@ function toggleLsb(){
 function toggleRsb(){
   const rsb=document.getElementById('rightSidebar');
   const collapsed=rsb.classList.toggle('collapsed');
-  document.getElementById('rsbToggle').classList.toggle('active',collapsed);
+  const nav=document.getElementById('notifNav');
+  if(nav) nav.classList.toggle('active',!collapsed);   /* highlight nav while panel is open */
   syncMobileBackdrop();
 }
 /* ── mobile off-canvas drawers ── */
@@ -2076,19 +2065,25 @@ function togglePodcast(btn){
 
 /* ── Revision sessions + requests ── */
 let revKind='all';
+const REV_KIND={
+  revision:{cls:'official',label:'Official'},
+  club_session:{cls:'club',label:'Club session'},
+  su_session:{cls:'su',label:'SU'}
+};
 function renderRevisionSessions(){
   const box=document.getElementById('revSessionsList');
   if(!box) return;
   box.innerHTML=(DB.revision_sessions||[]).map(function(s){
     const dow=(s.date_label.split(',')[0]||'').trim();
     const full=s.registered>=s.capacity;
+    const rk=REV_KIND[s.kind]||REV_KIND.revision;
     return '<div class="rev-item" data-kind="'+s.kind+'">'+
       '<div class="rev-date"><div class="rev-dow">'+escapeHtml(dow)+'</div><div class="rev-day" style="color:'+s.color+'">'+s.day+'</div></div>'+
       '<div class="rev-body"><div class="rev-title">'+escapeHtml(s.title)+'</div>'+
       '<div class="rev-meta">'+escapeHtml(s.time_label)+' · '+escapeHtml(s.location)+'</div>'+
       '<div class="rev-sub">'+escapeHtml(s.host_name)+' · '+escapeHtml(COURSE_SHORT[s.course]||s.course)+'</div>'+
       '<div class="rev-foot">'+
-        '<span class="rev-kind '+(s.kind==='club_session'?'club':'official')+'">'+(s.kind==='club_session'?'Club session':'Official')+'</span>'+
+        '<span class="rev-kind '+rk.cls+'">'+rk.label+'</span>'+
         '<span class="rev-seats" id="seats-'+s.id+'">'+(full?'Full':(s.capacity-s.registered)+' seats left')+'</span>'+
         '<button class="jbtn '+(full?'joined':'join')+'" onclick="registerRevision(this,\''+s.id+'\')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':'Register')+'</button>'+
       '</div></div></div>';
@@ -2435,6 +2430,13 @@ async function bootstrap(){
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();
+  /* Page list shows by default on desktop; keep the off-canvas drawer closed on mobile. */
+  if(document.documentElement.clientWidth<=768){
+    const lsb=document.querySelector('.lsb');
+    if(lsb) lsb.classList.add('collapsed');
+    const ic=document.getElementById('lsbIcon');
+    if(ic) ic.innerHTML='<polyline points="9 18 15 12 9 6"/>';
+  }
   showAnnouncements();   /* land on the main page */
 }
 bootstrap();
