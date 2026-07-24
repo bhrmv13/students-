@@ -2455,13 +2455,6 @@ async function bootstrap(){
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();
-  /* Page list shows by default on desktop; keep the off-canvas drawer closed on mobile. */
-  if(document.documentElement.clientWidth<=768){
-    const lsb=document.querySelector('.lsb');
-    if(lsb) lsb.classList.add('collapsed');
-    const ic=document.getElementById('lsbIcon');
-    if(ic) ic.innerHTML='<polyline points="15 18 9 12 15 6"/>';
-  }
   showAnnouncements();   /* land on the main page */
 }
 bootstrap();
