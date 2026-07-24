@@ -391,7 +391,7 @@ const MAGAZINE_ISSUES={
     title:'BMU Magazine — Issue 1',
     pdf:'storage/newspaper/bmu-magazine-issue-01.pdf',
     cover:'storage/newspaper/bmu-magazine-issue-01-cover.jpg',
-    pages:29
+    pages:24
   }
 };
 function openMagazineReader(id){
