@@ -151,7 +151,7 @@ input{font-family:inherit}
    APP BODY
    ════════════════════════ */
 #mainApp{display:flex;flex-direction:column;flex:1;min-height:0}
-.app{display:flex;flex:1;overflow:hidden;min-height:0}
+.app{display:flex;flex-direction:row-reverse;flex:1;overflow:hidden;min-height:0}   /* page list on the right, notifications on the left */
 
 /* ════════════════════════
    LEFT SIDEBAR
@@ -225,13 +225,13 @@ input{font-family:inherit}
 .rsb{
   width:var(--rsb-w);flex-shrink:0;min-width:0;
   background:var(--surface);
-  border-left:1px solid var(--border);
+  border-right:1px solid var(--border);
   overflow:hidden;scrollbar-width:none;
   display:flex;flex-direction:column;height:100%;
   transition:width .28s cubic-bezier(.4,0,.2,1),
-              border-left-color .28s
+              border-right-color .28s
 }
-.rsb.collapsed{width:0;border-left-color:transparent}
+.rsb.collapsed{width:0;border-right-color:transparent}
 .rsb::-webkit-scrollbar{display:none}
 
 /* ════════════════════════
@@ -938,9 +938,9 @@ input{font-family:inherit}
      pushing the 3-column desktop layout — there's no room for that on
      a phone, so they float above the content with a dismiss backdrop */
   .lsb,.rsb{position:fixed;top:var(--hdr-h);bottom:0;z-index:150;box-shadow:0 0 28px rgba(0,0,0,.3)}
-  .lsb{left:0;width:min(82vw,300px)}
+  .lsb{right:0;width:min(82vw,300px)}
   .lsb.collapsed{width:0;box-shadow:none}
-  .rsb{right:0;width:min(82vw,300px)}
+  .rsb{left:0;width:min(82vw,300px)}
   .rsb.collapsed{width:0;box-shadow:none}
   .mobile-backdrop.show{display:block;position:fixed;inset:var(--hdr-h) 0 0 0;background:rgba(0,0,0,.4);z-index:140}
 

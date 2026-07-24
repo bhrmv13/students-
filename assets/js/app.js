@@ -412,7 +412,7 @@ function toggleLsb(){
   const collapsed=lsb.classList.toggle('collapsed');
   // Swap icon: hamburger <-> arrow-right
   document.getElementById('lsbIcon').innerHTML=collapsed
-    ?'<polyline points="9 18 15 12 9 6"/>'
+    ?'<polyline points="15 18 9 12 15 6"/>'
     :'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>';
   syncMobileBackdrop();
 }
@@ -2435,7 +2435,7 @@ async function bootstrap(){
     const lsb=document.querySelector('.lsb');
     if(lsb) lsb.classList.add('collapsed');
     const ic=document.getElementById('lsbIcon');
-    if(ic) ic.innerHTML='<polyline points="9 18 15 12 9 6"/>';
+    if(ic) ic.innerHTML='<polyline points="15 18 9 12 15 6"/>';
   }
   showAnnouncements();   /* land on the main page */
 }
