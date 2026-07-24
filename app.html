@@ -131,6 +131,9 @@
     <div class="nl" data-page="lrc" onclick="showPage('lrc')">
       <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Learning Centre
     </div>
+    <div class="nl" data-page="study" onclick="showPage('study')">
+      <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Study &amp; Revise
+    </div>
     <div class="nl" data-page="su" onclick="showPage('su')">
       <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Students' Union
     </div>
@@ -637,7 +640,7 @@
             <div class="issue-num">This week's quiz</div>
             <div class="card-title" style="margin-top:var(--sp-h)">General Knowledge Battle — Week 24</div>
           </div>
-          <div class="pg-action" onclick="startQuiz(this)">Start quiz</div>
+          <div class="pg-action" onclick="startAcademicQuiz('qz-strat')">Start quiz</div>
         </div>
         <div class="quiz-meta-row">
           <div class="quiz-meta"><b>12</b>Questions</div>
@@ -1326,6 +1329,106 @@
         <div class="td-bio">📞 +998 71 200 10 40 &nbsp;·&nbsp; ✉️ library@bmu-edu.uz</div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- STUDY & REVISE -->
+<div class="page" id="page-study">
+  <div class="pg-hd">
+    <div><div class="pg-title">Study &amp; Revise</div><div class="pg-sub">Your study bro — materials, flashcards, practice and revision sessions that follow real demand</div></div>
+    <div class="pg-action" onclick="switchStudyTab('revisions');document.getElementById('reqTopic')&&document.getElementById('reqTopic').focus()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Request a revision</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="study" onclick="switchStudyTab('materials')">Materials</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('flashcards')">Flashcards</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('practice')">Practice</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('podcasts')">Podcasts</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('jeopardy')">Jeopardy</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('revisions')">Revisions</div>
+    <div class="tab" data-g="study" onclick="switchStudyTab('lecturers')">Lecturers</div>
+  </div>
+
+  <!-- Materials -->
+  <div class="svc-tab-content active" id="study-materials">
+    <div class="tabs" id="matKindTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1)">
+      <div class="tab active" data-g="matkind" onclick="filterMaterials('all',this)">All</div>
+      <div class="tab" data-g="matkind" onclick="filterMaterials('lecture',this)">Lectures</div>
+      <div class="tab" data-g="matkind" onclick="filterMaterials('revision',this)">Revision</div>
+      <div class="tab" data-g="matkind" onclick="filterMaterials('exam_prep',this)">Exam prep</div>
+    </div>
+    <div class="chips" id="matCourseChips"></div>
+    <div class="study-grid" id="materialsList"></div>
+  </div>
+
+  <!-- Flashcards -->
+  <div class="svc-tab-content" id="study-flashcards">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Pick a deck, then tap a card to flip it.</div>
+    <div class="study-grid" id="flashDecksList"></div>
+  </div>
+
+  <!-- Practice -->
+  <div class="svc-tab-content" id="study-practice">
+    <div class="card-title" style="padding:0 0 var(--sp-1)">Academic quizzes</div>
+    <div class="study-grid" id="quizzesList"></div>
+    <div class="card-title" style="padding:var(--sp-2) 0 var(--sp-1)">Tests &amp; demo exams</div>
+    <div class="study-grid" id="examsList"></div>
+  </div>
+
+  <!-- Podcasts -->
+  <div class="svc-tab-content" id="study-podcasts">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Short AI-generated study casts — listen on the go.</div>
+    <div id="podcastsList"></div>
+  </div>
+
+  <!-- Jeopardy -->
+  <div class="svc-tab-content" id="study-jeopardy">
+    <div class="jeo-intro">
+      <div><div class="card-title">Jeopardy</div><div class="pg-sub" style="margin-top:2px">Pick a clue, name the answer, rack up points. Play solo or in a room.</div></div>
+      <div class="jeo-intro-acts">
+        <button class="pg-action-outline" onclick="openJoinPrivateRoom()">Join private room</button>
+        <button class="pg-action" onclick="openCreateRoom()">Create room</button>
+      </div>
+    </div>
+    <div class="card-title" style="padding:var(--sp-1h) 0 var(--sp-1)">Public rooms</div>
+    <div class="study-grid" id="jeoRoomsList"></div>
+    <div class="card-title" style="padding:var(--sp-2) 0 var(--sp-1)">Solo board <span class="jeo-score" id="jeoScore">0 pts</span></div>
+    <div class="jeo-board" id="jeoBoard"></div>
+  </div>
+
+  <!-- Revisions -->
+  <div class="svc-tab-content" id="study-revisions">
+    <div class="svc-layout">
+      <div>
+        <div class="tabs" id="revKindTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1)">
+          <div class="tab active" data-g="revkind" onclick="filterRevisions('all',this)">All sessions</div>
+          <div class="tab" data-g="revkind" onclick="filterRevisions('revision',this)">Official revision</div>
+          <div class="tab" data-g="revkind" onclick="filterRevisions('club_session',this)">Club sessions</div>
+        </div>
+        <div id="revSessionsList"></div>
+      </div>
+      <div class="map-side">
+        <div class="card" style="margin-bottom:var(--sp-1h)">
+          <div class="card-hd"><div class="card-title">Request a revision</div></div>
+          <div style="padding:0 var(--sp-2) var(--sp-1h)">
+            <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Don't see what you need? Tell us — sessions get scheduled by real demand, not guesswork.</div>
+            <div class="form-row"><label class="form-label">Scope</label><select class="form-select" id="reqScope"><option value="component">Component / topic</option><option value="module">Module</option><option value="course">Course</option><option value="semester">Semester</option></select></div>
+            <div class="form-row"><label class="form-label">What should we revise?</label><input class="form-input" id="reqTarget" type="text" placeholder="e.g. WACC & cost of capital"></div>
+            <div class="form-row"><label class="form-label">Focus (optional)</label><input class="form-input" id="reqTopic" type="text" placeholder="e.g. worked examples before the exam"></div>
+            <div class="pg-action" style="width:100%;justify-content:center" onclick="submitRevisionRequest()">Submit request</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd"><div class="card-title">Most requested</div><div class="card-link" style="cursor:default">by student votes</div></div>
+          <div style="padding:0 var(--sp-2) var(--sp-1h)" id="revRequestsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lecturers -->
+  <div class="svc-tab-content" id="study-lecturers">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Module leads and lecturers — office hours and how to reach them.</div>
+    <div class="study-grid" id="lecturersList"></div>
   </div>
 </div>
 

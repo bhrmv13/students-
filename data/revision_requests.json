@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rr-1",
+    "scope": "component",
+    "target": "WACC & cost of capital",
+    "topic": "Worked examples combining CAPM with the WACC formula before the resit",
+    "votes": 74,
+    "requested_by": "Aizat K.",
+    "status": "open"
+  },
+  {
+    "id": "rr-2",
+    "scope": "course",
+    "target": "Business Analytics",
+    "topic": "Power BI dashboard walkthrough for the group coursework dataset",
+    "votes": 58,
+    "requested_by": "Diyor B.",
+    "status": "open"
+  },
+  {
+    "id": "rr-3",
+    "scope": "module",
+    "target": "Marketing Fundamentals",
+    "topic": "Segmentation, targeting and positioning case-study practice",
+    "votes": 41,
+    "requested_by": "Malika T.",
+    "status": "scheduled"
+  },
+  {
+    "id": "rr-4",
+    "scope": "semester",
+    "target": "Semester 2 — all Year 3 modules",
+    "topic": "Cross-module revision timetable and past-paper drop-in sessions",
+    "votes": 112,
+    "requested_by": "Jasur R.",
+    "status": "open"
+  },
+  {
+    "id": "rr-5",
+    "scope": "component",
+    "target": "Porter's Five Forces",
+    "topic": "Applying the framework to unseen industry case studies",
+    "votes": 23,
+    "requested_by": "Nodira S.",
+    "status": "open"
+  },
+  {
+    "id": "rr-6",
+    "scope": "course",
+    "target": "Strategic Management",
+    "topic": "Essay technique for the final exam's 40-mark strategy question",
+    "votes": 65,
+    "requested_by": "Bekzod A.",
+    "status": "scheduled"
+  },
+  {
+    "id": "rr-7",
+    "scope": "component",
+    "target": "Regression & hypothesis testing",
+    "topic": "Interpreting SPSS output and p-values for the Analytics exam",
+    "votes": 17,
+    "requested_by": "Kamila Y.",
+    "status": "open"
+  }
+]

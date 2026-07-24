@@ -1,0 +1,202 @@
+[
+  {
+    "id": "jc-strategy-100",
+    "category": "Strategy",
+    "category_color": "#0B2444",
+    "points": 100,
+    "clue": "Porter's framework of five competitive forces that shape an industry.",
+    "answer": "Porter's Five Forces"
+  },
+  {
+    "id": "jc-strategy-200",
+    "category": "Strategy",
+    "category_color": "#0B2444",
+    "points": 200,
+    "clue": "The strategy of competing by offering the lowest cost in an industry.",
+    "answer": "Cost leadership"
+  },
+  {
+    "id": "jc-strategy-300",
+    "category": "Strategy",
+    "category_color": "#0B2444",
+    "points": 300,
+    "clue": "Acronym for the internal-analysis test of Value, Rarity, Imitability and Organisation.",
+    "answer": "VRIO"
+  },
+  {
+    "id": "jc-strategy-400",
+    "category": "Strategy",
+    "category_color": "#0B2444",
+    "points": 400,
+    "clue": "The 2×2 portfolio matrix plotting market growth against relative market share.",
+    "answer": "The BCG matrix"
+  },
+  {
+    "id": "jc-strategy-500",
+    "category": "Strategy",
+    "category_color": "#0B2444",
+    "points": 500,
+    "clue": "Kim & Mauborgne's term for creating uncontested market space rather than competing head-on.",
+    "answer": "Blue Ocean Strategy"
+  },
+  {
+    "id": "jc-corporate-100",
+    "category": "Corporate Finance",
+    "category_color": "#16A34A",
+    "points": 100,
+    "clue": "The discount rate that makes a project's net present value equal to zero.",
+    "answer": "The internal rate of return (IRR)"
+  },
+  {
+    "id": "jc-corporate-200",
+    "category": "Corporate Finance",
+    "category_color": "#16A34A",
+    "points": 200,
+    "clue": "Acronym for a firm's blended after-tax cost of debt and equity financing.",
+    "answer": "WACC"
+  },
+  {
+    "id": "jc-corporate-300",
+    "category": "Corporate Finance",
+    "category_color": "#16A34A",
+    "points": 300,
+    "clue": "The model linking an asset's expected return to its beta and the market risk premium.",
+    "answer": "The Capital Asset Pricing Model (CAPM)"
+  },
+  {
+    "id": "jc-corporate-400",
+    "category": "Corporate Finance",
+    "category_color": "#16A34A",
+    "points": 400,
+    "clue": "Rule that accepts a project when the present value of inflows exceeds the outflows.",
+    "answer": "The net present value (NPV) rule"
+  },
+  {
+    "id": "jc-corporate-500",
+    "category": "Corporate Finance",
+    "category_color": "#16A34A",
+    "points": 500,
+    "clue": "Theory that, absent taxes and frictions, capital structure doesn't affect firm value.",
+    "answer": "Modigliani–Miller"
+  },
+  {
+    "id": "jc-marketing-100",
+    "category": "Marketing",
+    "category_color": "#7C3AED",
+    "points": 100,
+    "clue": "The four Ps of the marketing mix.",
+    "answer": "Product, Price, Place, Promotion"
+  },
+  {
+    "id": "jc-marketing-200",
+    "category": "Marketing",
+    "category_color": "#7C3AED",
+    "points": 200,
+    "clue": "The three-step process of Segmentation, Targeting and Positioning.",
+    "answer": "STP"
+  },
+  {
+    "id": "jc-marketing-300",
+    "category": "Marketing",
+    "category_color": "#7C3AED",
+    "points": 300,
+    "clue": "The added value a well-known name gives a product, per Aaker & Keller.",
+    "answer": "Brand equity"
+  },
+  {
+    "id": "jc-marketing-400",
+    "category": "Marketing",
+    "category_color": "#7C3AED",
+    "points": 400,
+    "clue": "The stages a product passes through from introduction to decline.",
+    "answer": "The product life cycle"
+  },
+  {
+    "id": "jc-marketing-500",
+    "category": "Marketing",
+    "category_color": "#7C3AED",
+    "points": 500,
+    "clue": "Ansoff's growth option of selling new products to new markets.",
+    "answer": "Diversification"
+  },
+  {
+    "id": "jc-analytics-100",
+    "category": "Analytics",
+    "category_color": "#0EA5E9",
+    "points": 100,
+    "clue": "The Microsoft tool for interactive dashboards and business intelligence.",
+    "answer": "Power BI"
+  },
+  {
+    "id": "jc-analytics-200",
+    "category": "Analytics",
+    "category_color": "#0EA5E9",
+    "points": 200,
+    "clue": "The statistical technique modelling a dependent variable from one or more predictors.",
+    "answer": "Regression"
+  },
+  {
+    "id": "jc-analytics-300",
+    "category": "Analytics",
+    "category_color": "#0EA5E9",
+    "points": 300,
+    "clue": "The threshold, often 0.05, below which a result is deemed statistically significant.",
+    "answer": "The p-value / significance level"
+  },
+  {
+    "id": "jc-analytics-400",
+    "category": "Analytics",
+    "category_color": "#0EA5E9",
+    "points": 400,
+    "clue": "The measure of how much two variables move together, scaled from −1 to +1.",
+    "answer": "Correlation (coefficient)"
+  },
+  {
+    "id": "jc-analytics-500",
+    "category": "Analytics",
+    "category_color": "#0EA5E9",
+    "points": 500,
+    "clue": "The process of detecting and fixing errors and inconsistencies before analysis.",
+    "answer": "Data cleaning / wrangling"
+  },
+  {
+    "id": "jc-bmu-100",
+    "category": "BMU & Business Trivia",
+    "category_color": "#D97706",
+    "points": 100,
+    "clue": "The BMU student body that runs elections, funds clubs and organises events.",
+    "answer": "The Students' Union"
+  },
+  {
+    "id": "jc-bmu-200",
+    "category": "BMU & Business Trivia",
+    "category_color": "#D97706",
+    "points": 200,
+    "clue": "The academic club that runs BMU's weekly Quiz in the Journal.",
+    "answer": "The Intellectual Games Club"
+  },
+  {
+    "id": "jc-bmu-300",
+    "category": "BMU & Business Trivia",
+    "category_color": "#D97706",
+    "points": 300,
+    "clue": "The debate format BMU's Debate Club competes in.",
+    "answer": "British Parliamentary"
+  },
+  {
+    "id": "jc-bmu-400",
+    "category": "BMU & Business Trivia",
+    "category_color": "#D97706",
+    "points": 400,
+    "clue": "The financial statement showing assets, liabilities and equity at a point in time.",
+    "answer": "The balance sheet"
+  },
+  {
+    "id": "jc-bmu-500",
+    "category": "BMU & Business Trivia",
+    "category_color": "#D97706",
+    "points": 500,
+    "clue": "The Japanese philosophy of continuous incremental improvement.",
+    "answer": "Kaizen"
+  }
+]

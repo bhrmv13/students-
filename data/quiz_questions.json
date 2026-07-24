@@ -1,0 +1,290 @@
+[
+  {
+    "id": "qz-strat-1",
+    "quiz_id": "qz-strat",
+    "question": "Which of the following is NOT one of Porter's Five Forces?",
+    "options": [
+      "Bargaining power of buyers",
+      "Threat of new entrants",
+      "Rivalry among existing competitors",
+      "Rate of inflation"
+    ],
+    "correct_index": 3
+  },
+  {
+    "id": "qz-strat-2",
+    "quiz_id": "qz-strat",
+    "question": "In the Ansoff Matrix, selling existing products into new geographic or customer markets is called:",
+    "options": [
+      "Market penetration",
+      "Market development",
+      "Product development",
+      "Diversification"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-strat-3",
+    "quiz_id": "qz-strat",
+    "question": "In the BCG Matrix, a business unit with high market share in a low-growth market is classified as a:",
+    "options": [
+      "Star",
+      "Cash Cow",
+      "Question Mark",
+      "Dog"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-strat-4",
+    "quiz_id": "qz-strat",
+    "question": "In a SWOT analysis, 'Weaknesses' are classified as which type of factor?",
+    "options": [
+      "External",
+      "Internal",
+      "Both external and internal",
+      "Neither external nor internal"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-strat-5",
+    "quiz_id": "qz-strat",
+    "question": "In a PESTEL analysis, interest rates and exchange rates fall under which factor?",
+    "options": [
+      "Political",
+      "Economic",
+      "Social",
+      "Technological"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-strat-6",
+    "quiz_id": "qz-strat",
+    "question": "A firm that targets a narrow market segment using a low-cost approach is pursuing, per Porter's generic strategies:",
+    "options": [
+      "Cost Leadership",
+      "Differentiation",
+      "Cost Focus",
+      "Differentiation Focus"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-strat-7",
+    "quiz_id": "qz-strat",
+    "question": "In the VRIO framework, a resource that rivals find costly or difficult to copy is described as:",
+    "options": [
+      "Valuable",
+      "Rare",
+      "Inimitable",
+      "Organized"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-strat-8",
+    "quiz_id": "qz-strat",
+    "question": "The primary aim of a Blue Ocean Strategy is to:",
+    "options": [
+      "Compete head-to-head in existing markets",
+      "Create uncontested market space, making competition irrelevant",
+      "Minimize research and development spending",
+      "Maximize market share within a saturated industry"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-corpfin-1",
+    "quiz_id": "qz-corpfin",
+    "question": "Under the NPV decision rule, a project should be accepted if its NPV is:",
+    "options": [
+      "Negative",
+      "Zero",
+      "Positive",
+      "Equal to the WACC"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-corpfin-2",
+    "quiz_id": "qz-corpfin",
+    "question": "Which of the following best describes the Weighted Average Cost of Capital (WACC)?",
+    "options": [
+      "The average interest rate on all outstanding debt",
+      "The weighted average of the cost of equity and cost of debt, based on their market value proportions",
+      "The return required by ordinary shareholders only",
+      "The risk-free rate plus a fixed risk premium"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-corpfin-3",
+    "quiz_id": "qz-corpfin",
+    "question": "According to the Capital Asset Pricing Model (CAPM), if a stock's beta is greater than 1, the stock is:",
+    "options": [
+      "Less volatile than the market",
+      "Exactly as volatile as the market",
+      "More volatile than the market",
+      "Uncorrelated with the market"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-corpfin-4",
+    "quiz_id": "qz-corpfin",
+    "question": "The Internal Rate of Return (IRR) is the discount rate at which:",
+    "options": [
+      "NPV equals zero",
+      "NPV is maximized",
+      "Payback period is minimized",
+      "WACC equals zero"
+    ],
+    "correct_index": 0
+  },
+  {
+    "id": "qz-corpfin-5",
+    "quiz_id": "qz-corpfin",
+    "question": "A major limitation of the payback period method is that it:",
+    "options": [
+      "Ignores the time value of money",
+      "Always overstates a project's value",
+      "Cannot be calculated for any project",
+      "Requires knowledge of the WACC"
+    ],
+    "correct_index": 0
+  },
+  {
+    "id": "qz-corpfin-6",
+    "quiz_id": "qz-corpfin",
+    "question": "Under Modigliani-Miller's Proposition I (no taxes), a firm's choice of capital structure:",
+    "options": [
+      "Determines its cost of equity but not its overall value",
+      "Does not affect the firm's overall value",
+      "Always maximizes firm value at 100% debt financing",
+      "Is irrelevant only for regulated firms"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-corpfin-7",
+    "quiz_id": "qz-corpfin",
+    "question": "When market interest rates rise, the price of an existing fixed-rate bond will:",
+    "options": [
+      "Rise",
+      "Fall",
+      "Stay the same",
+      "Become undefined"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-corpfin-8",
+    "quiz_id": "qz-corpfin",
+    "question": "Net working capital is calculated as:",
+    "options": [
+      "Current assets minus current liabilities",
+      "Total assets minus total liabilities",
+      "Current assets minus long-term debt",
+      "Fixed assets minus current liabilities"
+    ],
+    "correct_index": 0
+  },
+  {
+    "id": "qz-marketing-1",
+    "quiz_id": "qz-marketing",
+    "question": "The traditional marketing mix 'four Ps' consists of:",
+    "options": [
+      "Product, Price, Place, Promotion",
+      "Product, Planning, Price, Positioning",
+      "People, Process, Physical evidence, Product",
+      "Price, Profit, Product, Place"
+    ],
+    "correct_index": 0
+  },
+  {
+    "id": "qz-marketing-2",
+    "quiz_id": "qz-marketing",
+    "question": "What is the correct order of the STP process?",
+    "options": [
+      "Targeting, Segmentation, Positioning",
+      "Segmentation, Targeting, Positioning",
+      "Positioning, Segmentation, Targeting",
+      "Segmentation, Positioning, Targeting"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-marketing-3",
+    "quiz_id": "qz-marketing",
+    "question": "Which stage of the Product Life Cycle is typically characterized by peak sales and intense competition?",
+    "options": [
+      "Introduction",
+      "Growth",
+      "Maturity",
+      "Decline"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-marketing-4",
+    "quiz_id": "qz-marketing",
+    "question": "Setting a high initial price to capture early adopters before lowering it over time is known as:",
+    "options": [
+      "Penetration pricing",
+      "Price skimming",
+      "Cost-plus pricing",
+      "Loss-leader pricing"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-marketing-5",
+    "quiz_id": "qz-marketing",
+    "question": "What is the correct order of stages in the AIDA model of consumer response?",
+    "options": [
+      "Awareness, Interest, Decision, Action",
+      "Attention, Interest, Decision, Action",
+      "Awareness, Intention, Desire, Action",
+      "Attention, Interest, Desire, Action"
+    ],
+    "correct_index": 3
+  },
+  {
+    "id": "qz-marketing-6",
+    "quiz_id": "qz-marketing",
+    "question": "Brand equity refers to:",
+    "options": [
+      "The total advertising budget allocated to a brand",
+      "The commercial value derived from consumer perception of the brand name",
+      "The legal registration cost of a trademark",
+      "The number of SKUs a brand sells"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-marketing-7",
+    "quiz_id": "qz-marketing",
+    "question": "Segmenting a market by age, income, and occupation is an example of:",
+    "options": [
+      "Geographic segmentation",
+      "Demographic segmentation",
+      "Psychographic segmentation",
+      "Behavioural segmentation"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-marketing-8",
+    "quiz_id": "qz-marketing",
+    "question": "A distribution strategy that makes a product available in as many outlets as possible is called:",
+    "options": [
+      "Exclusive distribution",
+      "Selective distribution",
+      "Intensive distribution",
+      "Direct distribution"
+    ],
+    "correct_index": 2
+  }
+]

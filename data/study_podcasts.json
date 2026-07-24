@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pod-strat-1",
+    "course": "Strategic Management",
+    "title": "Porter's Five Forces in 12 Minutes",
+    "description": "A quick-fire rundown of industry analysis using Porter's Five Forces, with exam-style examples.",
+    "episode_label": "Episode 3",
+    "duration_label": "12 min",
+    "host": "BMU StudyCast",
+    "audio_url": null,
+    "color": "#0B2444",
+    "emoji": "🎧"
+  },
+  {
+    "id": "pod-strat-2",
+    "course": "Strategic Management",
+    "title": "SWOT vs PESTEL: When to Use Which",
+    "description": "Prof. Ellis walks through how to pick the right strategic framework for a given case question.",
+    "episode_label": "Episode 4",
+    "duration_label": "9 min",
+    "host": "Prof. James Ellis",
+    "audio_url": null,
+    "color": "#0B2444",
+    "emoji": "🎙️"
+  },
+  {
+    "id": "pod-corpfin-1",
+    "course": "Corporate Finance",
+    "title": "Cracking WACC and Capital Structure",
+    "description": "Breaks down the cost of capital and financing mix decisions with a worked numerical example.",
+    "episode_label": "Episode 5",
+    "duration_label": "16 min",
+    "host": "BMU StudyCast",
+    "audio_url": null,
+    "color": "#16A34A",
+    "emoji": "🎧"
+  },
+  {
+    "id": "pod-marketing-1",
+    "course": "Marketing Fundamentals",
+    "title": "STP Strategy & the Marketing Mix Explained",
+    "description": "Covers segmentation, targeting, positioning, and the 7Ps with practical revision tips.",
+    "episode_label": "Episode 2",
+    "duration_label": "11 min",
+    "host": "Ms. Laura Bennett",
+    "audio_url": null,
+    "color": "#7C3AED",
+    "emoji": "🎧"
+  },
+  {
+    "id": "pod-analytics-1",
+    "course": "Business Analytics",
+    "title": "Reading Regression Output Without Panic",
+    "description": "Demystifies R-squared, p-values, and coefficients so regression tables stop being scary.",
+    "episode_label": "Episode 4",
+    "duration_label": "14 min",
+    "host": "BMU StudyCast",
+    "audio_url": null,
+    "color": "#0EA5E9",
+    "emoji": "🎙️"
+  }
+]

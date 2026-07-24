@@ -1,0 +1,29 @@
+[
+  {
+    "id": "qz-strat",
+    "course": "Strategic Management",
+    "title": "Porter's Five Forces & Competitive Strategy",
+    "description": "Test your grasp of industry analysis, competitive positioning, and core strategic frameworks.",
+    "difficulty": "Medium",
+    "color": "#0B2444",
+    "emoji": "♟️"
+  },
+  {
+    "id": "qz-corpfin",
+    "course": "Corporate Finance",
+    "title": "Valuation, WACC & Capital Structure",
+    "description": "Check your understanding of discounted cash flow, cost of capital, and financing decisions.",
+    "difficulty": "Hard",
+    "color": "#16A34A",
+    "emoji": "💰"
+  },
+  {
+    "id": "qz-marketing",
+    "course": "Marketing Fundamentals",
+    "title": "Segmentation, Targeting & the Marketing Mix",
+    "description": "Review STP strategy, the 4Ps, and consumer behaviour essentials.",
+    "difficulty": "Easy",
+    "color": "#7C3AED",
+    "emoji": "📣"
+  }
+]

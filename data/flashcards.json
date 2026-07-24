@@ -1,0 +1,242 @@
+[
+  {
+    "id": "fc-strat-1",
+    "deck_id": "fc-strat",
+    "front": "Porter's Five Forces",
+    "back": "A framework for analysing industry attractiveness via five competitive pressures: threat of new entrants, bargaining power of suppliers, bargaining power of buyers, threat of substitutes, and rivalry among existing competitors."
+  },
+  {
+    "id": "fc-strat-2",
+    "deck_id": "fc-strat",
+    "front": "VRIO framework",
+    "back": "Tool for evaluating internal resources as sources of sustained competitive advantage by asking if they are Valuable, Rare, hard to Imitate, and whether the firm is Organised to exploit them."
+  },
+  {
+    "id": "fc-strat-3",
+    "deck_id": "fc-strat",
+    "front": "BCG Growth-Share Matrix",
+    "back": "Portfolio planning tool that classifies business units into Stars, Cash Cows, Question Marks, and Dogs based on relative market share and market growth rate."
+  },
+  {
+    "id": "fc-strat-4",
+    "deck_id": "fc-strat",
+    "front": "SWOT Analysis",
+    "back": "A structured review of a firm's internal Strengths and Weaknesses alongside external Opportunities and Threats, used to inform strategic choices."
+  },
+  {
+    "id": "fc-strat-5",
+    "deck_id": "fc-strat",
+    "front": "Generic competitive strategies (Porter)",
+    "back": "Three routes to competitive advantage: cost leadership (lowest cost producer), differentiation (unique value that commands a premium), and focus (targeting a narrow segment with either approach)."
+  },
+  {
+    "id": "fc-strat-6",
+    "deck_id": "fc-strat",
+    "front": "Core competence",
+    "back": "A bundle of skills and technologies that enables a firm to deliver a particular benefit to customers, is hard for rivals to replicate, and can be leveraged across multiple products or markets."
+  },
+  {
+    "id": "fc-strat-7",
+    "deck_id": "fc-strat",
+    "front": "PESTEL analysis",
+    "back": "A scan of the macro-environment across Political, Economic, Social, Technological, Environmental, and Legal factors that could affect a firm's strategy."
+  },
+  {
+    "id": "fc-strat-8",
+    "deck_id": "fc-strat",
+    "front": "Blue Ocean Strategy",
+    "back": "A strategic approach that seeks to create uncontested market space by simultaneously pursuing differentiation and low cost, making competitors irrelevant, rather than fighting in existing 'red ocean' markets."
+  },
+  {
+    "id": "fc-strat-9",
+    "deck_id": "fc-strat",
+    "front": "Vertical integration",
+    "back": "A strategy where a firm extends its ownership or control along the value chain, either backward (toward suppliers) or forward (toward distribution/customers)."
+  },
+  {
+    "id": "fc-strat-10",
+    "deck_id": "fc-strat",
+    "front": "Ansoff Matrix",
+    "back": "A growth-strategy framework mapping products (existing/new) against markets (existing/new) to define four options: market penetration, market development, product development, and diversification."
+  },
+  {
+    "id": "fc-corpfin-1",
+    "deck_id": "fc-corpfin",
+    "front": "WACC (Weighted Average Cost of Capital)",
+    "back": "The blended, after-tax required rate of return a firm must earn on its assets, calculated as a weighted average of the cost of equity and after-tax cost of debt, based on their proportions in the capital structure."
+  },
+  {
+    "id": "fc-corpfin-2",
+    "deck_id": "fc-corpfin",
+    "front": "NPV (Net Present Value)",
+    "back": "The sum of the present values of all a project's expected cash inflows and outflows, discounted at the required rate of return; a positive NPV indicates the project adds value and should be accepted."
+  },
+  {
+    "id": "fc-corpfin-3",
+    "deck_id": "fc-corpfin",
+    "front": "CAPM (Capital Asset Pricing Model)",
+    "back": "A model estimating the required return on equity as the risk-free rate plus beta multiplied by the equity market risk premium: Re = Rf + β(Rm − Rf)."
+  },
+  {
+    "id": "fc-corpfin-4",
+    "deck_id": "fc-corpfin",
+    "front": "Dividend policy",
+    "back": "A firm's decision on how much of its earnings to distribute to shareholders as dividends versus retaining for reinvestment, balancing signalling effects, clientele preferences, and growth needs."
+  },
+  {
+    "id": "fc-corpfin-5",
+    "deck_id": "fc-corpfin",
+    "front": "IRR (Internal Rate of Return)",
+    "back": "The discount rate at which a project's NPV equals zero; a project is generally accepted if its IRR exceeds the firm's required rate of return (hurdle rate)."
+  },
+  {
+    "id": "fc-corpfin-6",
+    "deck_id": "fc-corpfin",
+    "front": "Capital structure",
+    "back": "The mix of debt and equity a firm uses to finance its assets and operations, affecting its risk, cost of capital, and financial flexibility."
+  },
+  {
+    "id": "fc-corpfin-7",
+    "deck_id": "fc-corpfin",
+    "front": "Modigliani-Miller (M&M) propositions",
+    "back": "Theoretical propositions showing that in perfect markets (no taxes, no bankruptcy costs), a firm's value is independent of its capital structure; with taxes, debt's interest tax shield increases firm value."
+  },
+  {
+    "id": "fc-corpfin-8",
+    "deck_id": "fc-corpfin",
+    "front": "Payback period",
+    "back": "The length of time required for a project's cumulative cash inflows to recover the initial investment; simple to use but ignores the time value of money and cash flows after payback."
+  },
+  {
+    "id": "fc-corpfin-9",
+    "deck_id": "fc-corpfin",
+    "front": "Working capital management",
+    "back": "The management of a firm's short-term assets and liabilities (cash, receivables, inventory, payables) to ensure sufficient liquidity for day-to-day operations while minimising idle capital."
+  },
+  {
+    "id": "fc-corpfin-10",
+    "deck_id": "fc-corpfin",
+    "front": "Beta (β)",
+    "back": "A measure of a security's systematic risk relative to the overall market; a beta above 1 indicates higher volatility than the market, below 1 indicates lower volatility."
+  },
+  {
+    "id": "fc-marketing-1",
+    "deck_id": "fc-marketing",
+    "front": "The 4Ps (Marketing Mix)",
+    "back": "The core controllable marketing variables: Product, Price, Place (distribution), and Promotion, combined to implement a marketing strategy."
+  },
+  {
+    "id": "fc-marketing-2",
+    "deck_id": "fc-marketing",
+    "front": "STP (Segmentation, Targeting, Positioning)",
+    "back": "A three-step process: dividing the market into distinct segments, selecting which segments to serve, and defining how the brand should be perceived relative to competitors in the target segment's mind."
+  },
+  {
+    "id": "fc-marketing-3",
+    "deck_id": "fc-marketing",
+    "front": "Brand equity",
+    "back": "The added value a brand name gives a product, derived from consumer perceptions, associations, awareness, and loyalty, which can translate into premium pricing and customer preference."
+  },
+  {
+    "id": "fc-marketing-4",
+    "deck_id": "fc-marketing",
+    "front": "Product life cycle",
+    "back": "A model describing the stages a product passes through in the market: introduction, growth, maturity, and decline, each requiring different marketing strategies."
+  },
+  {
+    "id": "fc-marketing-5",
+    "deck_id": "fc-marketing",
+    "front": "Customer Lifetime Value (CLV)",
+    "back": "The total net profit a firm expects to earn from a customer over the entire duration of the relationship, used to guide acquisition spend and retention investment."
+  },
+  {
+    "id": "fc-marketing-6",
+    "deck_id": "fc-marketing",
+    "front": "Value proposition",
+    "back": "A clear statement of the tangible and intangible benefits a product or service delivers to a target customer, explaining why they should choose it over alternatives."
+  },
+  {
+    "id": "fc-marketing-7",
+    "deck_id": "fc-marketing",
+    "front": "Penetration pricing vs. price skimming",
+    "back": "Penetration pricing sets a low initial price to quickly gain market share; price skimming sets a high initial price to maximise revenue from early adopters before gradually lowering it."
+  },
+  {
+    "id": "fc-marketing-8",
+    "deck_id": "fc-marketing",
+    "front": "AIDA model",
+    "back": "A model of the stages a consumer moves through in response to marketing communication: Attention, Interest, Desire, and Action."
+  },
+  {
+    "id": "fc-marketing-9",
+    "deck_id": "fc-marketing",
+    "front": "Net Promoter Score (NPS)",
+    "back": "A metric measuring customer loyalty by asking how likely customers are to recommend a company (0–10 scale), calculated as the percentage of Promoters minus the percentage of Detractors."
+  },
+  {
+    "id": "fc-marketing-10",
+    "deck_id": "fc-marketing",
+    "front": "Marketing channel (distribution channel)",
+    "back": "The set of intermediaries or direct pathways a firm uses to move a product from producer to end consumer, ranging from direct sales to multi-tier wholesaler-retailer networks."
+  },
+  {
+    "id": "fc-analytics-1",
+    "deck_id": "fc-analytics",
+    "front": "Linear regression",
+    "back": "A statistical method that models the relationship between a dependent variable and one or more independent variables by fitting a straight line that minimises the sum of squared residuals."
+  },
+  {
+    "id": "fc-analytics-2",
+    "deck_id": "fc-analytics",
+    "front": "p-value",
+    "back": "The probability of observing a result at least as extreme as the one obtained, assuming the null hypothesis is true; a p-value below the chosen significance level (e.g. 0.05) leads to rejecting the null hypothesis."
+  },
+  {
+    "id": "fc-analytics-3",
+    "deck_id": "fc-analytics",
+    "front": "Data cleaning",
+    "back": "The process of detecting and correcting errors, duplicates, missing values, and inconsistencies in a dataset to ensure accuracy and reliability before analysis."
+  },
+  {
+    "id": "fc-analytics-4",
+    "deck_id": "fc-analytics",
+    "front": "Power BI",
+    "back": "A Microsoft business intelligence tool used to connect to data sources, build interactive dashboards and reports, and share visual insights across an organisation."
+  },
+  {
+    "id": "fc-analytics-5",
+    "deck_id": "fc-analytics",
+    "front": "R-squared (coefficient of determination)",
+    "back": "A statistic indicating the proportion of variance in the dependent variable that is explained by the independent variable(s) in a regression model, ranging from 0 to 1."
+  },
+  {
+    "id": "fc-analytics-6",
+    "deck_id": "fc-analytics",
+    "front": "Correlation vs. causation",
+    "back": "Correlation indicates two variables move together, but does not by itself prove that changes in one variable cause changes in the other; confounding factors may explain the relationship."
+  },
+  {
+    "id": "fc-analytics-7",
+    "deck_id": "fc-analytics",
+    "front": "Standard deviation",
+    "back": "A measure of the dispersion of a dataset around its mean; a low standard deviation indicates data points cluster near the mean, while a high one indicates greater spread."
+  },
+  {
+    "id": "fc-analytics-8",
+    "deck_id": "fc-analytics",
+    "front": "Pivot table",
+    "back": "A data summarisation tool in spreadsheet software (e.g. Excel) that lets users reorganise, group, and aggregate large datasets to reveal patterns without altering the underlying data."
+  },
+  {
+    "id": "fc-analytics-9",
+    "deck_id": "fc-analytics",
+    "front": "A/B testing",
+    "back": "A controlled experiment comparing two versions (A and B) of a variable to determine which performs better against a defined metric, using statistical significance to validate the result."
+  },
+  {
+    "id": "fc-analytics-10",
+    "deck_id": "fc-analytics",
+    "front": "Outlier",
+    "back": "A data point that differs significantly from other observations in a dataset, which may indicate variability, measurement error, or a data entry mistake, and can distort statistical analyses if not addressed."
+  }
+]

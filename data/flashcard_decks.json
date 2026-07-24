@@ -1,0 +1,34 @@
+[
+  {
+    "id": "fc-strat",
+    "course": "Strategic Management",
+    "title": "Strategic Management — Core Concepts",
+    "description": "Revise Porter's Five Forces, SWOT/PESTEL, and generic strategies for competitive advantage.",
+    "color": "#0B2444",
+    "emoji": "♟️"
+  },
+  {
+    "id": "fc-corpfin",
+    "course": "Corporate Finance",
+    "title": "Corporate Finance — Core Concepts",
+    "description": "Drill NPV, WACC, capital structure, and dividend policy fundamentals.",
+    "color": "#16A34A",
+    "emoji": "💰"
+  },
+  {
+    "id": "fc-marketing",
+    "course": "Marketing Fundamentals",
+    "title": "Marketing Fundamentals — Core Concepts",
+    "description": "Cover the marketing mix, STP, and brand positioning essentials.",
+    "color": "#7C3AED",
+    "emoji": "📣"
+  },
+  {
+    "id": "fc-analytics",
+    "course": "Business Analytics",
+    "title": "Business Analytics — Core Concepts",
+    "description": "Review regression basics, data visualisation, and decision-making with descriptive statistics.",
+    "color": "#0EA5E9",
+    "emoji": "📊"
+  }
+]

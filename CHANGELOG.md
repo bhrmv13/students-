@@ -11,6 +11,29 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.7.0 — 2026-07-23
+
+New **Study & Revise** page — a study hub for BBA-2301, built entirely data-driven from 12 new tables.
+
+Seven tabs: **Materials** (lecture / revision / exam-prep, filterable by kind and course), **Flashcards**
+(flip-card decks, 40 cards across four courses), **Practice** (interactive academic quizzes plus tests
+and demo exams), **Podcasts** (manually-uploaded study casts with a play/pause bar), **Jeopardy**, **Revisions**,
+and **Lecturers** (module-lead contacts with office hours).
+
+The **Revisions** tab is the centrepiece: a June schedule that mixes official course sessions with
+academic-club study sessions (Math Club, Analytics, Finance, Debate, Intellectual Games), each with
+seat counts and one-tap registration — and a *request-a-revision* form with a vote-ranked "most
+requested" list, so sessions get scheduled from real student demand rather than assumption.
+
+**Jeopardy** adds quiz-battle revision: a 5×5 board (five course categories × 100–500 points) you
+play solo, plus a lobby of public rooms to join and private rooms created with a shareable code.
+
+The quiz runner was generalised out of the old Journal-only stub, so the Journal's "Start quiz" and
+the Study quizzes share one implementation. Both sidebars (left nav, notifications) now scroll
+internally when their content overflows a short screen. Course content — flashcards, quiz questions,
+exam papers, session schedule — was generated course-accurately and verified against the four core
+BBA-2301 modules. `docs/SCHEMA.md` documents all 12 tables, checked column-by-column against the JSON.
+
 ## v0.0.6.0 — 2026-07-23
 
 Sign-in becomes a real page, and the sign-in experience is rebuilt around what actually goes wrong.

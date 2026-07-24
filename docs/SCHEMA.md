@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All twenty tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-two tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -263,6 +263,151 @@ create table su_tickets (
 ```
 
 ---
+
+
+---
+
+## Study & Revise tables
+
+The Study & Revise page. Materials/quizzes/exams/podcasts/sessions carry a `course` matching the
+canonical BBA-2301 module names; child tables (flashcards, quiz_questions) use fixed parent ids.
+
+```sql
+create table study_materials (
+  id          text primary key,
+  course      text not null,
+  kind        text not null,                -- lecture | revision | exam_prep   (drives the filter)
+  title       text not null,
+  description text,
+  format      text,                         -- PDF | Slides | Notes | Video | Past paper
+  emoji       text,
+  color       text,                         -- course accent hex
+  meta        text,                         -- e.g. "42 slides · updated Jun 6"
+  uploaded_by text
+);
+
+create table flashcard_decks (
+  id          text primary key,             -- fc-strat | fc-corpfin | fc-marketing | fc-analytics
+  course      text not null,
+  title       text not null,
+  description text,
+  color       text,
+  emoji       text
+);
+
+create table flashcards (
+  id       text primary key,
+  deck_id  text not null references flashcard_decks(id) on delete cascade,
+  front    text not null,                   -- term / prompt
+  back     text not null                    -- definition / answer
+);
+
+create table academic_quizzes (
+  id          text primary key,             -- qz-strat | qz-corpfin | qz-marketing
+  course      text not null,
+  title       text not null,
+  description text,
+  difficulty  text,                         -- Easy | Medium | Hard
+  color       text,
+  emoji       text
+);
+
+create table quiz_questions (
+  id            text primary key,
+  quiz_id       text not null references academic_quizzes(id) on delete cascade,
+  question      text not null,
+  options       jsonb not null,             -- [text] (3–4)
+  correct_index integer not null            -- 0-based index into options
+);
+
+create table practice_exams (
+  id             text primary key,
+  course         text not null,
+  title          text not null,
+  kind           text not null,             -- test | demo_exam
+  duration_label text,
+  question_count integer,
+  description    text,
+  color          text,
+  emoji          text
+);
+
+create table study_podcasts (
+  id             text primary key,
+  course         text not null,
+  title          text not null,
+  description    text,
+  episode_label  text,
+  duration_label text,
+  host           text,
+  audio_url      text,                       -- null in the prototype (manual upload)
+  color          text,
+  emoji          text
+);
+
+create table revision_sessions (
+  id          text primary key,
+  course      text not null,
+  title       text not null,
+  kind        text not null,                -- revision | club_session          (drives the filter)
+  club_id     text references clubs(id),    -- set for club_session, else null
+  host_name   text,
+  day         integer not null,             -- June 2026
+  date_label  text,                         -- e.g. "Mon, Jun 16"
+  time_label  text,
+  location    text,
+  capacity    integer not null default 0,
+  registered  integer not null default 0,
+  description text,
+  color       text
+);
+
+create table revision_requests (
+  id           text primary key,
+  scope        text not null,               -- course | module | semester | component
+  target       text not null,               -- what to revise
+  topic        text,                         -- focus
+  votes        integer not null default 0,   -- student backing → schedule by demand
+  requested_by text,
+  status       text not null                 -- open | scheduled
+);
+
+create table lecturers (
+  id           text primary key,
+  name         text not null,
+  title        text,                          -- e.g. "Module Lead, Strategic Management"
+  course       text,
+  email        text,
+  office        text,
+  office_hours  text,
+  initials      text,
+  gradient      text,
+  chat_key      text references conversations(id)
+);
+
+-- Jeopardy revision game
+create table jeopardy_clues (
+  id             text primary key,
+  category       text not null,              -- one of 5 board columns
+  category_color text,
+  points         integer not null,           -- 100 | 200 | 300 | 400 | 500
+  clue           text not null,              -- shown to the player
+  answer         text not null               -- the response
+);
+
+create table jeopardy_rooms (
+  id          text primary key,
+  name        text not null,
+  host        text,
+  theme       text,
+  visibility  text not null,                 -- public | private
+  players     integer not null default 0,
+  max_players integer not null default 8,
+  status      text,                          -- waiting | in_progress
+  code        text,                          -- 6-char join code for private rooms, else null
+  color       text
+);
+```
 
 ## Storage buckets
 

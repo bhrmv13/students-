@@ -51,7 +51,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (20 tables, in parallel)
+       ├─ fetch data/*.json         (32 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -98,7 +98,9 @@ sidesteps the iOS Quick Look problem, where a previewed local file never runs Ja
 
 Every repeating, filterable collection renders from its table — clubs, marketplace, media, chat
 list and threads, library, therapists, calendar events, journal announcements, Lost & Found,
-vacancies, and the Students' Union team, elections and tickets.
+vacancies, the Students' Union team/elections/tickets, and the Study & Revise page
+(materials, flashcard decks + cards, quizzes + questions, practice exams, podcasts, revision
+sessions, revision requests, lecturers, and the Jeopardy clues and rooms).
 
 A few page-specific blocks are still markup, and deliberately so: the Calendar's three
 club-schedule cards, the Journal's Lifestyle tab, and the Volunteers Club's communities and

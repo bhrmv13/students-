@@ -1,0 +1,57 @@
+[
+  {
+    "id": "exam-strategic-mgmt-mock",
+    "course": "Strategic Management",
+    "title": "Strategic Management Full Mock Exam",
+    "kind": "demo_exam",
+    "duration_label": "2 hours",
+    "question_count": 3,
+    "description": "Three case-study essay questions applying PESTEL, Porter's Five Forces, and strategic choice frameworks, mirroring the end-of-year paper format.",
+    "color": "#0B2444",
+    "emoji": "🏛️"
+  },
+  {
+    "id": "exam-corp-finance-mock",
+    "course": "Corporate Finance",
+    "title": "Corporate Finance Full Mock Exam",
+    "kind": "demo_exam",
+    "duration_label": "2 hours",
+    "question_count": 5,
+    "description": "Full past-paper-style exam with NPV/IRR calculation problems, capital structure analysis, and a WACC essay question.",
+    "color": "#16A34A",
+    "emoji": "💹"
+  },
+  {
+    "id": "test-corp-finance-quick",
+    "course": "Corporate Finance",
+    "title": "Time Value of Money Quick Test",
+    "kind": "test",
+    "duration_label": "20 min",
+    "question_count": 15,
+    "description": "Short multiple-choice test on discounting, present value, NPV, and IRR calculations.",
+    "color": "#16A34A",
+    "emoji": "📝"
+  },
+  {
+    "id": "test-marketing-quick",
+    "course": "Marketing Fundamentals",
+    "title": "Marketing Mix & Segmentation Quick Test",
+    "kind": "test",
+    "duration_label": "20 min",
+    "question_count": 18,
+    "description": "Multiple-choice test covering the 4Ps, STP strategy, and consumer buying behaviour basics.",
+    "color": "#7C3AED",
+    "emoji": "📣"
+  },
+  {
+    "id": "test-analytics-quick",
+    "course": "Business Analytics",
+    "title": "Descriptive Statistics & Regression Quick Test",
+    "kind": "test",
+    "duration_label": "30 min",
+    "question_count": 20,
+    "description": "Mixed calculation and multiple-choice questions on central tendency, correlation, and simple linear regression.",
+    "color": "#0EA5E9",
+    "emoji": "📊"
+  }
+]

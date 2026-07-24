@@ -933,37 +933,7 @@ function submitToArchive(){
   grid.prepend(div);
   inp.value='';
 }
-const QUIZ_QUESTIONS=[
-  {q:'Which BMU club runs the weekly Quiz in the Journal?',a:['Intellectual Games Club','Debate Club','Math Club'],correct:0},
-  {q:'What does WACC stand for in Corporate Finance?',a:['Weighted Average Cost of Capital','Working Asset Capital Cost','Weighted Annual Capital Charge'],correct:0},
-  {q:'In which room does Strategic Management meet?',a:['Room B204','Room A101','Room D110'],correct:0},
-  {q:'Which body runs the BMU student elections?',a:["Students' Union",'HelpDesk','Career Centre'],correct:0}
-];
-let quizIndex=0, quizScore=0;
-function startQuiz(btn){
-  quizIndex=0; quizScore=0;
-  renderQuizQuestion();
-}
-function renderQuizQuestion(){
-  if(quizIndex>=QUIZ_QUESTIONS.length){
-    openModal('Quiz complete',
-      '<div class="td-bio">You scored <b>'+quizScore+' / '+QUIZ_QUESTIONS.length+'</b>.</div>'+
-      '<div class="pg-action" onclick="closeModal();startQuiz()">Play again</div>');
-    addNotification('🧠','You finished this week\'s quiz — '+quizScore+'/'+QUIZ_QUESTIONS.length,function(){goToJournal('quiz')});
-    return;
-  }
-  const q=QUIZ_QUESTIONS[quizIndex];
-  openModal('Question '+(quizIndex+1)+' of '+QUIZ_QUESTIONS.length,
-    '<div class="td-bio" style="margin-bottom:var(--sp-1h)">'+q.q+'</div>'+
-    q.a.map(function(opt,i){
-      return '<div class="on-item on-item-link" onclick="answerQuiz('+i+')"><div>'+opt+'</div></div>';
-    }).join(''));
-}
-function answerQuiz(i){
-  if(i===QUIZ_QUESTIONS[quizIndex].correct) quizScore++;
-  quizIndex++;
-  renderQuizQuestion();
-}
+/* quiz runner lives in the Study section (startAcademicQuiz) */
 function toggleLike(btn){
   const liked=btn.classList.toggle('liked');
   const stats=btn.closest('.post') && btn.closest('.post').querySelector('.ps-l');
@@ -1788,6 +1758,421 @@ function renderSupportThreads(){
 }
 
 /* ════════════════════════════════════════════════════════════
+   STUDY & REVISE
+   ════════════════════════════════════════════════════════════ */
+function switchStudyTab(name){switchTab('#page-study','svc-tab-content','study','study-',name);}
+
+const COURSE_SHORT={
+  'Strategic Management':'Strategy','Corporate Finance':'Finance','Marketing Fundamentals':'Marketing',
+  'Business Analytics':'Analytics','Business Economics':'Economics','Business Law & Ethics':'Law'
+};
+
+/* ── Materials (filter by kind + course) ── */
+let matKind='all', matCourse='all';
+function renderMaterials(){
+  const grid=document.getElementById('materialsList');
+  if(!grid) return;
+  grid.innerHTML=(DB.study_materials||[]).map(function(m){
+    return '<div class="st-card" data-kind="'+m.kind+'" data-course="'+escapeHtml(m.course)+'">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+m.color+'">'+m.emoji+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[m.course]||m.course)+'</div>'+
+      '<div class="st-title">'+escapeHtml(m.title)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(m.description)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+escapeHtml(m.format)+' · '+escapeHtml(m.meta)+'</span>'+
+      '<button class="pg-action-outline" onclick="openMaterial(this)">Open</button></div></div>';
+  }).join('');
+  renderMatChips();
+  applyMatFilter();
+}
+function renderMatChips(){
+  const box=document.getElementById('matCourseChips');
+  if(!box) return;
+  const courses=['all'].concat([...new Set((DB.study_materials||[]).map(function(m){return m.course;}))]);
+  box.innerHTML=courses.map(function(c){
+    return '<div class="chip-f'+(c===matCourse?' active':'')+'" onclick="filterMaterialsCourse(\''+c.replace(/'/g,"\\'")+'\',this)">'+
+      (c==='all'?'All courses':escapeHtml(c))+'</div>';
+  }).join('');
+}
+function applyMatFilter(){
+  applyCollectionFilter(document.getElementById('materialsList'),'.st-card',function(el){
+    return (matKind==='all'||el.dataset.kind===matKind)&&(matCourse==='all'||el.dataset.course===matCourse);
+  },'No materials match this filter yet.');
+}
+function filterMaterials(kind,btn){
+  matKind=kind;
+  document.querySelectorAll('#matKindTabs .tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMatFilter();
+}
+function filterMaterialsCourse(course,btn){
+  matCourse=course;
+  document.querySelectorAll('#matCourseChips .chip-f').forEach(function(c){c.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyMatFilter();
+}
+function openMaterial(btn){
+  const card=btn.closest('.st-card');
+  const title=card.querySelector('.st-title').textContent;
+  const desc=card.querySelector('.st-desc').textContent;
+  const meta=card.querySelector('.st-meta').textContent;
+  openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+escapeHtml(meta)+'</div>'+
+    '<div class="td-bio">'+escapeHtml(desc)+'</div>'+
+    '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="addNotification(\'📚\',\'Opened study material — this is a demo, no file is attached\',function(){});closeModal();">Download / open material</div>');
+}
+
+/* ── Flashcards ── */
+function renderFlashDecks(){
+  const grid=document.getElementById('flashDecksList');
+  if(!grid) return;
+  grid.innerHTML=(DB.flashcard_decks||[]).map(function(d){
+    const n=(DB.flashcards||[]).filter(function(c){return c.deck_id===d.id;}).length;
+    return '<div class="st-card clickable" onclick="openDeck(\''+d.id+'\')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+d.color+'">'+d.emoji+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[d.course]||d.course)+'</div>'+
+      '<div class="st-title">'+escapeHtml(d.title)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(d.description)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+n+' cards</span><span class="st-tag">Study</span></div></div>';
+  }).join('');
+}
+let deckCards=[], deckPos=0;
+function openDeck(deckId){
+  const deck=(DB.flashcard_decks||[]).find(function(d){return d.id===deckId;});
+  deckCards=(DB.flashcards||[]).filter(function(c){return c.deck_id===deckId;});
+  deckPos=0;
+  if(!deck||!deckCards.length) return;
+  openModal(deck.title,
+    '<div class="flash-viewer">'+
+      '<div class="flash-stage"><div class="flash-card" id="flashCard" onclick="flipFlash()">'+
+        '<div class="flash-face flash-front"><div class="flash-label">Term</div><div class="flash-text" id="flashFront"></div><div class="st-meta">tap to flip</div></div>'+
+        '<div class="flash-face flash-back"><div class="flash-label">Definition</div><div class="flash-text" id="flashBack"></div></div>'+
+      '</div></div>'+
+      '<div class="flash-nav"><button class="pg-action-outline" onclick="stepFlash(-1)">‹ Prev</button>'+
+        '<span class="flash-count" id="flashCount"></span>'+
+        '<button class="pg-action-outline" onclick="stepFlash(1)">Next ›</button></div>'+
+    '</div>');
+  showFlash();
+}
+function showFlash(){
+  const c=deckCards[deckPos];
+  document.getElementById('flashCard').classList.remove('flipped');
+  document.getElementById('flashFront').textContent=c.front;
+  document.getElementById('flashBack').textContent=c.back;
+  document.getElementById('flashCount').textContent=(deckPos+1)+' / '+deckCards.length;
+}
+function flipFlash(){ document.getElementById('flashCard').classList.toggle('flipped'); }
+function stepFlash(d){
+  deckPos=(deckPos+d+deckCards.length)%deckCards.length;
+  showFlash();
+}
+
+/* ── Practice: quizzes + exams ── */
+function renderQuizzes(){
+  const grid=document.getElementById('quizzesList');
+  if(!grid) return;
+  grid.innerHTML=(DB.academic_quizzes||[]).map(function(q){
+    const n=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===q.id;}).length;
+    return '<div class="st-card clickable" onclick="startAcademicQuiz(\''+q.id+'\')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+q.color+'">'+q.emoji+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[q.course]||q.course)+'</div>'+
+      '<div class="st-title">'+escapeHtml(q.title)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(q.description)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+n+' questions</span><span class="st-tag">'+escapeHtml(q.difficulty)+'</span></div></div>';
+  }).join('');
+}
+function renderExams(){
+  const grid=document.getElementById('examsList');
+  if(!grid) return;
+  grid.innerHTML=(DB.practice_exams||[]).map(function(e){
+    return '<div class="st-card">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+e.color+'">'+e.emoji+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[e.course]||e.course)+'</div>'+
+      '<div class="st-title">'+escapeHtml(e.title)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(e.description)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+escapeHtml(e.duration_label)+' · '+e.question_count+' Q</span>'+
+      '<button class="pg-action-outline" onclick="startExam(this)">'+(e.kind==='demo_exam'?'Start exam':'Start test')+'</button></div>'+
+      '<span class="st-tag" style="align-self:flex-start;background:'+(e.kind==='demo_exam'?'var(--red-lt);color:var(--red)':'var(--blue-lt);color:var(--blue)')+'">'+(e.kind==='demo_exam'?'Demo exam':'Practice test')+'</span></div>';
+  }).join('');
+}
+function startExam(btn){
+  const card=btn.closest('.st-card');
+  const title=card.querySelector('.st-title').textContent;
+  openModal(title,'<div class="td-bio" style="margin-bottom:var(--sp-1h)">This is a demo — a full paper would open here in exam mode, timed, one question at a time.</div>'+
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'📝\',\'Started: '+title.replace(/'/g,"")+'\',function(){showPage(\'study\');switchStudyTab(\'practice\')});closeModal();">Begin in exam mode</div>');
+}
+
+/* quiz runner (shared by Journal quiz too) */
+let quizItems=[], quizIndex=0, quizScore=0, quizTitle='';
+function startAcademicQuiz(quizId){
+  const quiz=(DB.academic_quizzes||[]).find(function(q){return q.id===quizId;});
+  quizItems=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===quizId;})
+    .map(function(x){return {q:x.question,a:x.options,correct:x.correct_index};});
+  quizTitle=quiz?quiz.title:'Quiz';
+  quizIndex=0; quizScore=0;
+  renderQuizItem();
+}
+function renderQuizItem(){
+  if(quizIndex>=quizItems.length){
+    openModal(quizTitle+' — complete',
+      '<div class="td-bio">You scored <b>'+quizScore+' / '+quizItems.length+'</b>.</div>'+
+      '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="closeModal()">Done</div>');
+    addNotification('🧠','You scored '+quizScore+'/'+quizItems.length+' on '+quizTitle,function(){showPage('study');switchStudyTab('practice');});
+    return;
+  }
+  const it=quizItems[quizIndex];
+  openModal(quizTitle+' · '+(quizIndex+1)+' of '+quizItems.length,
+    '<div class="td-bio" style="margin-bottom:var(--sp-1h)">'+escapeHtml(it.q)+'</div>'+
+    it.a.map(function(opt,i){return '<div class="on-item on-item-link" onclick="answerQuizItem('+i+')"><div>'+escapeHtml(opt)+'</div></div>';}).join(''));
+}
+function answerQuizItem(i){
+  if(i===quizItems[quizIndex].correct) quizScore++;
+  quizIndex++;
+  renderQuizItem();
+}
+
+/* ── Podcasts ── */
+function renderPodcasts(){
+  const box=document.getElementById('podcastsList');
+  if(!box) return;
+  box.innerHTML=(DB.study_podcasts||[]).map(function(p){
+    return '<div class="pod-item" data-id="'+p.id+'">'+
+      '<div class="pod-play" style="background:'+p.color+'" onclick="togglePodcast(this)">'+
+        '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>'+
+      '<div class="pod-body"><div class="pod-title">'+escapeHtml(p.title)+'</div>'+
+      '<div class="pod-meta">'+escapeHtml(COURSE_SHORT[p.course]||p.course)+' · '+escapeHtml(p.episode_label)+' · '+escapeHtml(p.duration_label)+' · '+escapeHtml(p.host)+'</div>'+
+      '<div class="pod-bar"><span></span></div></div></div>';
+  }).join('');
+}
+function togglePodcast(btn){
+  const item=btn.closest('.pod-item');
+  const on=item.classList.toggle('playing');
+  btn.innerHTML=on?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+                 :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  document.querySelectorAll('.pod-item.playing').forEach(function(other){
+    if(other!==item){ other.classList.remove('playing'); other.querySelector('.pod-play').innerHTML='<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>'; }
+  });
+}
+
+/* ── Revision sessions + requests ── */
+let revKind='all';
+function renderRevisionSessions(){
+  const box=document.getElementById('revSessionsList');
+  if(!box) return;
+  box.innerHTML=(DB.revision_sessions||[]).map(function(s){
+    const dow=(s.date_label.split(',')[0]||'').trim();
+    const full=s.registered>=s.capacity;
+    return '<div class="rev-item" data-kind="'+s.kind+'">'+
+      '<div class="rev-date"><div class="rev-dow">'+escapeHtml(dow)+'</div><div class="rev-day" style="color:'+s.color+'">'+s.day+'</div></div>'+
+      '<div class="rev-body"><div class="rev-title">'+escapeHtml(s.title)+'</div>'+
+      '<div class="rev-meta">'+escapeHtml(s.time_label)+' · '+escapeHtml(s.location)+'</div>'+
+      '<div class="rev-sub">'+escapeHtml(s.host_name)+' · '+escapeHtml(COURSE_SHORT[s.course]||s.course)+'</div>'+
+      '<div class="rev-foot">'+
+        '<span class="rev-kind '+(s.kind==='club_session'?'club':'official')+'">'+(s.kind==='club_session'?'Club session':'Official')+'</span>'+
+        '<span class="rev-seats" id="seats-'+s.id+'">'+(full?'Full':(s.capacity-s.registered)+' seats left')+'</span>'+
+        '<button class="jbtn '+(full?'joined':'join')+'" onclick="registerRevision(this,\''+s.id+'\')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':'Register')+'</button>'+
+      '</div></div></div>';
+  }).join('');
+  applyRevFilter();
+}
+function applyRevFilter(){
+  applyCollectionFilter(document.getElementById('revSessionsList'),'.rev-item',
+    function(el){return revKind==='all'||el.dataset.kind===revKind;},
+    'No sessions of this kind scheduled yet.');
+}
+function filterRevisions(kind,btn){
+  revKind=kind;
+  document.querySelectorAll('#revKindTabs .tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyRevFilter();
+}
+const revRegistered={};
+function registerRevision(btn,id){
+  if(revRegistered[id]) return;
+  const s=(DB.revision_sessions||[]).find(function(x){return x.id===id;});
+  if(!s||s.registered>=s.capacity) return;
+  s.registered++; revRegistered[id]=true;
+  const left=s.capacity-s.registered;
+  document.getElementById('seats-'+id).textContent=left>0?left+' seats left':'Full';
+  toggleJoinState(btn,'✓ Registered','Register');
+  addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
+}
+const SCOPE_LABEL={course:'Course',module:'Module',semester:'Semester',component:'Component'};
+let reqVoted={};
+function renderRevisionRequests(){
+  const box=document.getElementById('revRequestsList');
+  if(!box) return;
+  const rows=(DB.revision_requests||[]).slice().sort(function(a,b){return b.votes-a.votes;});
+  box.innerHTML=rows.map(function(r){
+    return '<div class="req-item">'+
+      '<div class="req-vote'+(reqVoted[r.id]?' voted':'')+'" onclick="voteRequest(this,\''+r.id+'\')">'+
+        '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
+        '<span class="req-votes" id="votes-'+r.id+'">'+r.votes+'</span></div>'+
+      '<div class="req-body"><div class="req-target">'+escapeHtml(r.target)+'</div>'+
+      '<div class="req-topic">'+escapeHtml(r.topic||'')+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[r.scope]||r.scope)+'</div>'+
+      (r.status==='scheduled'?'<span class="st-tag" style="background:var(--green-lt);color:var(--green)">Scheduled</span>':'<span class="st-tag">Open</span>')+'</div></div>';
+  }).join('');
+}
+function voteRequest(el,id){
+  const r=(DB.revision_requests||[]).find(function(x){return x.id===id;});
+  if(!r) return;
+  if(reqVoted[id]){ r.votes--; reqVoted[id]=false; el.classList.remove('voted'); }
+  else{ r.votes++; reqVoted[id]=true; el.classList.add('voted'); }
+  document.getElementById('votes-'+id).textContent=r.votes;
+}
+function submitRevisionRequest(){
+  const target=(document.getElementById('reqTarget').value||'').trim();
+  if(!target){ document.getElementById('reqTarget').focus(); return; }
+  const scope=document.getElementById('reqScope').value;
+  const topic=(document.getElementById('reqTopic').value||'').trim();
+  const id='req-new-'+((DB.revision_requests||[]).length+1);
+  (DB.revision_requests||[]).push({id:id,scope:scope,target:target,topic:topic,votes:1,requested_by:'You',status:'open'});
+  reqVoted[id]=true;
+  renderRevisionRequests();
+  document.getElementById('reqTarget').value='';
+  document.getElementById('reqTopic').value='';
+  addNotification('📨','Your revision request for "'+target+'" was submitted',function(){showPage('study');switchStudyTab('revisions');});
+}
+
+/* ── Lecturers ── */
+function renderLecturers(){
+  const grid=document.getElementById('lecturersList');
+  if(!grid) return;
+  grid.innerHTML=(DB.lecturers||[]).map(function(l){
+    return '<div class="st-card">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+l.gradient+'">'+escapeHtml(l.initials)+'</div>'+
+      '<div><div class="st-title">'+escapeHtml(l.name)+'</div><div class="st-course">'+escapeHtml(l.title)+'</div></div></div>'+
+      '<div class="st-desc">📧 '+escapeHtml(l.email)+'<br>📍 '+escapeHtml(l.office)+'<br>🕑 '+escapeHtml(l.office_hours)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+escapeHtml(l.course)+'</span>'+
+      '<button class="pg-action-outline" onclick="contactLecturer(\''+escapeHtml(l.name)+'\',\''+escapeHtml(l.email)+'\')">Message</button></div></div>';
+  }).join('');
+}
+function contactLecturer(name,email){
+  openModal('Contact '+name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(email)+'</div>'+
+    '<div class="form-row"><label class="form-label">Subject</label><input class="form-input" id="lecSubj" type="text" placeholder="e.g. Question about Lecture 8"></div>'+
+    '<div class="form-row"><label class="form-label">Message</label><textarea class="form-textarea" id="lecMsg" placeholder="Write your message…"></textarea></div>'+
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'✉️\',\'Message sent to '+name.replace(/'/g,"")+'\',function(){});closeModal();">Send</div>');
+}
+
+/* ── Jeopardy ── */
+function renderJeopardyRooms(){
+  const grid=document.getElementById('jeoRoomsList');
+  if(!grid) return;
+  grid.innerHTML=(DB.jeopardy_rooms||[]).map(function(r){
+    const live=r.status==='in_progress';
+    return '<div class="st-card">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+r.color+'">🎯</div>'+
+      '<div><div class="st-title">'+escapeHtml(r.name)+'</div><div class="st-course">'+escapeHtml(r.theme)+' · host '+escapeHtml(r.host)+'</div></div></div>'+
+      '<div class="st-foot"><span class="jeo-room-players">'+
+        (live?'<span class="jeo-live">Live</span>':'')+' 👥 '+r.players+'/'+r.max_players+'</span>'+
+        '<button class="jbtn join" onclick="joinRoom(this,\''+r.id+'\')">'+(live?'Spectate':'Join')+'</button></div></div>';
+  }).join('');
+}
+function joinRoom(btn,id){
+  const r=(DB.jeopardy_rooms||[]).find(function(x){return x.id===id;});
+  if(!r) return;
+  if(r.players<r.max_players && r.status!=='in_progress'){ r.players++; }
+  toggleJoinState(btn,'✓ Joined','Join');
+  addNotification('🎯','You joined the Jeopardy room "'+r.name+'"',function(){showPage('study');switchStudyTab('jeopardy');});
+  renderJeopardyRooms();
+}
+function openCreateRoom(){
+  openModal('Create a Jeopardy room',
+    '<div class="form-row"><label class="form-label">Room name</label><input class="form-input" id="roomName" type="text" placeholder="e.g. Finance Finals Face-off"></div>'+
+    '<div class="form-row"><label class="form-label">Theme</label><select class="form-select" id="roomTheme"><option>Strategy</option><option>Corporate Finance</option><option>Marketing</option><option>Analytics</option><option>Mixed</option></select></div>'+
+    '<div class="form-row"><label class="form-label">Visibility</label><select class="form-select" id="roomVis"><option value="public">Public — anyone can join</option><option value="private">Private — join by code</option></select></div>'+
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="createRoom()">Create room</div>');
+}
+function createRoom(){
+  const name=(document.getElementById('roomName').value||'').trim();
+  if(!name){ document.getElementById('roomName').focus(); return; }
+  const theme=document.getElementById('roomTheme').value;
+  const vis=document.getElementById('roomVis').value;
+  const themeColor={Strategy:'#0B2444','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9',Mixed:'#1E293B'}[theme]||'#0B2444';
+  const code=vis==='private'?jeopardyCode():null;
+  const id='jr-new-'+((DB.jeopardy_rooms||[]).length+1);
+  (DB.jeopardy_rooms||[]).unshift({id:id,name:name,host:'You',theme:theme,visibility:vis,players:1,max_players:8,status:'waiting',code:code,color:themeColor});
+  renderJeopardyRooms();
+  closeModal();
+  if(vis==='private'){
+    openModal('Private room created',
+      '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Share this code so friends can join "'+escapeHtml(name)+'":</div>'+
+      '<div class="login-help-creds"><div><span>Room code</span><b id="newRoomCode">'+code+'</b><button type="button" class="dcc-copy" onclick="copyRoomCode(this)">Copy</button></div></div>');
+  } else {
+    addNotification('🎯','Your public room "'+name+'" is live',function(){showPage('study');switchStudyTab('jeopardy');});
+  }
+}
+function jeopardyCode(){
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let n=Math.floor((Date.now()%1000)+(performance.now()%1000)), out='';
+  for(let i=0;i<6;i++){ out+=A[n%A.length]; n=Math.floor(n/2)+i*7+13; }
+  return out;
+}
+function copyRoomCode(btn){
+  const text=document.getElementById('newRoomCode').textContent;
+  const done=function(){ btn.textContent='Copied'; btn.classList.add('copied'); setTimeout(function(){btn.textContent='Copy';btn.classList.remove('copied');},1400); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function(){legacyCopy(text,done);});
+  else legacyCopy(text,done);
+}
+function openJoinPrivateRoom(){
+  openModal('Join a private room',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Enter the 6-character code a friend shared with you.</div>'+
+    '<div class="form-row"><input class="form-input" id="joinCode" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-family:\'Space Grotesk\',sans-serif;font-weight:700"></div>'+
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="joinPrivateRoom()">Join room</div>');
+}
+function joinPrivateRoom(){
+  const code=(document.getElementById('joinCode').value||'').trim().toUpperCase();
+  if(code.length<4){ document.getElementById('joinCode').focus(); return; }
+  closeModal();
+  addNotification('🎯','Joined private room · code '+code,function(){showPage('study');switchStudyTab('jeopardy');});
+}
+
+let jeoScore=0, jeoDone={};
+function renderJeopardyBoard(){
+  const board=document.getElementById('jeoBoard');
+  if(!board) return;
+  const clues=DB.jeopardy_clues||[];
+  const cats=[];
+  clues.forEach(function(c){ if(cats.indexOf(c.category)===-1) cats.push(c.category); });
+  board.style.gridTemplateColumns='repeat('+cats.length+',minmax(120px,1fr))';
+  board.innerHTML=cats.map(function(cat){
+    const color=(clues.find(function(c){return c.category===cat;})||{}).category_color||'#0B2444';
+    const cells=clues.filter(function(c){return c.category===cat;}).sort(function(a,b){return a.points-b.points;})
+      .map(function(c){
+        const done=jeoDone[c.id];
+        return '<div class="jeo-cell'+(done?' done':'')+'" onclick="openClue(\''+c.id+'\')">'+(done?'✓':c.points)+'</div>';
+      }).join('');
+    return '<div class="jeo-col"><div class="jeo-cat" style="background:'+color+'">'+escapeHtml(cat)+'</div>'+cells+'</div>';
+  }).join('');
+  updateJeoScore();
+}
+function updateJeoScore(){ const el=document.getElementById('jeoScore'); if(el) el.textContent=jeoScore+' pts'; }
+function openClue(id){
+  const c=(DB.jeopardy_clues||[]).find(function(x){return x.id===id;});
+  if(!c||jeoDone[id]) return;
+  openModal(c.category+' · '+c.points,
+    '<div class="td-bio" style="font-size:var(--fs-xl);text-align:center;margin-bottom:var(--sp-2)">'+escapeHtml(c.clue)+'</div>'+
+    '<div id="clueReveal" style="display:none;text-align:center;margin-bottom:var(--sp-1h)"><div class="st-course">Answer</div>'+
+      '<div class="flash-text" style="font-size:var(--fs-xl)">'+escapeHtml(c.answer)+'</div></div>'+
+    '<div id="clueActions"><div class="pg-action" style="width:100%;justify-content:center" onclick="revealClue(\''+id+'\')">Reveal answer</div></div>');
+}
+function revealClue(id){
+  const c=(DB.jeopardy_clues||[]).find(function(x){return x.id===id;});
+  document.getElementById('clueReveal').style.display='block';
+  document.getElementById('clueActions').innerHTML=
+    '<div class="login-help-actions">'+
+      '<button class="pg-action" onclick="scoreClue(\''+id+'\',true)">I got it (+'+c.points+')</button>'+
+      '<button class="pg-action-outline" onclick="scoreClue(\''+id+'\',false)">Missed it</button>'+
+    '</div>';
+}
+function scoreClue(id,got){
+  const c=(DB.jeopardy_clues||[]).find(function(x){return x.id===id;});
+  if(got) jeoScore+=c.points;
+  jeoDone[id]=true;
+  closeModal();
+  renderJeopardyBoard();
+}
+
+/* ════════════════════════════════════════════════════════════
    DATA LAYER
    Loads the JSON tables in /data and assembles them into the
    shapes the UI renders from. They are static files today; when
@@ -1798,7 +2183,10 @@ function renderSupportThreads(){
 /* DB lives in core.js — shared by both pages */
 const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
   'therapists','therapist_slots','library_items','marketplace_items','media_items','media_albums',
-  'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets'];
+  'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
+  'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
+  'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
+  'jeopardy_clues','jeopardy_rooms'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -1911,6 +2299,16 @@ async function bootstrap(){
   renderCVPreview();
   renderLibrary();
   renderSUContacts();
+  renderMaterials();
+  renderFlashDecks();
+  renderQuizzes();
+  renderExams();
+  renderPodcasts();
+  renderRevisionSessions();
+  renderRevisionRequests();
+  renderLecturers();
+  renderJeopardyRooms();
+  renderJeopardyBoard();
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();
