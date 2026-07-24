@@ -55,6 +55,17 @@ function updateLogosForTheme(theme){
   const svg=theme==='dark'?BMU_CREST_DARK:BMU_CREST_LIGHT;
   if(!svg) return; /* crests not fetched yet — bootstrap re-runs this after load */
   document.querySelectorAll('.login-logo,.su-logo').forEach(function(el){el.innerHTML=svg;});
+  updateFavicon();
+}
+/* The browser-tab icon must contrast with the BROWSER's colour scheme (the tab
+   background), which is independent of the in-app theme — so key it off
+   prefers-color-scheme, not the app theme. A dark tab needs the white-shield crest,
+   a light tab the navy one; using the app theme hid the shield when e.g. the app was
+   dark on a light browser. */
+function updateFavicon(){
+  const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const svg=dark?BMU_CREST_DARK:BMU_CREST_LIGHT;
+  if(!svg) return;
   const favicon=document.getElementById('faviconLink');
   /* encodeURIComponent, not btoa: the crest SVGs contain non-Latin1 characters */
   if(favicon) favicon.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -72,6 +83,10 @@ const THEME_MODES=[
 let themeMode=localStorage.getItem('bmuThemeMode')||'light';
 let cycleIntervalId=null;
 const systemThemeMQ=window.matchMedia('(prefers-color-scheme: dark)');
+/* keep the browser-tab icon in sync when the OS/browser scheme flips (separate from
+   the app theme; coexists with the mode==='system' onchange handler set below) */
+try{ systemThemeMQ.addEventListener('change',updateFavicon); }
+catch(e){ try{ systemThemeMQ.addListener(updateFavicon); }catch(e2){} }
 function resolveTheme(mode){
   if(mode==='dark') return 'dark';
   if(mode==='system') return systemThemeMQ.matches?'dark':'light';
