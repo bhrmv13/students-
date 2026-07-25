@@ -317,7 +317,7 @@ function submitListing(){
   div.className='mkt-card';
   div.dataset.cat='other';
   div.setAttribute('onclick','openMktDetail(this)');
-  div.innerHTML='<div class="mkt-img" style="background:#EEF1F8">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div>';
+  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div>';
   document.querySelector('.mkt-grid').prepend(div);
   applyMktFilter();
   addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
@@ -2389,8 +2389,8 @@ async function loadData(){
     fetchBrandSvg('crest-white.svg')
   ]);
   DATA_TABLES.forEach(function(t,i){DB[t]=both[0][i];});
-  BMU_CREST_LIGHT=both[1];
-  BMU_CREST_DARK=both[2];
+  BMU_CREST_NAVY=both[1];
+  BMU_CREST_WHITE=both[2];
   assembleViews();
 }
 

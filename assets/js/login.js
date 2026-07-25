@@ -140,8 +140,8 @@ async function bootstrapLogin(){
   try{
     const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg')]);
     DB.config=both[0];
-    BMU_CREST_LIGHT=both[1];
-    BMU_CREST_DARK=both[2];
+    BMU_CREST_NAVY=both[1];
+    BMU_CREST_WHITE=both[2];
     const auth=(DB.config&&DB.config.auth_demo)||{};
     LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),password:auth.password||''};
   }catch(err){

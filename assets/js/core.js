@@ -47,28 +47,38 @@ function escapeHtml(s){
 }
 
 /* ── theme ── */
-/* logo swaps between a navy badge (light surfaces) and a white badge
-   (dark surfaces) — mirrors real BMU crest artwork, not a recolor. */
-let BMU_CREST_LIGHT='';
-let BMU_CREST_DARK='';
+/* Two real artworks, not a recolour: a NAVY shield (for light backgrounds) and a
+   WHITE shield (for dark ones). Named by the ink, not by a theme, because each
+   render site picks by the luminance of the surface behind it — the app chrome,
+   a card surface, and the browser tab can each be a different brightness. */
+let BMU_CREST_NAVY='';
+let BMU_CREST_WHITE='';
 function updateLogosForTheme(theme){
-  const svg=theme==='dark'?BMU_CREST_DARK:BMU_CREST_LIGHT;
-  if(!svg) return; /* crests not fetched yet — bootstrap re-runs this after load */
-  document.querySelectorAll('.login-logo,.su-logo').forEach(function(el){el.innerHTML=svg;});
-  updateFavicon();
+  const dark=theme==='dark';
+  /* chrome (header) and card surfaces both flip with the theme, so they take the
+     same shield; kept as separate lookups so they can diverge if chrome does. */
+  const chromeCrest=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
+  const surfaceCrest=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
+  if(chromeCrest) document.querySelectorAll('.hdr-logo').forEach(function(el){el.innerHTML=chromeCrest;});
+  if(surfaceCrest) document.querySelectorAll('.login-logo,.su-logo').forEach(function(el){el.innerHTML=surfaceCrest;});
+  updateFavicon();   /* independent of the app theme — see below */
 }
-/* The browser-tab icon must contrast with the BROWSER's colour scheme (the tab
-   background), which is independent of the in-app theme — so key it off
-   prefers-color-scheme, not the app theme. A dark tab needs the white-shield crest,
-   a light tab the navy one; using the app theme hid the shield when e.g. the app was
-   dark on a light browser. */
+/* The tab icon must contrast with the BROWSER's colour scheme (the tab strip),
+   which is independent of the in-app theme. Deliberately NOT gated on the app
+   theme's crest: a light app on a dark browser still needs the white shield. */
 function updateFavicon(){
   const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const svg=dark?BMU_CREST_DARK:BMU_CREST_LIGHT;
-  if(!svg) return;
-  const favicon=document.getElementById('faviconLink');
-  /* encodeURIComponent, not btoa: the crest SVGs contain non-Latin1 characters */
-  if(favicon) favicon.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const svg=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
+  if(!svg) return;                       /* guard on the crest it actually needs */
+  const old=document.getElementById('faviconLink');
+  if(!old) return;
+  /* Replace the <link> rather than mutating .href — browsers cache the icon and
+     often will not repaint on an href change alone.
+     encodeURIComponent, not btoa: the crest SVGs contain non-Latin1 characters. */
+  const link=document.createElement('link');
+  link.rel='icon'; link.type='image/svg+xml'; link.id='faviconLink';
+  link.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  old.replaceWith(link);
 }
 function setResolvedTheme(theme){
   document.documentElement.dataset.theme=theme;

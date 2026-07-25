@@ -11,6 +11,42 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.1.0.0 — 2026-07-25
+
+An app-wide readability pass, driven by measured contrast rather than taste. Every ratio below is
+WCAG, where body text needs **4.5:1**.
+
+**Text that failed, in both themes.** Muted text — timestamps, meta lines, captions, the sidebar's
+section labels — never passed. `--t3` was **2.61** in light and **3.65** in dark; the nav labels were
+**2.24** in both. All now clear AA (**4.82–6.76**). The semantic chips fared worse in dark: the SU tag
+sat at **2.74** and error red at **3.15**, because the hues stayed at their light-mode values while
+their tint backgrounds went translucent. Brightened, they now measure **5.5–8.0**.
+
+**Navy was doing two jobs.** `--navy` was both the chrome colour *and* the ink for profile initials,
+focus rings and selected states. On a dark surface that ink landed at **1.10:1** — invisible. It is
+split: `--navy*` is chrome only, and a new `--navy-ink` lightens in dark (**9.15**). That restores the
+profile initials, every keyboard focus ring, the selected chat row, booked calendar days — and the ✓
+in the theme picker that selects dark mode, which had been invisible in the mode it was selecting.
+
+**The chrome now adapts, and the crest follows it.** The header and sidebar were hardcoded navy in
+both themes, so in dark they sat at **1.10:1** against the page and the boundary disappeared. Light
+mode now gets light chrome with the **navy** crest; dark keeps dark chrome with the **white** crest —
+so the logo genuinely flips per theme. The header crest was previously a hardcoded inline copy that
+could never respond to anything; it is now injected from the same artwork as the others, by one rule:
+*the crest follows the luminance of the surface behind it.*
+
+**Crest fallbacks were wrong.** Before the artwork fetched, the sign-in card showed a *white shield on
+a white card* — invisible — and the Students' Union crest was an incomplete 5-path copy of the 9-path
+original. Both now use the real navy crest, which also removes a latent clipPath id collision.
+
+**Four favicon bugs.** It was gated behind the app-theme crest despite needing the browser-scheme one;
+shipped `href=""`, which resolves to the page URL and made the browser fetch the HTML as an icon; could
+stay stale forever if the OS scheme flipped before the artwork loaded; and mutated `.href`, which
+browsers often ignore for a cached icon — it now replaces the `<link>` element.
+
+Finally, the remaining hardcoded light patches adapt: the campus map panel and ~14 pastel thumbnails
+now map onto the existing tint tokens instead of staying bright white in dark mode.
+
 ## v0.0.13.0 — 2026-07-25
 
 **The Journal is now a single feed.** Newspaper and Articles were still two tabs holding one thing —
