@@ -384,6 +384,48 @@ function submitNewAlbum(){
 function readIssue(title,meta,summary){
   openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div><div class="td-bio">'+summary+'</div>');
 }
+/* ── Journal articles ──
+   Issues, campus news, lifestyle and studies all render as the SAME card
+   (.st-card, the house component used across Study & Revise) in one grid, so
+   the feed keeps one shape and one column rhythm end to end. */
+const ART_PILL={issues:'art-news',news:'art-news',lifestyle:'art-life',studies:'art-study'};
+function renderArticles(){
+  const box=document.getElementById('articlesList');
+  if(!box) return;
+  box.innerHTML=(DB.journal_articles||[]).map(function(a){
+    const pill='<span class="art-pill '+(ART_PILL[a.category]||'art-news')+'">'+escapeHtml(a.label||'')+'</span>';
+    const sub=a.authors?escapeHtml(a.authors):escapeHtml(a.meta||'');
+    return '<div class="st-card art-item clickable" data-cat="'+a.category+'" onclick="openArticle(\''+a.id+'\')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+a.color+'">'+a.emoji+'</div>'+
+      '<div><div class="st-course">'+pill+'</div>'+
+      '<div class="st-title">'+escapeHtml(a.title)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(a.excerpt||'')+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+sub+'</span>'+
+      '<span class="card-link">Read →</span></div></div>';
+  }).join('');
+  applyArtFilter();
+}
+function openArticle(id){
+  const a=(DB.journal_articles||[]).find(function(x){return x.id===id;});
+  if(!a) return;
+  if(a.link_page){ showPage(a.link_page); return; }   /* a few rows navigate instead */
+  let body='<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(a.authors||a.meta||'')+'</div>'+
+           '<div class="td-bio">'+escapeHtml(a.excerpt||'')+'</div>';
+  /* studies keep their rating + feedback widget — moved into the reader so the
+     card itself can stay identical to every other card */
+  if(a.category==='studies'){
+    body+='<div class="study-foot" style="margin-top:var(--sp-1h)">'+
+      '<div class="study-fb"><div class="star-row" data-rated="0">'+
+      [1,2,3,4,5].map(function(n){
+        return '<svg class="star" onclick="rateStudy(this,'+n+')" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>';
+      }).join('')+
+      '</div><div class="fb-count">'+escapeHtml(a.stats||'')+'</div></div>'+
+      '<div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div></div>'+
+      '<div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea>'+
+      '<div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>';
+  }
+  openModal(a.title, body);
+}
 /* ── Magazine reader (Journal → Newspaper). Deliberately self-contained: one
    source config + an isolated overlay, so it can be swapped for a native
    journal publisher/reader later without touching the rest of the Journal. */
@@ -869,16 +911,9 @@ function filterArticles(cat,btn){
   applyArtFilter();
 }
 function applyArtFilter(){
-  const box=document.getElementById('articlesList');
-  if(!box) return;
-  box.querySelectorAll('.art-item').forEach(function(el){
-    el.style.display=(artFilter==='all'||el.dataset.cat===artFilter)?'':'none';
-  });
-  /* hide a whole group (and its grid gaps) when it has nothing showing */
-  box.querySelectorAll('.art-group').forEach(function(g){
-    const any=Array.from(g.querySelectorAll('.art-item')).some(function(el){return el.style.display!=='none';});
-    g.style.display=any?'':'none';
-  });
+  applyCollectionFilter(document.getElementById('articlesList'),'.art-item',
+    function(el){return artFilter==='all'||el.dataset.cat===artFilter;},
+    'No articles in this category yet.');
 }
 
 /* ── THERAPIST ──
@@ -2530,7 +2565,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2645,6 +2680,7 @@ async function bootstrap(){
   renderMaterials();
   renderFlashDecks();
   renderQuizzes();
+  renderArticles();
   renderFeaturedQuiz();
   renderQuizLeaderboard();
   renderExams();

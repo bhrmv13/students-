@@ -11,6 +11,24 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.1.2.0 — 2026-07-25
+
+**The Journal feed is one shape now.** Fusing the Journal into a single page left four components in
+three containers behind: past issues were a cover grid, campus news a full-width list of rows,
+lifestyle a second cover grid with different proportions, and studies wide bordered blocks. Scrolling
+the feed changed card shape *and* column rhythm three times.
+
+All eighteen articles now render as the same card — `.st-card`, the component already used fourteen
+times across Study & Revise — in one grid, with a category pill instead of a section heading. Cards
+share a width and their footers line up across a row, so the page holds its rhythm no matter which
+filter is active.
+
+It is also **data-driven** now: a `journal_articles` table feeds one renderer, so a new article is a
+JSON row and cannot drift out of shape. That fixed two things found on the way: six of the seven
+lifestyle cards had **no click handler at all** — they looked interactive and did nothing — and the
+studies could not be opened either. Every card now opens a reader; the studies keep their star rating
+and feedback box, moved into that reader so the card itself stays identical to its neighbours.
+
 ## v0.1.1.0 — 2026-07-25
 
 A fix sweep across ten reported issues, three of which were regressions from the readability pass.

@@ -721,14 +721,7 @@ input{font-family:inherit}
 .j-hero-sub{color:rgba(255,255,255,.7);font-size:var(--fs-lg);margin-top:var(--sp-1);max-width:65%}
 .j-hero-cta{display:inline-flex;align-items:center;gap:var(--sp-h);background:var(--surface);color:var(--accent-dk);font-weight:600;font-size:var(--fs-md);padding:var(--sp-1) var(--sp-1h);border-radius:20px;margin-top:var(--sp-2);cursor:pointer;transition:opacity .14s}
 .j-hero-cta:hover{opacity:.88}
-.issue-grid,.lifestyle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(160px,14vw,200px),1fr));gap:var(--sp-1h)}
-.issue-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.issue-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.07)}
-.issue-cover{height:clamp(80px,8.5vh,120px);display:flex;align-items:center;justify-content:center;font-size:clamp(24px,2.4vw,34px)}
-.issue-body{padding:var(--sp-1h)}
 .issue-num{font-size:var(--fs-2xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t3)}
-.issue-title{font-weight:600;font-size:var(--fs-lg);margin:var(--sp-h) 0}
-.issue-meta{font-size:var(--fs-xs);color:var(--t3)}
 .news-item{display:flex;gap:var(--sp-1h);padding:var(--sp-1h) 0;border-bottom:1px solid var(--border);cursor:pointer}
 .news-item:last-child{border-bottom:none}
 .news-thumb{width:clamp(64px,6vw,88px);height:clamp(64px,6vw,88px);border-radius:var(--rm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,1.8vw,26px)}
@@ -768,10 +761,6 @@ input{font-family:inherit}
 .lb-row.top .lb-rank{color:var(--accent-dk)}
 .lb-name{flex:1;font-weight:600;font-size:var(--fs-lg)}
 .lb-score{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent-dk)}
-.study-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:var(--sp-1h) var(--sp-2);margin-bottom:var(--sp-1h)}
-.study-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:var(--fs-xl)}
-.study-authors{font-size:var(--fs-sm);color:var(--t2);margin-top:2px}
-.study-abs{font-size:var(--fs-lg);color:var(--text);line-height:1.6;margin-top:var(--sp-1)}
 .study-foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--sp-1h);padding-top:var(--sp-1h);border-top:1px solid var(--border);flex-wrap:wrap;gap:var(--sp-1)}
 .study-fb{display:flex;align-items:center;gap:var(--sp-1h)}
 .star-row{display:flex;gap:2px}

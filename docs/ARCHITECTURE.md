@@ -51,7 +51,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (37 tables, in parallel)
+       ├─ fetch data/*.json         (38 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -100,13 +100,13 @@ Every repeating, filterable collection renders from its table — clubs, marketp
 list and threads, library, therapists, calendar events, journal announcements, Lost & Found,
 vacancies, the Students' Union team/elections/tickets, the Study & Revise page
 (materials, flashcard decks + cards, quizzes + questions, practice exams, podcasts, revision
-sessions, revision requests, lecturers, and the Jeopardy clues and rooms), and the Sports Centre's
-bookable facilities.
+sessions, revision requests, lecturers, and the Jeopardy clues and rooms), the Sports Centre's
+bookable facilities, and the Journal's article feed — issues, campus news, lifestyle and studies all
+render from `journal_articles` through one card, which is what keeps the feed visually uniform.
 
 A few page-specific blocks are still markup, and deliberately so: the Calendar's three
-club-schedule cards, the Journal's Lifestyle tab, and the Volunteers Club's communities and
-fundraising lists. None of them is filtered or reused, each is written once for the page it sits
-on, and none has a table in `SCHEMA.md`. They are the next candidates if those pages grow.
+club-schedule cards and the Volunteers Club's communities and fundraising lists. Neither is filtered
+or reused, each is written once for the page it sits on, and neither has a table in `SCHEMA.md`. They are the next candidates if those pages grow.
 
 Per-item behaviour that used to justify keeping markup is encoded as data instead of an
 action-dispatch format. A calendar event carries either a `detail` string (opens a modal) or a

@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-seven tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-eight tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -486,6 +486,25 @@ create table quiz_leaderboard (
 
 The campus quiz standings. Finishing any quiz adds `10 × correct answers` to the signed-in
 student's row and re-sorts — session-only in the prototype, a real `upsert` under Supabase.
+
+```sql
+create table journal_articles (
+  id        text primary key,
+  category  text not null,                   -- issues | news | lifestyle | studies
+  title     text not null,
+  excerpt   text,
+  emoji     text,
+  color     text,                            -- tint/gradient behind the card icon
+  meta      text,                            -- date · read time, or the desk that filed it
+  label     text,                            -- pill text: "Issue 13", "Campus News", "Lifestyle", "Study"
+  authors   text,                            -- studies only
+  stats     text,                            -- studies only: "86 ratings · 14 comments"
+  link_page text                             -- set instead of a reader modal, to navigate
+);
+```
+
+Every row renders as the same card, so the Journal feed keeps one shape and one column rhythm.
+`link_page` mirrors the modal-vs-navigate convention already used by `calendar_events`.
 
 ## Storage buckets
 
