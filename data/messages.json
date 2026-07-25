@@ -10,6 +10,16 @@
     "is_self": false
   },
   {
+    "id": "g2301-x1",
+    "conversation_id": "g2301",
+    "sender_name": "Aizat Karimova",
+    "sender_initials": "AK",
+    "sender_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
+    "text": "Prof. Ellis said he'll cover Porter's Five Forces again",
+    "time_label": "10:16",
+    "is_self": false
+  },
+  {
     "id": "g2301-m2",
     "conversation_id": "g2301",
     "sender_name": "Timur Bekov",
@@ -20,6 +30,16 @@
     "is_self": false
   },
   {
+    "id": "g2301-x2",
+    "conversation_id": "g2301",
+    "sender_name": "Timur Bekov",
+    "sender_initials": "TB",
+    "sender_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "text": "wait is it graded?? 😅",
+    "time_label": "10:19",
+    "is_self": false
+  },
+  {
     "id": "g2301-m3",
     "conversation_id": "g2301",
     "sender_name": null,
@@ -27,6 +47,16 @@
     "sender_gradient": null,
     "text": "Library 3rd floor, 17:00? I'll bring the past papers",
     "time_label": "10:22",
+    "is_self": true
+  },
+  {
+    "id": "g2301-x3",
+    "conversation_id": "g2301",
+    "sender_name": null,
+    "sender_initials": null,
+    "sender_gradient": null,
+    "text": "also bringing coffee ☕",
+    "time_label": "10:23",
     "is_self": true
   },
   {

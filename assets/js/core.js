@@ -22,11 +22,24 @@ async function fetchTable(name){
   if(!res.ok) throw new Error('data/'+name+'.json -> HTTP '+res.status);
   return res.json();
 }
+/* Returns the crest twice over, because the two uses need opposite things:
+   .inline — width/height stripped so CSS sizes it, and the <defs>/clipPath removed.
+             Those clipPaths are full-canvas rects (no-ops), but their ids are fixed
+             strings: injecting the same crest into the header AND the SU card would
+             duplicate them across SVG roots, and url(#id) then resolves to whichever
+             came first — which silently blanks the other crest.
+   .file   — untouched, keeping the intrinsic width/height a favicon data URI needs
+             to rasterise (a viewBox alone is not enough). */
 async function fetchBrandSvg(file){
   const res=await fetch('assets/brand/'+file);
-  if(!res.ok) return '';
-  const raw=await res.text();
-  return raw.replace(/\s(?:width|height)="[^"]*"/g,'').trim(); /* let CSS size it */
+  if(!res.ok) return {inline:'',file:''};
+  const raw=(await res.text()).trim();
+  const inline=raw
+    .replace(/\s(?:width|height)="[^"]*"/g,'')
+    .replace(/<defs>[\s\S]*?<\/defs>/g,'')
+    .replace(/\sclip-path="url\(#[^)]*\)"/g,'')
+    .trim();
+  return {inline:inline,file:raw};
 }
 
 /* ── modal ── */
@@ -57,18 +70,21 @@ function updateLogosForTheme(theme){
   const dark=theme==='dark';
   /* chrome (header) and card surfaces both flip with the theme, so they take the
      same shield; kept as separate lookups so they can diverge if chrome does. */
-  const chromeCrest=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
-  const surfaceCrest=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
+  const chromeCrest=crestInline(dark?BMU_CREST_WHITE:BMU_CREST_NAVY);
+  const surfaceCrest=crestInline(dark?BMU_CREST_WHITE:BMU_CREST_NAVY);
   if(chromeCrest) document.querySelectorAll('.hdr-logo').forEach(function(el){el.innerHTML=chromeCrest;});
   if(surfaceCrest) document.querySelectorAll('.login-logo,.su-logo').forEach(function(el){el.innerHTML=surfaceCrest;});
   updateFavicon();   /* independent of the app theme — see below */
 }
+function crestInline(c){ return c&&c.inline?c.inline:''; }
+function crestFile(c){ return c&&c.file?c.file:''; }
 /* The tab icon must contrast with the BROWSER's colour scheme (the tab strip),
    which is independent of the in-app theme. Deliberately NOT gated on the app
    theme's crest: a light app on a dark browser still needs the white shield. */
 function updateFavicon(){
   const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const svg=dark?BMU_CREST_WHITE:BMU_CREST_NAVY;
+  /* the FILE form: a favicon needs the intrinsic width/height to rasterise */
+  const svg=crestFile(dark?BMU_CREST_WHITE:BMU_CREST_NAVY);
   if(!svg) return;                       /* guard on the crest it actually needs */
   const old=document.getElementById('faviconLink');
   if(!old) return;

@@ -11,6 +11,47 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.1.1.0 — 2026-07-25
+
+A fix sweep across ten reported issues, three of which were regressions from the readability pass.
+
+**The crests and the favicon.** Making the crest injected rather than hardcoded exposed two flaws in
+the artwork pipeline. `crest-white.svg` carries `clipPath` ids that `crest-navy.svg` doesn't, so
+injecting the white shield into two places at once duplicated those ids across SVG roots and the
+artwork silently vanished — which is why only *dark* theme lost the header and Students' Union crests.
+Separately the favicon was built from the inline copy, whose `width`/`height` are stripped so CSS can
+size it; a favicon data URI has no CSS and needs those dimensions to rasterise at all. The crest loader
+now returns both forms — one safe to inline, one intact for the tab icon.
+
+**Radio told you it was playing when it wasn't.** `play()` flips `paused` to false synchronously, so
+the player showed "Now playing" with an animating equaliser through the entire multi-megabyte download.
+Buffering is now a real third state: the status reads *Buffering*, the row and play button show it, and
+it clears only on the `playing` event — with a 200 ms gate so cached tracks don't strobe, and clears on
+error/abort so it can never stick.
+
+**The quiz leaderboard was a painting.** It was static markup no code could reach. It now renders from
+a `quiz_leaderboard` table joined to `people`, and finishing any quiz awards 10 points per correct
+answer and re-sorts.
+
+**Bookings that claimed to reach the Calendar now do.** Booking a therapist said "Added to your
+Calendar" and never added anything; revision-session registration had the same gap. Both now go through
+one shared `addToCalendar()` helper, so every booking path stays in step with the June grid.
+
+**Share-location did nothing.** It toggled a CSS class that no stylesheet defined. It now actually
+hides and restores the "you are here" marker.
+
+**Messages** (no longer "Groups & Messages") got the attention it needed: the unread count was a
+hardcoded `7` against a real total of 22 and never cleared — it now comes from the data and drops when
+you open a conversation. The 🌐 Community section had no filter tab and was unreachable. And the thread
+itself now reads like a real messenger: consecutive messages from one sender group into a block instead
+of restamping the avatar and name, own messages carry ✓✓, 1:1 rows show presence, the composer has
+attach and emoji, and a typing indicator precedes replies. Seed conversations gained natural bursts,
+since none previously had two messages in a row from the same person.
+
+Also: a ✕ beside "Mark all read" closes the notifications panel — it opens on the left, but its only
+control lived in the right-hand nav. And tab bars now scroll sideways instead of wrapping onto a second
+row.
+
 ## v0.1.0.0 — 2026-07-25
 
 An app-wide readability pass, driven by measured contrast rather than taste. Every ratio below is

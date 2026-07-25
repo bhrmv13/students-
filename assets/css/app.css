@@ -306,11 +306,16 @@ input{font-family:inherit}
   display:flex;gap:2px;
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--rm);padding:var(--sp-h);
-  margin-bottom:var(--sp-1h);flex-wrap:wrap
+  margin-bottom:var(--sp-1h);
+  /* scroll sideways rather than wrapping onto a second row — a wrapped tab bar
+     costs vertical space and reads as two unrelated rows */
+  flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
 }
+.tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:1;text-align:center;
-  padding:var(--sp-1) var(--sp-1);
+  flex:1 0 auto;flex-shrink:0;text-align:center;
+  padding:var(--sp-1) var(--sp-1h);
   border-radius:var(--r);
   font-size:var(--fs-md);font-weight:500;color:var(--t2);
   cursor:pointer;transition:all .14s;white-space:nowrap
@@ -1319,3 +1324,34 @@ input{font-family:inherit}
 .rc-msg.me .rc-bubble{background:var(--navy);border-color:var(--navy);color:#fff}
 .radio-chat-bar{display:flex;gap:var(--sp-1);align-items:center;padding:var(--sp-1h) var(--sp-2) var(--sp-2);border-top:1px solid var(--border)}
 .radio-chat-bar .chat-inp-box{flex:1}
+
+/* ── Radio buffering state ── */
+.rt-row.loading .rt-eq{display:flex}
+.rt-row.loading .rt-num{display:none}
+/* buffering reads as a slower, dimmer travelling pulse — distinct from the live equaliser */
+.rt-row.loading .rt-eq i{opacity:.5;animation:rtEq 1.6s ease-in-out infinite}
+.radio-play-btn.loading{animation:pinPulse2 1.4s ease-in-out infinite;cursor:default}
+
+/* ── Notifications panel header actions ── */
+.rsb-hd-acts{display:flex;align-items:center;gap:var(--sp-1);flex-shrink:0}
+.rsb-close{width:24px;height:24px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .14s}
+.rsb-close:hover{background:var(--accent-lt)}
+.rsb-close svg{width:13px;height:13px;stroke:var(--t2);stroke-width:2.5;fill:none}
+
+/* ── Messenger: real-product touches ── */
+/* consecutive messages from one sender collapse into a block */
+.msg.grouped{margin-top:calc(var(--sp-h) * -1)}
+.msg.grouped .msg-av{visibility:hidden}          /* keep the gutter, drop the repeat */
+.msg-tick{margin-left:5px;letter-spacing:-1px;color:var(--blue)}
+.msg.me .msg-t{color:var(--t3)}
+.unread-sep{display:flex;align-items:center;gap:var(--sp-1);color:var(--red);font-weight:600;margin:var(--sp-1) 0}
+.unread-sep::before,.unread-sep::after{content:'';flex:1;height:1px;background:var(--red);opacity:.35}
+/* typing indicator */
+.typing-bubble{display:flex;align-items:center;gap:3px;padding:var(--sp-1) var(--sp-1h)}
+.typing-bubble i{width:5px;height:5px;border-radius:50%;background:var(--t3);animation:pinPulse2 1.1s ease-in-out infinite}
+.typing-bubble i:nth-child(2){animation-delay:.18s}
+.typing-bubble i:nth-child(3){animation-delay:.36s}
+/* composer icon buttons */
+.chat-inp-btn{width:var(--av-sm);height:var(--av-sm);border-radius:50%;background:transparent;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .14s}
+.chat-inp-btn:hover{background:var(--accent-lt)}
+.chat-inp-btn svg{width:var(--ic-sm);height:var(--ic-sm);stroke:var(--t2);stroke-width:2;fill:none}

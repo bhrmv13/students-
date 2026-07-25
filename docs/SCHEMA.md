@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-six tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-seven tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -475,6 +475,17 @@ create table radio_chat (
 Both are seeded demo state: requests are re-ranked client-side by `votes`, and the studio
 chat replies with a canned acknowledgement. With Supabase these become realtime tables
 (a request queue the studio can mark played, and a live chat channel).
+
+```sql
+create table quiz_leaderboard (
+  id        text primary key,
+  person_id text not null references people(id) on delete cascade,
+  points    integer not null default 0
+);
+```
+
+The campus quiz standings. Finishing any quiz adds `10 × correct answers` to the signed-in
+student's row and re-sorts — session-only in the prototype, a real `upsert` under Supabase.
 
 ## Storage buckets
 

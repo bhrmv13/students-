@@ -96,6 +96,7 @@ function filterChats(cat,btn){
   document.querySelectorAll('#chatFilterTabs .tab').forEach(t=>t.classList.remove('active'));
   if(btn) btn.classList.add('active');
   applyChatFilters();
+  updateChatBadge();
 }
 function searchChats(){
   applyChatFilters();
@@ -551,7 +552,8 @@ function showPage(id){
 /* ── per-chat message threads (fixes chat window not updating on switch) ── */
 let chatMessages={};
 let chatCustomizations={};
-function renderChatMessages(key){
+function renderChatMessages(key,unreadCount){
+  unreadCount=unreadCount||0;
   const msgs=document.getElementById('chatMsgs');
   if(key&&key.indexOf('club-')===0){
     const c=clubsData[key.slice(5)];
@@ -572,9 +574,24 @@ function renderChatMessages(key){
     msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
     return;
   }
-  msgs.innerHTML='<div class="date-sep">'+data.date+'</div>'+data.messages.map(function(m){
-    if(m.me) return '<div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">'+m.text+'</div><div class="msg-t">'+m.time+'</div></div></div>';
-    return '<div class="msg"><div class="msg-av" style="background:'+m.grad+'">'+m.init+'</div><div class="msg-col"><div class="msg-sender">'+m.sender+'</div><div class="msg-bubble">'+m.text+'</div><div class="msg-t">'+m.time+'</div></div></div>';
+  /* Group consecutive messages from the same sender: a burst reads as one block
+     instead of four stamped rows, which is what makes a thread feel like a real
+     messenger. The avatar keeps its space (visibility) so bubbles stay aligned. */
+  const list=data.messages;
+  const firstUnread=unreadCount>0?Math.max(0,list.length-unreadCount):-1;
+  msgs.innerHTML='<div class="date-sep">'+escapeHtml(data.date)+'</div>'+list.map(function(m,i){
+    const prev=list[i-1];
+    const sameSender=prev&&(!!prev.me===!!m.me)&&(prev.me||prev.sender===m.sender);
+    const divider=(i===firstUnread)?'<div class="date-sep unread-sep"><span>New messages</span></div>':'';
+    const cls='msg'+(m.me?' me':'')+(sameSender?' grouped':'');
+    const av=m.me
+      ? '<div class="msg-av" style="background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)">AS</div>'
+      : '<div class="msg-av" style="background:'+m.grad+'">'+escapeHtml(m.init||'')+'</div>';
+    const sender=(!m.me&&!sameSender)?'<div class="msg-sender">'+escapeHtml(m.sender||'')+'</div>':'';
+    const tick=m.me?'<span class="msg-tick">✓✓</span>':'';
+    return divider+'<div class="'+cls+'">'+av+'<div class="msg-col">'+sender+
+      '<div class="msg-bubble">'+escapeHtml(m.text||'')+'</div>'+
+      '<div class="msg-t">'+escapeHtml(m.time||'')+tick+'</div></div></div>';
   }).join('');
   msgs.scrollTop=msgs.scrollHeight;
 }
@@ -590,7 +607,16 @@ function loadChat(el,name,bg,ico,meta){
   document.getElementById('chatName').textContent=displayName;
   document.getElementById('chatMeta').textContent=meta;
   document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
-  renderChatMessages(key);
+  /* opening a conversation reads it — clear the badge for real */
+  const conv=(DB.conversations||[]).find(function(c){return c.id===key;});
+  const hadUnread=conv&&conv.unread?conv.unread:0;
+  if(conv&&conv.unread){
+    conv.unread=0;
+    const badge=el.querySelector('.gr-badge');
+    if(badge) badge.remove();
+    updateChatBadge();
+  }
+  renderChatMessages(key,hadUnread);
   document.querySelector('.groups-layout').classList.add('chat-open');
 }
 /* ── chat customization (nickname, icon colour, mute) ── */
@@ -660,8 +686,27 @@ function sendChatMsg(inputId,msgsId){
   msgs.appendChild(d);
   msgs.scrollTop=msgs.scrollHeight;
   inp.value='';
+  showTypingThenReply(msgs);
+}
+/* A reply never arrives instantly in a real messenger — show the typing bubble
+   first, then swap it for the message. */
+function showTypingThenReply(msgs){
+  if(!msgs||msgs.querySelector('.typing')) return;
+  const t=document.createElement('div');
+  t.className='msg typing';
+  t.innerHTML='<div class="msg-av" style="background:var(--t3)">·</div>'+
+    '<div class="msg-col"><div class="msg-bubble typing-bubble"><i></i><i></i><i></i></div></div>';
+  msgs.appendChild(t);
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(function(){ if(t.parentNode) t.remove(); },1800);
 }
 function sendMsg(){sendChatMsg('chatInput','chatMsgs');}
+function insertChatEmoji(){
+  const inp=document.getElementById('chatInput');
+  if(!inp) return;
+  inp.value+='🙂';
+  inp.focus();
+}
 /* Shared by every join/apply/sign-up button (.jbtn.join <-> .jbtn.joined)
    across Clubs, Marketplace-adjacent CDC jobs, Calendar clubs mode, Club
    Detail and Volunteers Club — only the two labels differ per use. */
@@ -771,6 +816,14 @@ function toggleLocationShare(btn){
   btn.innerHTML=sharing
     ?'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Sharing location'
     :'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>Location hidden';
+  /* actually act on it: hide the "you are here" marker (and its pulsing ring) */
+  const mePin=document.querySelector('#mapCanvas .pin-me');
+  if(mePin) mePin.style.display=sharing?'':'none';
+  const meLegend=document.getElementById('mapLegendMe');
+  if(meLegend) meLegend.style.display=sharing?'':'none';
+  addNotification(sharing?'📍':'🙈',
+    sharing?'Your location is visible to BMU friends on the map':'Location sharing turned off',
+    function(){showPage('map');});
 }
 function focusMapEvent(id){
   document.querySelectorAll('.ev-row').forEach(r=>r.classList.remove('hl'));
@@ -934,6 +987,24 @@ function setFormat(btn){
   document.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
 }
+/* Single implementation of "this commitment lands on the Calendar", so every
+   booking path stays in sync with the June grid instead of each re-deriving it. */
+function addToCalendar(day,title,detail,color,cat){
+  const cx=document.getElementById('calEventsExtra');
+  const dy=parseInt(day,10);
+  if(!cx||!dy) return;
+  const row=document.createElement('div');
+  row.className='ev-row'; row.dataset.cat=cat||'academic'; row.style.cursor='default';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
+    '<div class="ev-clr" style="background:'+(color||'var(--navy-ink)')+'"></div>'+
+    '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+  row.querySelector('.ev-tit').textContent=title;
+  row.querySelector('.ev-det').textContent=detail;
+  cx.prepend(row);
+  CAL_EVENT_DAYS[dy]=1;
+  renderMainCalendar();
+  if(typeof applyCalFilter==='function') applyCalFilter();
+}
 function confirmBooking(){
   if(!selectedSlot) return;
   const list=document.getElementById('myAppointments');
@@ -946,6 +1017,7 @@ function confirmBooking(){
   list.prepend(row);
   therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
   renderTherCalendar();
+  if(isTherJune2026()) addToCalendar(currentDay,currentTherapistName,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
   document.querySelectorAll('.slot.sel').forEach(s=>{
     s.classList.remove('sel');s.classList.add('booked');
     s.onclick=null;s.textContent=s.textContent+' ✓';
@@ -956,6 +1028,7 @@ function confirmBooking(){
 }
 /* ── BMU Radio — real audio player over the storage/music tracks ── */
 let radioIdx=-1;
+let radioLoading=false, radioLoadTimer=null;
 function radioTracks(){ return DB.radio_tracks||[]; }
 function radioSrc(t){ return 'storage/music/'+encodeURIComponent(t.file); }
 function renderRadioPlaylist(){
@@ -974,6 +1047,8 @@ function radioPlayIndex(i){
   const a=document.getElementById('radioAudio');
   if(radioIdx===i){ toggleRadioPlay(); return; }   /* tapping the current track toggles */
   radioIdx=i;
+  const pf=document.getElementById('radioProgress');
+  if(pf) pf.style.width='0%';           /* else the last track's fill implies playback */
   a.src=radioSrc(tracks[i]);
   const p=a.play(); if(p&&p.catch) p.catch(function(){});
   updateRadioUI();
@@ -989,26 +1064,53 @@ function updateRadioUI(){
   const a=document.getElementById('radioAudio');
   if(!a) return;
   const t=radioTracks()[radioIdx];
-  const playing=radioIdx>=0 && !a.paused;
+  /* play() flips paused=false synchronously, long before audio is audible — so
+     'loading' has to be its own state or the UI claims to be playing silence. */
+  const loading=radioIdx>=0 && radioLoading;
+  const playing=radioIdx>=0 && !a.paused && !loading;
   const btn=document.getElementById('radioBtn');
-  if(btn) btn.innerHTML=playing
-    ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
-    :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  if(btn){
+    btn.classList.toggle('loading',loading);
+    btn.innerHTML=(playing||loading)
+      ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+      :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  }
   if(t){
     document.getElementById('radioNowTitle').textContent=t.title;
-    document.getElementById('radioTrack').textContent=(playing?'Now playing · ':'Paused · ')+t.artist;
+    document.getElementById('radioTrack').textContent=(loading?'Buffering · ':playing?'Now playing · ':'Paused · ')+t.artist;
   }
   document.querySelectorAll('.rt-row').forEach(function(r,i){
     r.classList.toggle('active', i===radioIdx);
     r.classList.toggle('playing', i===radioIdx && playing);
+    r.classList.toggle('loading', i===radioIdx && loading);
   });
 }
 function initRadio(){
   const a=document.getElementById('radioAudio');
   if(!a) return;
+  /* Gate the spinner behind a short delay: a cached track resolves in <100ms and
+     would otherwise strobe. */
+  function setLoading(on){
+    clearTimeout(radioLoadTimer);
+    if(on){ radioLoadTimer=setTimeout(function(){ radioLoading=true; updateRadioUI(); },200); }
+    else { radioLoading=false; updateRadioUI(); }
+  }
+  a.addEventListener('loadstart', function(){ setLoading(true); });
+  a.addEventListener('waiting',   function(){ setLoading(true); });
+  a.addEventListener('playing',   function(){ setLoading(false); });   /* actually audible */
   a.addEventListener('play', updateRadioUI);
-  a.addEventListener('pause', updateRadioUI);
+  a.addEventListener('pause', function(){ setLoading(false); });
   a.addEventListener('ended', radioNext);
+  /* without these the spinner sticks forever on a 404 or an aborted load */
+  ['error','emptied','abort','stalled'].forEach(function(ev){
+    a.addEventListener(ev,function(){
+      if(ev==='error'){
+        const t=radioTracks()[radioIdx];
+        addNotification('🎶','Couldn\'t load "'+((t&&t.title)||'track')+'"',function(){showPage('radio');});
+      }
+      if(ev!=='stalled') setLoading(false);
+    });
+  });
   a.addEventListener('timeupdate', function(){
     const f=document.getElementById('radioProgress');
     if(f&&a.duration) f.style.width=(a.currentTime/a.duration*100)+'%';
@@ -1718,6 +1820,12 @@ function chatRow(c){
     '<div class="gr-prev"></div></div><div class="gr-meta"><div class="gr-time"></div></div>';
   const ico=el.querySelector('.gr-ico');
   ico.style.background=c.gradient; ico.textContent=c.icon;
+  /* presence only means something for a 1:1 chat, not a group or an office */
+  if(c.category==='personal'){
+    const dot=document.createElement('div');
+    dot.className='on-dot'; dot.style.background='var(--green)';
+    ico.style.position='relative'; ico.appendChild(dot);
+  }
   el.querySelector('.gr-name').textContent=c.title;
   el.querySelector('.gr-prev').textContent=c.preview||'';
   el.querySelector('.gr-time').textContent=c.time_label||'';
@@ -1734,6 +1842,14 @@ function chatRow(c){
     el.onclick=function(){ loadChat(el,c.title,c.gradient,c.icon,c.meta); };
   }
   return el;
+}
+/* One source of truth for the Messages pip: the conversations table. */
+function updateChatBadge(){
+  const b=document.getElementById('chatBadge');
+  if(!b) return;
+  const n=(DB.conversations||[]).reduce(function(t,c){return t+(c.unread||0);},0);
+  b.textContent=n;
+  b.style.display=n>0?'':'none';
 }
 function renderChatList(){
   const list=document.getElementById('chatList');
@@ -2053,6 +2169,36 @@ function renderFeaturedQuiz(){
       '<div class="quiz-meta"><b>'+escapeHtml(q.prize_label||'—')+'</b>Top prize</div>'+
     '</div></div>';
 }
+/* Leaderboard renders from data so a finished quiz can actually move it. */
+function renderQuizLeaderboard(){
+  const box=document.getElementById('quizLeaderboard');
+  if(!box) return;
+  const people={};
+  (DB.people||[]).forEach(function(p){people[p.id]=p;});
+  const rows=(DB.quiz_leaderboard||[]).slice().sort(function(a,b){return b.points-a.points;});
+  box.innerHTML=rows.map(function(r,i){
+    const p=people[r.person_id]||{name:r.person_id,initials:'?',avatar_gradient:'var(--navy)'};
+    const me=p.is_self?' (you)':'';
+    const av=p.avatar_gradient==='#ffffff'
+      ? 'background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)'
+      : 'background:'+p.avatar_gradient;
+    return '<div class="lb-row'+(i<3?' top':'')+'">'+
+      '<div class="lb-rank">'+(i+1)+'</div>'+
+      '<div class="on-av" style="'+av+'">'+escapeHtml(p.initials||'')+'</div>'+
+      '<div class="lb-name">'+escapeHtml(p.name)+me+'</div>'+
+      '<div class="lb-score">'+r.points+' pts</div></div>';
+  }).join('');
+}
+/* Every quiz awards points — course practice included. */
+function awardQuizPoints(points){
+  if(!points) return;
+  const me=(DB.people||[]).find(function(p){return p.is_self;});
+  if(!me) return;
+  let row=(DB.quiz_leaderboard||[]).find(function(r){return r.person_id===me.id;});
+  if(!row){ row={id:'ql-me',person_id:me.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
+  row.points+=points*10;                 /* 10 pts a correct answer */
+  renderQuizLeaderboard();
+}
 function renderQuizzes(){
   const grid=document.getElementById('quizzesList');
   if(!grid) return;
@@ -2100,10 +2246,13 @@ function startAcademicQuiz(quizId){
 }
 function renderQuizItem(){
   if(quizIndex>=quizItems.length){
+    const earned=quizScore*10;
+    awardQuizPoints(quizScore);
     openModal(quizTitle+' — complete',
-      '<div class="td-bio">You scored <b>'+quizScore+' / '+quizItems.length+'</b>.</div>'+
-      '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="closeModal()">Done</div>');
-    addNotification('🧠','You scored '+quizScore+'/'+quizItems.length+' on '+quizTitle,function(){showPage('study');switchStudyTab('practice');});
+      '<div class="td-bio">You scored <b>'+quizScore+' / '+quizItems.length+'</b>'+
+      (earned?' — <b>+'+earned+' pts</b> on the campus leaderboard.':'.')+'</div>'+
+      '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="closeModal();showPage(\'quiz\')">View leaderboard</div>');
+    addNotification('🧠','You scored '+quizScore+'/'+quizItems.length+' on '+quizTitle+(earned?' (+'+earned+' pts)':''),function(){showPage('quiz');});
     return;
   }
   const it=quizItems[quizIndex];
@@ -2187,6 +2336,7 @@ function registerRevision(btn,id){
   const left=s.capacity-s.registered;
   document.getElementById('seats-'+id).textContent=left>0?left+' seats left':'Full';
   toggleJoinState(btn,'✓ Registered','Register');
+  addToCalendar(s.day,s.title,s.time_label+' · '+s.location,s.color,'academic');
   addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
 }
 const SCOPE_LABEL={course:'Course',module:'Module',semester:'Semester',component:'Component'};
@@ -2380,7 +2530,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2496,6 +2646,7 @@ async function bootstrap(){
   renderFlashDecks();
   renderQuizzes();
   renderFeaturedQuiz();
+  renderQuizLeaderboard();
   renderExams();
   renderPodcasts();
   renderRevisionSessions();
