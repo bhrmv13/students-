@@ -797,7 +797,34 @@ function goToJournal(tab){
   switchJTab(tab);
 }
 function showAnnouncements(){
-  goToJournal('announcements');
+  goToJournal('newspaper');            /* landing tab (announcements moved off the Journal) */
+}
+/* Articles = Campus News + Lifestyle + Studies in one filtered feed */
+function goToArticles(cat){
+  showPage('journal');
+  switchJTab('articles');
+  const tabs=document.querySelectorAll('#artFilterTabs .tab');
+  const idx={all:0,news:1,lifestyle:2,studies:3}[cat||'all']||0;
+  filterArticles(cat||'all', tabs[idx]);
+}
+let artFilter='all';
+function filterArticles(cat,btn){
+  artFilter=cat;
+  document.querySelectorAll('#artFilterTabs .tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyArtFilter();
+}
+function applyArtFilter(){
+  const box=document.getElementById('articlesList');
+  if(!box) return;
+  box.querySelectorAll('.art-item').forEach(function(el){
+    el.style.display=(artFilter==='all'||el.dataset.cat===artFilter)?'':'none';
+  });
+  /* hide a whole group (and its grid gaps) when it has nothing showing */
+  box.querySelectorAll('.art-group').forEach(function(g){
+    const any=Array.from(g.querySelectorAll('.art-item')).some(function(el){return el.style.display!=='none';});
+    g.style.display=any?'':'none';
+  });
 }
 
 /* ── THERAPIST ──
@@ -986,19 +1013,78 @@ function initRadio(){
     if(f&&a.duration) f.style.width=(a.currentTime/a.duration*100)+'%';
   });
 }
-function submitToArchive(){
-  const inp=document.getElementById('archiveInput');
-  const txt=inp.value.trim();
-  if(!txt) return;
-  const grid=document.getElementById('archiveGrid');
-  const colors=[['#0B2444','#16366A'],['#7C3AED','#A855F7'],['#16A34A','#065F46'],['#DC2626','#F97316']];
-  const c=colors[Math.floor(Math.random()*colors.length)];
-  const gid='au'+Date.now();
-  const div=document.createElement('div');
-  div.className='arch-item';
-  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">You</div>';
-  grid.prepend(div);
+function switchRadioTab(name){switchTab('#page-radio','svc-tab-content','radio','radio-',name);}
+
+/* ── Track requests — students ask the studio to play something, ranked by votes ── */
+let trackReqVoted={};
+function renderTrackRequests(){
+  const box=document.getElementById('trackRequestsList');
+  if(!box) return;
+  const rows=(DB.track_requests||[]).slice().sort(function(a,b){return b.votes-a.votes;});
+  if(!rows.length){ box.innerHTML='<div class="cv-pv-empty">No requests yet — be the first to ask for a track.</div>'; return; }
+  box.innerHTML=rows.map(function(r){
+    const played=r.status==='played';
+    return '<div class="req-item">'+
+      '<div class="req-vote'+(trackReqVoted[r.id]?' voted':'')+'" onclick="voteTrackRequest(this,\''+r.id+'\')">'+
+        '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
+        '<span class="req-votes" id="tvotes-'+r.id+'">'+r.votes+'</span></div>'+
+      '<div class="req-body"><div class="req-target">'+escapeHtml(r.title)+' — '+escapeHtml(r.artist)+'</div>'+
+      '<div class="req-topic">'+escapeHtml(r.note||('Requested by '+r.requested_by))+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0">'+
+      (played?'<span class="st-tag" style="background:var(--green-lt);color:var(--green)">Played</span>'
+             :'<span class="st-tag">Queued</span>')+'</div></div>';
+  }).join('');
+}
+function voteTrackRequest(el,id){
+  const r=(DB.track_requests||[]).find(function(x){return x.id===id;});
+  if(!r) return;
+  if(trackReqVoted[id]){ r.votes--; trackReqVoted[id]=false; el.classList.remove('voted'); }
+  else{ r.votes++; trackReqVoted[id]=true; el.classList.add('voted'); }
+  document.getElementById('tvotes-'+id).textContent=r.votes;
+}
+function submitTrackRequest(){
+  const t=(document.getElementById('reqTrackTitle').value||'').trim();
+  const ar=(document.getElementById('reqTrackArtist').value||'').trim();
+  if(!t){ document.getElementById('reqTrackTitle').focus(); return; }
+  if(!ar){ document.getElementById('reqTrackArtist').focus(); return; }
+  const note=(document.getElementById('reqTrackNote').value||'').trim();
+  const id='treq-new-'+((DB.track_requests||[]).length+1);
+  (DB.track_requests||[]).push({id:id,title:t,artist:ar,note:note,votes:1,requested_by:'You',status:'queued'});
+  trackReqVoted[id]=true;
+  renderTrackRequests();
+  document.getElementById('reqTrackTitle').value='';
+  document.getElementById('reqTrackArtist').value='';
+  document.getElementById('reqTrackNote').value='';
+  addNotification('🎶','Your request for "'+t+'" was sent to the studio',function(){showPage('radio');switchRadioTab('requests');});
+}
+
+/* ── Studio chat — direct line to whoever is on air ── */
+function renderRadioChat(){
+  const log=document.getElementById('radioChatLog');
+  if(!log) return;
+  log.innerHTML=(DB.radio_chat||[]).map(function(m){
+    return radioChatRow(m.is_self, m.author, m.text, m.time_label);
+  }).join('');
+  log.scrollTop=log.scrollHeight;
+}
+function radioChatRow(self,author,text,time){
+  return '<div class="rc-msg'+(self?' me':'')+'">'+
+    '<div class="rc-who">'+escapeHtml(self?'You':author)+' · '+escapeHtml(time)+'</div>'+
+    '<div class="rc-bubble">'+escapeHtml(text)+'</div></div>';
+}
+function sendRadioChat(){
+  const inp=document.getElementById('radioChatInput');
+  const text=(inp.value||'').trim();
+  if(!text) return;
+  const log=document.getElementById('radioChatLog');
+  log.insertAdjacentHTML('beforeend', radioChatRow(true,'You',text,'now'));
   inp.value='';
+  log.scrollTop=log.scrollHeight;
+  /* the studio replies — no backend, so this is a canned acknowledgement */
+  setTimeout(function(){
+    log.insertAdjacentHTML('beforeend', radioChatRow(false,'Sabina (on air)','Got it — shout-out coming up after this track! 🎧','now'));
+    log.scrollTop=log.scrollHeight;
+  }, 1200);
 }
 /* quiz runner lives in the Study section (startAcademicQuiz) */
 function toggleLike(btn){
@@ -1011,31 +1097,6 @@ function toggleLike(btn){
   const n=parseInt(node.textContent.replace(/[^\d]/g,''),10);
   if(isNaN(n)) return;
   node.textContent=(liked?n+1:n-1)+' reactions';
-}
-function submitAnnouncement(){
-  const input=document.getElementById('annInput');
-  const text=(input.value||'').trim();
-  if(!text){ input.focus(); return; }
-  const host=document.getElementById('jtab-announcements');
-  const post=document.createElement('div');
-  post.className='post';
-  post.dataset.cat='student';
-  post.innerHTML='<div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div>'+
-    '<div class="post-by"><div class="post-name">Alex Smirnov <span class="ptag pt-stu">Student</span></div>'+
-    '<div class="post-when">Just now · BBA-2501</div></div></div>'+
-    '<div class="post-body"></div>'+
-    '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>0 reactions</div><div class="ps-c">0 comments</div></div>'+
-    '<div class="post-acts">'+
-      '<button class="act-btn" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>'+
-      '<button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>'+
-      '<button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>'+
-    '</div>';
-  post.querySelector('.post-body').textContent=text;
-  const firstPost=host.querySelector('.post');
-  if(firstPost) host.insertBefore(post,firstPost); else host.appendChild(post);
-  input.value='';
-  applyAnnFilter();
-  addNotification('📢','Your announcement was posted to the Journal',function(){goToJournal('announcements')});
 }
 function rateStudy(starEl,val){
   const row=starEl.closest('.star-row');
@@ -1165,7 +1226,13 @@ function openClub(key){
   if(c.moderates){
     modCard.style.display='block';
     document.getElementById('clubModLinkText').innerHTML='<b>'+c.name+'</b> '+c.moderates.label+'.';
-    document.getElementById('clubModLinkBtn').onclick=function(){goToJournal(c.moderates.tab)};
+    document.getElementById('clubModLinkBtn').onclick=function(){
+      const t=c.moderates.tab;
+      if(t==='radio') showPage('radio');
+      else if(t==='quiz') showPage('quiz');
+      else if(t==='archive') showPage('media');
+      else goToJournal(t);                    /* newspaper stays a Journal tab */
+    };
   } else {
     modCard.style.display='none';
   }
@@ -1483,14 +1550,14 @@ function applyCollectionFilter(container,sel,matchFn,emptyMsg){
 }
 
 /* ── Clubs ── */
-const MOD_TAB_LABEL={quiz:'Quiz',archive:'Media Archive',newspaper:'Newspaper'};
+const MOD_TAB_LABEL={quiz:'Quiz',archive:'Media',newspaper:'Newspaper',radio:'Radio'};
 let clubsFilter='all';
 function renderClubsGrid(){
   const grid=document.getElementById('clubsGrid');
   if(!grid) return;
   grid.innerHTML=(DB.clubs||[]).map(function(c){
     const go=c.target_page?"showPage('"+c.target_page+"')":"openClub('"+c.id+"')";
-    const mod=c.moderates_tab?'<div class="club-mod-tag">Moderates: '+(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+' in Journal</div>':'';
+    const mod=c.moderates_tab?'<div class="club-mod-tag">Runs: '+(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+'</div>':'';
     return '<div class="club-card" data-cat="'+c.category+'" onclick="'+go+'">'+
       '<div class="club-cover" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
       '<div class="club-body"><div class="club-name">'+c.name+'</div>'+mod+
@@ -1604,20 +1671,6 @@ function applyCalFilter(){
   if(empty&&june&&june.style.display!=='none') empty.style.display=shown?'none':'block';
 }
 
-/* ── Journal announcements ── */
-let annFilter='all';
-function filterAnn(cat,btn){
-  annFilter=cat;
-  document.querySelectorAll('#jtab-announcements .tab[data-g="ann"]').forEach(function(t){t.classList.remove('active');});
-  if(btn) btn.classList.add('active');
-  applyAnnFilter();
-}
-function applyAnnFilter(){
-  const c=document.getElementById('jtab-announcements');
-  if(!c) return;
-  applyCollectionFilter(c,'.post',function(p){return annFilter==='all'||p.dataset.cat===annFilter;},
-    'No announcements in this category yet.');
-}
 
 /* ── HelpDesk Lost & Found ── */
 let lfFilter='all';
@@ -1739,82 +1792,6 @@ function renderCalendarEvents(){
 }
 
 /* ── Journal announcements ── */
-function journalPostEl(p){
-  const el=document.createElement('div');
-  el.className='post'; el.dataset.cat=p.category;
-  const go=p.author_link_page?function(){showPage(p.author_link_page);}
-          :p.author_link_chat?function(){goToChat(p.author_link_chat);}:null;
-
-  const hd=document.createElement('div'); hd.className='post-hd';
-  const av=document.createElement('div');
-  av.className='post-av'+(go?' clickable':'');
-  av.style.background=p.author_gradient; av.textContent=p.author_initials;
-  if(go) av.onclick=go;
-  const by=document.createElement('div'); by.className='post-by';
-  const nm=document.createElement('div'); nm.className='post-name';
-  if(go){ const s=document.createElement('span'); s.className='pname-link'; s.textContent=p.author_name; s.onclick=go; nm.appendChild(s); }
-  else nm.appendChild(document.createTextNode(p.author_name));
-  if(p.badge_text){
-    nm.appendChild(document.createTextNode(' '));
-    const b=document.createElement('span'); b.className='ptag '+p.badge_class; b.textContent=p.badge_text; nm.appendChild(b);
-  }
-  const wh=document.createElement('div'); wh.className='post-when'; wh.textContent=p.when_label;
-  by.appendChild(nm); by.appendChild(wh);
-  const more=document.createElement('div'); more.className='post-more';
-  more.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
-  more.onclick=openPostMenu;
-  hd.appendChild(av); hd.appendChild(by); hd.appendChild(more);
-  el.appendChild(hd);
-
-  const body=document.createElement('div'); body.className='post-body';
-  body.innerHTML=p.body_html; /* trusted seed copy — user-written posts use textContent */
-  el.appendChild(body);
-
-  if(p.visual){
-    const v=p.visual, gid='pv-'+p.id;
-    const vis=document.createElement('div');
-    vis.className='post-visual'+(v.link_page?' clickable':'');
-    vis.innerHTML='<svg class="pv-svg" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">'+
-      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
-      v.gradient.map(function(s){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>';}).join('')+
-      '</linearGradient></defs><rect width="640" height="180" fill="url(#'+gid+')"/>'+
-      '<circle cx="560" cy="0" r="110" fill="'+v.deco_circle_fill+'"/>'+
-      '<text x="30" y="95" font-family="Space Grotesk,sans-serif" font-size="60" font-weight="700" fill="'+v.deco_fill+'">'+escapeHtml(v.deco_text)+'</text>'+
-      '</svg><div class="pv-over"><div class="pv-chip"></div><div class="pv-hl"></div><div class="pv-sm"></div></div>';
-    vis.querySelector('.pv-chip').textContent=v.chip;
-    vis.querySelector('.pv-hl').textContent=v.headline;
-    vis.querySelector('.pv-sm').textContent=v.subline;
-    if(v.link_page) vis.onclick=function(){showPage(v.link_page);};
-    el.appendChild(vis);
-  }
-
-  const stats=document.createElement('div'); stats.className='post-stats';
-  const left=document.createElement('div'); left.className='ps-l';
-  const bubbles=document.createElement('div'); bubbles.className='lhrt';
-  (p.reaction_bubbles||[]).forEach(function(b){
-    const h=document.createElement('div'); h.className='lh'; h.style.background=b.color; h.textContent=b.emoji;
-    bubbles.appendChild(h);
-  });
-  left.appendChild(bubbles);
-  left.appendChild(document.createTextNode(p.reactions+' reactions')); /* toggleLike edits this node */
-  const cm=document.createElement('div'); cm.className='ps-c'; cm.textContent=p.comments+' comments';
-  stats.appendChild(left); stats.appendChild(cm);
-  el.appendChild(stats);
-
-  const acts=document.createElement('div'); acts.className='post-acts';
-  acts.innerHTML='<button class="act-btn'+(p.liked?' liked':'')+'" onclick="toggleLike(this)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button>'+
-    '<button class="act-btn" onclick="openCommentModal(this)"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>'+
-    '<button class="act-btn" onclick="sharePost()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>';
-  el.appendChild(acts);
-  return el;
-}
-function renderJournalPosts(){
-  const host=document.getElementById('jtab-announcements');
-  if(!host) return;
-  host.querySelectorAll('.post').forEach(function(p){p.remove();});
-  (DB.journal_posts||[]).forEach(function(p){ host.appendChild(journalPostEl(p)); });
-  applyAnnFilter();
-}
 
 /* ── Lost & Found ── */
 function renderLostFound(){
@@ -2381,7 +2358,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2480,7 +2457,6 @@ async function bootstrap(){
   renderMediaGrid();
   renderChatList();
   renderCalendarEvents();
-  renderJournalPosts();
   renderLostFound();
   renderJobs();
   renderSUTeam();
@@ -2507,6 +2483,8 @@ async function bootstrap(){
   renderSportFacilities();
   renderRadioPlaylist();
   initRadio();
+  renderTrackRequests();
+  renderRadioChat();
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();

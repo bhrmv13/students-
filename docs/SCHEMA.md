@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-four tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-six tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -451,6 +451,30 @@ create table radio_tracks (
 `file` names an object in the `music` storage bucket; the player builds the audio URL as
 `storage/music/` + the URL-encoded filename. Title/artist were verified against streaming
 services. The bucket holds the actual audio, which a licensed feed would replace in production.
+
+```sql
+create table track_requests (
+  id           text primary key,
+  title        text not null,
+  artist       text not null,
+  note         text,                            -- dedication / message to the studio
+  votes        integer not null default 0,
+  requested_by text,
+  status       text                             -- queued | played
+);
+
+create table radio_chat (
+  id          text primary key,
+  author      text not null,
+  text        text not null,
+  time_label  text,
+  is_self     boolean not null default false
+);
+```
+
+Both are seeded demo state: requests are re-ranked client-side by `votes`, and the studio
+chat replies with a canned acknowledgement. With Supabase these become realtime tables
+(a request queue the studio can mark played, and a live chat channel).
 
 ## Storage buckets
 

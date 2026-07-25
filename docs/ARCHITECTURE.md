@@ -51,7 +51,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (34 tables, in parallel)
+       ├─ fetch data/*.json         (36 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal

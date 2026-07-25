@@ -11,6 +11,27 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.12.0 — 2026-07-25
+
+The Journal is decomposed: what deserved its own page got one, and what was scattered got merged.
+
+**Radio is now a page**, run by a new **BMU Podcast Club**, and gains the two features it was missing:
+**track requests** — submit a song, artist and dedication, with a vote-ranked "most requested" queue
+marked *Queued* / *Played* — and a **direct studio chat**, a live-styled thread to whoever is on air.
+The player, playlist and schedule move across intact.
+
+**Quiz is now a page** too, run by the Intellectual Games Club, keeping the weekly quiz and leaderboard.
+
+Both are reachable from the page list *and* from their club's page, so a club now links to the thing
+it actually runs rather than to a Journal tab.
+
+**Campus News, Lifestyle and Studies merged into one *Articles* feed** with category tags and an
+All / Campus News / Lifestyle / Studies filter — all 14 articles kept, just no longer split across
+three tabs that each held a handful.
+
+**Media Archive left the Journal** (the Media page already covers it) and **Announcements was removed**,
+pending a dedicated threads-style page. The Journal is now simply **Newspaper + Articles**.
+
 ## v0.0.11.0 — 2026-07-24
 
 The Journal → **Radio** tab now actually plays music.

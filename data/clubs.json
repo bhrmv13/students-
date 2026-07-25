@@ -37,7 +37,7 @@
     "description": "Brain teasers, chess and trivia nights — home of BMU's weekly Quiz.",
     "schedule": "Every Sunday · 17:00",
     "location": "Room A102",
-    "moderates_label": "runs the weekly Quiz in Journal",
+    "moderates_label": "runs the weekly Quiz",
     "moderates_tab": "quiz",
     "target_page": null
   },
@@ -65,7 +65,7 @@
     "description": "Official photo & video coverage of campus life, events and societies.",
     "schedule": "Every Thursday · 19:00",
     "location": "Media Room",
-    "moderates_label": "manages the Media Archive in Journal",
+    "moderates_label": "manages Media",
     "moderates_tab": "archive",
     "target_page": null
   },
@@ -79,7 +79,7 @@
     "description": "The voice of BMU — official news, interviews and student journalism.",
     "schedule": "Every Monday · 18:00",
     "location": "Room B110",
-    "moderates_label": "publishes the Newspaper in Journal",
+    "moderates_label": "publishes the Newspaper in the Journal",
     "moderates_tab": "newspaper",
     "target_page": null
   },
@@ -207,6 +207,20 @@
     "location": "Room B204",
     "moderates_label": null,
     "moderates_tab": null,
+    "target_page": null
+  },
+  {
+    "id": "podcast",
+    "name": "BMU Podcast Club",
+    "emoji": "🎙️",
+    "gradient": "linear-gradient(135deg,#7C3AED,#4F46E5)",
+    "category": "Arts & Media",
+    "members": 58,
+    "description": "Runs BMU Radio — live shows, music, interviews and the student podcast feed.",
+    "schedule": "Shows daily · studio meet Wednesdays 18:00",
+    "location": "Media Studio · Main Building",
+    "moderates_label": "runs BMU Radio",
+    "moderates_tab": "radio",
     "target_page": null
   },
   {

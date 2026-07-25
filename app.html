@@ -90,6 +90,12 @@
     <div class="nl" data-page="journal" onclick="showPage('journal')">
       <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Journal
     </div>
+    <div class="nl" data-page="radio" onclick="showPage('radio')">
+      <svg viewBox="0 0 24 24"><path d="M16.5 6.5 8 10"/><rect x="2" y="9" width="20" height="12" rx="2"/><circle cx="7.5" cy="15" r="2.5"/><path d="M16 13h3M16 17h3"/></svg>Radio
+    </div>
+    <div class="nl" data-page="quiz" onclick="showPage('quiz')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quiz
+    </div>
     <div class="nlbl">Wellbeing</div>
     <div class="nl" data-page="therapist" onclick="showPage('therapist')">
       <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Therapist
@@ -503,18 +509,12 @@
     </div>
     <div class="pg-actions">
       <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
-      <div class="pg-action" onclick="switchJTab('archive')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Submit content</div>
+      <div class="pg-action" onclick="showPage('media')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Submit content</div>
     </div>
   </div>
   <div class="tabs">
     <div class="tab active" data-g="journal" onclick="switchJTab('newspaper')">Newspaper</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('news')">Campus News</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('announcements')">Announcements</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('radio')">Radio</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('archive')">Media Archive</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('quiz')">Quiz</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('lifestyle')">Lifestyle</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('studies')">Studies</div>
+    <div class="tab" data-g="journal" onclick="switchJTab('articles')">Articles</div>
   </div>
 
   <div class="jtab-content active" id="jtab-newspaper">
@@ -536,43 +536,94 @@
     </div>
   </div>
 
-  <div class="jtab-content" id="jtab-news">
-    <div class="card" style="margin-bottom:0"><div class="card-hd"><div class="card-title">Latest campus news</div></div><div style="padding:0 var(--sp-2) var(--sp-1h)">
-      <div class="news-item" onclick="showPage('career')"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title">Annual Career Fair returns this October</div><div class="news-excerpt">50+ employers, on-campus interviews and free CV clinics — mark your calendar for the biggest recruitment event of the year.</div><div class="news-meta">Career Development Centre · 1h ago</div></div></div>
-      <div class="news-item"><div class="news-thumb" style="background:#EEF1F8">🏛️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Library extends opening hours during finals&quot;,&quot;Campus News&quot;,&quot;The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.&quot;)" style="cursor:pointer">Library extends opening hours during finals</div><div class="news-excerpt">The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.</div><div class="news-meta">Campus News · 2h ago</div></div></div>
-      <div class="news-item"><div class="news-thumb" style="background:#F0FDF4">🌱</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;New rooftop garden opens above the Innovation Hub&quot;,&quot;Campus News&quot;,&quot;A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.&quot;)" style="cursor:pointer">New rooftop garden opens above the Innovation Hub</div><div class="news-excerpt">A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.</div><div class="news-meta">Campus News · Yesterday</div></div></div>
-      <div class="news-item"><div class="news-thumb" style="background:#FEF2F2">🚌</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Shuttle bus route adds a stop near Riverside dorms&quot;,&quot;Campus News&quot;,&quot;Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.&quot;)" style="cursor:pointer">Shuttle bus route adds a stop near Riverside dorms</div><div class="news-excerpt">Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.</div><div class="news-meta">Campus News · 2 days ago</div></div></div>
-      <div class="news-item"><div class="news-thumb" style="background:#EFF6FF">🍽️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Cafeteria adds a new vegan station&quot;,&quot;Campus News&quot;,&quot;Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.&quot;)" style="cursor:pointer">Cafeteria adds a new vegan station</div><div class="news-excerpt">Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.</div><div class="news-meta">Campus News · 3 days ago</div></div></div>
-    </div></div>
+  <div class="jtab-content" id="jtab-articles">
+    <div class="tabs" id="artFilterTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1h)">
+      <div class="tab active" data-g="art" onclick="filterArticles('all',this)">All</div>
+      <div class="tab" data-g="art" onclick="filterArticles('news',this)">Campus News</div>
+      <div class="tab" data-g="art" onclick="filterArticles('lifestyle',this)">Lifestyle</div>
+      <div class="tab" data-g="art" onclick="filterArticles('studies',this)">Studies</div>
+    </div>
+    <div id="articlesList">
+      <div class="news-list art-group" data-group="news">
+      <div class="news-item art-item" data-cat="news" onclick="showPage('career')"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title">Annual Career Fair returns this October</div><div class="news-excerpt">50+ employers, on-campus interviews and free CV clinics — mark your calendar for the biggest recruitment event of the year.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Career Development Centre · 1h ago</div></div></div>
+      <div class="news-item art-item" data-cat="news"><div class="news-thumb" style="background:#EEF1F8">🏛️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Library extends opening hours during finals&quot;,&quot;Campus News&quot;,&quot;The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.&quot;)" style="cursor:pointer">Library extends opening hours during finals</div><div class="news-excerpt">The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Campus News · 2h ago</div></div></div>
+      <div class="news-item art-item" data-cat="news"><div class="news-thumb" style="background:#F0FDF4">🌱</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;New rooftop garden opens above the Innovation Hub&quot;,&quot;Campus News&quot;,&quot;A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.&quot;)" style="cursor:pointer">New rooftop garden opens above the Innovation Hub</div><div class="news-excerpt">A student-led sustainability project has turned the Innovation Hub roof into a green study space with solar seating.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Campus News · Yesterday</div></div></div>
+      <div class="news-item art-item" data-cat="news"><div class="news-thumb" style="background:#FEF2F2">🚌</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Shuttle bus route adds a stop near Riverside dorms&quot;,&quot;Campus News&quot;,&quot;Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.&quot;)" style="cursor:pointer">Shuttle bus route adds a stop near Riverside dorms</div><div class="news-excerpt">Starting next week, the campus shuttle will add a fourth stop, cutting commute time for Riverside residents by 10 minutes.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Campus News · 2 days ago</div></div></div>
+      <div class="news-item art-item" data-cat="news"><div class="news-thumb" style="background:#EFF6FF">🍽️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Cafeteria adds a new vegan station&quot;,&quot;Campus News&quot;,&quot;Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.&quot;)" style="cursor:pointer">Cafeteria adds a new vegan station</div><div class="news-excerpt">Following student council feedback, the main cafeteria now offers a dedicated plant-based menu every weekday.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Campus News · 3 days ago</div></div></div>
+      </div>
+      <div class="lifestyle-grid art-group" data-group="lifestyle">
+        <div class="club-card art-item" data-cat="lifestyle" onclick="showPage('career')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💼</div><div class="club-body"><div class="club-name">Cracking Your First Internship Interview <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">Career Development Centre advisors share the questions Uzbek employers actually ask — and how to answer them.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🥗</div><div class="club-body"><div class="club-name">5 Budget Meals Near Campus <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">Where BMU students actually eat between classes — under 30,000 so'm.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🧘</div><div class="club-body"><div class="club-name">Beating Exam Season Burnout <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">Peer counsellors share five habits that actually reduce finals stress.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#DB2777,#9D174D)">👗</div><div class="club-body"><div class="club-name">Campus Style: Spring Edit <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">What BMU students are wearing to lectures this season.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">🎧</div><div class="club-body"><div class="club-name">The Study Playlist Everyone's Using <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">A student-curated focus playlist with 40k+ plays this month.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">✈️</div><div class="club-body"><div class="club-name">Weekend Trips Under 2 Hours Away <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">Where to go when you need a break from campus.</div></div></div>
+        <div class="club-card art-item" data-cat="lifestyle"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💬</div><div class="club-body"><div class="club-name">Confessions: Anonymous Column <span class="art-pill art-life">Lifestyle</span></div><div class="club-desc">This week's anonymous submissions from the BMU community.</div></div></div>
+      </div>
+      <div class="art-group" data-group="studies">
+    <div class="study-item art-item" data-cat="studies">
+      <div class="study-title">Consumer Behaviour Shifts in Central Asian E-Commerce <span class="art-pill art-study">Study</span></div>
+      <div class="study-authors">By Sabina Akhmetova &amp; Roman Tsoi · Faculty of Management · Published May 2026</div>
+      <div class="study-abs">A survey of 420 respondents across Tashkent and Almaty finds mobile-first checkout and social proof drive 68% of purchase decisions among students aged 18–24.</div>
+      <div class="study-foot">
+        <div class="study-fb">
+          <div class="star-row" data-rated="0">
+            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+          </div>
+          <div class="fb-count">86 ratings · 14 comments</div>
+        </div>
+        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
+      </div>
+      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
+    </div>
+    <div class="study-item art-item" data-cat="studies">
+      <div class="study-title">Mental Health Stigma Among First-Year Students <span class="art-pill art-study">Study</span></div>
+      <div class="study-authors">By Maria Nurgali · Faculty of Social Sciences · Published April 2026</div>
+      <div class="study-abs">Qualitative interviews with 30 first-years reveal that peer-led support groups reduce reported stigma by a significant margin over one semester.</div>
+      <div class="study-foot">
+        <div class="study-fb">
+          <div class="star-row" data-rated="0">
+            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+          </div>
+          <div class="fb-count">54 ratings · 9 comments</div>
+        </div>
+        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
+      </div>
+      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
+    </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RADIO -->
+<div class="page" id="page-radio">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">BMU Radio</div>
+      <div class="pg-sub">Student radio — live shows, music and requests</div>
+      <div class="mod-badge" onclick="openClub('podcast')">🎙️ Run by BMU Podcast Club</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="switchRadioTab('requests')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Request a track</div>
+      <div class="pg-action" onclick="switchRadioTab('chat')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Chat to the studio</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="radio" onclick="switchRadioTab('listen')">Listen</div>
+    <div class="tab" data-g="radio" onclick="switchRadioTab('requests')">Requests</div>
+    <div class="tab" data-g="radio" onclick="switchRadioTab('chat')">Studio chat</div>
   </div>
 
-  <div class="jtab-content" id="jtab-announcements">
-    <div class="pg-hd">
-      <div class="mod-badge" onclick="showPage('clubs')" style="margin-top:0">🗞️ Moderated by Newspaper Club</div>
-      <div class="pg-actions">
-        <div class="pg-action-outline" onclick="showPage('clubs')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderation</div>
-        <div class="pg-action" onclick="submitAnnouncement()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post</div>
-      </div>
-    </div>
-    <div class="tabs">
-      <div class="tab active" data-g="ann" onclick="filterAnn('all',this)">All</div><div class="tab" data-g="ann" onclick="filterAnn('academic',this)">Academic</div>
-      <div class="tab" data-g="ann" onclick="filterAnn('cultural',this)">Cultural</div><div class="tab" data-g="ann" onclick="filterAnn('sport',this)">Sport</div><div class="tab" data-g="ann" onclick="filterAnn('trip',this)">Trip</div><div class="tab" data-g="ann" onclick="filterAnn('student',this)">Student</div>
-    </div>
-    <div class="create-box">
-      <div class="cb-row">
-        <div class="cb-av" onclick="showPage('profile')">AS</div>
-        <input class="cb-in" id="annInput" type="text" placeholder="Share something with BMU students…" onkeydown="if(event.key==='Enter')submitAnnouncement()">
-      </div>
-      <div class="cb-btns">
-        <div class="cb-btn" onclick="showPage('media')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Photo</div>
-        <div class="cb-btn" onclick="openAddEventModal()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Event</div>
-        <div class="cb-btn" onclick="this.closest('.create-box').querySelector('.cb-in').focus()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Announcement</div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="jtab-content" id="jtab-radio">
+  <div class="svc-tab-content active" id="radio-listen">
     <div class="radio-player">
       <div class="radio-play-btn" id="radioBtn" onclick="toggleRadioPlay()"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
       <div class="radio-info">
@@ -603,31 +654,44 @@
     </div>
   </div>
 
-  <div class="jtab-content" id="jtab-archive">
-    <div class="create-box">
-      <div class="cb-row">
-        <div class="cb-av">AS</div>
-        <input class="cb-in" type="text" id="archiveInput" placeholder="Describe your photo or video for the archive…">
-      </div>
-      <div class="cb-btns">
-        <div class="cb-btn" onclick="submitToArchive()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Upload photo/video</div>
+  <div class="svc-tab-content" id="radio-requests">
+    <div class="card" style="margin-bottom:var(--sp-1h)">
+      <div class="card-hd"><div class="card-title">Request a track</div></div>
+      <div style="padding:0 var(--sp-2) var(--sp-1h)">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Ask the studio to play something. Requests are voted on — the most wanted go on air first.</div>
+        <div class="form-row"><label class="form-label" for="reqTrackTitle">Song</label><input class="form-input" id="reqTrackTitle" type="text" placeholder="e.g. Killer Scene"></div>
+        <div class="form-row"><label class="form-label" for="reqTrackArtist">Artist</label><input class="form-input" id="reqTrackArtist" type="text" placeholder="e.g. Pale Honey"></div>
+        <div class="form-row"><label class="form-label" for="reqTrackNote">Dedication / note <span style="color:var(--t3);font-weight:400">(optional)</span></label><input class="form-input" id="reqTrackNote" type="text" placeholder="e.g. For the BBA-2501 group before finals"></div>
+        <button class="pg-action" style="width:100%;justify-content:center" onclick="submitTrackRequest()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Send request</button>
       </div>
     </div>
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Every upload enters a checking stage — Media Club reviews it before it's published to the archive.</div>
-    <div class="arch-grid" id="archiveGrid">
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B2444"/><stop offset="100%" stop-color="#16366A"/></linearGradient></defs><rect width="1" height="1" fill="url(#a1)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#A855F7"/></linearGradient></defs><rect width="1" height="1" fill="url(#a2)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Aizat K.</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><rect width="1" height="1" fill="url(#a3)"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">Dmitri V.</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16A34A"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="1" height="1" fill="url(#a4)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect width="1" height="1" fill="url(#a5)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Sabina A.</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#a6)"/></svg><div class="arch-status as-chk">Checking</div><div class="arch-uploader">Maria N.</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DB2777"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs><rect width="1" height="1" fill="url(#a7)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Kanat Z.</div></div>
-      <div class="arch-item"><svg viewBox="0 0 1 1"><defs><linearGradient id="a8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#0B2444"/></linearGradient></defs><rect width="1" height="1" fill="url(#a8)"/></svg><div class="arch-status as-pub">Published</div><div class="arch-uploader">Media Club</div></div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Most requested</div></div>
+      <div id="trackRequestsList" style="padding:0 var(--sp-2) var(--sp-1h)"></div>
     </div>
   </div>
 
-  <div class="jtab-content" id="jtab-quiz">
-    <div class="mod-badge" onclick="showPage('clubs')" style="margin-bottom:var(--sp-1h)">🧠 Moderated by Intellectual Games Club</div>
+  <div class="svc-tab-content" id="radio-chat">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-hd"><div class="card-title">Studio chat</div><span class="pill p-green">Live</span></div>
+      <div class="radio-chat" id="radioChatLog"></div>
+      <div class="radio-chat-bar">
+        <input class="chat-inp-box" id="radioChatInput" type="text" placeholder="Message the studio…" onkeydown="if(event.key==='Enter')sendRadioChat()">
+        <button class="pg-action" onclick="sendRadioChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Quiz</div>
+      <div class="pg-sub">Weekly quiz battles and the campus leaderboard</div>
+      <div class="mod-badge" onclick="openClub('intellectual')">🧠 Run by Intellectual Games Club</div>
+    </div>
+  </div>
     <div class="card">
       <div style="padding:var(--sp-1h) var(--sp-2) var(--sp-2h)">
         <div class="quiz-hero">
@@ -655,60 +719,6 @@
         <div class="lb-row"><div class="lb-rank">5</div><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div class="lb-name">Dmitri Volkov</div><div class="lb-score">590 pts</div></div>
       </div>
     </div>
-  </div>
-
-  <div class="jtab-content" id="jtab-lifestyle">
-    <div class="lifestyle-grid">
-      <div class="club-card" onclick="showPage('career')"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💼</div><div class="club-body"><div class="club-name">Cracking Your First Internship Interview</div><div class="club-desc">Career Development Centre advisors share the questions Uzbek employers actually ask — and how to answer them.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🥗</div><div class="club-body"><div class="club-name">5 Budget Meals Near Campus</div><div class="club-desc">Where BMU students actually eat between classes — under 30,000 so'm.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🧘</div><div class="club-body"><div class="club-name">Beating Exam Season Burnout</div><div class="club-desc">Peer counsellors share five habits that actually reduce finals stress.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#DB2777,#9D174D)">👗</div><div class="club-body"><div class="club-name">Campus Style: Spring Edit</div><div class="club-desc">What BMU students are wearing to lectures this season.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">🎧</div><div class="club-body"><div class="club-name">The Study Playlist Everyone's Using</div><div class="club-desc">A student-curated focus playlist with 40k+ plays this month.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">✈️</div><div class="club-body"><div class="club-name">Weekend Trips Under 2 Hours Away</div><div class="club-desc">Where to go when you need a break from campus.</div></div></div>
-      <div class="club-card"><div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">💬</div><div class="club-body"><div class="club-name">Confessions: Anonymous Column</div><div class="club-desc">This week's anonymous submissions from the BMU community.</div></div></div>
-    </div>
-  </div>
-
-  <div class="jtab-content" id="jtab-studies">
-    <div class="study-item">
-      <div class="study-title">Consumer Behaviour Shifts in Central Asian E-Commerce</div>
-      <div class="study-authors">By Sabina Akhmetova &amp; Roman Tsoi · Faculty of Management · Published May 2026</div>
-      <div class="study-abs">A survey of 420 respondents across Tashkent and Almaty finds mobile-first checkout and social proof drive 68% of purchase decisions among students aged 18–24.</div>
-      <div class="study-foot">
-        <div class="study-fb">
-          <div class="star-row" data-rated="0">
-            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-          </div>
-          <div class="fb-count">86 ratings · 14 comments</div>
-        </div>
-        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
-      </div>
-      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
-    </div>
-    <div class="study-item">
-      <div class="study-title">Mental Health Stigma Among First-Year Students</div>
-      <div class="study-authors">By Maria Nurgali · Faculty of Social Sciences · Published April 2026</div>
-      <div class="study-abs">Qualitative interviews with 30 first-years reveal that peer-led support groups reduce reported stigma by a significant margin over one semester.</div>
-      <div class="study-foot">
-        <div class="study-fb">
-          <div class="star-row" data-rated="0">
-            <svg class="star" onclick="rateStudy(this,1)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,2)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,3)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,4)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-            <svg class="star" onclick="rateStudy(this,5)" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
-          </div>
-          <div class="fb-count">54 ratings · 9 comments</div>
-        </div>
-        <div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div>
-      </div>
-      <div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea><div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>
-    </div>
-  </div>
 </div>
 
 <!-- THERAPIST -->
@@ -720,7 +730,7 @@
       <div class="mod-badge" style="cursor:default">🩺 Provided by BMU Student Wellbeing Office</div>
     </div>
     <div class="pg-actions">
-      <div class="pg-action-outline" onclick="goToJournal('studies')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read research</div>
+      <div class="pg-action-outline" onclick="goToArticles('studies')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read research</div>
     </div>
   </div>
 
@@ -823,8 +833,8 @@
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">From the Journal</div></div>
         <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-          <div class="news-item" onclick="goToJournal('studies')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#F0FDF4">🧠</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Mental Health Stigma Among First-Year Students</div><div class="news-meta">Published study · Journal</div></div></div>
-          <div class="news-item" onclick="goToJournal('lifestyle')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#F5F3FF">🧘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Beating Exam Season Burnout</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+          <div class="news-item" onclick="goToArticles('studies')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#F0FDF4">🧠</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Mental Health Stigma Among First-Year Students</div><div class="news-meta">Published study · Journal</div></div></div>
+          <div class="news-item" onclick="goToArticles('lifestyle')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#F5F3FF">🧘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Beating Exam Season Burnout</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
         </div>
       </div>
     </div>
@@ -941,7 +951,7 @@
       <div class="mod-badge" style="cursor:default">🎯 Run by the BMU Career Development Centre</div>
     </div>
     <div class="pg-actions">
-      <div class="pg-action-outline" onclick="goToJournal('lifestyle')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read tips</div>
+      <div class="pg-action-outline" onclick="goToArticles('lifestyle')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read tips</div>
     </div>
   </div>
   <div class="tabs">
@@ -966,8 +976,8 @@
         <div class="card" style="margin-bottom:0">
           <div class="card-hd"><div class="card-title">From the Journal</div></div>
           <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-            <div class="news-item" onclick="goToJournal('lifestyle')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#EEF1F8">💼</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Cracking Your First Internship Interview</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
-            <div class="news-item" onclick="goToJournal('news')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Annual Career Fair returns this October</div><div class="news-meta">Campus News · Journal</div></div></div>
+            <div class="news-item" onclick="goToArticles('lifestyle')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:#EEF1F8">💼</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Cracking Your First Internship Interview</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+            <div class="news-item" onclick="goToArticles('news')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Annual Career Fair returns this October</div><div class="news-meta">Campus News · Journal</div></div></div>
           </div>
         </div>
       </div>
@@ -1627,7 +1637,7 @@
       <div class="job-desc">A one-on-one conversation about your first year at BMU. Fully confidential, results published anonymously.</div>
       <div class="job-foot"><div class="job-deadline">Open until Jul 25, 2026</div><button class="jbtn join" onclick="toggleVolunteerSignup(this)">Volunteer</button></div>
     </div>
-    <div class="pg-sub" style="margin-top:var(--sp-1h)">Curious about the findings? <span class="card-link" onclick="goToJournal('studies')" style="cursor:pointer">Read published studies in the Journal →</span></div>
+    <div class="pg-sub" style="margin-top:var(--sp-1h)">Curious about the findings? <span class="card-link" onclick="goToArticles('studies')" style="cursor:pointer">Read published studies in the Journal →</span></div>
   </div>
 </div>
 
@@ -1763,8 +1773,8 @@
     </div>
     <div id="notifList">
       <div class="notif-item unread" onclick="showPage('groups')"><div class="notif-ico">💬</div><div class="notif-body"><div class="notif-text">Aizat Karimova commented on your post</div><div class="notif-time">15m ago</div></div><div class="notif-dot"></div></div>
-      <div class="notif-item unread" onclick="goToJournal('archive')"><div class="notif-ico">📸</div><div class="notif-body"><div class="notif-text">Your upload to Media Archive was approved</div><div class="notif-time">1h ago</div></div><div class="notif-dot"></div></div>
-      <div class="notif-item unread" onclick="goToJournal('quiz')"><div class="notif-ico">🧠</div><div class="notif-body"><div class="notif-text">New quiz: General Knowledge Battle — Week 24</div><div class="notif-time">3h ago</div></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread" onclick="showPage('media')"><div class="notif-ico">📸</div><div class="notif-body"><div class="notif-text">Your upload to Media was approved</div><div class="notif-time">1h ago</div></div><div class="notif-dot"></div></div>
+      <div class="notif-item unread" onclick="showPage('quiz')"><div class="notif-ico">🧠</div><div class="notif-body"><div class="notif-text">New quiz: General Knowledge Battle — Week 24</div><div class="notif-time">3h ago</div></div><div class="notif-dot"></div></div>
       <div class="notif-item" onclick="showPage('calendar')"><div class="notif-ico">🏛️</div><div class="notif-body"><div class="notif-text">Finance &amp; Investment Club: Investment Summit starts tomorrow</div><div class="notif-time">5h ago</div></div></div>
       <div class="notif-item" onclick="showPage('profile')"><div class="notif-ico">👥</div><div class="notif-body"><div class="notif-text">Kanat Zhumagulov wants to connect</div><div class="notif-time">Yesterday</div></div></div>
     </div>

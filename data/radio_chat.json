@@ -1,0 +1,44 @@
+[
+  {
+    "id": "rc-1",
+    "author": "Sabina (on air)",
+    "text": "Morning Waves is live ☀️ Send your requests and shout-outs — I'll read them out between tracks.",
+    "time_label": "08:02",
+    "is_self": false
+  },
+  {
+    "id": "rc-2",
+    "author": "Timur Bekov",
+    "text": "Can you play something upbeat? Corporate Finance revision is destroying us in B204 😅",
+    "time_label": "08:14",
+    "is_self": false
+  },
+  {
+    "id": "rc-3",
+    "author": "Sabina (on air)",
+    "text": "Say no more Timur — queuing up I Just Wanna Shine for the whole of B204.",
+    "time_label": "08:15",
+    "is_self": false
+  },
+  {
+    "id": "rc-4",
+    "author": "Aizat Karimova",
+    "text": "Shout-out to BBA-2501 before finals please 💛",
+    "time_label": "08:21",
+    "is_self": false
+  },
+  {
+    "id": "rc-5",
+    "author": "You",
+    "text": "Loved the Night Tapes track earlier — what was it called?",
+    "time_label": "08:26",
+    "is_self": true
+  },
+  {
+    "id": "rc-6",
+    "author": "Sabina (on air)",
+    "text": "That was \"every day is a game\" by Night Tapes — it's on the playlist tab if you want it on repeat 🎧",
+    "time_label": "08:27",
+    "is_self": false
+  }
+]
