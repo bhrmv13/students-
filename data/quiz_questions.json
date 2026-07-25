@@ -286,5 +286,149 @@
       "Direct distribution"
     ],
     "correct_index": 2
+  },
+  {
+    "id": "qz-gk24-1",
+    "quiz_id": "qz-gk24",
+    "question": "Which planet is known as the Red Planet?",
+    "options": [
+      "Venus",
+      "Mars",
+      "Jupiter",
+      "Mercury"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-gk24-2",
+    "quiz_id": "qz-gk24",
+    "question": "What is the capital of Uzbekistan?",
+    "options": [
+      "Samarkand",
+      "Bukhara",
+      "Tashkent",
+      "Nukus"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-gk24-3",
+    "quiz_id": "qz-gk24",
+    "question": "Who wrote the novel <i>Nineteen Eighty-Four</i>?",
+    "options": [
+      "Aldous Huxley",
+      "George Orwell",
+      "Ray Bradbury",
+      "H. G. Wells"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-gk24-4",
+    "quiz_id": "qz-gk24",
+    "question": "Which is the largest ocean on Earth?",
+    "options": [
+      "Atlantic",
+      "Indian",
+      "Arctic",
+      "Pacific"
+    ],
+    "correct_index": 3
+  },
+  {
+    "id": "qz-gk24-5",
+    "quiz_id": "qz-gk24",
+    "question": "Which chemical element has the symbol Au?",
+    "options": [
+      "Silver",
+      "Gold",
+      "Copper",
+      "Aluminium"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-gk24-6",
+    "quiz_id": "qz-gk24",
+    "question": "Who painted the Mona Lisa?",
+    "options": [
+      "Michelangelo",
+      "Raphael",
+      "Leonardo da Vinci",
+      "Donatello"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-gk24-7",
+    "quiz_id": "qz-gk24",
+    "question": "In which year did the Berlin Wall fall?",
+    "options": [
+      "1987",
+      "1989",
+      "1991",
+      "1993"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-gk24-8",
+    "quiz_id": "qz-gk24",
+    "question": "What is the currency of Japan?",
+    "options": [
+      "Won",
+      "Yuan",
+      "Yen",
+      "Baht"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-gk24-9",
+    "quiz_id": "qz-gk24",
+    "question": "What is the smallest prime number?",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "correct_index": 2
+  },
+  {
+    "id": "qz-gk24-10",
+    "quiz_id": "qz-gk24",
+    "question": "Which city hosted the 2024 Summer Olympics?",
+    "options": [
+      "Tokyo",
+      "Paris",
+      "Los Angeles",
+      "Rio de Janeiro"
+    ],
+    "correct_index": 1
+  },
+  {
+    "id": "qz-gk24-11",
+    "quiz_id": "qz-gk24",
+    "question": "In computing, what does CPU stand for?",
+    "options": [
+      "Central Processing Unit",
+      "Computer Power Unit",
+      "Central Program Utility",
+      "Core Processing Interface"
+    ],
+    "correct_index": 0
+  },
+  {
+    "id": "qz-gk24-12",
+    "quiz_id": "qz-gk24",
+    "question": "Registan Square, one of the Silk Road's great landmarks, is in which Uzbek city?",
+    "options": [
+      "Khiva",
+      "Bukhara",
+      "Samarkand",
+      "Termez"
+    ],
+    "correct_index": 2
   }
 ]

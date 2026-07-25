@@ -1,12 +1,27 @@
 [
   {
+    "id": "qz-gk24",
+    "course": "General knowledge",
+    "title": "General Knowledge Battle — Week 24",
+    "description": "The Intellectual Games Club's weekly battle — history, science, geography and a couple of home questions.",
+    "difficulty": "Mixed",
+    "color": "#1E293B",
+    "emoji": "🧠",
+    "kind": "general",
+    "week_label": "This week's quiz",
+    "duration_label": "8 min",
+    "played": 312,
+    "prize_label": "50 pts"
+  },
+  {
     "id": "qz-strat",
     "course": "Strategic Management",
     "title": "Porter's Five Forces & Competitive Strategy",
     "description": "Test your grasp of industry analysis, competitive positioning, and core strategic frameworks.",
     "difficulty": "Medium",
     "color": "#0B2444",
-    "emoji": "♟️"
+    "emoji": "♟️",
+    "kind": "course"
   },
   {
     "id": "qz-corpfin",
@@ -15,7 +30,8 @@
     "description": "Check your understanding of discounted cash flow, cost of capital, and financing decisions.",
     "difficulty": "Hard",
     "color": "#16A34A",
-    "emoji": "💰"
+    "emoji": "💰",
+    "kind": "course"
   },
   {
     "id": "qz-marketing",
@@ -24,6 +40,7 @@
     "description": "Review STP strategy, the 4Ps, and consumer behaviour essentials.",
     "difficulty": "Easy",
     "color": "#7C3AED",
-    "emoji": "📣"
+    "emoji": "📣",
+    "kind": "course"
   }
 ]

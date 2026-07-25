@@ -512,12 +512,6 @@
       <div class="pg-action" onclick="showPage('media')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Submit content</div>
     </div>
   </div>
-  <div class="tabs">
-    <div class="tab active" data-g="journal" onclick="switchJTab('newspaper')">Newspaper</div>
-    <div class="tab" data-g="journal" onclick="switchJTab('articles')">Articles</div>
-  </div>
-
-  <div class="jtab-content active" id="jtab-newspaper">
     <div class="mag-feature">
       <img class="mag-feature-cover" src="storage/newspaper/bmu-magazine-issue-01-cover.jpg" alt="BMU Magazine Issue 1 cover" onclick="openMagazineReader('issue-01')">
       <div class="mag-feature-info">
@@ -527,23 +521,24 @@
         <button class="pg-action" onclick="openMagazineReader('issue-01')"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Read Issue 1</button>
       </div>
     </div>
-    <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Past issues</div></div>
-    <div class="issue-grid">
-      <div class="issue-card" onclick="readIssue(&quot;Exam Season Survival Guide&quot;,&quot;Issue 13 · May 2026 · 8 min read&quot;,&quot;Peer mentors and the Wellbeing Office share their best tips for surviving finals — from sleep schedules to library hacks.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📰</div><div class="issue-body"><div class="issue-num">Issue 13</div><div class="issue-title">Exam Season Survival Guide</div><div class="issue-meta">May 2026 · 8 min read</div></div></div>
-      <div class="issue-card" onclick="readIssue(&quot;Meet the Class of 2026&quot;,&quot;Issue 12 · April 2026 · 6 min read&quot;,&quot;Profiles of five graduating seniors on what they will miss most about BMU and where they are headed next.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🎓</div><div class="issue-body"><div class="issue-num">Issue 12</div><div class="issue-title">Meet the Class of 2026</div><div class="issue-meta">April 2026 · 6 min read</div></div></div>
-      <div class="issue-card" onclick="readIssue(&quot;Culture Week Recap&quot;,&quot;Issue 11 · March 2026 · 5 min read&quot;,&quot;Photos and highlights from Culture Week, celebrating the 40+ nationalities that make up the BMU community.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🌍</div><div class="issue-body"><div class="issue-num">Issue 11</div><div class="issue-title">Culture Week Recap</div><div class="issue-meta">March 2026 · 5 min read</div></div></div>
-      <div class="issue-card" onclick="readIssue(&quot;Sport Season Wrap-Up&quot;,&quot;Issue 10 · Feb 2026 · 4 min read&quot;,&quot;A look back at the football, basketball and debate tournaments BMU competed in this season.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#DC2626,#F97316)">🏆</div><div class="issue-body"><div class="issue-num">Issue 10</div><div class="issue-title">Sport Season Wrap-Up</div><div class="issue-meta">Feb 2026 · 4 min read</div></div></div>
-    </div>
-  </div>
 
-  <div class="jtab-content" id="jtab-articles">
     <div class="tabs" id="artFilterTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1h)">
       <div class="tab active" data-g="art" onclick="filterArticles('all',this)">All</div>
+      <div class="tab" data-g="art" onclick="filterArticles('issues',this)">Issues</div>
       <div class="tab" data-g="art" onclick="filterArticles('news',this)">Campus News</div>
       <div class="tab" data-g="art" onclick="filterArticles('lifestyle',this)">Lifestyle</div>
       <div class="tab" data-g="art" onclick="filterArticles('studies',this)">Studies</div>
     </div>
     <div id="articlesList">
+      <div class="art-group" data-group="issues">
+        <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Past issues</div></div>
+        <div class="issue-grid">
+      <div class="issue-card art-item" data-cat="issues" onclick="readIssue(&quot;Exam Season Survival Guide&quot;,&quot;Issue 13 · May 2026 · 8 min read&quot;,&quot;Peer mentors and the Wellbeing Office share their best tips for surviving finals — from sleep schedules to library hacks.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📰</div><div class="issue-body"><div class="issue-num">Issue 13</div><div class="issue-title">Exam Season Survival Guide</div><div class="issue-meta">May 2026 · 8 min read</div></div></div>
+      <div class="issue-card art-item" data-cat="issues" onclick="readIssue(&quot;Meet the Class of 2026&quot;,&quot;Issue 12 · April 2026 · 6 min read&quot;,&quot;Profiles of five graduating seniors on what they will miss most about BMU and where they are headed next.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">🎓</div><div class="issue-body"><div class="issue-num">Issue 12</div><div class="issue-title">Meet the Class of 2026</div><div class="issue-meta">April 2026 · 6 min read</div></div></div>
+      <div class="issue-card art-item" data-cat="issues" onclick="readIssue(&quot;Culture Week Recap&quot;,&quot;Issue 11 · March 2026 · 5 min read&quot;,&quot;Photos and highlights from Culture Week, celebrating the 40+ nationalities that make up the BMU community.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#16A34A,#065F46)">🌍</div><div class="issue-body"><div class="issue-num">Issue 11</div><div class="issue-title">Culture Week Recap</div><div class="issue-meta">March 2026 · 5 min read</div></div></div>
+      <div class="issue-card art-item" data-cat="issues" onclick="readIssue(&quot;Sport Season Wrap-Up&quot;,&quot;Issue 10 · Feb 2026 · 4 min read&quot;,&quot;A look back at the football, basketball and debate tournaments BMU competed in this season.&quot;)"><div class="issue-cover" style="background:linear-gradient(135deg,#DC2626,#F97316)">🏆</div><div class="issue-body"><div class="issue-num">Issue 10</div><div class="issue-title">Sport Season Wrap-Up</div><div class="issue-meta">Feb 2026 · 4 min read</div></div></div>
+        </div>
+      </div>
       <div class="news-list art-group" data-group="news">
       <div class="news-item art-item" data-cat="news" onclick="showPage('career')"><div class="news-thumb" style="background:#EEF9F0">🎯</div><div class="news-body"><div class="news-title">Annual Career Fair returns this October</div><div class="news-excerpt">50+ employers, on-campus interviews and free CV clinics — mark your calendar for the biggest recruitment event of the year.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Career Development Centre · 1h ago</div></div></div>
       <div class="news-item art-item" data-cat="news"><div class="news-thumb" style="background:#EEF1F8">🏛️</div><div class="news-body"><div class="news-title" onclick="readIssue(&quot;Library extends opening hours during finals&quot;,&quot;Campus News&quot;,&quot;The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.&quot;)" style="cursor:pointer">Library extends opening hours during finals</div><div class="news-excerpt">The Main Library will stay open until 02:00 from June 16 through the end of exam season, with extra study pods added.</div><div class="news-meta"><span class="art-pill art-news">News</span> · Campus News · 2h ago</div></div></div>
@@ -601,7 +596,6 @@
     </div>
       </div>
     </div>
-  </div>
 </div>
 
 <!-- RADIO -->
@@ -692,23 +686,7 @@
       <div class="mod-badge" onclick="openClub('intellectual')">🧠 Run by Intellectual Games Club</div>
     </div>
   </div>
-    <div class="card">
-      <div style="padding:var(--sp-1h) var(--sp-2) var(--sp-2h)">
-        <div class="quiz-hero">
-          <div>
-            <div class="issue-num">This week's quiz</div>
-            <div class="card-title" style="margin-top:var(--sp-h)">General Knowledge Battle — Week 24</div>
-          </div>
-          <div class="pg-action" onclick="startAcademicQuiz('qz-strat')">Start quiz</div>
-        </div>
-        <div class="quiz-meta-row">
-          <div class="quiz-meta"><b>12</b>Questions</div>
-          <div class="quiz-meta"><b>8 min</b>Duration</div>
-          <div class="quiz-meta"><b>312</b>Played</div>
-          <div class="quiz-meta"><b>50 pts</b>Top prize</div>
-        </div>
-      </div>
-    </div>
+    <div class="card" id="quizFeatured"></div>
     <div class="card" style="margin-bottom:0">
       <div class="card-hd"><div class="card-title">Leaderboard</div></div>
       <div style="padding-bottom:var(--sp-1h)">

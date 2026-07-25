@@ -11,6 +11,21 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.0.13.0 — 2026-07-25
+
+**The Journal is now a single feed.** Newspaper and Articles were still two tabs holding one thing —
+the magazine and the writing around it — so they are fused. The featured issue sits at the top as a
+permanent hero, and everything below it (past issues, campus news, lifestyle, studies) lives under one
+category filter: **All · Issues · Campus News · Lifestyle · Studies**. No tab-within-a-tab, and 18 items
+in one place instead of split across two levels of navigation.
+
+**The weekly quiz now runs the quiz it advertises.** The Quiz page promoted a 12-question *General
+Knowledge Battle*, but its Start button launched an 8-question Strategic Management quiz from Study &
+Revise — the card described something that did not exist. The general-knowledge quiz has been written
+(12 questions, mixed history/science/geography, a couple of them local), and the page's headline,
+question count, duration and prize now render **from the quiz data**, so the advertised numbers can no
+longer drift from what it actually asks. Course quizzes stay on Study & Revise; the club's quiz stays here.
+
 ## v0.0.12.0 — 2026-07-25
 
 The Journal is decomposed: what deserved its own page got one, and what was scattered got merged.

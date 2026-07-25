@@ -791,20 +791,21 @@ function switchTab(scopeSel,contentClass,group,idPrefix,name){
   const tabBtn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
   if(tabBtn) tabBtn.classList.add('active');
 }
-function switchJTab(name){switchTab(null,'jtab-content','journal','jtab-',name);}
+/* The Journal is one fused feed — the magazine hero, then issues + articles
+   behind a single category filter. Older callers pass legacy tab names
+   ('newspaper', 'studies', …); map them onto that filter. */
+const J_TAB_TO_CAT={newspaper:'issues',issues:'issues',news:'news',
+                    lifestyle:'lifestyle',studies:'studies',articles:'all',announcements:'all'};
 function goToJournal(tab){
-  showPage('journal');
-  switchJTab(tab);
+  goToArticles(J_TAB_TO_CAT[tab]||'all');
 }
 function showAnnouncements(){
-  goToJournal('newspaper');            /* landing tab (announcements moved off the Journal) */
+  showPage('journal');                 /* land on the Journal, whole feed */
 }
-/* Articles = Campus News + Lifestyle + Studies in one filtered feed */
 function goToArticles(cat){
   showPage('journal');
-  switchJTab('articles');
   const tabs=document.querySelectorAll('#artFilterTabs .tab');
-  const idx={all:0,news:1,lifestyle:2,studies:3}[cat||'all']||0;
+  const idx={all:0,issues:1,news:2,lifestyle:3,studies:4}[cat||'all']||0;
   filterArticles(cat||'all', tabs[idx]);
 }
 let artFilter='all';
@@ -1231,7 +1232,7 @@ function openClub(key){
       if(t==='radio') showPage('radio');
       else if(t==='quiz') showPage('quiz');
       else if(t==='archive') showPage('media');
-      else goToJournal(t);                    /* newspaper stays a Journal tab */
+      else goToJournal(t);                    /* newspaper → the Journal feed, Issues filter */
     };
   } else {
     modCard.style.display='none';
@@ -2032,10 +2033,31 @@ function stepFlash(d){
 }
 
 /* ── Practice: quizzes + exams ── */
+/* The Quiz page's featured quiz renders from data, so its advertised question
+   count can never drift from the questions it actually asks. */
+function renderFeaturedQuiz(){
+  const box=document.getElementById('quizFeatured');
+  if(!box) return;
+  const q=(DB.academic_quizzes||[]).find(function(x){return x.kind==='general';});
+  if(!q){ box.style.display='none'; return; }
+  const n=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===q.id;}).length;
+  box.innerHTML='<div style="padding:var(--sp-1h) var(--sp-2) var(--sp-2h)">'+
+    '<div class="quiz-hero"><div>'+
+      '<div class="issue-num">'+escapeHtml(q.week_label||"This week's quiz")+'</div>'+
+      '<div class="card-title" style="margin-top:var(--sp-h)">'+escapeHtml(q.title)+'</div></div>'+
+      '<div class="pg-action" onclick="startAcademicQuiz(\''+q.id+'\')">Start quiz</div></div>'+
+    '<div class="quiz-meta-row">'+
+      '<div class="quiz-meta"><b>'+n+'</b>Questions</div>'+
+      '<div class="quiz-meta"><b>'+escapeHtml(q.duration_label||'—')+'</b>Duration</div>'+
+      '<div class="quiz-meta"><b>'+(q.played||0)+'</b>Played</div>'+
+      '<div class="quiz-meta"><b>'+escapeHtml(q.prize_label||'—')+'</b>Top prize</div>'+
+    '</div></div>';
+}
 function renderQuizzes(){
   const grid=document.getElementById('quizzesList');
   if(!grid) return;
-  grid.innerHTML=(DB.academic_quizzes||[]).map(function(q){
+  /* Study & Revise lists course quizzes; the club's general quiz lives on the Quiz page */
+  grid.innerHTML=(DB.academic_quizzes||[]).filter(function(q){return q.kind!=='general';}).map(function(q){
     const n=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===q.id;}).length;
     return '<div class="st-card clickable" onclick="startAcademicQuiz(\''+q.id+'\')">'+
       '<div class="st-top"><div class="st-ico" style="background:'+q.color+'">'+q.emoji+'</div>'+
@@ -2473,6 +2495,7 @@ async function bootstrap(){
   renderMaterials();
   renderFlashDecks();
   renderQuizzes();
+  renderFeaturedQuiz();
   renderExams();
   renderPodcasts();
   renderRevisionSessions();
