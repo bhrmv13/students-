@@ -1344,3 +1344,25 @@ input{font-family:inherit}
 .chat-inp-btn{width:var(--av-sm);height:var(--av-sm);border-radius:50%;background:transparent;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .14s}
 .chat-inp-btn:hover{background:var(--accent-lt)}
 .chat-inp-btn svg{width:var(--ic-sm);height:var(--ic-sm);stroke:var(--t2);stroke-width:2;fill:none}
+
+/* ── Movie Club ballot ── */
+.mv-row{display:flex;gap:var(--sp-1h);align-items:flex-start;padding:var(--sp-1h);border:1.5px solid var(--border);border-radius:var(--rm);margin-bottom:var(--sp-1);cursor:pointer;transition:border-color .14s,background .14s}
+.mv-row:hover{border-color:var(--navy-ink)}
+.mv-row.voted{border-color:var(--navy-ink);background:var(--accent-lt)}
+.mv-poster{width:clamp(46px,4.4vw,58px);height:clamp(62px,6vw,78px);border-radius:var(--r);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,1.9vw,26px)}
+.mv-body{flex:1;min-width:0}
+.mv-hd{display:flex;align-items:center;gap:var(--sp-1);flex-wrap:wrap}
+.mv-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-lg)}
+.mv-year{font-size:var(--fs-xs);color:var(--t3);font-variant-numeric:tabular-nums}
+.mv-meta{font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
+.mv-syn{font-size:var(--fs-sm);color:var(--t2);line-height:1.5;margin-top:var(--sp-h)}
+.mv-bar{margin-top:var(--sp-1)}
+.mv-tally{flex-shrink:0;min-width:66px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.mv-count{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-xl);font-variant-numeric:tabular-nums;line-height:1.1}
+.mv-pct{font-size:var(--fs-2xs);color:var(--t3);font-variant-numeric:tabular-nums}
+.mv-pick{margin-top:var(--sp-h);font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--t3);white-space:nowrap}
+.mv-row.voted .mv-pick{color:var(--accent-dk)}
+@media (max-width:768px){
+  .mv-syn{display:none}
+  .mv-tally{min-width:54px}
+}

@@ -1344,6 +1344,40 @@
   </div>
 </div>
 
+<!-- MOVIE CLUB -->
+<div class="page" id="page-movieclub">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">BMU Movie Club</div>
+      <div class="pg-sub">Weekly screenings, film discussions and the annual BMU Short Film Fest</div>
+      <div class="mod-badge" onclick="showPage('clubs')">🎬 BMU Student Club · 68 members</div>
+    </div>
+    <div class="pg-actions">
+      <div class="pg-action-outline" onclick="openClub('movie')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About this club</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:var(--sp-1h)">
+    <div class="card-hd"><div class="card-title">Vote for the next screening</div><span class="pill p-green" id="movieVoteState">Open</span></div>
+    <div style="padding:0 var(--sp-2) var(--sp-1h)">
+      <div class="pg-sub" id="movieVoteNote" style="margin:0 0 var(--sp-1h)"></div>
+      <div id="movieBallot"></div>
+      <div class="pg-sub" id="movieVoteTotal" style="margin:var(--sp-1h) 0 0;text-align:right"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div class="card-hd"><div class="card-title">Suggest a film</div></div>
+    <div style="padding:0 var(--sp-2) var(--sp-1h)">
+      <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Not on the list? Put it forward — your suggestion goes straight onto the ballot with your vote on it.</div>
+      <div class="form-row"><label class="form-label" for="filmTitle">Film</label><input class="form-input" id="filmTitle" type="text" placeholder="e.g. In the Mood for Love"></div>
+      <div class="form-row"><label class="form-label" for="filmYear">Year</label><input class="form-input" id="filmYear" type="text" inputmode="numeric" placeholder="e.g. 2000"></div>
+      <div class="form-row"><label class="form-label" for="filmWhy">Why this one? <span style="color:var(--t3);font-weight:400">(optional)</span></label><input class="form-input" id="filmWhy" type="text" placeholder="One line to convince the club"></div>
+      <button class="pg-action" style="width:100%;justify-content:center" onclick="submitFilmSuggestion()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add to the ballot</button>
+    </div>
+  </div>
+</div>
+
 <!-- VOLUNTEERS CLUB -->
 <div class="page" id="page-volclub">
   <div class="pg-hd">

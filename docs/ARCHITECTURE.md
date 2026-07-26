@@ -51,7 +51,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (38 tables, in parallel)
+       ├─ fetch data/*.json         (39 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -101,7 +101,7 @@ list and threads, library, therapists, calendar events, journal announcements, L
 vacancies, the Students' Union team/elections/tickets, the Study & Revise page
 (materials, flashcard decks + cards, quizzes + questions, practice exams, podcasts, revision
 sessions, revision requests, lecturers, and the Jeopardy clues and rooms), the Sports Centre's
-bookable facilities, and the Journal's article feed — issues, campus news, lifestyle and studies all
+bookable facilities, the Movie Club's screening ballot, and the Journal's article feed — issues, campus news, lifestyle and studies all
 render from `journal_articles` through one card, which is what keeps the feed visually uniform.
 
 A few page-specific blocks are still markup, and deliberately so: the Calendar's three

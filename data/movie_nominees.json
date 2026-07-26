@@ -1,0 +1,62 @@
+[
+  {
+    "id": "mv-parasite",
+    "title": "Parasite",
+    "year": 2019,
+    "director": "Bong Joon-ho",
+    "genre": "Thriller · Dark comedy",
+    "synopsis": "A poor family schemes its way into the household of a wealthy one, until the arrangement unravels.",
+    "emoji": "🏠",
+    "color": "linear-gradient(135deg,#0B2444,#16366A)",
+    "votes": 14,
+    "suggested_by": "Dmitri Volkov"
+  },
+  {
+    "id": "mv-whiplash",
+    "title": "Whiplash",
+    "year": 2014,
+    "director": "Damien Chazelle",
+    "genre": "Drama · Music",
+    "synopsis": "A young drummer and a merciless instructor push each other past the edge of what obsession can justify.",
+    "emoji": "🥁",
+    "color": "linear-gradient(135deg,#7C2D12,#DC2626)",
+    "votes": 11,
+    "suggested_by": "Aizat Karimova"
+  },
+  {
+    "id": "mv-spirited",
+    "title": "Spirited Away",
+    "year": 2001,
+    "director": "Hayao Miyazaki",
+    "genre": "Animation · Fantasy",
+    "synopsis": "A girl wanders into a spirit world and must work in a bathhouse to win back her parents.",
+    "emoji": "🐉",
+    "color": "linear-gradient(135deg,#0EA5E9,#0284C7)",
+    "votes": 9,
+    "suggested_by": "Timur Bekov"
+  },
+  {
+    "id": "mv-arrival",
+    "title": "Arrival",
+    "year": 2016,
+    "director": "Denis Villeneuve",
+    "genre": "Sci-fi · Drama",
+    "synopsis": "A linguist is asked to translate for visitors whose language reshapes how she experiences time.",
+    "emoji": "🛸",
+    "color": "linear-gradient(135deg,#374151,#0B2444)",
+    "votes": 7,
+    "suggested_by": "Maria Nurgali"
+  },
+  {
+    "id": "mv-grand-budapest",
+    "title": "The Grand Budapest Hotel",
+    "year": 2014,
+    "director": "Wes Anderson",
+    "genre": "Comedy · Caper",
+    "synopsis": "A concierge and his lobby boy chase a stolen painting across a symmetrical, collapsing Europe.",
+    "emoji": "🛎️",
+    "color": "linear-gradient(135deg,#DB2777,#9D174D)",
+    "votes": 5,
+    "suggested_by": "Jasur Tashkentov"
+  }
+]

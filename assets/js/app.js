@@ -1575,6 +1575,81 @@ function borrowBook(btn,title){
 }
 function switchLRCTab(name){switchTab('#page-lrc','svc-tab-content','lrc','lrc-',name);}
 
+/* ── MOVIE CLUB ──
+   A real ballot, not an upvote list: movieVote holds ONE film id, so voting for
+   another film moves your vote rather than adding a second one. That single
+   scalar (vs. the {id:true} maps used by the revision/track request widgets)
+   is the whole one-vote-per-student rule. */
+let movieVote=null;
+function movieNominees(){ return DB.movie_nominees||[]; }
+function movieTotalVotes(){ return movieNominees().reduce(function(t,m){return t+(m.votes||0);},0); }
+function renderMovieVote(){
+  const box=document.getElementById('movieBallot');
+  if(!box) return;
+  const rows=movieNominees().slice().sort(function(a,b){return b.votes-a.votes;});
+  const total=movieTotalVotes();
+  const lead=rows.length?rows[0].votes:0;
+  box.innerHTML=rows.map(function(m){
+    const pct=total?Math.round(m.votes/total*100):0;
+    const mine=movieVote===m.id;
+    const leading=m.votes===lead&&lead>0;
+    return '<div class="mv-row'+(mine?' voted':'')+'" onclick="castMovieVote(\''+m.id+'\')">'+
+      '<div class="mv-poster" style="background:'+m.color+'">'+m.emoji+'</div>'+
+      '<div class="mv-body">'+
+        '<div class="mv-hd"><span class="mv-title">'+escapeHtml(m.title)+'</span>'+
+          '<span class="mv-year">'+escapeHtml(String(m.year))+'</span>'+
+          (leading?'<span class="st-tag">Leading</span>':'')+'</div>'+
+        '<div class="mv-meta">'+escapeHtml(m.director)+' · '+escapeHtml(m.genre)+'</div>'+
+        '<div class="mv-syn">'+escapeHtml(m.synopsis||'')+'</div>'+
+        '<div class="progress-track mv-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
+      '</div>'+
+      '<div class="mv-tally"><div class="mv-count">'+m.votes+'</div><div class="mv-pct">'+pct+'%</div>'+
+        '<div class="mv-pick">'+(mine?'✓ Your vote':'Vote')+'</div></div>'+
+    '</div>';
+  }).join('');
+  const note=document.getElementById('movieVoteNote');
+  if(note){
+    const club=(DB.clubs||[]).find(function(c){return c.id==='movie';})||{};
+    note.textContent='One vote each — tap another film to move it. Voting closes at the screening: '+
+      (club.schedule||'')+' · '+(club.location||'')+'.';
+  }
+  const tot=document.getElementById('movieVoteTotal');
+  if(tot) tot.textContent=total+' vote'+(total===1?'':'s')+' cast'+(movieVote?' · you have voted':' · you have not voted yet');
+}
+function castMovieVote(id){
+  const list=movieNominees();
+  const pick=list.find(function(m){return m.id===id;});
+  if(!pick) return;
+  if(movieVote===id){                       /* tapping your own choice withdraws it */
+    pick.votes--; movieVote=null;
+    renderMovieVote();
+    return;
+  }
+  if(movieVote){                            /* moving a vote must release the old one */
+    const prev=list.find(function(m){return m.id===movieVote;});
+    if(prev) prev.votes--;
+  }
+  pick.votes++; movieVote=id;
+  renderMovieVote();
+  addNotification('🎬','You voted for "'+pick.title+'" as the next screening',function(){showPage('movieclub');});
+}
+function submitFilmSuggestion(){
+  const t=(document.getElementById('filmTitle').value||'').trim();
+  if(!t){ document.getElementById('filmTitle').focus(); return; }
+  const y=(document.getElementById('filmYear').value||'').trim();
+  if(!y){ document.getElementById('filmYear').focus(); return; }
+  const why=(document.getElementById('filmWhy').value||'').trim();
+  const id='mv-new-'+(movieNominees().length+1);
+  movieNominees().push({id:id,title:t,year:y,director:'Suggested by a student',
+    genre:'Student pick',synopsis:why||'Put forward by a club member.',
+    emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)',votes:0,suggested_by:'You'});
+  castMovieVote(id);                        /* your suggestion carries your vote */
+  document.getElementById('filmTitle').value='';
+  document.getElementById('filmYear').value='';
+  document.getElementById('filmWhy').value='';
+  addNotification('🎞️','"'+t+'" was added to the ballot',function(){showPage('movieclub');});
+}
+
 /* ── VOLUNTEERS CLUB ── */
 function switchVolTab(name){switchTab('#page-volclub','svc-tab-content','vol','vol-',name);}
 function pickDonateAmt(el){
@@ -2565,7 +2640,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2660,6 +2735,7 @@ async function bootstrap(){
     return;
   }
   renderClubsGrid();
+  renderMovieVote();
   renderMarketplace();
   renderMediaGrid();
   renderChatList();

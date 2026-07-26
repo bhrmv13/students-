@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-eight tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All thirty-nine tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -505,6 +505,26 @@ create table journal_articles (
 
 Every row renders as the same card, so the Journal feed keeps one shape and one column rhythm.
 `link_page` mirrors the modal-vs-navigate convention already used by `calendar_events`.
+
+```sql
+create table movie_nominees (
+  id           text primary key,
+  title        text not null,
+  year         integer,
+  director     text,
+  genre        text,
+  synopsis     text,
+  emoji        text,
+  color        text,                          -- poster tile gradient
+  votes        integer not null default 0,
+  suggested_by text
+);
+```
+
+The Movie Club ballot for the next screening. **One vote per student**: the client holds a single
+chosen id, so voting for another film decrements the previous one — unlike `revision_requests` /
+`track_requests`, which are upvote-any-number lists. Under Supabase this becomes a `movie_votes`
+table with a unique `(student_id, poll_id)` constraint and `votes` derived by count.
 
 ## Storage buckets
 

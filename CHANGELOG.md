@@ -11,6 +11,26 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.1.3.0 — 2026-07-25
+
+**The Movie Club can now pick what it watches next.** Until now the club existed as data only — three
+rows and no interface — so its card opened the shared About/Feed/Members view, which cannot express the
+one thing a film club actually does.
+
+It gets a page of its own (routed the same way the Volunteers Club is, via `target_page`) built around
+a **ballot for the next screening**: five nominated films, each with poster tile, director, genre and
+synopsis, a live share bar and percentage, and a *Leading* tag that follows the front-runner.
+
+The vote is a real ballot, not an upvote list — **one vote per student**. Voting for another film moves
+your vote rather than adding a second one, and tapping your own choice withdraws it. That is a
+deliberate departure from the revision-request and radio-request widgets, which are upvote-any-number
+by design.
+
+Students can also **suggest a film**, which joins the ballot carrying the suggester's vote. Voting
+closes at the screening itself, and the page states when and where by reading the club's own schedule
+rather than hard-coding it. An *About this club* link keeps the club's feed and coordinator reachable,
+which routing to a bespoke page would otherwise have hidden.
+
 ## v0.1.2.0 — 2026-07-25
 
 **The Journal feed is one shape now.** Fusing the Journal into a single page left four components in
