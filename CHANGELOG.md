@@ -11,6 +11,33 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.2.0 — 2026-07-27
+
+**Your BMU ID is now the login, everywhere.** One field, one identity, whichever portal you are
+heading for — a new `accounts` table turns the ID into exactly one person. This replaces v0.2.1.0's
+arrangement, where an org login was resolved *by password*: that made the password identify as well as
+authenticate, so two members choosing the same one became ambiguous, and the only way to stop it —
+"that password is taken" — would have leaked someone else's secret. Memberships are now hats rather
+than logins, and duplicate passwords are harmless because no password is ever resolved to a person.
+
+**The password field does one of two things.** Your password opens your own student account. An
+**organisation code** typed there instead — `BMU-NEWS`, `BMU-HD` — opens that org's console, but only
+if the database already places your ID in that org. The console therefore knows who is acting and in
+what position before it asks for anything, so its sign-in screen asks only for the authenticator code.
+The code is not a secret and never stands in for one: it routes, and the second step admits.
+
+**Two deliberate asymmetries.** A student who holds no position is not asked for a password at all —
+any value is accepted, an org code included, since without a hat the code matches nothing and is just
+a string they typed. Those accounts open no console, publish nothing and manage nobody, so a password
+would guard nothing, and the prototype stays open to walk through; everyone holding a position is
+checked in full, as is any plain student who deliberately sets a password of their own in the changer.
+Conversely staff have no student account, so a password alone lands them nowhere by
+design — the org code is their only way in, which puts the authenticator in front of every console
+without exception. Alex Smirnov keeps `StudentA`.
+
+*Unchanged from v0.2.1.0: the code is always `123 456`, passwords are compared in plaintext and stored
+unhashed in `localStorage`. Still an access model, not a security model.*
+
 ## v0.2.1.0 — 2026-07-26
 
 **Real credentials, replacing the identity-as-password stopgap.** Signing in no longer accepts a

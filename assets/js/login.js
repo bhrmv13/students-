@@ -17,35 +17,57 @@ function handleLoginSubmit(e){
   attemptLogin();
   return false;
 }
-let PENDING=null;                      /* the member proven by the password, awaiting the remaining steps */
+let PENDING=null;                      /* the account proven by the password */
 
 function attemptLogin(){
-  /* Two ways in, and the FIRST field decides which:
-       a student ID  → that ID identifies the student; the password only authenticates
-       an organisation → the org selects the console; the password identifies WHICH
-                         member is acting, and authenticates them
-     Org accounts hold elevated powers, so only they get the second step. */
-  const rawLogin=(document.getElementById('loginIdentifier').value||'').trim();
+  /* One door, one identity: the BMU ID says WHO you are — the same ID whichever
+     portal you are heading for — and the password only proves it. Because the ID
+     identifies, the password never has to, so it can be changed freely and two
+     people sharing one is harmless. */
+  const rawId=(document.getElementById('loginIdentifier').value||'').trim();
   const pass=(document.getElementById('loginPassword').value||'');
   const errEl=document.getElementById('loginError');
-  const org=resolveOrg(rawLogin);
-  let member=null, viaOrg=false;
+  const acct=findAccount(rawId);
+  if(!acct) return failLogin(errEl,'No BMU ID matches that.');
+  if(!pass) return failLogin(errEl,'Enter your password, or an organisation code.');
 
-  if(org&&org.portal!=='app'){
-    member=findByPassword(org.id,pass);     /* org: the password says who you are */
-    viaOrg=true;
-    if(!member){ return failLogin(errEl,'That password does not match anyone at '+org.name+'.'); }
-  } else {
-    const student=findStudentById(rawLogin);
-    if(!student){ return failLogin(errEl,'No student or organisation matches that.'); }
-    if(currentPassword(student)!==pass){ return failLogin(errEl,'Incorrect password. Please try again.'); }
-    member=student;
+  /* The second field is either your password (→ your own account) or an
+     ORGANISATION CODE (→ that org's sign-in). The code is not a secret and never
+     stands in for one: it only routes, and it routes only if the database already
+     has you in that org. What admits you to a console is the authenticator step
+     on the next screen — a password alone never opens one. */
+  const org=resolveOrg(pass);
+  if(org&&org.portal==='org'){
+    const hat=orgHatsFor(acct.person_id).find(function(m){return m.org_id===org.id;});
+    if(hat){
+      errEl.classList.remove('show');
+      PENDING={account:acct,org:org,hat:hat};
+      return showStep('org');
+    }
+    /* Not in that org. For someone who holds positions elsewhere that is a real
+       mistake worth naming; for a plain student it is simply not a code at all,
+       so it falls through and is treated as what they typed — a password. */
+    if(!isPlainStudent(acct.person_id)) return failLogin(errEl,'You are not a member of '+org.name+'.');
   }
+
+  /* A student who holds no position anywhere has nothing to protect — no console,
+     no publishing, no roster — so their password is not checked. Deliberate: it
+     keeps the prototype open to walk through, and it is safe precisely because
+     those accounts carry no powers. Everyone who does hold a position is checked,
+     as is any plain student who has chosen a password of their own. */
+  if(!passwordIsOptional(acct)&&currentPassword(acct)!==pass)
+    return failLogin(errEl,'Incorrect password. Please try again.');
+
+  /* Staff have no student side, so a correct password lands them nowhere. Their
+     way in is the org code, which keeps the authenticator on every console. */
+  if(!hasStudentAccount(acct.person_id))
+    return failLogin(errEl,'This account has no student portal — enter your organisation code in this field instead.');
+
   errEl.classList.remove('show');
-  PENDING={member:member,viaOrg:viaOrg};
-  /* students go straight through; org accounts must clear the authenticator */
-  if(viaOrg&&member.twofa) return showStep('twofa');
-  afterVerified();
+  PENDING={account:acct};
+  /* Only worth asking of accounts whose password actually guards something. */
+  if(isInitialPassword(acct)&&!isPlainStudent(acct.person_id)) return showStep('newpass');
+  completeLogin();
 }
 function failLogin(errEl,msg){
   errEl.textContent=msg;
@@ -56,17 +78,6 @@ function failLogin(errEl,msg){
   if(link) link.classList.add('show');
   if(!loginHelpShown) showLoginHelp();
 }
-function findByPassword(orgId,pass){
-  return (DB.org_members||[]).find(function(m){
-    return m.org_id===orgId && currentPassword(m)===pass;
-  })||null;
-}
-function findStudentById(id){
-  const q=String(id||'').toLowerCase().replace(/\s/g,'');
-  return (DB.org_members||[]).find(function(m){
-    return m.org_id==='student' && String(m.person_id||'').toLowerCase()===q;
-  })||null;
-}
 /* accepts the designated code (BMU-NEWS) or the org's name, punctuation-insensitive */
 function normOrg(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function resolveOrg(v){
@@ -76,16 +87,24 @@ function resolveOrg(v){
     return normOrg(o.login_code)===q || normOrg(o.name)===q || normOrg(o.id)===q;
   })||null;
 }
+function findAccount(id){
+  const q=String(id||'').toLowerCase().replace(/\s/g,'');
+  return (DB.accounts||[]).find(function(a){
+    return String(a.person_id||'').toLowerCase()===q;
+  })||null;
+}
 
-/* ── step machine ── */
+/* ── steps ── */
 function showStep(name){
   document.getElementById('loginForm').style.display=name==='creds'?'':'none';
-  document.getElementById('twofaStep').classList.toggle('show',name==='twofa');
   document.getElementById('newPassStep').classList.toggle('show',name==='newpass');
-  if(name==='twofa'){
-    const m=PENDING&&PENDING.member;
-    document.getElementById('twofaWho').textContent=
-      'Signing in as '+(m?m.name+' · '+m.position:'')+'. Enter the 6-digit code from your authenticator app.';
+  document.getElementById('orgStep').classList.toggle('show',name==='org');
+  if(name==='org'){
+    /* it already knows who is acting, and for which org */
+    document.getElementById('orgStepBadge').textContent=PENDING.org.emoji+' '+PENDING.org.name;
+    document.getElementById('orgStepWho').innerHTML=
+      'Signing in as <b>'+escapeHtml(PENDING.account.name)+'</b> — '+escapeHtml(PENDING.hat.position)+
+      '. Enter the 6-digit code from your authenticator app.';
     document.getElementById('twofaError').classList.remove('show');
     document.getElementById('twofaCode').value='';
     document.getElementById('twofaCode').focus();
@@ -97,7 +116,11 @@ function showStep(name){
     document.getElementById('newPass1').focus();
   }
 }
-function cancelLogin(){ PENDING=null; showStep('creds'); }
+function cancelLogin(){
+  PENDING=null;
+  document.getElementById('loginPassword').value='';
+  showStep('creds');
+}
 function submitAuthCode(){
   const err=document.getElementById('twofaError');
   if(!verifyAuthCode(document.getElementById('twofaCode').value)){
@@ -106,29 +129,36 @@ function submitAuthCode(){
     return;
   }
   err.classList.remove('show');
-  afterVerified();
+  enterConsole();
 }
-/* identity is proven — the only thing that can still stop you is an unchanged issued password */
-function afterVerified(){
-  if(isInitialPassword(PENDING.member)) return showStep('newpass');
-  completeLogin();
+function enterConsole(){
+  const a=PENDING.account, org=PENDING.org, hat=PENDING.hat;
+  setSession({org:org.id,orgName:org.name,portal:'org',
+              person:a.person_id,name:a.name,initials:a.initials,
+              position:hat.position,level:hat.level});
+  location.href='org.html';
 }
 function submitNewPassword(){
   const err=document.getElementById('newPassError');
   const a=document.getElementById('newPass1').value;
   const b=document.getElementById('newPass2').value;
-  const problem=passwordProblem(PENDING.member,a)||(a!==b?'Those two do not match.':null);
+  const problem=passwordProblem(PENDING.account,a)||(a!==b?'Those two do not match.':null);
   if(problem){ err.textContent=problem; err.classList.add('show'); return; }
-  setPassword(PENDING.member,a);
+  setPassword(PENDING.account,a);
   completeLogin();
 }
+/* You land on your own account. Which consoles you may open is decided by your
+   memberships, and is chosen from inside — the ID has already identified you. */
 function completeLogin(){
-  const m=PENDING.member;
-  const org=(DB.orgs||[]).find(function(o){return o.id===m.org_id;})||{};
-  rememberCredential(document.getElementById('loginIdentifier').value,currentPassword(m));
-  setSession({org:m.org_id,orgName:org.name,portal:org.portal||'app',
-              person:m.person_id,name:m.name,initials:m.initials,
-              position:m.position,level:m.level});
+  const acct=PENDING.account;
+  const hats=hatsFor(acct.person_id);
+  const student=hats.find(function(h){return h.org_id==='student';});
+  const hat=student||hats[0];                 /* staff have no student account */
+  const org=(DB.orgs||[]).find(function(o){return o.id===(hat?hat.org_id:'student');})||{};
+  rememberCredential(acct.person_id,currentPassword(acct));
+  setSession({org:org.id||'student',orgName:org.name,portal:org.portal||'app',
+              person:acct.person_id,name:acct.name,initials:acct.initials,
+              position:hat?hat.position:'Student',level:hat?hat.level:1});
   location.href=(org.portal==='org')?'org.html':'app.html';
 }
 /* Ask the browser's own password manager to remember this — it is the browser
@@ -228,10 +258,11 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal
 
 async function bootstrapLogin(){
   try{
-    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg'),fetchTable('orgs'),fetchTable('org_members')]);
+    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg'),fetchTable('orgs'),fetchTable('org_members'),fetchTable('accounts')]);
     DB.config=both[0];
     DB.orgs=both[3];
     DB.org_members=both[4];
+    DB.accounts=both[5];
     BMU_CREST_NAVY=both[1];
     BMU_CREST_WHITE=both[2];
     const auth=(DB.config&&DB.config.auth_demo)||{};

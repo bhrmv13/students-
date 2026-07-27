@@ -2642,7 +2642,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts'];
 
 async function loadData(){
   const both=await Promise.all([

@@ -23,24 +23,40 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
 
 ```
-                    ┌─[ org = student ]──> app.html   (student portal)
-index.html ─────────┤
-  login = ORG       └─[ org = any body ]──> org.html  (that org's console)
-  password = ID
-     ^                                            │
-     └────────────[ no session, or Log out ]──────┘
+                        ┌─[ password ]──────────────> app.html   (your student account)
+index.html ─────────────┤
+  field 1 = BMU ID      └─[ org code + you are      ─> authenticator ─> org.html
+  field 2 = password         in that org ]                              (that org's console)
+       ^                                                    │
+       └────────────────[ no session, or Log out ]───────────┘
 ```
 
-The first field decides the route. A **student ID** identifies the student and goes to `app.html`.
-An **organisation** (code or name) selects that org's console, and there the *password* identifies
-which member is acting — resolved through `org_members` to a position and an access level
-(1 member · 2 officer · 3 lead) that gates what the console allows. Guards run both ways: a student
-session opening `org.html` is returned to `app.html`, and an org session opening `app.html` is
-returned to its console.
+**The ID identifies you wherever you are going** — it is the same field on the same form whichever
+portal you want. `accounts` turns it into exactly one person, so the second field never has to say
+who you are. That frees it to mean one of two things:
 
-Sign-in is a three-step machine in one card: credentials → **authenticator code** (org accounts only,
-since they hold the elevated powers) → **choose your own password**, shown only while the issued one
-is still in use. No session exists until every step passes.
+- **your password** → your own student account, and
+- **an organisation code** → that org's console — but only if `org_members` already places your ID
+  in that org. If it does, the next screen asks for an authenticator code and nothing else, because
+  it has already read *who is acting* and *in what position* out of the database.
+
+Your position resolves to an access level (1 member · 2 officer · 3 lead) that gates what the console
+allows. Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an
+org session opening `app.html` is returned to its console.
+
+Two consequences of putting identity in the ID rather than the password:
+
+- **A password alone never opens a console.** Staff have no student account, so their password lands
+  nowhere by design — the org code is the only way in, and it always passes through the authenticator.
+- **A student holding no position is not asked for a password at all.** Any value is accepted, an org
+  code included: without a hat the code matches no org, so it is just a string they typed. Those
+  accounts reach no console and publish nothing, so a password would guard nothing, and the prototype
+  stays open to walk through. Choosing a password in the changer opts back in — it is enforced from
+  then on. Everyone holding a position is checked in full.
+
+Sign-in is a three-step machine in one card: ID + second field → **authenticator code** (the org
+route only) → **choose your own password** (asked only of position-holders still on the issued one).
+No session exists until every step it reaches has passed.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 

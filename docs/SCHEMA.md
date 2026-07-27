@@ -540,37 +540,57 @@ create table orgs (
   inbox        text                           -- table name whose rows arrive in this console
 );
 
-create table org_members (
+create table accounts (
+  person_id  text primary key,                -- the BMU ID — the one identity, everywhere
+  name       text not null,
+  initials   text,
+  initial_password text not null,             -- ISSUED credential: position + first initial
+  kind       text not null                    -- 'student' | 'staff'
+);
+
+create table org_members (                    -- a HAT, not a login
   id         text primary key,
   org_id     text not null references orgs(id) on delete cascade,
-  person_id  text not null,                   -- the VERTICAL credential (the "password")
+  person_id  text not null references accounts(person_id),
   name       text not null,                   -- denormalized: staff and club members are
   initials   text,                            -- not all in `people`, same reason as messages
   position   text not null,                   -- 'Editor-in-Chief', 'Desk Officer'…
-  level      integer not null,                -- 1 member · 2 officer · 3 lead
-  initial_password text not null,             -- ISSUED credential: position + first initial
-  twofa      boolean not null default true    -- org accounts take a second step
+  level      integer not null                 -- 1 member · 2 officer · 3 lead
 );
 ```
 
-**The first field decides which kind of sign-in this is.**
+**One field identifies, always: the BMU ID.** Whichever portal you are heading for, the first field
+is your ID, and `accounts` resolves it to exactly one person. Nothing else ever identifies you —
+which is why the second field is free to be a secret, or a signpost:
 
-- **A student ID** (`u050001`) — the ID *identifies the student*, and the password only
-  authenticates. Students go straight to `app.html`; no second step.
-- **An organisation** (`orgs.login_code` such as `BMU-NEWS`, or the org's name) — the org decides
-  *which console renders*, and the password identifies **which member** is acting, resolved against
-  `org_members` to a position and level. Org accounts hold elevated powers, so they also clear a
-  second step.
+- **Your password** → your own student account (`app.html`). No second step: a student account holds
+  no powers worth a second factor.
+- **An organisation code** (`orgs.login_code` such as `BMU-NEWS`, or the org's name) → that org's
+  console, *if* `org_members` already places your ID in that org. The code is not a secret and never
+  stands in for one; it only says which of your hats you want to wear. What admits you is the
+  authenticator step that follows. A password alone never opens a console.
+
+Because the ID identifies and the code only routes, the console already knows who is acting and in
+what position before it asks for anything: it read both out of the database.
 
 The same person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but
-President of the Math Club) with one identity and no second account.
+President of the Math Club) with one identity, one password and no second account.
 
-**Passwords.** Every membership is issued `initial_password` — the position with punctuation removed
-plus the first letter of the first name (`Editor-in-Chief` + Timur → `EditorinChiefT`). A member is
-forced to replace it at first sign-in and can change it afterwards from either portal. Changes live
-in `localStorage` under `bmuCreds`, keyed `org|person`, so the issued value in the data is only ever
-the *starting* credential. Because an org login is resolved *by password*, an issued password must be
-unique within its org; student passwords need not be, since the ID already identifies them.
+**Passwords.** `accounts.initial_password` is the position with punctuation removed plus the first
+letter of the first name (`Editor-in-Chief` + Timur → `EditorinChiefT`) — one per *person*, not per
+membership. Anyone holding a position is made to replace it at first sign-in and can change it
+afterwards from either portal; changes live in `localStorage` under `bmuCreds`, keyed by `person_id`.
+Duplicates across people are harmless, because no password is ever resolved *to* anyone.
+
+**A student who holds no position is not asked for a password at all** — any value is accepted, an
+org code included, since without a hat the code matches nothing and is just a string they typed.
+Deliberate: those accounts reach no console, publish nothing and manage nobody, so there is nothing
+for a password to guard, and the prototype stays open to walk through. This holds only while they are
+still on the issued password; choosing one in the changer is a deliberate act, and it is enforced from
+then on. The check applies in full to everyone who does hold a position.
+
+Every `u…` ID has a student account; every `s…` (staff) ID has only consoles, so staff sign in with
+their org code — which keeps the authenticator in front of every console without exception.
 
 Because the acting member is known, work is attributable — `lost_found.handled_by` records
 "Bekzod Karimov · Desk Officer", so console work shows on the student side.

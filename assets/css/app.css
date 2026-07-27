@@ -1389,3 +1389,4 @@ input{font-family:inherit}
 .login-step-sub{font-size:var(--fs-sm);color:var(--t2);line-height:1.5;margin-bottom:var(--sp-1h)}
 .code-input{text-align:center;letter-spacing:.34em;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);font-variant-numeric:tabular-nums}
 .login-hint{font-size:var(--fs-xs);color:var(--t3);margin:var(--sp-1) 0 var(--sp-1h);text-align:center}
+.org-step-badge{display:inline-block;font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-dk);background:var(--accent-lt);padding:3px var(--sp-1);border-radius:20px;margin-bottom:var(--sp-1)}

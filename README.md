@@ -5,10 +5,12 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 
 **Live:** https://bhrmv13.github.io/students-/
 
-> Demo access — student portal: ID `u050001`, password `StudentA`.
-> An organisation console instead: `BMU-HD` / `DeskOfficerB`, or `BMU-NEWS` / `EditorinChiefT`
-> (org sign-in then asks for an authenticator code — in this demo it is always `123 456`).
-> Issued passwords are *position + first initial*; you are asked to choose your own on first sign-in.
+> Demo access — the first field is always your **BMU ID**: `u050001` (Alex Smirnov), password
+> `StudentA`. Alex holds no position, so any password gets him in.
+> For an **organisation console**, put its code in the password field instead — `u050012` +
+> `BMU-NEWS` (Newspaper, Editor-in-Chief) or `s010002` + `BMU-HD` (HelpDesk, Desk Officer). It admits
+> you only if that ID really is in that org, then asks for an authenticator code — always `123 456`.
+> Issued passwords are *position + first initial*; position-holders choose their own on first sign-in.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

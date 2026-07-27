@@ -1,0 +1,163 @@
+[
+  {
+    "person_id": "u050001",
+    "name": "Alex Smirnov",
+    "initials": "AS",
+    "initial_password": "StudentA",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050012",
+    "name": "Timur Bekov",
+    "initials": "TB",
+    "initial_password": "EditorinChiefT",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050008",
+    "name": "Aizat Karimova",
+    "initials": "AK",
+    "initial_password": "PresidentA",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050019",
+    "name": "Dmitri Volkov",
+    "initials": "DV",
+    "initial_password": "GameMasterD",
+    "kind": "student"
+  },
+  {
+    "person_id": "u040033",
+    "name": "Maria Nurgali",
+    "initials": "MN",
+    "initial_password": "LeadPhotographerM",
+    "kind": "student"
+  },
+  {
+    "person_id": "u040007",
+    "name": "Sabina Akhmetova",
+    "initials": "SA",
+    "initial_password": "PresidentS",
+    "kind": "student"
+  },
+  {
+    "person_id": "u040041",
+    "name": "Kanat Zhumagulov",
+    "initials": "KZ",
+    "initial_password": "PresidentK",
+    "kind": "student"
+  },
+  {
+    "person_id": "u040052",
+    "name": "Roman Tsoi",
+    "initials": "RT",
+    "initial_password": "PresidentR",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050027",
+    "name": "Jasur Tashkentov",
+    "initials": "JT",
+    "initial_password": "QuizmasterJ",
+    "kind": "student"
+  },
+  {
+    "person_id": "u070001",
+    "name": "Nodira Yusupova",
+    "initials": "NY",
+    "initial_password": "StudentN",
+    "kind": "student"
+  },
+  {
+    "person_id": "u070014",
+    "name": "Bekhzod Aliyev",
+    "initials": "BA",
+    "initial_password": "StudentB",
+    "kind": "student"
+  },
+  {
+    "person_id": "u070022",
+    "name": "Kamila Rustamova",
+    "initials": "KR",
+    "initial_password": "StudentK",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050031",
+    "name": "Salim Nazarov",
+    "initials": "SN",
+    "initial_password": "TeamCaptainS",
+    "kind": "student"
+  },
+  {
+    "person_id": "u050044",
+    "name": "Youngblood",
+    "initials": "YB",
+    "initial_password": "GuitarVocalsY",
+    "kind": "student"
+  },
+  {
+    "person_id": "u060012",
+    "name": "Malika Yusupova",
+    "initials": "MY",
+    "initial_password": "DrumsM",
+    "kind": "student"
+  },
+  {
+    "person_id": "u060023",
+    "name": "Ahmed Rustamov",
+    "initials": "AR",
+    "initial_password": "ChoreographerA",
+    "kind": "student"
+  },
+  {
+    "person_id": "s010001",
+    "name": "Nodira Alimova",
+    "initials": "NA",
+    "initial_password": "HeadofStudentServicesN",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s010002",
+    "name": "Bekzod Karimov",
+    "initials": "BK",
+    "initial_password": "DeskOfficerB",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s020001",
+    "name": "Dr. Amina Rashidova",
+    "initials": "AR",
+    "initial_password": "LeadCounsellorA",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s020002",
+    "name": "Jack Holloway",
+    "initials": "JH",
+    "initial_password": "CounsellorJ",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s030001",
+    "name": "Bekzod Rashidov",
+    "initials": "BR",
+    "initial_password": "SportsCentreManagerB",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s040001",
+    "name": "Nodira Yusupova",
+    "initials": "NY",
+    "initial_password": "CareersAdviserN",
+    "kind": "staff"
+  },
+  {
+    "person_id": "s050001",
+    "name": "Laura Bennett",
+    "initials": "LB",
+    "initial_password": "HeadLibrarianL",
+    "kind": "staff"
+  }
+]

@@ -22,33 +22,61 @@ function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){
 
 
 /* ── credentials ──
-   The issued password lives in the data; anything the user changes it to lives
-   here, keyed by org+person, so a change survives reload. A real deployment
-   stores a HASH server-side — this is plaintext in localStorage and is only
-   acceptable because nothing here is real. */
+   One BMU ID identifies a person everywhere, so there is exactly ONE password per
+   person — keyed by person_id, never by org. This is the fix for the earlier model,
+   where an org login was resolved BY password: that made the password identify as
+   well as authenticate, so two members choosing the same string became ambiguous,
+   and the only way to prevent it ("that password is taken") would leak someone
+   else's secret. Now the ID identifies and the password only proves it, so
+   duplicate passwords are harmless. */
 const CRED_KEY='bmuCreds';
 function credStore(){
   try{ return JSON.parse(localStorage.getItem(CRED_KEY)||'{}'); }catch(e){ return {}; }
 }
-function credKey(orgId,personId){ return orgId+'|'+personId; }
-function currentPassword(member){
-  const set=credStore()[credKey(member.org_id,member.person_id)];
-  return set||member.initial_password;
+function accountFor(personId){
+  return (DB.accounts||[]).find(function(a){return a.person_id===personId;})||null;
 }
-function isInitialPassword(member){
-  return !credStore()[credKey(member.org_id,member.person_id)];
+function currentPassword(account){
+  if(!account) return null;
+  return credStore()[account.person_id]||account.initial_password;
 }
-function setPassword(member,next){
+function isInitialPassword(account){
+  return !!account && !credStore()[account.person_id];
+}
+function setPassword(account,next){
   const all=credStore();
-  all[credKey(member.org_id,member.person_id)]=next;
+  all[account.person_id]=next;
   try{ localStorage.setItem(CRED_KEY,JSON.stringify(all)); }catch(e){}
 }
-/* Strength rules kept deliberately modest but real: length, and not the issued one. */
-function passwordProblem(member,next){
+function passwordProblem(account,next){
   if(!next||next.length<8) return 'Use at least 8 characters.';
-  if(next===member.initial_password) return 'That is still the password you were issued.';
+  if(account&&next===account.initial_password) return 'That is still the password you were issued.';
   if(!/[A-Za-z]/.test(next)||!/[0-9]/.test(next)) return 'Include at least one letter and one number.';
   return null;
+}
+/* every hat this person can wear */
+function hatsFor(personId){
+  return (DB.org_members||[]).filter(function(m){return m.person_id===personId;});
+}
+/* Organisational hats only. Being a student is itself a membership row, so it has
+   to be excluded here: what "holds a position" means is a hat OTHER than student. */
+function orgHatsFor(personId){
+  return hatsFor(personId).filter(function(m){return m.org_id!=='student';});
+}
+/* Undergraduates have a student account; staff (s…) only ever have a console. */
+function hasStudentAccount(personId){
+  return hatsFor(personId).some(function(m){return m.org_id==='student';});
+}
+/* A plain student holds no position anywhere, so their account carries no powers
+   and their password guards nothing — see the note on attemptLogin(). */
+function isPlainStudent(personId){
+  return !orgHatsFor(personId).length;
+}
+/* …so their sign-in does not check it. Only while they are still on the issued
+   one, though: choosing a password is a deliberate act, and honouring it is the
+   whole point of the changer. Out of the box that is every plain student. */
+function passwordIsOptional(account){
+  return !!account && isPlainStudent(account.person_id) && isInitialPassword(account);
 }
 
 /* ── second step ──
@@ -89,22 +117,21 @@ async function fetchBrandSvg(file){
 }
 
 
-/* Shared password changer — same rules as first-time setup, reachable from the
-   student portal's Settings and from the org console. Needs the member row, which
-   both portals can find from the session (org + person). */
-function findSessionMember(){
+/* Shared password changer — one password per person, so this is reachable from
+   the student portal and every console and always edits the same credential. */
+function findSessionAccount(){
   const ss=getSession();
-  if(!ss) return null;
-  return (DB.org_members||[]).find(function(m){
-    return m.org_id===ss.org && m.person_id===ss.person;
-  })||null;
+  return ss?accountFor(ss.person):null;
 }
 function openPasswordChanger(){
-  const m=findSessionMember();
-  if(!m){ openModal('Change password','<div class="td-bio">Could not identify your account.</div>'); return; }
+  const a=findSessionAccount();
+  if(!a){ openModal('Change password','<div class="td-bio">Could not identify your account.</div>'); return; }
   openModal('Change password',
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(m.name)+
-      '</b> — '+escapeHtml(m.position)+(isInitialPassword(m)?' · <b>still using the issued password</b>':'')+'</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(a.name)+
+      '</b> · ID '+escapeHtml(a.person_id)+'. This is your one password — it works wherever you sign in.</div>'+
+    (passwordIsOptional(a)
+      ? '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You hold no organisation position, so sign-in currently accepts <b>any</b> password for your ID. Set one here and it will be required from then on.</div>'
+      : '')+
     '<div class="form-row"><label class="form-label">Current password</label>'+
       '<input class="form-input" id="pcCur" type="password" autocomplete="current-password"></div>'+
     '<div class="form-row"><label class="form-label">New password</label>'+
@@ -115,20 +142,19 @@ function openPasswordChanger(){
     '<button class="pg-action" style="width:100%;justify-content:center" onclick="savePasswordChange()">Save new password</button>');
 }
 function savePasswordChange(){
-  const m=findSessionMember();
+  const a=findSessionAccount();
   const err=document.getElementById('pcError');
   const cur=document.getElementById('pcCur').value;
-  const a=document.getElementById('pcNew').value;
-  const b=document.getElementById('pcNew2').value;
-  function fail(msg){ err.textContent=msg; err.classList.add('show'); }
-  if(cur!==currentPassword(m)) return fail('That is not your current password.');
-  const problem=passwordProblem(m,a)||(a!==b?'Those two do not match.':null);
+  const n1=document.getElementById('pcNew').value;
+  const n2=document.getElementById('pcNew2').value;
+  function fail(m){ err.textContent=m; err.classList.add('show'); }
+  if(cur!==currentPassword(a)) return fail('That is not your current password.');
+  const problem=passwordProblem(a,n1)||(n1!==n2?'Those two do not match.':null);
   if(problem) return fail(problem);
-  if(a===cur) return fail('That is the password you are already using.');
-  setPassword(m,a);
+  if(n1===cur) return fail('That is the password you are already using.');
+  setPassword(a,n1);
   closeModal();
-  if(typeof addNotification==='function')
-    addNotification('🔐','Your password was changed',function(){});
+  if(typeof addNotification==='function') addNotification('🔐','Your password was changed',function(){});
 }
 
 /* ── modal ── */

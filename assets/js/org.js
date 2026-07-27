@@ -145,11 +145,11 @@ async function bootstrapOrg(){
   if(!SESSION) { location.replace('index.html'); return; }
   try{
     const res=await Promise.all([
-      fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'),
+      fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'), fetchTable('accounts'),
       fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg')
     ]);
-    DB.orgs=res[0]; DB.org_members=res[1]; DB.lost_found=res[2];
-    BMU_CREST_NAVY=res[3]; BMU_CREST_WHITE=res[4];
+    DB.orgs=res[0]; DB.org_members=res[1]; DB.lost_found=res[2]; DB.accounts=res[3];
+    BMU_CREST_NAVY=res[4]; BMU_CREST_WHITE=res[5];
   }catch(err){
     console.error('[BMU console] could not load org data:',err);
     document.getElementById('orgTitle').textContent='Could not load the console';

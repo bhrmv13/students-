@@ -6,9 +6,7 @@
     "name": "Alex Smirnov",
     "initials": "AS",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentA",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-2",
@@ -17,9 +15,7 @@
     "name": "Timur Bekov",
     "initials": "TB",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentT",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-3",
@@ -28,9 +24,7 @@
     "name": "Aizat Karimova",
     "initials": "AK",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentA",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-4",
@@ -39,9 +33,7 @@
     "name": "Dmitri Volkov",
     "initials": "DV",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentD",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-5",
@@ -50,9 +42,7 @@
     "name": "Maria Nurgali",
     "initials": "MN",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentM",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-6",
@@ -61,9 +51,7 @@
     "name": "Sabina Akhmetova",
     "initials": "SA",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentS",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-7",
@@ -72,9 +60,7 @@
     "name": "Kanat Zhumagulov",
     "initials": "KZ",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentK",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-8",
@@ -83,9 +69,7 @@
     "name": "Roman Tsoi",
     "initials": "RT",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentR",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-9",
@@ -94,9 +78,7 @@
     "name": "Jasur Tashkentov",
     "initials": "JT",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentJ",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-10",
@@ -105,9 +87,7 @@
     "name": "Nodira Yusupova",
     "initials": "NY",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentN",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-11",
@@ -116,9 +96,7 @@
     "name": "Bekhzod Aliyev",
     "initials": "BA",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentB",
-    "twofa": true
+    "level": 1
   },
   {
     "id": "om-12",
@@ -127,9 +105,43 @@
     "name": "Kamila Rustamova",
     "initials": "KR",
     "position": "Student",
-    "level": 1,
-    "initial_password": "StudentK",
-    "twofa": true
+    "level": 1
+  },
+  {
+    "id": "om-43",
+    "org_id": "student",
+    "person_id": "u050031",
+    "name": "Salim Nazarov",
+    "initials": "SN",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-44",
+    "org_id": "student",
+    "person_id": "u050044",
+    "name": "Youngblood",
+    "initials": "YB",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-45",
+    "org_id": "student",
+    "person_id": "u060012",
+    "name": "Malika Yusupova",
+    "initials": "MY",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-46",
+    "org_id": "student",
+    "person_id": "u060023",
+    "name": "Ahmed Rustamov",
+    "initials": "AR",
+    "position": "Student",
+    "level": 1
   },
   {
     "id": "om-13",
@@ -138,9 +150,7 @@
     "name": "Sabina Akhmetova",
     "initials": "SA",
     "position": "President",
-    "level": 3,
-    "initial_password": "PresidentS",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-14",
@@ -149,9 +159,7 @@
     "name": "Roman Tsoi",
     "initials": "RT",
     "position": "Treasurer",
-    "level": 2,
-    "initial_password": "TreasurerR",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-15",
@@ -160,9 +168,7 @@
     "name": "Kanat Zhumagulov",
     "initials": "KZ",
     "position": "President",
-    "level": 3,
-    "initial_password": "PresidentK",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-16",
@@ -171,9 +177,7 @@
     "name": "Jasur Tashkentov",
     "initials": "JT",
     "position": "Quizmaster",
-    "level": 2,
-    "initial_password": "QuizmasterJ",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-17",
@@ -182,9 +186,7 @@
     "name": "Salim Nazarov",
     "initials": "SN",
     "position": "Team Captain",
-    "level": 2,
-    "initial_password": "TeamCaptainS",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-18",
@@ -193,9 +195,7 @@
     "name": "Maria Nurgali",
     "initials": "MN",
     "position": "Lead Photographer",
-    "level": 2,
-    "initial_password": "LeadPhotographerM",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-19",
@@ -204,9 +204,7 @@
     "name": "Timur Bekov",
     "initials": "TB",
     "position": "Editor-in-Chief",
-    "level": 3,
-    "initial_password": "EditorinChiefT",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-20",
@@ -215,9 +213,7 @@
     "name": "Youngblood",
     "initials": "YB",
     "position": "Guitar & Vocals",
-    "level": 2,
-    "initial_password": "GuitarVocalsY",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-21",
@@ -226,9 +222,7 @@
     "name": "Malika Yusupova",
     "initials": "MY",
     "position": "Drums",
-    "level": 2,
-    "initial_password": "DrumsM",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-22",
@@ -237,9 +231,7 @@
     "name": "Ahmed Rustamov",
     "initials": "AR",
     "position": "Choreographer",
-    "level": 2,
-    "initial_password": "ChoreographerA",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-23",
@@ -248,9 +240,7 @@
     "name": "Salim Nazarov",
     "initials": "SN",
     "position": "Vocal Coach",
-    "level": 2,
-    "initial_password": "VocalCoachS",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-24",
@@ -259,9 +249,7 @@
     "name": "Kanat Zhumagulov",
     "initials": "KZ",
     "position": "Team Captain",
-    "level": 2,
-    "initial_password": "TeamCaptainK",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-25",
@@ -270,9 +258,7 @@
     "name": "Roman Tsoi",
     "initials": "RT",
     "position": "President",
-    "level": 3,
-    "initial_password": "PresidentR",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-26",
@@ -281,9 +267,7 @@
     "name": "Sabina Akhmetova",
     "initials": "SA",
     "position": "Book Curator",
-    "level": 2,
-    "initial_password": "BookCuratorS",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-27",
@@ -292,9 +276,7 @@
     "name": "Dmitri Volkov",
     "initials": "DV",
     "position": "Game Master",
-    "level": 2,
-    "initial_password": "GameMasterD",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-28",
@@ -303,9 +285,7 @@
     "name": "Dmitri Volkov",
     "initials": "DV",
     "position": "Programme Lead",
-    "level": 2,
-    "initial_password": "ProgrammeLeadD",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-29",
@@ -314,9 +294,7 @@
     "name": "Aizat Karimova",
     "initials": "AK",
     "position": "President",
-    "level": 3,
-    "initial_password": "PresidentA",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-30",
@@ -325,9 +303,7 @@
     "name": "Aizat Karimova",
     "initials": "AK",
     "position": "President",
-    "level": 3,
-    "initial_password": "PresidentA",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-31",
@@ -336,9 +312,7 @@
     "name": "Roman Tsoi",
     "initials": "RT",
     "position": "Treasurer",
-    "level": 2,
-    "initial_password": "TreasurerR",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-32",
@@ -347,9 +321,7 @@
     "name": "Kanat Zhumagulov",
     "initials": "KZ",
     "position": "Events Executive",
-    "level": 2,
-    "initial_password": "EventsExecutiveK",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-33",
@@ -358,9 +330,7 @@
     "name": "Salim Nazarov",
     "initials": "SN",
     "position": "Sports Events Executive",
-    "level": 2,
-    "initial_password": "SportsEventsExecutiveS",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-34",
@@ -369,9 +339,7 @@
     "name": "Maria Nurgali",
     "initials": "MN",
     "position": "Education & Welfare Executive",
-    "level": 2,
-    "initial_password": "EducationWelfareExecutiveM",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-35",
@@ -380,9 +348,7 @@
     "name": "Timur Bekov",
     "initials": "TB",
     "position": "PR & Communications Executive",
-    "level": 2,
-    "initial_password": "PRCommunicationsExecutiveT",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-36",
@@ -391,9 +357,7 @@
     "name": "Nodira Alimova",
     "initials": "NA",
     "position": "Head of Student Services",
-    "level": 3,
-    "initial_password": "HeadofStudentServicesN",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-37",
@@ -402,9 +366,7 @@
     "name": "Bekzod Karimov",
     "initials": "BK",
     "position": "Desk Officer",
-    "level": 2,
-    "initial_password": "DeskOfficerB",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-38",
@@ -413,9 +375,7 @@
     "name": "Dr. Amina Rashidova",
     "initials": "AR",
     "position": "Lead Counsellor",
-    "level": 3,
-    "initial_password": "LeadCounsellorA",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-39",
@@ -424,9 +384,7 @@
     "name": "Jack Holloway",
     "initials": "JH",
     "position": "Counsellor",
-    "level": 2,
-    "initial_password": "CounsellorJ",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-40",
@@ -435,9 +393,7 @@
     "name": "Bekzod Rashidov",
     "initials": "BR",
     "position": "Sports Centre Manager",
-    "level": 3,
-    "initial_password": "SportsCentreManagerB",
-    "twofa": true
+    "level": 3
   },
   {
     "id": "om-41",
@@ -446,9 +402,7 @@
     "name": "Nodira Yusupova",
     "initials": "NY",
     "position": "Careers Adviser",
-    "level": 2,
-    "initial_password": "CareersAdviserN",
-    "twofa": true
+    "level": 2
   },
   {
     "id": "om-42",
@@ -457,8 +411,6 @@
     "name": "Laura Bennett",
     "initials": "LB",
     "position": "Head Librarian",
-    "level": 3,
-    "initial_password": "HeadLibrarianL",
-    "twofa": true
+    "level": 3
   }
 ]
