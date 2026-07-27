@@ -1381,3 +1381,11 @@ input{font-family:inherit}
 .org-perm-mark{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xs);font-weight:700;background:var(--red-lt);color:var(--red);flex-shrink:0}
 .org-perm.yes .org-perm-mark{background:var(--green-lt);color:var(--green)}
 @media (max-width:768px){ .org-who-name,.org-who-role{display:none} }
+
+/* ── login: second step + password change ── */
+.login-step{display:none}
+.login-step.show{display:block}
+.login-step-hd{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-xl);margin-bottom:var(--sp-h)}
+.login-step-sub{font-size:var(--fs-sm);color:var(--t2);line-height:1.5;margin-bottom:var(--sp-1h)}
+.code-input{text-align:center;letter-spacing:.34em;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);font-variant-numeric:tabular-nums}
+.login-hint{font-size:var(--fs-xs);color:var(--t3);margin:var(--sp-1) 0 var(--sp-1h);text-align:center}

@@ -20,6 +20,47 @@ function getSession(){
 }
 function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
 
+
+/* ── credentials ──
+   The issued password lives in the data; anything the user changes it to lives
+   here, keyed by org+person, so a change survives reload. A real deployment
+   stores a HASH server-side — this is plaintext in localStorage and is only
+   acceptable because nothing here is real. */
+const CRED_KEY='bmuCreds';
+function credStore(){
+  try{ return JSON.parse(localStorage.getItem(CRED_KEY)||'{}'); }catch(e){ return {}; }
+}
+function credKey(orgId,personId){ return orgId+'|'+personId; }
+function currentPassword(member){
+  const set=credStore()[credKey(member.org_id,member.person_id)];
+  return set||member.initial_password;
+}
+function isInitialPassword(member){
+  return !credStore()[credKey(member.org_id,member.person_id)];
+}
+function setPassword(member,next){
+  const all=credStore();
+  all[credKey(member.org_id,member.person_id)]=next;
+  try{ localStorage.setItem(CRED_KEY,JSON.stringify(all)); }catch(e){}
+}
+/* Strength rules kept deliberately modest but real: length, and not the issued one. */
+function passwordProblem(member,next){
+  if(!next||next.length<8) return 'Use at least 8 characters.';
+  if(next===member.initial_password) return 'That is still the password you were issued.';
+  if(!/[A-Za-z]/.test(next)||!/[0-9]/.test(next)) return 'Include at least one letter and one number.';
+  return null;
+}
+
+/* ── second step ──
+   A static site has no server to verify a TOTP against, and any shared secret
+   committed here would be public — so real Google Authenticator codes would add
+   no security. The step is therefore real in FLOW but fixed in VALUE: the demo
+   code is 123 456. Swapping in a server check means replacing this one function. */
+const DEMO_2FA_CODE='123456';
+function verifyAuthCode(input){
+  return String(input||'').replace(/\s/g,'')===DEMO_2FA_CODE;
+}
+
 /* ── data access ── */
 const DB={};
 async function fetchTable(name){
@@ -45,6 +86,49 @@ async function fetchBrandSvg(file){
     .replace(/\sclip-path="url\(#[^)]*\)"/g,'')
     .trim();
   return {inline:inline,file:raw};
+}
+
+
+/* Shared password changer — same rules as first-time setup, reachable from the
+   student portal's Settings and from the org console. Needs the member row, which
+   both portals can find from the session (org + person). */
+function findSessionMember(){
+  const ss=getSession();
+  if(!ss) return null;
+  return (DB.org_members||[]).find(function(m){
+    return m.org_id===ss.org && m.person_id===ss.person;
+  })||null;
+}
+function openPasswordChanger(){
+  const m=findSessionMember();
+  if(!m){ openModal('Change password','<div class="td-bio">Could not identify your account.</div>'); return; }
+  openModal('Change password',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(m.name)+
+      '</b> — '+escapeHtml(m.position)+(isInitialPassword(m)?' · <b>still using the issued password</b>':'')+'</div>'+
+    '<div class="form-row"><label class="form-label">Current password</label>'+
+      '<input class="form-input" id="pcCur" type="password" autocomplete="current-password"></div>'+
+    '<div class="form-row"><label class="form-label">New password</label>'+
+      '<input class="form-input" id="pcNew" type="password" autocomplete="new-password" placeholder="At least 8 characters, a letter and a number"></div>'+
+    '<div class="form-row"><label class="form-label">Repeat new password</label>'+
+      '<input class="form-input" id="pcNew2" type="password" autocomplete="new-password"></div>'+
+    '<div class="login-error" id="pcError">—</div>'+
+    '<button class="pg-action" style="width:100%;justify-content:center" onclick="savePasswordChange()">Save new password</button>');
+}
+function savePasswordChange(){
+  const m=findSessionMember();
+  const err=document.getElementById('pcError');
+  const cur=document.getElementById('pcCur').value;
+  const a=document.getElementById('pcNew').value;
+  const b=document.getElementById('pcNew2').value;
+  function fail(msg){ err.textContent=msg; err.classList.add('show'); }
+  if(cur!==currentPassword(m)) return fail('That is not your current password.');
+  const problem=passwordProblem(m,a)||(a!==b?'Those two do not match.':null);
+  if(problem) return fail(problem);
+  if(a===cur) return fail('That is the password you are already using.');
+  setPassword(m,a);
+  closeModal();
+  if(typeof addNotification==='function')
+    addNotification('🔐','Your password was changed',function(){});
 }
 
 /* ── modal ── */

@@ -11,6 +11,32 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.1.0 — 2026-07-26
+
+**Real credentials, replacing the identity-as-password stopgap.** Signing in no longer accepts a
+person's ID as their password — that was never a secret. Every membership is now issued a real
+starting password: the position with punctuation stripped plus the first letter of the first name, so
+the Newspaper Club's editor starts on `EditorinChiefT` and the HelpDesk's desk officer on
+`DeskOfficerB`. You are made to replace it the first time you sign in, and can change it whenever you
+like afterwards from either portal.
+
+**The first field now decides the route.** A **student ID** identifies the student — the ID is who
+you are, the password only proves it. An **organisation** selects that org's console, and there the
+*password* is what identifies which member is acting. One consequence worth knowing: an issued org
+password has to be unique inside its org, while student passwords needn't be, because the ID has
+already said who you are.
+
+**Two-step verification on org accounts.** They carry the elevated powers, so they clear an
+authenticator code before the session exists; students skip it entirely. Sign-in became a three-step
+machine in one card — credentials, code, choose-your-own-password — and no session is created until
+every step passes.
+
+*The second step is deliberately visual: the code is always `123 456`. A static site has no server to
+verify a real TOTP against, and any shared secret committed to a public repo would not be secret, so
+real Google Authenticator support would add ceremony rather than security. The flow is built so that
+swapping in a server check means replacing one function. Passwords are likewise compared in plaintext
+and stored unhashed in `localStorage` — still an access model, not a security model.*
+
 ## v0.2.0.0 — 2026-07-26
 
 **The portal gains a mirror side.** Every structural face of the university — the HelpDesk, the

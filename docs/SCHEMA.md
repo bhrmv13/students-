@@ -547,23 +547,39 @@ create table org_members (
   name       text not null,                   -- denormalized: staff and club members are
   initials   text,                            -- not all in `people`, same reason as messages
   position   text not null,                   -- 'Editor-in-Chief', 'Desk Officer'…
-  level      integer not null                 -- 1 member · 2 officer · 3 lead
+  level      integer not null,                -- 1 member · 2 officer · 3 lead
+  initial_password text not null,             -- ISSUED credential: position + first initial
+  twofa      boolean not null default true    -- org accounts take a second step
 );
 ```
 
-**Sign-in takes two axes.** The login field is the *organisation* (`orgs.login_code`, or the org's
-name) and decides **which portal renders at all**. The password is the *person id* and decides
-**who you are inside that org** — resolved against `org_members` to a position and level. The same
-person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but President
-of the Math Club), which is exactly what the two axes express.
+**The first field decides which kind of sign-in this is.**
 
-Because the vertical credential is an identity, anything acted on is stamped with that person —
-`lost_found.handled_by` records "Bekzod Karimov · Desk Officer", so work done in a console is
-attributable on the student side.
+- **A student ID** (`u050001`) — the ID *identifies the student*, and the password only
+  authenticates. Students go straight to `app.html`; no second step.
+- **An organisation** (`orgs.login_code` such as `BMU-NEWS`, or the org's name) — the org decides
+  *which console renders*, and the password identifies **which member** is acting, resolved against
+  `org_members` to a position and level. Org accounts hold elevated powers, so they also clear a
+  second step.
 
-**This is a prototype's access model, not a security model.** Using an identity as the password
-means it is not a secret; real deployment needs Supabase Auth with a proper credential plus RLS
-policies keyed on `org_members`.
+The same person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but
+President of the Math Club) with one identity and no second account.
+
+**Passwords.** Every membership is issued `initial_password` — the position with punctuation removed
+plus the first letter of the first name (`Editor-in-Chief` + Timur → `EditorinChiefT`). A member is
+forced to replace it at first sign-in and can change it afterwards from either portal. Changes live
+in `localStorage` under `bmuCreds`, keyed `org|person`, so the issued value in the data is only ever
+the *starting* credential. Because an org login is resolved *by password*, an issued password must be
+unique within its org; student passwords need not be, since the ID already identifies them.
+
+Because the acting member is known, work is attributable — `lost_found.handled_by` records
+"Bekzod Karimov · Desk Officer", so console work shows on the student side.
+
+**Still an access model, not a security model.** Passwords are compared in plaintext in the browser
+and stored unhashed in `localStorage`, and the second step is a fixed demo code — a static site has
+no server to verify a real TOTP against, and any secret committed to a public repo would not be
+secret. Real deployment needs Supabase Auth (hashed credentials, a real authenticator enrolment) plus
+RLS keyed on `org_members`.
 
 ## Storage buckets
 

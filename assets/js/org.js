@@ -39,6 +39,7 @@ function renderOrgIdentity(){
   who.innerHTML='<div class="org-who-av">'+escapeHtml(ME.initials||'')+'</div>'+
     '<div><div class="org-who-name">'+escapeHtml(ME.name)+'</div>'+
     '<div class="org-who-role">'+escapeHtml(ME.position)+' · '+levelName(ME.level)+'</div></div>';
+  who.onclick=openPasswordChanger; who.style.cursor='pointer'; who.title='Change password';
   /* the mirror: jump straight to the student-facing side of this same org */
   const mirror=document.getElementById('orgMirror');
   if(ORG.student_page){

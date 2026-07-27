@@ -31,11 +31,16 @@ index.html ─────────┤
      └────────────[ no session, or Log out ]──────┘
 ```
 
-Two axes decide everything. **Horizontally**, the login is the organisation and selects the portal —
-a student session sent to `org.html` is bounced to `app.html`, and vice versa. **Vertically**, the
-password is the person's id, resolved through `org_members` to a position and an access level
-(1 member · 2 officer · 3 lead) that gates what the console lets you do. Because that credential is
-an identity, actions carry the actor's name back to the student side.
+The first field decides the route. A **student ID** identifies the student and goes to `app.html`.
+An **organisation** (code or name) selects that org's console, and there the *password* identifies
+which member is acting — resolved through `org_members` to a position and an access level
+(1 member · 2 officer · 3 lead) that gates what the console allows. Guards run both ways: a student
+session opening `org.html` is returned to `app.html`, and an org session opening `app.html` is
+returned to its console.
+
+Sign-in is a three-step machine in one card: credentials → **authenticator code** (org accounts only,
+since they hold the elevated powers) → **choose your own password**, shown only while the issued one
+is still in use. No session exists until every step passes.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 
