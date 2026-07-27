@@ -11,6 +11,37 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.0.0 — 2026-07-26
+
+**The portal gains a mirror side.** Every structural face of the university — the HelpDesk, the
+Students' Union, Wellbeing, the Sports Centre, the Career Centre, the LRC and all 17 clubs — now has
+an organisation console behind the same front door. `index.html` stops being the student portal's
+sign-in and becomes the single door to every portal.
+
+**Access is two axes.** The login field is the **organisation** (its designated code, e.g. `BMU-NEWS`,
+or simply its name) and decides *which portal renders at all* — horizontal. The password is your
+**personal ID** and decides *who you are inside that org* — vertical — resolving through
+`org_members` to a position and one of three levels: member, officer, lead. The same person can sit
+at different heights in different orgs: Roman Tsoi is Treasurer of the Students' Union but President
+of the Math Club, and the console reflects that without him having a second account.
+
+Because the vertical credential is an identity rather than a shared secret, work is attributable:
+resolving a Lost & Found report in the HelpDesk console stamps it *"Handled by Bekzod Karimov · Desk
+Officer"*, and that shows on the student side. That is the mirror — the two platforms are the same
+data seen from opposite ends.
+
+`org.html` is one page for all 24 organisations rather than 24 files: identity, an inbox of what
+students actually sent, and the people who can act on it, all gated by level. The HelpDesk console is
+wired end-to-end as the proof, reading the real `lost_found` table students post into; the remaining
+orgs share the same shell and gain their own inboxes as those are wired.
+
+Guards run both ways — a student session opening the console is returned to the student portal, and
+an org session opening the student portal is returned to its console.
+
+*Caveat, stated plainly: using an identity as the password means the credential is not a secret. This
+is an access **model**, not a security model — real deployment needs Supabase Auth plus row-level
+policies keyed on `org_members`.*
+
 ## v0.1.3.0 — 2026-07-25
 
 **The Movie Club can now pick what it watches next.** Until now the club existed as data only — three

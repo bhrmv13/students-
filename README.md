@@ -5,7 +5,9 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 
 **Live:** https://bhrmv13.github.io/students-/
 
-> Demo access — BMU ID `u050001`, password `BMU@2026`.
+> Demo access — **Organisation** `BMU-STU`, **Your ID** `u050001` (the student portal).
+> Try an organisation console instead: `BMU-HD` / `s010002` (HelpDesk desk officer) or
+> `BMU-NEWS` / `u050012` (Newspaper Club editor).
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it
@@ -21,10 +23,11 @@ python3 -m http.server 8000
 ## Layout
 
 ```
-index.html      sign-in page
-app.html        the portal
+index.html      sign-in page — the one door to every portal
+app.html        the student portal
+org.html        organisation console (one page, renders whichever org you signed in as)
 assets/css/     app.css — every style, shared by both pages
-assets/js/      core.js (shared) · login.js · app.js
+assets/js/      core.js (shared) · login.js · app.js · org.js
 data/           content as JSON tables (see docs/SCHEMA.md)
 assets/brand/   crest and lion artwork
 storage/        buckets for user uploads (empty; mirrors Supabase Storage)

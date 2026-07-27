@@ -7,8 +7,13 @@ let LOGIN_CREDENTIALS={};
    NOTE: a client-side flag is a real page boundary, not a security boundary.
    Until Supabase Auth lands, anyone can set this by hand — see docs/ARCHITECTURE.md. */
 const SESSION_KEY='bmuSession';
-function setSession(identifier){
-  try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify({user:identifier,at:Date.now()})); }catch(e){}
+/* The session carries BOTH axes: which org you are acting for (horizontal) and
+   who you are within it (vertical) — so every portal can gate on level and
+   attribute published work to a real person. */
+function setSession(identity){
+  const payload=(typeof identity==='string')?{org:'student',portal:'app',person:identity}:(identity||{});
+  payload.at=Date.now();
+  try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify(payload)); }catch(e){}
 }
 function getSession(){
   try{ return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); }catch(e){ return null; }

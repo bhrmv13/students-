@@ -5,8 +5,8 @@
     "today": "2026-06-12"
   },
   "auth_demo": {
-    "student_id": "u050001",
-    "password": "BMU@2026"
+    "org": "BMU-STU",
+    "student_id": "u050001"
   },
   "avatar_gradients": [
     "linear-gradient(135deg,#0B2444,#16366A)",

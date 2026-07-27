@@ -3,12 +3,14 @@
 ## Layout
 
 ```
-index.html            sign-in page  (markup only)
-app.html              the portal    (markup only)
+index.html            sign-in page — the single door to every portal
+app.html              student portal (markup only)
+org.html              organisation console — the mirror side, one page for every org
 assets/css/app.css    every style, shared by both pages
 assets/js/core.js     shared runtime: data access, theme, modal, session
 assets/js/login.js    sign-in behaviour
-assets/js/app.js      portal behaviour
+assets/js/app.js      student portal behaviour
+assets/js/org.js      org console behaviour
 data/*.json           content, one file per table   → docs/SCHEMA.md
 assets/brand/         crest + lion artwork, SU vector
 storage/              buckets for user-generated files (empty; mirrors Supabase Storage)
@@ -21,10 +23,19 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
 
 ```
-index.html ──[ correct credentials ]──> sets session ──> app.html
-     ^                                                      │
-     └──────────[ no session, or Log out ]──────────────────┘
+                    ┌─[ org = student ]──> app.html   (student portal)
+index.html ─────────┤
+  login = ORG       └─[ org = any body ]──> org.html  (that org's console)
+  password = ID
+     ^                                            │
+     └────────────[ no session, or Log out ]──────┘
 ```
+
+Two axes decide everything. **Horizontally**, the login is the organisation and selects the portal —
+a student session sent to `org.html` is bounced to `app.html`, and vice versa. **Vertically**, the
+password is the person's id, resolved through `org_members` to a position and an access level
+(1 member · 2 officer · 3 lead) that gates what the console lets you do. Because that credential is
+an identity, actions carry the actor's name back to the student side.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 
@@ -51,7 +62,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (39 tables, in parallel)
+       ├─ fetch data/*.json         (41 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal

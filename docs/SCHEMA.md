@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All thirty-nine tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All forty-one tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -525,6 +525,45 @@ The Movie Club ballot for the next screening. **One vote per student**: the clie
 chosen id, so voting for another film decrements the previous one — unlike `revision_requests` /
 `track_requests`, which are upvote-any-number lists. Under Supabase this becomes a `movie_votes`
 table with a unique `(student_id, poll_id)` constraint and `votes` derived by count.
+
+## Access model — two axes
+
+```sql
+create table orgs (
+  id           text primary key,              -- 'helpdesk', 'newspaper', 'student'
+  name         text not null,
+  login_code   text not null unique,          -- the HORIZONTAL credential, e.g. 'BMU-NEWS'
+  kind         text not null,                 -- student | service | union | club
+  emoji        text, gradient text,
+  portal       text not null,                 -- 'app' (student portal) | 'org' (console)
+  student_page text,                          -- the page this org mirrors on the student side
+  inbox        text                           -- table name whose rows arrive in this console
+);
+
+create table org_members (
+  id         text primary key,
+  org_id     text not null references orgs(id) on delete cascade,
+  person_id  text not null,                   -- the VERTICAL credential (the "password")
+  name       text not null,                   -- denormalized: staff and club members are
+  initials   text,                            -- not all in `people`, same reason as messages
+  position   text not null,                   -- 'Editor-in-Chief', 'Desk Officer'…
+  level      integer not null                 -- 1 member · 2 officer · 3 lead
+);
+```
+
+**Sign-in takes two axes.** The login field is the *organisation* (`orgs.login_code`, or the org's
+name) and decides **which portal renders at all**. The password is the *person id* and decides
+**who you are inside that org** — resolved against `org_members` to a position and level. The same
+person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but President
+of the Math Club), which is exactly what the two axes express.
+
+Because the vertical credential is an identity, anything acted on is stamped with that person —
+`lost_found.handled_by` records "Bekzod Karimov · Desk Officer", so work done in a console is
+attributable on the student side.
+
+**This is a prototype's access model, not a security model.** Using an identity as the password
+means it is not a secret; real deployment needs Supabase Auth with a proper credential plus RLS
+policies keyed on `org_members`.
 
 ## Storage buckets
 

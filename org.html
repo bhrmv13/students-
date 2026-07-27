@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Console · Students' BMU</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" id="faviconLink">
+<script>
+  /* Same page boundary as the student portal — and additionally, this portal is
+     only for org accounts: a student session is sent back to app.html. */
+  (function(){
+    var s=null;
+    try{ s=JSON.parse(sessionStorage.getItem('bmuSession')||'null'); }catch(e){}
+    if(!s) location.replace('index.html');
+    else if(s.portal!=='org') location.replace('app.html');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-brand" onclick="showOrgTab('overview')">
+    <div class="hdr-logo"></div>
+    <div class="hdr-name" id="orgHdrName">Console<small id="orgHdrSub">BRITISH MANAGEMENT UNIVERSITY</small></div>
+  </div>
+  <div class="hdr-sp"></div>
+  <div class="org-who" id="orgWho"></div>
+  <button class="sb-toggle" onclick="logout()" title="Sign out" aria-label="Sign out">
+    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  </button>
+</header>
+
+<div class="app">
+  <div class="main-area">
+    <div class="page active" id="page-console">
+      <div class="pg-hd">
+        <div>
+          <div class="pg-title" id="orgTitle">—</div>
+          <div class="pg-sub" id="orgSub"></div>
+          <div class="mod-badge" id="orgMirror" style="cursor:pointer"></div>
+        </div>
+      </div>
+
+      <div class="tabs" id="orgTabs">
+        <div class="tab active" data-g="org" onclick="showOrgTab('overview')">Overview</div>
+        <div class="tab" data-g="org" onclick="showOrgTab('inbox')">Inbox</div>
+        <div class="tab" data-g="org" onclick="showOrgTab('people')">People</div>
+      </div>
+
+      <div class="svc-tab-content active" id="org-overview">
+        <div class="org-grid" id="orgStats"></div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hd"><div class="card-title">Your access</div></div>
+          <div id="orgAccess" style="padding:0 var(--sp-2) var(--sp-1h)"></div>
+        </div>
+      </div>
+
+      <div class="svc-tab-content" id="org-inbox">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgInboxNote"></div>
+        <div id="orgInbox"></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-people">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Everyone who can sign in as this organisation, and the access their position carries.</div>
+        <div class="study-grid" id="orgPeople"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modalTitle">Title</div>
+      <div class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/org.js"></script>
+</body>
+</html>

@@ -1366,3 +1366,18 @@ input{font-family:inherit}
   .mv-syn{display:none}
   .mv-tally{min-width:54px}
 }
+
+/* ── Organisation console (org.html) ── */
+.org-who{display:flex;align-items:center;gap:var(--sp-1);flex-shrink:0;margin-right:var(--sp-1)}
+.org-who-av{width:var(--av-sm);height:var(--av-sm);border-radius:50%;background:var(--chrome-active-ink);color:var(--chrome);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-sm);flex-shrink:0}
+.org-who-name{font-weight:600;font-size:var(--fs-md);color:var(--chrome-ink);line-height:1.2;white-space:nowrap}
+.org-who-role{font-size:var(--fs-2xs);color:var(--chrome-dim);white-space:nowrap}
+.org-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(140px,14vw,190px),1fr));gap:var(--sp-1h);margin-bottom:var(--sp-1h)}
+.org-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:var(--sp-1h) var(--sp-2);display:flex;flex-direction:column;gap:2px;font-size:var(--fs-xs);color:var(--t3)}
+.org-stat b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);color:var(--text);line-height:1.1}
+.org-perm{display:flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) 0;border-bottom:1px solid var(--border);font-size:var(--fs-md);color:var(--t3)}
+.org-perm:last-child{border-bottom:none}
+.org-perm.yes{color:var(--text)}
+.org-perm-mark{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:var(--fs-2xs);font-weight:700;background:var(--red-lt);color:var(--red);flex-shrink:0}
+.org-perm.yes .org-perm-mark{background:var(--green-lt);color:var(--green)}
+@media (max-width:768px){ .org-who-name,.org-who-role{display:none} }

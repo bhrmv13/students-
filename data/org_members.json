@@ -1,0 +1,380 @@
+[
+  {
+    "id": "om-1",
+    "org_id": "student",
+    "person_id": "u050001",
+    "name": "Alex Smirnov",
+    "initials": "AS",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-2",
+    "org_id": "student",
+    "person_id": "u050012",
+    "name": "Timur Bekov",
+    "initials": "TB",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-3",
+    "org_id": "student",
+    "person_id": "u050008",
+    "name": "Aizat Karimova",
+    "initials": "AK",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-4",
+    "org_id": "student",
+    "person_id": "u050019",
+    "name": "Dmitri Volkov",
+    "initials": "DV",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-5",
+    "org_id": "student",
+    "person_id": "u040033",
+    "name": "Maria Nurgali",
+    "initials": "MN",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-6",
+    "org_id": "student",
+    "person_id": "u040007",
+    "name": "Sabina Akhmetova",
+    "initials": "SA",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-7",
+    "org_id": "student",
+    "person_id": "u040041",
+    "name": "Kanat Zhumagulov",
+    "initials": "KZ",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-8",
+    "org_id": "student",
+    "person_id": "u040052",
+    "name": "Roman Tsoi",
+    "initials": "RT",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-9",
+    "org_id": "student",
+    "person_id": "u050027",
+    "name": "Jasur Tashkentov",
+    "initials": "JT",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-10",
+    "org_id": "student",
+    "person_id": "u070001",
+    "name": "Nodira Yusupova",
+    "initials": "NY",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-11",
+    "org_id": "student",
+    "person_id": "u070014",
+    "name": "Bekhzod Aliyev",
+    "initials": "BA",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-12",
+    "org_id": "student",
+    "person_id": "u070022",
+    "name": "Kamila Rustamova",
+    "initials": "KR",
+    "position": "Student",
+    "level": 1
+  },
+  {
+    "id": "om-13",
+    "org_id": "finance",
+    "person_id": "u040007",
+    "name": "Sabina Akhmetova",
+    "initials": "SA",
+    "position": "President",
+    "level": 3
+  },
+  {
+    "id": "om-14",
+    "org_id": "finance",
+    "person_id": "u040052",
+    "name": "Roman Tsoi",
+    "initials": "RT",
+    "position": "Treasurer",
+    "level": 2
+  },
+  {
+    "id": "om-15",
+    "org_id": "analytics",
+    "person_id": "u040041",
+    "name": "Kanat Zhumagulov",
+    "initials": "KZ",
+    "position": "President",
+    "level": 3
+  },
+  {
+    "id": "om-16",
+    "org_id": "intellectual",
+    "person_id": "u050027",
+    "name": "Jasur Tashkentov",
+    "initials": "JT",
+    "position": "Quizmaster",
+    "level": 2
+  },
+  {
+    "id": "om-17",
+    "org_id": "football",
+    "person_id": "u050031",
+    "name": "Salim Nazarov",
+    "initials": "SN",
+    "position": "Team Captain",
+    "level": 2
+  },
+  {
+    "id": "om-18",
+    "org_id": "media",
+    "person_id": "u040033",
+    "name": "Maria Nurgali",
+    "initials": "MN",
+    "position": "Lead Photographer",
+    "level": 2
+  },
+  {
+    "id": "om-19",
+    "org_id": "newspaper",
+    "person_id": "u050012",
+    "name": "Timur Bekov",
+    "initials": "TB",
+    "position": "Editor-in-Chief",
+    "level": 3
+  },
+  {
+    "id": "om-20",
+    "org_id": "music",
+    "person_id": "u050044",
+    "name": "Youngblood",
+    "initials": "YB",
+    "position": "Guitar & Vocals",
+    "level": 2
+  },
+  {
+    "id": "om-21",
+    "org_id": "music",
+    "person_id": "u060012",
+    "name": "Malika Yusupova",
+    "initials": "MY",
+    "position": "Drums",
+    "level": 2
+  },
+  {
+    "id": "om-22",
+    "org_id": "dance",
+    "person_id": "u060023",
+    "name": "Ahmed Rustamov",
+    "initials": "AR",
+    "position": "Choreographer",
+    "level": 2
+  },
+  {
+    "id": "om-23",
+    "org_id": "vocal",
+    "person_id": "u050031",
+    "name": "Salim Nazarov",
+    "initials": "SN",
+    "position": "Vocal Coach",
+    "level": 2
+  },
+  {
+    "id": "om-24",
+    "org_id": "cybersport",
+    "person_id": "u040041",
+    "name": "Kanat Zhumagulov",
+    "initials": "KZ",
+    "position": "Team Captain",
+    "level": 2
+  },
+  {
+    "id": "om-25",
+    "org_id": "math",
+    "person_id": "u040052",
+    "name": "Roman Tsoi",
+    "initials": "RT",
+    "position": "President",
+    "level": 3
+  },
+  {
+    "id": "om-26",
+    "org_id": "books",
+    "person_id": "u040007",
+    "name": "Sabina Akhmetova",
+    "initials": "SA",
+    "position": "Book Curator",
+    "level": 2
+  },
+  {
+    "id": "om-27",
+    "org_id": "boardgames",
+    "person_id": "u050019",
+    "name": "Dmitri Volkov",
+    "initials": "DV",
+    "position": "Game Master",
+    "level": 2
+  },
+  {
+    "id": "om-28",
+    "org_id": "movie",
+    "person_id": "u050019",
+    "name": "Dmitri Volkov",
+    "initials": "DV",
+    "position": "Programme Lead",
+    "level": 2
+  },
+  {
+    "id": "om-29",
+    "org_id": "debate",
+    "person_id": "u050008",
+    "name": "Aizat Karimova",
+    "initials": "AK",
+    "position": "President",
+    "level": 3
+  },
+  {
+    "id": "om-30",
+    "org_id": "su",
+    "person_id": "u050008",
+    "name": "Aizat Karimova",
+    "initials": "AK",
+    "position": "President",
+    "level": 3
+  },
+  {
+    "id": "om-31",
+    "org_id": "su",
+    "person_id": "u040052",
+    "name": "Roman Tsoi",
+    "initials": "RT",
+    "position": "Treasurer",
+    "level": 2
+  },
+  {
+    "id": "om-32",
+    "org_id": "su",
+    "person_id": "u040041",
+    "name": "Kanat Zhumagulov",
+    "initials": "KZ",
+    "position": "Events Executive",
+    "level": 2
+  },
+  {
+    "id": "om-33",
+    "org_id": "su",
+    "person_id": "u050031",
+    "name": "Salim Nazarov",
+    "initials": "SN",
+    "position": "Sports Events Executive",
+    "level": 2
+  },
+  {
+    "id": "om-34",
+    "org_id": "su",
+    "person_id": "u040033",
+    "name": "Maria Nurgali",
+    "initials": "MN",
+    "position": "Education & Welfare Executive",
+    "level": 2
+  },
+  {
+    "id": "om-35",
+    "org_id": "su",
+    "person_id": "u050012",
+    "name": "Timur Bekov",
+    "initials": "TB",
+    "position": "PR & Communications Executive",
+    "level": 2
+  },
+  {
+    "id": "om-36",
+    "org_id": "helpdesk",
+    "person_id": "s010001",
+    "name": "Nodira Alimova",
+    "initials": "NA",
+    "position": "Head of Student Services",
+    "level": 3
+  },
+  {
+    "id": "om-37",
+    "org_id": "helpdesk",
+    "person_id": "s010002",
+    "name": "Bekzod Karimov",
+    "initials": "BK",
+    "position": "Desk Officer",
+    "level": 2
+  },
+  {
+    "id": "om-38",
+    "org_id": "wellbeing",
+    "person_id": "s020001",
+    "name": "Dr. Amina Rashidova",
+    "initials": "AR",
+    "position": "Lead Counsellor",
+    "level": 3
+  },
+  {
+    "id": "om-39",
+    "org_id": "wellbeing",
+    "person_id": "s020002",
+    "name": "Jack Holloway",
+    "initials": "JH",
+    "position": "Counsellor",
+    "level": 2
+  },
+  {
+    "id": "om-40",
+    "org_id": "sports",
+    "person_id": "s030001",
+    "name": "Bekzod Rashidov",
+    "initials": "BR",
+    "position": "Sports Centre Manager",
+    "level": 3
+  },
+  {
+    "id": "om-41",
+    "org_id": "career",
+    "person_id": "s040001",
+    "name": "Nodira Yusupova",
+    "initials": "NY",
+    "position": "Careers Adviser",
+    "level": 2
+  },
+  {
+    "id": "om-42",
+    "org_id": "lrc",
+    "person_id": "s050001",
+    "name": "Laura Bennett",
+    "initials": "LB",
+    "position": "Head Librarian",
+    "level": 3
+  }
+]

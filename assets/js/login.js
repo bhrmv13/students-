@@ -18,28 +18,50 @@ function handleLoginSubmit(e){
   return false;
 }
 function attemptLogin(){
-  const rawId=document.getElementById('loginIdentifier').value.trim();
-  /* BMU IDs only — format u0G0NNN (u=undergraduate, G=enrolment generation,
-     NNN=id within that generation). Strip spaces so "u0 5 0 001" still works. */
-  const identifierNoSep=rawId.toLowerCase().replace(/\s/g,'');
-  const password=document.getElementById('loginPassword').value.trim();
-  const idMatches=identifierNoSep===LOGIN_CREDENTIALS.id;
+  /* Two access axes:
+       login    = the ORGANISATION you are acting for (horizontal — decides which
+                  portal renders at all), entered as its designated code or its name
+       password = WHO you are (vertical — decides your position and access level
+                  inside that org, and whose name appears on anything you publish) */
+  const rawOrg=(document.getElementById('loginIdentifier').value||'').trim();
+  const rawId=(document.getElementById('loginPassword').value||'').trim();
   const errEl=document.getElementById('loginError');
-  if(idMatches&&password===LOGIN_CREDENTIALS.password){
+  const org=resolveOrg(rawOrg);
+  const member=org?resolveMember(org.id,rawId):null;
+  if(org&&member){
     errEl.classList.remove('show');
-    rememberCredential(rawId,password);
-    setSession(rawId);
-    location.href='app.html';      /* real navigation, not a hidden div */
+    rememberCredential(rawOrg,rawId);
+    setSession({org:org.id,orgName:org.name,portal:org.portal,
+                person:member.person_id,name:member.name,initials:member.initials,
+                position:member.position,level:member.level});
+    location.href=org.portal==='app'?'app.html':'org.html';
     return;
   }
+  /* say which axis failed — they are different kinds of mistake */
+  errEl.textContent=org
+    ? 'That ID is not a member of '+org.name+'. Check the ID, or the organisation you selected.'
+    : 'No organisation matches that name or code.';
   errEl.classList.add('show');
   document.getElementById('loginPassword').value='';
   document.getElementById('loginPassword').focus();
-  /* first failure gets the explainer; afterwards the link keeps it reachable
-     without nagging on every attempt */
   const link=document.getElementById('loginHelpLink');
   if(link) link.classList.add('show');
   if(!loginHelpShown) showLoginHelp();
+}
+/* accepts the designated code (BMU-NEWS) or the org's name, punctuation-insensitive */
+function normOrg(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function resolveOrg(v){
+  const q=normOrg(v);
+  if(!q) return null;
+  return (DB.orgs||[]).find(function(o){
+    return normOrg(o.login_code)===q || normOrg(o.name)===q || normOrg(o.id)===q;
+  })||null;
+}
+function resolveMember(orgId,id){
+  const q=String(id||'').toLowerCase().replace(/\s/g,'');
+  return (DB.org_members||[]).find(function(m){
+    return m.org_id===orgId && String(m.person_id||'').toLowerCase()===q;
+  })||null;
 }
 /* Ask the browser's own password manager to remember this — it is the browser
    that stores it, we never persist a credential ourselves. Chromium-only API,
@@ -60,8 +82,8 @@ function showLoginHelp(){
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Those details didn\'t match. A typo is easy enough — but there is a likelier reason.</div>'+
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">If you just tried your <b>real BMU ID or password</b>: this portal is still in development and is not connected to the university\'s login system yet, so genuine credentials cannot work here. Please use the demo account instead:</div>'+
     '<div class="login-help-creds">'+
-      '<div><span>BMU ID</span><b>'+escapeHtml(demoId)+'</b></div>'+
-      '<div><span>Password</span><b>'+escapeHtml(LOGIN_CREDENTIALS.password)+'</b></div>'+
+      '<div><span>Organisation</span><b>'+escapeHtml(LOGIN_CREDENTIALS.org)+'</b></div>'+
+      '<div><span>Your ID</span><b>'+escapeHtml(demoId)+'</b></div>'+
     '</div>'+
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Would you like me to fill it in for you?</div>'+
     '<div class="login-help-actions">'+
@@ -78,8 +100,8 @@ function showDemoCredsCard(){
   const card=document.getElementById('demoCredsCard');
   if(!card) return;
   const demoId=(DB.config&&DB.config.auth_demo&&DB.config.auth_demo.student_id)||'u050001';
-  document.getElementById('dccId').textContent=demoId;
-  document.getElementById('dccPassword').textContent=LOGIN_CREDENTIALS.password;
+  document.getElementById('dccId').textContent=LOGIN_CREDENTIALS.org;
+  document.getElementById('dccPassword').textContent=demoId;
   card.classList.add('show');
 }
 function copyDemoField(id,btn){
@@ -109,8 +131,8 @@ function acceptLoginHelp(){
 function fillDemoLogin(highlight){
   const id=document.getElementById('loginIdentifier');
   const pw=document.getElementById('loginPassword');
-  id.value=LOGIN_CREDENTIALS.id;
-  pw.value=LOGIN_CREDENTIALS.password;
+  id.value=LOGIN_CREDENTIALS.org;
+  pw.value=LOGIN_CREDENTIALS.id;
   const err=document.getElementById('loginError');
   if(err) err.classList.remove('show');
   if(highlight){ flashAutofill(id); flashAutofill(pw); }
@@ -138,12 +160,14 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal
 
 async function bootstrapLogin(){
   try{
-    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg')]);
+    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg'),fetchTable('orgs'),fetchTable('org_members')]);
     DB.config=both[0];
+    DB.orgs=both[3];
+    DB.org_members=both[4];
     BMU_CREST_NAVY=both[1];
     BMU_CREST_WHITE=both[2];
     const auth=(DB.config&&DB.config.auth_demo)||{};
-    LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),password:auth.password||''};
+    LOGIN_CREDENTIALS={org:auth.org||'BMU-STU',id:(auth.student_id||'').toLowerCase()};
   }catch(err){
     console.error('[Students BMU] could not load sign-in config:',err);
     const e=document.getElementById('loginError');
@@ -154,7 +178,8 @@ async function bootstrapLogin(){
     return;
   }
   applyThemeMode(themeMode);
-  if(getSession()){ location.replace('app.html'); return; }  /* already signed in */
+  const sess=getSession();
+  if(sess){ location.replace(sess.portal==='org'?'org.html':'app.html'); return; }  /* already signed in */
   showDemoNotice();
 }
 bootstrapLogin();
