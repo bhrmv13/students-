@@ -82,6 +82,9 @@
       <svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>Sports
     </div>
     <div class="nlbl">Services</div>
+    <div class="nl" data-page="food" onclick="showPage('food')">
+      <svg viewBox="0 0 24 24"><path d="M3 2v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2"/><path d="M6 2v20"/><path d="M18 2c-1.7 1.5-2.5 3.6-2.5 6s.8 4 2.5 4v10"/></svg>Food
+    </div>
     <div class="nl" data-page="helpdesk" onclick="showPage('helpdesk')">
       <svg viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></svg>HelpDesk
     </div>
@@ -173,9 +176,7 @@
     <div class="tab" data-g="clubs" onclick="filterClubs('Academic',this)">Academic</div>
     <div class="tab" data-g="clubs" onclick="filterClubs('Sports',this)">Sports</div>
     <div class="tab" data-g="clubs" onclick="filterClubs('Arts &amp; Media',this)">Arts &amp; Media</div>
-    <div class="tab" data-g="clubs" onclick="filterClubs('Tech',this)">Tech</div>
-    <div class="tab" data-g="clubs" onclick="filterClubs('Cultural',this)">Cultural</div>
-    <div class="tab" data-g="clubs" onclick="filterClubs('Charity',this)">Charity</div>
+    <div class="tab" data-g="clubs" onclick="filterClubs('Others',this)">Others</div>
   </div>
   <div class="clubs-grid" id="clubsGrid"></div>
 </div>
@@ -1162,6 +1163,51 @@
 </div>
 
 <!-- LEARNING RESOURCE CENTRE -->
+<div class="page" id="page-food">
+  <div class="pg-hd">
+    <div>
+      <div class="pg-title">Food on campus</div>
+      <div class="pg-sub">What the Canteen is serving, and what the Cafeteria has on today</div>
+      <div class="mod-badge" style="cursor:default">🍲 Run by BMU Canteen &amp; BMU Cafeteria</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-g="food" onclick="switchFoodTab('today')">Today</div>
+    <div class="tab" data-g="food" onclick="switchFoodTab('week')">This week</div>
+    <div class="tab" data-g="food" onclick="switchFoodTab('cafe')">Cafeteria</div>
+    <div class="tab" data-g="food" onclick="switchFoodTab('services')">Who eats when</div>
+  </div>
+
+  <div class="svc-tab-content active" id="food-today">
+    <div id="foodTodayHead"></div>
+    <div id="foodToday"></div>
+  </div>
+
+  <div class="svc-tab-content" id="food-week">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="foodWeekNote"></div>
+    <div class="tabs" id="foodWeekPicker" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1)"></div>
+    <div id="foodWeek"></div>
+  </div>
+
+  <div class="svc-tab-content" id="food-cafe">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="foodCafeNote"></div>
+    <div class="tabs" id="cafeFilterTabs" style="background:transparent;border:none;padding:0;margin-bottom:var(--sp-1)">
+      <div class="tab active" data-g="cafe" onclick="filterCafe('all',this)">All</div>
+      <div class="tab" data-g="cafe" onclick="filterCafe('hot-drinks',this)">Hot drinks</div>
+      <div class="tab" data-g="cafe" onclick="filterCafe('cold-drinks',this)">Cold drinks</div>
+      <div class="tab" data-g="cafe" onclick="filterCafe('hot-food',this)">Hot food</div>
+      <div class="tab" data-g="cafe" onclick="filterCafe('bakery',this)">Bakery</div>
+      <div class="tab" data-g="cafe" onclick="filterCafe('snacks',this)">Snacks</div>
+    </div>
+    <div class="study-grid" id="cafeGrid"></div>
+  </div>
+
+  <div class="svc-tab-content" id="food-services">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Two kitchens serve campus, and they do not serve the same people. Halls meals are part of your accommodation; everything else is paid for at the counter.</div>
+    <div class="study-grid" id="foodServices"></div>
+  </div>
+</div>
+
 <div class="page" id="page-lrc">
   <div class="pg-hd">
     <div>

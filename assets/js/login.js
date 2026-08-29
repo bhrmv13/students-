@@ -167,9 +167,13 @@ function completeLogin(){
 function rememberCredential(identifier,password){
   try{
     if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store){
-      navigator.credentials.store(new window.PasswordCredential({
+      /* rejects asynchronously on browsers without the API, so catch the promise
+         too — a bare try/catch here never sees it and it lands as an unhandled
+         rejection in the console. */
+      const stored=navigator.credentials.store(new window.PasswordCredential({
         id:identifier,password:password,name:"Students' BMU (demo)"
       }));
+      if(stored&&stored.catch) stored.catch(function(){});
     }
   }catch(err){ /* unsupported or declined — nothing to do */ }
 }

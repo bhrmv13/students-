@@ -11,6 +11,8 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > `BMU-NEWS` (Newspaper, Editor-in-Chief) or `s010002` + `BMU-HD` (HelpDesk, Desk Officer). It admits
 > you only if that ID really is in that org, then asks for an authenticator code — always `123 456`.
 > Issued passwords are *position + first initial*; position-holders choose their own on first sign-in.
+> The catering consoles are `s060001` + `BMU-CANT` (Canteen) and `s070001` + `BMU-CAFE` (Cafeteria) —
+> publish a week or pull a dish there and the student **Food** page changes to match.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

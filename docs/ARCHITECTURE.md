@@ -83,7 +83,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (41 tables, in parallel)
+       ├─ fetch data/*.json         (47 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -149,6 +149,20 @@ through `textContent`.
 
 Bespoke page furniture — the About prose, the Journal's radio player and quiz, form panels — stays
 as markup for the same reason.
+
+## Food, and the first console that changes something
+
+The Canteen and Cafeteria are the first organisations whose console operates a surface students see.
+Both write through one store in `core.js` (`localStorage.bmuCatering`), because the console and the
+portal are separate documents: publishing a week or pulling a dish in `org.html` has to show up in
+`app.html`, and in-memory state cannot cross that gap. Every read falls back to the seeded value, so
+an empty store renders exactly the shipped data. This is also the first real call site for
+`can('publish')` — until now the console drew a permission tick that gated nothing.
+
+The Food page is the one place the portal reads the signed-in identity: `accounts.residence` decides
+whether the residents' weekly sheet is shown at all. It is a visibility rule rather than a gate —
+the Canteen counter is open to everyone and the page says so beside it — and it is the first step of
+the wider work to make the portal session-driven rather than hardcoded to one student.
 
 ## Filters
 

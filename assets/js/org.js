@@ -32,9 +32,15 @@ function renderOrgIdentity(){
   document.getElementById('orgHdrName').firstChild.textContent=ORG.name+' ';
   document.getElementById('orgHdrSub').textContent='ORGANISATION CONSOLE';
   document.getElementById('orgTitle').textContent=ORG.name;
-  document.getElementById('orgSub').textContent=ORG.kind==='club'
-    ? 'Club console — what students sent you, and who can act on it'
-    : 'Organisation console — what students sent you, and who can act on it';
+  document.getElementById('orgSub').textContent=isCatering()
+    ? 'Catering console — what goes out to students, and what is left in the store'
+    : (ORG.inbox
+      ? (ORG.kind==='club'
+        ? 'Club console — what students sent you, and who can act on it'
+        : 'Organisation console — what students sent you, and who can act on it')
+      : (ORG.kind==='club'
+        ? 'Club console — your roster and the access each position carries'
+        : 'Organisation console — your roster and the access each position carries'));
   const who=document.getElementById('orgWho');
   who.innerHTML='<div class="org-who-av">'+escapeHtml(ME.initials||'')+'</div>'+
     '<div><div class="org-who-name">'+escapeHtml(ME.name)+'</div>'+
@@ -52,11 +58,17 @@ function renderOrgIdentity(){
 function renderOrgOverview(){
   const members=(DB.org_members||[]).filter(function(m){return m.org_id===ORG.id;});
   const inbox=orgInboxItems();
-  const stats=[
-    {n:members.length, l:'People with access'},
-    {n:inbox.length,   l:'In the inbox'},
-    {n:levelName(ME.level), l:'Your access level'}
-  ];
+  /* A catering console has no inbox, so reporting "0 in the inbox" would be noise.
+     Show it the numbers it actually runs on instead. */
+  const stats=isCatering()
+    ? [{n:members.length, l:'People with access'},
+       {n:orgStockRows().filter(function(r){return stockQty(r)<r.par;}).length, l:'Stock lines below par'},
+       ORG.id==='canteen'
+         ? {n:residentCount(), l:'Residents to feed'}
+         : {n:(DB.cafeteria_items||[]).filter(function(i){return cafeAvailable(i);}).length, l:'Items on the counter'}]
+    : [{n:members.length, l:'People with access'},
+       {n:inbox.length,   l:'In the inbox'},
+       {n:levelName(ME.level), l:'Your access level'}];
   document.getElementById('orgStats').innerHTML=stats.map(function(s){
     return '<div class="org-stat"><b>'+escapeHtml(String(s.n))+'</b>'+escapeHtml(s.l)+'</div>';
   }).join('');
@@ -140,16 +152,163 @@ function renderOrgPeople(){
   }).join('');
 }
 
+/* ── catering consoles ───────────────────────────────────────────────────────
+   The Canteen and Cafeteria are the first orgs whose console actually operates
+   something students see. Both write through the shared catering store in core.js,
+   so publishing a week or pulling a dish here changes the Food page for everyone.
+   This is also the first real call site for can('publish') — until now the console
+   drew a tick for a permission that gated nothing. */
+function isCatering(){ return !!ORG&&(ORG.id==='canteen'||ORG.id==='cafeteria'); }
+
+function renderOrgCatering(){
+  const tabMenu=document.getElementById('orgTabMenu');
+  const tabStock=document.getElementById('orgTabStock');
+  if(!isCatering()){
+    if(tabMenu) tabMenu.style.display='none';
+    if(tabStock) tabStock.style.display='none';
+    return;
+  }
+  if(tabMenu) tabMenu.style.display='';
+  if(tabStock) tabStock.style.display='';
+  renderOrgMenu();
+  renderOrgStock();
+}
+
+function renderOrgMenu(){
+  const note=document.getElementById('orgMenuNote');
+  const pub=document.getElementById('orgMenuPublish');
+  const list=document.getElementById('orgMenuList');
+  if(!list) return;
+
+  if(ORG.id==='cafeteria'){
+    note.innerHTML='What is on the counter today. Turning an item off takes it off the '+
+      'student Food page immediately.'+(can('act')?'':' <b>Your level is view-only.</b>');
+    pub.innerHTML='';
+    list.innerHTML=(DB.cafeteria_items||[]).map(function(i){
+      const on=cafeAvailable(i);
+      return '<div class="ct-row">'+
+        '<div class="ct-main"><div class="ct-t">'+i.emoji+' '+escapeHtml(i.name)+'</div>'+
+        '<div class="ct-d">'+escapeHtml(i.price_label)+' · '+escapeHtml(i.category.replace('-',' '))+'</div></div>'+
+        (can('act')
+          ? '<button class="jbtn '+(on?'joined':'join')+'" onclick="toggleCafeItem(\''+escapeHtml(i.id)+'\')">'+
+            (on?'✓ On the counter':'Off today')+'</button>'
+          : '<span class="st-meta">'+(on?'On the counter':'Off today')+'</span>')+
+      '</div>';
+    }).join('');
+    return;
+  }
+
+  /* Canteen: publishing decides which week students actually see. */
+  const weeks=(DB.canteen_weeks||[]).slice().sort(function(a,b){return a.starts_on<b.starts_on?1:-1;});
+  const liveId=liveWeekId();
+  const viewing=orgMenuWeek||liveId;
+  const heads=residentCount();
+  note.innerHTML='The set menu for hall residents — <b>'+heads+' residents on the register</b>, one free set each, '+
+    'so every sitting below is '+(heads*SETS_PER_RESIDENT)+' sets. Publishing a week is what students see on '+
+    '<b>Food → This week</b>; students who do not live in halls never see this sheet.'+
+    (can('act')?'':' <b>Your level is view-only.</b>');
+
+  pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+
+    weeks.map(function(w){
+      return '<div class="tab'+(w.id===viewing?' active':'')+'" onclick="viewOrgWeek(\''+escapeHtml(w.id)+'\')">'+
+        escapeHtml(w.label.replace('Week of ',''))+(w.id===liveId?' · live':'')+'</div>';
+    }).join('')+'</div>'+
+    (viewing!==liveId
+      ? (can('publish')
+          ? '<button class="pg-action" style="margin-top:var(--sp-1)" onclick="publishOrgWeek(\''+escapeHtml(viewing)+'\')">Publish this week to students</button>'
+          : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">Only a lead can publish a different week.</div>')
+      : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">This is the week students are seeing now.</div>');
+
+  const order={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
+  const svcs=(DB.canteen_menu||[]).filter(function(m){return m.week_id===viewing;})
+    .slice().sort(function(a,b){
+      if(order[a.day]!==order[b.day]) return order[a.day]-order[b.day];
+      return a.service==='lunch'?-1:1;
+    });
+  list.innerHTML=svcs.map(function(m){
+    const out=serviceSoldOut(m.id);
+    const dishes=m.mains.concat(m.sides,m.salads).map(function(d){return d.en;}).join(' · ');
+    return '<div class="ct-row">'+
+      '<div class="ct-main"><div class="ct-t">'+escapeHtml(m.day_en)+' · '+(m.service==='lunch'?'Lunch':'Dinner')+
+        (m.hit?' <span class="st-tag">Hit</span>':'')+'</div>'+
+      '<div class="ct-d">'+escapeHtml(dishes)+'</div></div>'+
+      '<div class="ct-qty" title="One set per resident">'+(residentCount()*SETS_PER_RESIDENT)+
+        ' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400">sets</span></div>'+
+      (can('act')
+        ? '<button class="jbtn '+(out?'join':'joined')+'" onclick="toggleServiceOut(\''+escapeHtml(m.id)+'\')">'+
+          (out?'Sold out':'✓ Serving')+'</button>'
+        : '<span class="st-meta">'+(out?'Sold out':'Serving')+'</span>')+
+    '</div>';
+  }).join('')||'<div class="cv-pv-empty">Nothing on this sheet.</div>';
+}
+let orgMenuWeek=null;
+function viewOrgWeek(id){ orgMenuWeek=id; renderOrgMenu(); }
+function publishOrgWeek(id){
+  if(!can('publish')) return;
+  setLiveWeek(id);
+  renderOrgMenu();
+  renderOrgOverview();
+}
+function toggleServiceOut(id){
+  if(!can('act')) return;
+  setServiceSoldOut(id,!serviceSoldOut(id));
+  renderOrgMenu();
+}
+function toggleCafeItem(id){
+  if(!can('act')) return;
+  const item=(DB.cafeteria_items||[]).find(function(i){return i.id===id;});
+  if(!item) return;
+  setCafeAvailable(id,!cafeAvailable(item));
+  renderOrgMenu();
+  renderOrgOverview();
+}
+
+function orgStockRows(){
+  return (DB.catering_stock||[]).filter(function(r){return r.org_id===ORG.id;});
+}
+function renderOrgStock(){
+  const note=document.getElementById('orgStockNote');
+  const list=document.getElementById('orgStockList');
+  if(!list) return;
+  const rows=orgStockRows();
+  const low=rows.filter(function(r){return stockQty(r)<r.par;}).length;
+  note.innerHTML='Counted against the par level each line should not drop below. '+
+    (low?('<b>'+low+' '+(low===1?'line is':'lines are')+' below par.</b>'):'Everything is at or above par.')+
+    (can('act')?'':' <b>Your level is view-only.</b>');
+  list.innerHTML=rows.map(function(r){
+    const q=stockQty(r), under=q<r.par;
+    return '<div class="ct-row">'+
+      '<div class="ct-main"><div class="ct-t">'+escapeHtml(r.item)+(under?' <span class="ct-low">Low</span>':'')+'</div>'+
+      '<div class="ct-d">par '+r.par+' '+escapeHtml(r.unit)+'</div></div>'+
+      (can('act')?'<button class="ct-step" onclick="stepStock(\''+escapeHtml(r.id)+'\',-5)" aria-label="Decrease '+escapeHtml(r.item)+'">−</button>':'')+
+      '<div class="ct-qty">'+q+' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400">'+escapeHtml(r.unit)+'</span></div>'+
+      (can('act')?'<button class="ct-step" onclick="stepStock(\''+escapeHtml(r.id)+'\',5)" aria-label="Increase '+escapeHtml(r.item)+'">+</button>':'')+
+    '</div>';
+  }).join('')||'<div class="cv-pv-empty">No stock lines for this organisation.</div>';
+}
+function stepStock(id,delta){
+  if(!can('act')) return;
+  const row=(DB.catering_stock||[]).find(function(r){return r.id===id;});
+  if(!row) return;
+  setStockQty(id,stockQty(row)+delta);
+  renderOrgStock();
+  renderOrgOverview();
+}
+
 async function bootstrapOrg(){
   SESSION=getSession();
   if(!SESSION) { location.replace('index.html'); return; }
   try{
     const res=await Promise.all([
       fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'), fetchTable('accounts'),
-      fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg')
+      fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg'),
+      fetchTable('config'), fetchTable('canteen_weeks'), fetchTable('canteen_menu'),
+      fetchTable('canteen_services'), fetchTable('cafeteria_items'), fetchTable('catering_stock')
     ]);
     DB.orgs=res[0]; DB.org_members=res[1]; DB.lost_found=res[2]; DB.accounts=res[3];
     BMU_CREST_NAVY=res[4]; BMU_CREST_WHITE=res[5];
+    DB.config=res[6]; DB.canteen_weeks=res[7]; DB.canteen_menu=res[8];
+    DB.canteen_services=res[9]; DB.cafeteria_items=res[10]; DB.catering_stock=res[11];
   }catch(err){
     console.error('[BMU console] could not load org data:',err);
     document.getElementById('orgTitle').textContent='Could not load the console';
@@ -164,6 +323,7 @@ async function bootstrapOrg(){
   renderOrgOverview();
   renderOrgInbox();
   renderOrgPeople();
+  renderOrgCatering();
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 bootstrapOrg();

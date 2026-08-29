@@ -1390,3 +1390,65 @@ input{font-family:inherit}
 .code-input{text-align:center;letter-spacing:.34em;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);font-variant-numeric:tabular-nums}
 .login-hint{font-size:var(--fs-xs);color:var(--t3);margin:var(--sp-1) 0 var(--sp-1h);text-align:center}
 .org-step-badge{display:inline-block;font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-dk);background:var(--accent-lt);padding:3px var(--sp-1);border-radius:20px;margin-bottom:var(--sp-1)}
+
+/* ════════════════════════ FOOD ON CAMPUS ════════════════════════
+   Canteen + Cafeteria. Every colour here is a token so the cards hold up in all
+   four theme modes; navy-as-ink uses --navy-ink, never --navy (see the note at the
+   top of this file). */
+.fd-today-hd{margin-bottom:var(--sp-1h)}
+.fd-today-date{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);color:var(--text)}
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-1h)}
+.fd-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  display:flex;flex-direction:column;overflow:hidden}
+.fd-card.lead{border-color:var(--navy-ink);box-shadow:0 6px 20px rgba(11,36,68,.08)}
+.fd-card.out{opacity:.62}
+.fd-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-1);
+  padding:var(--sp-1h) var(--sp-2);border-bottom:1px solid var(--border);background:var(--accent-lt)}
+.fd-day{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-lg);color:var(--navy-ink)}
+.fd-when{font-size:var(--fs-xs);color:var(--t2);margin-top:1px}
+.fd-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.fd-tag{font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  padding:2px var(--sp-1);border-radius:20px;background:var(--surface);color:var(--t2);border:1px solid var(--border)}
+.fd-tag.hit{background:var(--purple-lt);color:var(--purple);border-color:transparent}
+.fd-tag.out{background:var(--red-lt);color:var(--red);border-color:transparent}
+.fd-tag.halls{background:var(--green-lt);color:var(--green);border-color:transparent}
+.fd-body{padding:var(--sp-1h) var(--sp-2);display:flex;flex-direction:column;gap:var(--sp-1h);flex:1}
+.fd-group{display:flex;flex-direction:column;gap:2px}
+.fd-glabel{font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t3)}
+.fd-dish{display:flex;flex-direction:column;padding:2px 0}
+.fd-en{font-size:var(--fs-md);color:var(--text);font-weight:500}
+.fd-card.out .fd-en{text-decoration:line-through}
+/* the dish as the canteen actually writes it on the sheet, kept under the translation */
+.fd-ru{font-size:var(--fs-xs);color:var(--t3)}
+.fd-note{font-size:var(--fs-xs);color:var(--t3);padding:0 var(--sp-2) var(--sp-1h);line-height:1.5}
+.fd-card .fd-note{border-top:1px solid var(--border);padding-top:var(--sp-1)}
+
+/* Shown to students who are not registered to a hall — the sheet is not theirs. */
+.fd-locked{display:flex;gap:var(--sp-1h);align-items:flex-start;background:var(--surface);
+  border:1px dashed var(--border);border-radius:var(--rl);padding:var(--sp-2)}
+.fd-locked-ico{font-size:22px;line-height:1;flex-shrink:0}
+.fd-locked-t{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:var(--fs-lg);color:var(--text)}
+.fd-locked-d{font-size:var(--fs-sm);color:var(--t2);line-height:1.55;margin-top:2px}
+.st-card.out{opacity:.6}
+.st-card.out .st-title{text-decoration:line-through}
+.st-tag.halls{background:var(--green-lt);color:var(--green)}
+
+/* console: menu + stock */
+.ct-row{display:flex;align-items:center;gap:var(--sp-1h);padding:var(--sp-1h) var(--sp-2);
+  border-bottom:1px solid var(--border)}
+.ct-row:last-child{border-bottom:none}
+.ct-main{flex:1;min-width:0}
+.ct-t{font-weight:600;color:var(--text);font-size:var(--fs-md)}
+.ct-d{font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
+.ct-qty{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-lg);
+  color:var(--text);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.ct-step{width:30px;height:30px;min-width:30px;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-weight:700;cursor:pointer;line-height:1}
+.ct-step:hover{border-color:var(--navy-ink)}
+.ct-step:disabled{opacity:.4;cursor:default}
+.ct-low{font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  padding:2px var(--sp-1);border-radius:20px;background:var(--red-lt);color:var(--red)}
+@media (max-width:768px){
+  .fd-grid{grid-template-columns:1fr}
+  .ct-row{flex-wrap:wrap}
+}

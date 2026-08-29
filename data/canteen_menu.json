@@ -1,0 +1,1492 @@
+[
+  {
+    "id": "menu-a-mon-d",
+    "week_id": "menu-a",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meatball roast",
+        "ru": "Жаркое из тефтели"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“French” salad",
+        "ru": "Салат «Французский»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-tue-d",
+    "week_id": "menu-a",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken kazan-kebab",
+        "ru": "Куриный казан кебаб"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Funchoza” salad",
+        "ru": "Салат «Фунчоза»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-wed-d",
+    "week_id": "menu-a",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Golubtsi (cabbage rolls)",
+        "ru": "Голубцы"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Crab” salad",
+        "ru": "Салат «Крабовый»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-thu-d",
+    "week_id": "menu-a",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Samarkand plov",
+        "ru": "Самаркандский плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk, spring salad & pickles",
+        "ru": "Салат «Ачи-чук, весенний и соленье»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-fri-d",
+    "week_id": "menu-a",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Mokhora soup",
+        "ru": "Мохора"
+      },
+      {
+        "en": "Pirozhki",
+        "ru": "Пирожки"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Vinegret & cabbage with mayonnaise",
+        "ru": "Салат «Винегрет и капуста с майонезом»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-sat-l",
+    "week_id": "menu-a",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Navy-style macaroni",
+        "ru": "Макарон по флотски"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Greek & “capercaillie’s nest”",
+        "ru": "Салат «Греческий и гнездо глухаря»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-a-sat-d",
+    "week_id": "menu-a",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Aloo gobi",
+        "ru": "Алу гоби"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Chirokchi & Olivier",
+        "ru": "Салат «Чирокчи и оливье»"
+      }
+    ]
+  },
+  {
+    "id": "menu-a-sun-l",
+    "week_id": "menu-a",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Fried lagman with egg",
+        "ru": "Жаренный лагман с яйцом"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "American & Chinese",
+        "ru": "Салат «Американский и китайский»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-a-sun-d",
+    "week_id": "menu-a",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken cutlets",
+        "ru": "Куриные котлеты"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Caesar & cucumber in Thai chilli sauce",
+        "ru": "Салат «Цезарь и огуречный в тай чили соусе»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-mon-d",
+    "week_id": "menu-b",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken with mushrooms in cream sauce",
+        "ru": "Курица с грибами в сливочном соусе"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Piquant” salad",
+        "ru": "Салат «Пикантный»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-tue-d",
+    "week_id": "menu-b",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Spaghetti",
+        "ru": "Спагетти"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Ogorod” garden salad",
+        "ru": "Салат «Огород»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-wed-d",
+    "week_id": "menu-b",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Tabaka chicken",
+        "ru": "Табака"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rustic potatoes",
+        "ru": "Гарнир: Картофель по деревенски"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“American” salad",
+        "ru": "Салат «Американский»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-thu-d",
+    "week_id": "menu-b",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Wedding plov",
+        "ru": "Свадебный плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk & spring salad",
+        "ru": "Салат «Ачи-чук и весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-fri-d",
+    "week_id": "menu-b",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": true,
+    "mains": [
+      {
+        "en": "Burger",
+        "ru": "Бургер"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rustic potatoes & fries",
+        "ru": "Гарнир: Картофель по деревенски и фри"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Chirokchi” salad",
+        "ru": "Салат «Чирокчи»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-sat-l",
+    "week_id": "menu-b",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Buckwheat roast",
+        "ru": "Жаркое из гречки"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Vitaminka” salad",
+        "ru": "Салат «Витаминка»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-b-sat-d",
+    "week_id": "menu-b",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "KFC-style chicken",
+        "ru": "KFC"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Caesar & funchoza",
+        "ru": "Салат «Цезарь и фунчоза»"
+      }
+    ]
+  },
+  {
+    "id": "menu-b-sun-l",
+    "week_id": "menu-b",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Home-style potatoes",
+        "ru": "Картофель по домашнему"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Japanese” salad",
+        "ru": "Салат «Японский»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-b-sun-d",
+    "week_id": "menu-b",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken Kiev cutlets",
+        "ru": "Котлеты по киевски"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "French & cucumber in Thai chilli sauce",
+        "ru": "Салат «Французский и огуречный в тай чили соусе»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-mon-d",
+    "week_id": "menu-c",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Dimlama",
+        "ru": "Димлама"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Chirokchi” salad",
+        "ru": "Салат «Чирокчи»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-tue-d",
+    "week_id": "menu-c",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Grilled chicken thighs",
+        "ru": "Куриные бедра на мангале"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“French” salad",
+        "ru": "Салат «Французский»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-wed-d",
+    "week_id": "menu-c",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meatball roast",
+        "ru": "Жаркое из тефтели"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Olivier & vinegret",
+        "ru": "Салат «Оливье и винегрет»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-thu-d",
+    "week_id": "menu-c",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Samarkand plov",
+        "ru": "Самаркандский плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk & spring salad",
+        "ru": "Салат «Ачи-чук и весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-fri-d",
+    "week_id": "menu-c",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "“Mastava” soup",
+        "ru": "Суп «Мастава»"
+      },
+      {
+        "en": "Meat pie",
+        "ru": "Мясной пирог"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Asia” salad",
+        "ru": "Салат «Азия»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-sat-l",
+    "week_id": "menu-c",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Aloo gobi",
+        "ru": "Алу гоби"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Milliy & Caesar",
+        "ru": "Салат «Миллий и цезарь»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-c-sat-d",
+    "week_id": "menu-c",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meat with mushrooms in cream sauce",
+        "ru": "Мясо с грибами в сливочном соусе"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "American & cucumber in Thai chilli sauce",
+        "ru": "Салат «Американский и огуречный в тай чили соусе»"
+      }
+    ]
+  },
+  {
+    "id": "menu-c-sun-l",
+    "week_id": "menu-c",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Schnitzel",
+        "ru": "Щницель"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Izmir & “Smak”",
+        "ru": "Салат «Измир и смак»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-c-sun-d",
+    "week_id": "menu-c",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Beef cutlets with egg",
+        "ru": "Говяжие котлеты с яйцами"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rice, buckwheat & pasta",
+        "ru": "Гарниры: Рис, гречка и макароны"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Turkish & “April”",
+        "ru": "Салат «Турецкий и апрель»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-mon-d",
+    "week_id": "menu-d",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Beef stroganoff",
+        "ru": "Бефстроганов"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Vinegret” salad",
+        "ru": "Салат «Винегрет»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-tue-d",
+    "week_id": "menu-d",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Tabaka chicken",
+        "ru": "Табака"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rustic potatoes",
+        "ru": "Гарнир: Картофель по-деревенски"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Fresh” salad",
+        "ru": "Салат «Свежий»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-wed-d",
+    "week_id": "menu-d",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Golubtsi (cabbage rolls)",
+        "ru": "Голубцы"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Orange summer” salad",
+        "ru": "Салат «Оранжевое лето»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-thu-d",
+    "week_id": "menu-d",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Wedding plov",
+        "ru": "Свадебный плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk & spring salad",
+        "ru": "Салат «Ачи-чук и весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-fri-d",
+    "week_id": "menu-d",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "“Mampar” soup",
+        "ru": "Суп «Мампар»"
+      },
+      {
+        "en": "Chicken samsa",
+        "ru": "Самса с курицей"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Caesar & funchoza",
+        "ru": "Салат «Цезарь и фунчоза»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-sat-l",
+    "week_id": "menu-d",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meat roast",
+        "ru": "Жаркое из мясо"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Japanese & spring salad",
+        "ru": "Салат «Японский и вессений»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-d-sat-d",
+    "week_id": "menu-d",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "KFC-style chicken",
+        "ru": "KFC"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "American & “Vitaminka”",
+        "ru": "Салат «Американский и витаминка»"
+      }
+    ]
+  },
+  {
+    "id": "menu-d-sun-l",
+    "week_id": "menu-d",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Navy-style macaroni",
+        "ru": "Макароны по-флотски"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Turkish & Olivier",
+        "ru": "Салат «Турецкий и оливье»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-d-sun-d",
+    "week_id": "menu-d",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": true,
+    "mains": [
+      {
+        "en": "Tandyr lavash with chicken",
+        "ru": "Тандыр лаваш с курицей"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rustic potatoes",
+        "ru": "Гарнир: Кортефель по деревенски"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Cabbage with mayonnaise & crispy aubergine",
+        "ru": "Салат «Капуста с майонезом и салат с хрустящими баклажанами»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-mon-d",
+    "week_id": "menu-e",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Fried lagman with egg",
+        "ru": "Жаренный лагман с яйцом"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Piquant” salad",
+        "ru": "Салат «Пикантный»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-tue-d",
+    "week_id": "menu-e",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Grilled chicken thighs",
+        "ru": "Куриные бедра на мангале"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Chirokchi” salad",
+        "ru": "Салат «Чирокчи»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-wed-d",
+    "week_id": "menu-e",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meat sai",
+        "ru": "Мясной сай"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rice",
+        "ru": "Гарнир: Рис"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Smak” salad",
+        "ru": "Салат «Смак»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-thu-d",
+    "week_id": "menu-e",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Samarkand plov",
+        "ru": "Самаркандский плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk & spring salad",
+        "ru": "Салат «Ачи-чук и весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-fri-d",
+    "week_id": "menu-e",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meatball soup",
+        "ru": "Суп «Фрикадельки»"
+      },
+      {
+        "en": "Pirozhki",
+        "ru": "Пирожки"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Olivier” salad",
+        "ru": "Салат «Оливье»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-sat-l",
+    "week_id": "menu-e",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Aloo gobi",
+        "ru": "Алу гоби"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Japanese” salad",
+        "ru": "Салат «Японский»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-e-sat-d",
+    "week_id": "menu-e",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Dimlama",
+        "ru": "Димлама"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Cucumber in Thai chilli sauce & cauliflower mix",
+        "ru": "Салат «Огуречный в тай чили соусе и цветная капуста микс»"
+      }
+    ]
+  },
+  {
+    "id": "menu-e-sun-l",
+    "week_id": "menu-e",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Home-style potatoes",
+        "ru": "Картофель по домашнему"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "American & Asia",
+        "ru": "Салат «Американский и азия»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-e-sun-d",
+    "week_id": "menu-e",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken cutlets",
+        "ru": "Куриные котлеты"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Ганиры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "“Spring” salad",
+        "ru": "Салат «Весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-mon-d",
+    "week_id": "menu-f",
+    "day": "mon",
+    "day_en": "Monday",
+    "day_ru": "Понедельник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken kazan-kebab",
+        "ru": "Куриный казан кебаб"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "“Greek” salad",
+        "ru": "Салат «Греческий»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-tue-d",
+    "week_id": "menu-f",
+    "day": "tue",
+    "day_en": "Tuesday",
+    "day_ru": "Вторник",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meat with mushrooms in cream sauce",
+        "ru": "Мясо с грибами в сливочном соусе"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Vinegret & cabbage with mayonnaise",
+        "ru": "Салат «Винегрет и капуста с майонезом»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-wed-d",
+    "week_id": "menu-f",
+    "day": "wed",
+    "day_en": "Wednesday",
+    "day_ru": "Среда",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken schnitzel",
+        "ru": "Шницель куриный"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарнир в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Fresh & “Ogorod”",
+        "ru": "Салат «Свежий и огород»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-thu-d",
+    "week_id": "menu-f",
+    "day": "thu",
+    "day_en": "Thursday",
+    "day_ru": "Четверг",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Wedding plov",
+        "ru": "Свадебный плов"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Achichuk & spring salad",
+        "ru": "Салат «Ачи-чук и весенний»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-fri-d",
+    "week_id": "menu-f",
+    "day": "fri",
+    "day_en": "Friday",
+    "day_ru": "Пятница",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Golubtsi (cabbage rolls)",
+        "ru": "Голубцы"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Cucumber in Thai chilli sauce & “Vitaminka”",
+        "ru": "Салат «Огуречный в тай чили соусе и витаминка»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-sat-l",
+    "week_id": "menu-f",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken in teriyaki sauce",
+        "ru": "Курица в терияки соусе"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Assorted sides",
+        "ru": "Гарниры в ассортименте"
+      }
+    ],
+    "salads": [
+      {
+        "en": "American & Chirokchi",
+        "ru": "Салат «Американский и чирокчи»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-f-sat-d",
+    "week_id": "menu-f",
+    "day": "sat",
+    "day_en": "Saturday",
+    "day_ru": "Суббота",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Buckwheat roast",
+        "ru": "Жаркое из гречки"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Aubergine & spicy salad",
+        "ru": "Салат «с баклажанами и острый»"
+      }
+    ]
+  },
+  {
+    "id": "menu-f-sun-l",
+    "week_id": "menu-f",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "lunch",
+    "audience": "dorm",
+    "serves_from": "12:30",
+    "serves_to": "14:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Chicken sai",
+        "ru": "Куриный сай"
+      }
+    ],
+    "sides": [
+      {
+        "en": "Rice",
+        "ru": "Гарнир: Рис"
+      }
+    ],
+    "salads": [
+      {
+        "en": "Turkish & “orange summer”",
+        "ru": "Салат «Турецкий и оранжевое лето»"
+      }
+    ],
+    "reason_en": "The sheet only adds lunch at the weekend, when there are no classes.",
+    "reason_ru": "Обед появляется только в выходные, когда нет занятий."
+  },
+  {
+    "id": "menu-f-sun-d",
+    "week_id": "menu-f",
+    "day": "sun",
+    "day_en": "Sunday",
+    "day_ru": "Воскресенье",
+    "service": "dinner",
+    "audience": "dorm",
+    "serves_from": "18:30",
+    "serves_to": "20:30",
+    "hit": false,
+    "mains": [
+      {
+        "en": "Meatball roast",
+        "ru": "Жаркое из тефтели"
+      }
+    ],
+    "sides": [],
+    "salads": [
+      {
+        "en": "Cauliflower mix & funchoza",
+        "ru": "Салат «Цветная капуста микс и фунчоза»"
+      }
+    ]
+  }
+]

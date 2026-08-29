@@ -19,7 +19,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All forty-one tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All 47 tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -526,6 +526,81 @@ chosen id, so voting for another film decrements the previous one — unlike `re
 `track_requests`, which are upvote-any-number lists. Under Supabase this becomes a `movie_votes`
 table with a unique `(student_id, poll_id)` constraint and `votes` derived by count.
 
+## Food on campus
+
+Two catering organisations, and the distinction between them is who they feed and on what terms.
+
+```sql
+create table canteen_weeks (
+  id           text primary key,              -- 'menu-f'
+  label        text not null,
+  starts_on    date not null,                 -- the Monday the sheet covers
+  published_by text not null,
+  published_at timestamptz not null,
+  status       text not null,                 -- 'live' | 'archived'
+  cost         text not null,                 -- 'included'
+  staples      jsonb not null                 -- bread + compote/tea, served with everything
+);
+
+create table canteen_menu (                   -- one row per SERVED SITTING
+  id           text primary key,
+  week_id      text not null references canteen_weeks(id) on delete cascade,
+  day          text not null,                 -- mon … sun
+  service      text not null,                 -- 'lunch' | 'dinner'
+  audience     text not null,                 -- always 'dorm' — see below
+  serves_from  text not null, serves_to text not null,
+  hit          boolean not null default false,-- the pink "Hit" flash on the printed sheet
+  mains        jsonb not null,                -- [{en, ru}] — en is the label, ru is as published
+  sides        jsonb not null,
+  salads       jsonb not null
+);
+
+create table canteen_services (               -- who eats when, and on what terms
+  id text primary key, org_id text not null references orgs(id),
+  name text not null,
+  audience text not null,                     -- 'all' | 'dorm'
+  days text not null, "from" text not null, "to" text not null,
+  on_sheet boolean not null,                  -- is this the published set menu?
+  cost text not null,                         -- 'paid' | 'included'
+  cost_note text not null, blurb text not null
+);
+
+create table cafeteria_items (
+  id text primary key, org_id text not null references orgs(id),
+  name text not null, category text not null, emoji text,
+  price_label text not null, price_value integer not null,
+  available boolean not null default true
+);
+
+create table catering_stock (                 -- shared shape, both catering orgs
+  id text primary key, org_id text not null references orgs(id),
+  item text not null, unit text not null,
+  qty integer not null, par integer not null  -- par = the level a line should not drop below
+);
+```
+
+**The set menu is for hall residents, and only they see it.** `accounts.residence` (`'dorm'` |
+`'off_campus'`, with `accounts.hall` naming the hall) is what decides it. A student who does not live
+in halls is not shown the sheet at all — which is true to life: it is published to residents, so
+nobody else knows what is on. That is a visibility rule, not a restriction on eating: the Canteen
+counter is open to everyone, and the Food page says so on the same screen.
+
+**Every row in `canteen_menu` is `audience: 'dorm'`.** The sheet is the residents' entitlement:
+**one free set each** — a main, a side, a salad, bread and a drink — covered by the hall fee.
+`residentCount()` × `SETS_PER_RESIDENT` is therefore the kitchen's headcount, which is where the
+console's "sets to prepare" figure comes from. Residents can order off the counter as well, or
+instead; that part is paid on the spot like anyone else's.
+
+**Why the sheet is dinner-only Monday to Friday.** The Canteen counter serves *both* lunch and dinner
+on weekdays, à la carte, to anyone on campus — so residents eat lunch there like everyone else and no
+set lunch is published. At the weekend there are no classes, the counter's weekday service does not
+run, and the sheet adds lunch as well as dinner. The published sheets show this pattern plainly; the
+causal explanation is inferred rather than confirmed by the Canteen, and the UI wording stops short of
+stating it as policy.
+
+Six real weeks are seeded (54 sittings) — one `live`, the rest archived, which is what gives the
+console a publish action with visible consequences.
+
 ## Access model — two axes
 
 ```sql
@@ -545,7 +620,9 @@ create table accounts (
   name       text not null,
   initials   text,
   initial_password text not null,             -- ISSUED credential: position + first initial
-  kind       text not null                    -- 'student' | 'staff'
+  kind       text not null,                   -- 'student' | 'staff'
+  residence  text,                            -- 'dorm' | 'off_campus'; null for staff
+  hall       text                             -- which hall, when residence = 'dorm'
 );
 
 create table org_members (                    -- a HAT, not a login

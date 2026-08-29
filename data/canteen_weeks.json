@@ -1,0 +1,122 @@
+[
+  {
+    "id": "menu-a",
+    "label": "Week of 2026-05-04",
+    "starts_on": "2026-05-04",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-05-04T09:00:00+05:00",
+    "status": "archived",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  },
+  {
+    "id": "menu-b",
+    "label": "Week of 2026-05-11",
+    "starts_on": "2026-05-11",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-05-11T09:00:00+05:00",
+    "status": "archived",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  },
+  {
+    "id": "menu-c",
+    "label": "Week of 2026-05-18",
+    "starts_on": "2026-05-18",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-05-18T09:00:00+05:00",
+    "status": "archived",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  },
+  {
+    "id": "menu-d",
+    "label": "Week of 2026-05-25",
+    "starts_on": "2026-05-25",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-05-25T09:00:00+05:00",
+    "status": "archived",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  },
+  {
+    "id": "menu-e",
+    "label": "Week of 2026-06-01",
+    "starts_on": "2026-06-01",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-06-01T09:00:00+05:00",
+    "status": "archived",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  },
+  {
+    "id": "menu-f",
+    "label": "Week of 2026-06-08",
+    "starts_on": "2026-06-08",
+    "published_by": "Gulnora Sattorova",
+    "published_at": "2026-06-08T09:00:00+05:00",
+    "status": "live",
+    "staples": [
+      {
+        "en": "Bread",
+        "ru": "Хлеб"
+      },
+      {
+        "en": "Compote / Tea",
+        "ru": "Компот / Чай"
+      }
+    ],
+    "cost": "included",
+    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+  }
+]

@@ -412,5 +412,41 @@
     "initials": "LB",
     "position": "Head Librarian",
     "level": 3
+  },
+  {
+    "id": "om-47",
+    "org_id": "canteen",
+    "person_id": "s060001",
+    "name": "Gulnora Sattorova",
+    "initials": "GS",
+    "position": "Head of Catering",
+    "level": 3
+  },
+  {
+    "id": "om-48",
+    "org_id": "canteen",
+    "person_id": "s060002",
+    "name": "Feruz Tashmatov",
+    "initials": "FT",
+    "position": "Shift Cook",
+    "level": 2
+  },
+  {
+    "id": "om-49",
+    "org_id": "cafeteria",
+    "person_id": "s070001",
+    "name": "Dilnoza Umarova",
+    "initials": "DU",
+    "position": "Cafeteria Manager",
+    "level": 3
+  },
+  {
+    "id": "om-50",
+    "org_id": "cafeteria",
+    "person_id": "s070002",
+    "name": "Sardor Yuldashev",
+    "initials": "SY",
+    "position": "Barista",
+    "level": 1
   }
 ]

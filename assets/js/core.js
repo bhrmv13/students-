@@ -79,6 +79,67 @@ function passwordIsOptional(account){
   return !!account && isPlainStudent(account.person_id) && isInitialPassword(account);
 }
 
+/* ── catering ──
+   The Canteen and Cafeteria consoles change what students see, so the two sides need
+   one store between them. sessionStorage would not do: the console and the portal are
+   separate documents the user moves between, and the point of the mirror is that an
+   edit made in one shows up in the other. Everything here falls back to the seeded
+   value, so an empty store renders exactly the shipped data. */
+const CATERING_KEY='bmuCatering';
+function cateringStore(){
+  try{ return JSON.parse(localStorage.getItem(CATERING_KEY)||'{}'); }catch(e){ return {}; }
+}
+function saveCatering(next){
+  try{ localStorage.setItem(CATERING_KEY,JSON.stringify(next)); }catch(e){}
+}
+/* which week the Canteen has published; falls back to the row marked live in the data */
+function liveWeekId(){
+  const s=cateringStore();
+  if(s.live_week&&(DB.canteen_weeks||[]).some(function(w){return w.id===s.live_week;})) return s.live_week;
+  const w=(DB.canteen_weeks||[]).find(function(x){return x.status==='live';});
+  return w?w.id:((DB.canteen_weeks||[])[0]||{}).id;
+}
+function setLiveWeek(id){ const s=cateringStore(); s.live_week=id; saveCatering(s); }
+/* a service the kitchen has run out of — students see it struck through, not hidden */
+function serviceSoldOut(id){ const s=cateringStore(); return !!(s.sold_out&&s.sold_out[id]); }
+function setServiceSoldOut(id,v){
+  const s=cateringStore(); s.sold_out=s.sold_out||{};
+  if(v) s.sold_out[id]=true; else delete s.sold_out[id];
+  saveCatering(s);
+}
+function cafeAvailable(item){
+  const s=cateringStore();
+  return (s.cafe&&s.cafe[item.id]!==undefined)?!!s.cafe[item.id]:!!item.available;
+}
+function setCafeAvailable(id,v){ const s=cateringStore(); s.cafe=s.cafe||{}; s.cafe[id]=!!v; saveCatering(s); }
+function stockQty(row){
+  const s=cateringStore();
+  return (s.stock&&s.stock[row.id]!==undefined)?s.stock[row.id]:row.qty;
+}
+function setStockQty(id,q){ const s=cateringStore(); s.stock=s.stock||{}; s.stock[id]=Math.max(0,q); saveCatering(s); }
+
+/* Entitlement: one free set per resident per service. That is the whole reason the
+   sheet is published a week ahead — residents need to know what their set will be.
+   It also gives the kitchen its headcount, so the console reads sets-to-prepare
+   straight off the residence flag rather than guessing. */
+function residentAccounts(){
+  return (DB.accounts||[]).filter(function(a){return a.residence==='dorm';});
+}
+function residentCount(){ return residentAccounts().length; }
+const SETS_PER_RESIDENT=1;
+
+/* ── the prototype's fixed "today" ──
+   config.app.today pins the demo to one date so seeded content never drifts out of
+   range. Parsed by parts rather than Date(string), which would read it as UTC and slip
+   a day west of Greenwich. */
+const DAY_KEYS=['sun','mon','tue','wed','thu','fri','sat'];
+function appToday(){
+  const t=(DB.config&&DB.config.app&&DB.config.app.today)||'2026-06-12';
+  const p=String(t).split('-').map(Number);
+  return new Date(p[0],(p[1]||1)-1,p[2]||1);
+}
+function appTodayKey(){ return DAY_KEYS[appToday().getDay()]; }
+
 /* ── second step ──
    A static site has no server to verify a TOTP against, and any shared secret
    committed here would be public — so real Google Authenticator codes would add

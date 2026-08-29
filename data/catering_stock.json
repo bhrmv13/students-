@@ -1,0 +1,178 @@
+[
+  {
+    "id": "stk-1",
+    "org_id": "canteen",
+    "item": "Rice (devzira)",
+    "unit": "kg",
+    "qty": 180,
+    "par": 120
+  },
+  {
+    "id": "stk-2",
+    "org_id": "canteen",
+    "item": "Beef",
+    "unit": "kg",
+    "qty": 64,
+    "par": 80
+  },
+  {
+    "id": "stk-3",
+    "org_id": "canteen",
+    "item": "Chicken",
+    "unit": "kg",
+    "qty": 145,
+    "par": 90
+  },
+  {
+    "id": "stk-4",
+    "org_id": "canteen",
+    "item": "Potatoes",
+    "unit": "kg",
+    "qty": 240,
+    "par": 150
+  },
+  {
+    "id": "stk-5",
+    "org_id": "canteen",
+    "item": "Carrots",
+    "unit": "kg",
+    "qty": 110,
+    "par": 70
+  },
+  {
+    "id": "stk-6",
+    "org_id": "canteen",
+    "item": "Onions",
+    "unit": "kg",
+    "qty": 130,
+    "par": 80
+  },
+  {
+    "id": "stk-7",
+    "org_id": "canteen",
+    "item": "Cabbage",
+    "unit": "kg",
+    "qty": 58,
+    "par": 60
+  },
+  {
+    "id": "stk-8",
+    "org_id": "canteen",
+    "item": "Buckwheat",
+    "unit": "kg",
+    "qty": 75,
+    "par": 40
+  },
+  {
+    "id": "stk-9",
+    "org_id": "canteen",
+    "item": "Pasta",
+    "unit": "kg",
+    "qty": 92,
+    "par": 50
+  },
+  {
+    "id": "stk-10",
+    "org_id": "canteen",
+    "item": "Cooking oil",
+    "unit": "L",
+    "qty": 95,
+    "par": 60
+  },
+  {
+    "id": "stk-11",
+    "org_id": "canteen",
+    "item": "Bread (non)",
+    "unit": "pcs",
+    "qty": 420,
+    "par": 300
+  },
+  {
+    "id": "stk-12",
+    "org_id": "canteen",
+    "item": "Compote concentrate",
+    "unit": "L",
+    "qty": 70,
+    "par": 45
+  },
+  {
+    "id": "stk-13",
+    "org_id": "canteen",
+    "item": "Tea leaf",
+    "unit": "kg",
+    "qty": 18,
+    "par": 12
+  },
+  {
+    "id": "stk-14",
+    "org_id": "canteen",
+    "item": "Mushrooms",
+    "unit": "kg",
+    "qty": 22,
+    "par": 25
+  },
+  {
+    "id": "stk-15",
+    "org_id": "cafeteria",
+    "item": "Coffee beans",
+    "unit": "kg",
+    "qty": 26,
+    "par": 15
+  },
+  {
+    "id": "stk-16",
+    "org_id": "cafeteria",
+    "item": "Milk",
+    "unit": "L",
+    "qty": 64,
+    "par": 40
+  },
+  {
+    "id": "stk-17",
+    "org_id": "cafeteria",
+    "item": "Sugar",
+    "unit": "kg",
+    "qty": 34,
+    "par": 20
+  },
+  {
+    "id": "stk-18",
+    "org_id": "cafeteria",
+    "item": "Paper cups",
+    "unit": "pcs",
+    "qty": 900,
+    "par": 500
+  },
+  {
+    "id": "stk-19",
+    "org_id": "cafeteria",
+    "item": "Lavash",
+    "unit": "pcs",
+    "qty": 120,
+    "par": 80
+  },
+  {
+    "id": "stk-20",
+    "org_id": "cafeteria",
+    "item": "Cheese",
+    "unit": "kg",
+    "qty": 14,
+    "par": 18
+  },
+  {
+    "id": "stk-21",
+    "org_id": "cafeteria",
+    "item": "Oranges",
+    "unit": "kg",
+    "qty": 38,
+    "par": 25
+  },
+  {
+    "id": "stk-22",
+    "org_id": "cafeteria",
+    "item": "Bottled water",
+    "unit": "pcs",
+    "qty": 210,
+    "par": 150
+  }
+]

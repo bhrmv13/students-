@@ -48,6 +48,8 @@
       <div class="tabs" id="orgTabs">
         <div class="tab active" data-g="org" onclick="showOrgTab('overview')">Overview</div>
         <div class="tab" data-g="org" onclick="showOrgTab('inbox')">Inbox</div>
+        <div class="tab" data-g="org" id="orgTabMenu" style="display:none" onclick="showOrgTab('menu')">Menu</div>
+        <div class="tab" data-g="org" id="orgTabStock" style="display:none" onclick="showOrgTab('stock')">Stock</div>
         <div class="tab" data-g="org" onclick="showOrgTab('people')">People</div>
       </div>
 
@@ -62,6 +64,17 @@
       <div class="svc-tab-content" id="org-inbox">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgInboxNote"></div>
         <div id="orgInbox"></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-menu">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgMenuNote"></div>
+        <div id="orgMenuPublish" style="margin-bottom:var(--sp-1h)"></div>
+        <div class="card" style="margin-bottom:0"><div id="orgMenuList"></div></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-stock">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgStockNote"></div>
+        <div class="card" style="margin-bottom:0"><div id="orgStockList"></div></div>
       </div>
 
       <div class="svc-tab-content" id="org-people">

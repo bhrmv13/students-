@@ -262,5 +262,27 @@
     "student_page": "volclub",
     "inbox": null,
     "login_code": "BMU-VOL"
+  },
+  {
+    "id": "canteen",
+    "name": "BMU Canteen",
+    "kind": "service",
+    "emoji": "🍲",
+    "gradient": "linear-gradient(135deg,#7C2D12,#EA580C)",
+    "portal": "org",
+    "student_page": "food",
+    "inbox": null,
+    "login_code": "BMU-CANT"
+  },
+  {
+    "id": "cafeteria",
+    "name": "BMU Cafeteria",
+    "kind": "service",
+    "emoji": "☕",
+    "gradient": "linear-gradient(135deg,#0B2444,#B45309)",
+    "portal": "org",
+    "student_page": "food",
+    "inbox": null,
+    "login_code": "BMU-CAFE"
   }
 ]

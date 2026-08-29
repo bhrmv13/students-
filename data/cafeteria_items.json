@@ -1,0 +1,202 @@
+[
+  {
+    "id": "caf-1",
+    "name": "Americano",
+    "category": "hot-drinks",
+    "emoji": "☕",
+    "price_label": "8,000 so'm",
+    "price_value": 8000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-2",
+    "name": "Cappuccino",
+    "category": "hot-drinks",
+    "emoji": "☕",
+    "price_label": "14,000 so'm",
+    "price_value": 14000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-3",
+    "name": "Latte",
+    "category": "hot-drinks",
+    "emoji": "🥛",
+    "price_label": "15,000 so'm",
+    "price_value": 15000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-4",
+    "name": "Green tea",
+    "category": "hot-drinks",
+    "emoji": "🍵",
+    "price_label": "5,000 so'm",
+    "price_value": 5000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-5",
+    "name": "Masala tea",
+    "category": "hot-drinks",
+    "emoji": "🫖",
+    "price_label": "12,000 so'm",
+    "price_value": 12000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-6",
+    "name": "Iced latte",
+    "category": "cold-drinks",
+    "emoji": "🧊",
+    "price_label": "18,000 so'm",
+    "price_value": 18000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-7",
+    "name": "Fresh orange juice",
+    "category": "cold-drinks",
+    "emoji": "🍊",
+    "price_label": "20,000 so'm",
+    "price_value": 20000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-8",
+    "name": "Ayran",
+    "category": "cold-drinks",
+    "emoji": "🥤",
+    "price_label": "6,000 so'm",
+    "price_value": 6000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-9",
+    "name": "Still water 0.5L",
+    "category": "cold-drinks",
+    "emoji": "💧",
+    "price_label": "3,000 so'm",
+    "price_value": 3000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-10",
+    "name": "Samsa with beef",
+    "category": "hot-food",
+    "emoji": "🥟",
+    "price_label": "15,000 so'm",
+    "price_value": 15000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-11",
+    "name": "Chicken lavash wrap",
+    "category": "hot-food",
+    "emoji": "🌯",
+    "price_label": "28,000 so'm",
+    "price_value": 28000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-12",
+    "name": "Cheese toastie",
+    "category": "hot-food",
+    "emoji": "🧀",
+    "price_label": "22,000 so'm",
+    "price_value": 22000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-13",
+    "name": "Chicken sandwich",
+    "category": "hot-food",
+    "emoji": "🥪",
+    "price_label": "25,000 so'm",
+    "price_value": 25000,
+    "available": false,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-14",
+    "name": "Non (tandyr bread)",
+    "category": "bakery",
+    "emoji": "🫓",
+    "price_label": "4,000 so'm",
+    "price_value": 4000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-15",
+    "name": "Croissant",
+    "category": "bakery",
+    "emoji": "🥐",
+    "price_label": "12,000 so'm",
+    "price_value": 12000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-16",
+    "name": "Pirozhok with potato",
+    "category": "bakery",
+    "emoji": "🥧",
+    "price_label": "7,000 so'm",
+    "price_value": 7000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-17",
+    "name": "Napoleon slice",
+    "category": "bakery",
+    "emoji": "🍰",
+    "price_label": "16,000 so'm",
+    "price_value": 16000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-18",
+    "name": "Chocolate bar",
+    "category": "snacks",
+    "emoji": "🍫",
+    "price_label": "9,000 so'm",
+    "price_value": 9000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-19",
+    "name": "Mixed nuts",
+    "category": "snacks",
+    "emoji": "🥜",
+    "price_label": "13,000 so'm",
+    "price_value": 13000,
+    "available": true,
+    "org_id": "cafeteria"
+  },
+  {
+    "id": "caf-20",
+    "name": "Fruit cup",
+    "category": "snacks",
+    "emoji": "🍓",
+    "price_label": "14,000 so'm",
+    "price_value": 14000,
+    "available": true,
+    "org_id": "cafeteria"
+  }
+]

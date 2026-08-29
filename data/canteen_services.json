@@ -1,0 +1,67 @@
+[
+  {
+    "id": "svc-counter-lunch",
+    "org_id": "canteen",
+    "name": "Canteen counter — lunch",
+    "audience": "all",
+    "days": "Mon – Fri",
+    "from": "12:30",
+    "to": "14:30",
+    "on_sheet": false,
+    "cost": "paid",
+    "cost_note": "Paid at the counter.",
+    "blurb": "The everyday lunch service, open to every student and staff member. You order by the plate — take what you want, pay for what you take. Nothing is published in advance."
+  },
+  {
+    "id": "svc-counter-dinner",
+    "org_id": "canteen",
+    "name": "Canteen counter — dinner",
+    "audience": "all",
+    "days": "Mon – Fri",
+    "from": "18:30",
+    "to": "20:30",
+    "on_sheet": false,
+    "cost": "paid",
+    "cost_note": "Paid at the counter.",
+    "blurb": "The canteen serves dinner on weekdays to anyone on campus, à la carte at the counter, alongside the fixed set that goes out to hall residents."
+  },
+  {
+    "id": "svc-dinner-dorm",
+    "org_id": "canteen",
+    "name": "Residents' set dinner",
+    "audience": "dorm",
+    "days": "Mon – Sun",
+    "from": "18:30",
+    "to": "20:30",
+    "on_sheet": true,
+    "cost": "included",
+    "cost_note": "Free — one set each. Anything beyond it is paid on the spot.",
+    "blurb": "A fixed set for students living in halls: one main, a side, a salad, bread and a drink. It runs during the same sitting as the counter dinner — the difference is that it is set, and it is free."
+  },
+  {
+    "id": "svc-lunch-dorm",
+    "org_id": "canteen",
+    "name": "Residents' set lunch",
+    "audience": "dorm",
+    "days": "Sat – Sun",
+    "from": "12:30",
+    "to": "14:30",
+    "on_sheet": true,
+    "cost": "included",
+    "cost_note": "Free — one set each. Anything beyond it is paid on the spot.",
+    "blurb": "The published sheet adds lunch only at the weekend, when there are no classes. On weekdays residents eat at the counter like everyone else."
+  },
+  {
+    "id": "svc-cafe",
+    "org_id": "cafeteria",
+    "name": "Cafeteria counter",
+    "audience": "all",
+    "days": "Mon – Sat",
+    "from": "08:00",
+    "to": "19:00",
+    "on_sheet": false,
+    "cost": "paid",
+    "cost_note": "Paid per item.",
+    "blurb": "Coffee, bakery and hot snacks between classes. Nothing here is part of the hall fee."
+  }
+]

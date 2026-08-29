@@ -11,6 +11,32 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.3.0 — 2026-08-29
+
+**BMU Canteen and BMU Cafeteria, and a Food page that knows where you live.** Two new structural
+faces, so both get a console like every other organisation. The Canteen's console is the first one in
+the project that operates something students actually see: publishing a different week, or marking a
+sitting sold out, changes the Food page immediately. Both sides read one store, because the console
+and the portal are separate documents and in-memory state cannot cross between them.
+
+**The residents' weekly sheet.** Six real published weeks are seeded — 54 sittings, transcribed from
+the Canteen's own sheets, each dish carried in English with the original Russian underneath. The sheet
+is dinner Monday to Friday and adds lunch at the weekend, when there are no classes. Every sitting is
+a set: a main, a side, a salad, bread and a drink.
+
+**Who sees it, and who pays.** Accounts now carry `residence` and `hall`. Students living in halls get
+**one free set each**, covered by the hall fee, and the sheet is published to them a week ahead so they
+know what their set will be — which is also where the console's "sets to prepare" headcount comes from.
+Students who do not live in halls are not shown the sheet at all: it is published to residents, so in
+practice nobody else knows what is on. That is a visibility rule and not a restriction on eating — the
+Canteen counter serves lunch and dinner à la carte to everyone on weekdays, the page says so on the
+same screen, and residents can order off the counter too, paying the difference on the spot.
+
+**Also.** The Cafeteria console runs its counter (20 items, availability toggles) and both consoles
+run stock against par levels. Catering consoles no longer report "0 in the inbox" they do not have,
+and consoles without an inbox stopped promising one in their subtitle. Fixed an unhandled promise
+rejection from the browser password-manager call, which had been logging an error on every sign-in.
+
 ## v0.2.2.0 — 2026-07-27
 
 **Your BMU ID is now the login, everywhere.** One field, one identity, whichever portal you are

@@ -147,7 +147,7 @@ function renderClubChats(){
 function openProposeClubModal(){
   openModal('Propose a new club',
     '<div class="form-row"><label class="form-label">Club name</label><input class="form-input" id="propName" type="text" placeholder="e.g. Chess Club"></div>'+
-    '<div class="form-row"><label class="form-label">Category</label><select class="form-select" id="propCategory"><option>Academic</option><option>Sports</option><option>Arts &amp; Media</option><option>Tech</option><option>Cultural</option><option>Charity</option></select></div>'+
+    '<div class="form-row"><label class="form-label">Category</label><select class="form-select" id="propCategory"><option>Academic</option><option>Sports</option><option>Arts &amp; Media</option><option>Others</option></select></div>'+
     '<div class="form-row"><label class="form-label">Why should BMU have this club?</label><textarea class="form-textarea" id="propDesc" placeholder="Tell the Student Council about your idea…"></textarea></div>'+
     '<div class="pg-action" onclick="submitClubProposal()">Submit proposal</div>'
   );
@@ -2642,7 +2642,8 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts'];
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts',
+  'canteen_weeks','canteen_menu','canteen_services','cafeteria_items','catering_stock'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2726,6 +2727,213 @@ function assembleViews(){
 /* ── BOOTSTRAP ──
    Everything that used to run at parse time now runs here, once
    the data it depends on has actually loaded. */
+/* ── Food on campus ──────────────────────────────────────────────────────────
+   Two kitchens, and they do not feed the same people. The Canteen counter serves
+   lunch and dinner on weekdays to anyone, paid. Layered on top is a SET menu for
+   students living in halls — free, because it is part of the hall fee — published a
+   week ahead as one sheet. That sheet is dinner-only Monday to Friday and adds lunch
+   at the weekend, when there are no classes.
+
+   Who sees what matters here: a student who does not live in halls has no reason to
+   see the residents' sheet and in practice never does, so the page resolves the
+   signed-in account and hides the menu behind that rather than showing it to all. */
+function foodViewer(){
+  const ss=getSession();
+  const acct=ss?accountFor(ss.person):null;
+  /* No session identity (or a staff console session wandering in) → treat as a
+     non-resident, which is the safe default: it reveals nothing. */
+  return {account:acct, resident:!!acct&&acct.residence==='dorm', hall:(acct&&acct.hall)||null};
+}
+function switchFoodTab(name){ switchTab('#page-food','svc-tab-content','food','food-',name); }
+
+function liveWeek(){
+  const id=liveWeekId();
+  return (DB.canteen_weeks||[]).find(function(w){return w.id===id;})||null;
+}
+function weekServices(weekId){
+  const order={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
+  return (DB.canteen_menu||[]).filter(function(m){return m.week_id===weekId;})
+    .slice().sort(function(a,b){
+      if(order[a.day]!==order[b.day]) return order[a.day]-order[b.day];
+      return a.service==='lunch'?-1:1;   /* lunch sits above dinner within a day */
+    });
+}
+function dishLine(d){
+  return '<div class="fd-dish"><span class="fd-en">'+escapeHtml(d.en)+'</span>'+
+         '<span class="fd-ru">'+escapeHtml(d.ru)+'</span></div>';
+}
+/* One served sitting. `lead` renders it as the hero card on the Today tab. */
+function serviceCard(svc,week,lead){
+  const out=serviceSoldOut(svc.id);
+  const staples=(week&&week.staples)||[];
+  const parts=[];
+  if(svc.mains.length)  parts.push('<div class="fd-group"><div class="fd-glabel">Main</div>'+svc.mains.map(dishLine).join('')+'</div>');
+  if(svc.sides.length)  parts.push('<div class="fd-group"><div class="fd-glabel">Sides</div>'+svc.sides.map(dishLine).join('')+'</div>');
+  if(svc.salads.length) parts.push('<div class="fd-group"><div class="fd-glabel">Salad</div>'+svc.salads.map(dishLine).join('')+'</div>');
+  if(staples.length)    parts.push('<div class="fd-group"><div class="fd-glabel">Always served</div>'+staples.map(dishLine).join('')+'</div>');
+  return '<div class="fd-card'+(lead?' lead':'')+(out?' out':'')+'">'+
+    '<div class="fd-hd">'+
+      '<div><div class="fd-day">'+escapeHtml(svc.day_en)+'</div>'+
+      '<div class="fd-when">'+(svc.service==='lunch'?'Lunch':'Dinner')+' · '+escapeHtml(svc.serves_from)+'–'+escapeHtml(svc.serves_to)+'</div></div>'+
+      '<div class="fd-tags">'+
+        (svc.hit?'<span class="fd-tag hit">Hit</span>':'')+
+        (out?'<span class="fd-tag out">Sold out</span>':'')+
+        '<span class="fd-tag halls">1 free set</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="fd-body">'+parts.join('')+'</div>'+
+    (svc.service==='lunch'&&svc.reason_en?'<div class="fd-note">'+escapeHtml(svc.reason_en)+'</div>':'')+
+  '</div>';
+}
+
+function renderFoodToday(){
+  const head=document.getElementById('foodTodayHead');
+  const box=document.getElementById('foodToday');
+  if(!head||!box) return;
+  const v=foodViewer(), week=liveWeek(), key=appTodayKey();
+  const d=appToday();
+  const nice=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const counter=(DB.canteen_services||[]).filter(function(x){return !x.on_sheet&&x.org_id==='canteen';});
+  const isWeekend=(key==='sat'||key==='sun');
+
+  /* Everyone gets the counter: it is the service that is actually open to them. */
+  let html='<div class="fd-today-hd"><div><div class="fd-today-date">'+escapeHtml(nice)+'</div>'+
+    '<div class="pg-sub" style="margin:0">'+(v.resident
+      ? 'You are in '+escapeHtml(v.hall||'halls')+', so tonight\'s set meal is yours at no charge.'
+      : 'Everything open to you today. The Canteen counter is yours as normal — only the set weekly sheet is halls-only.')+
+    '</div></div></div>';
+
+  html+='<div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Open to everyone</div></div><div class="study-grid">';
+  if(isWeekend){
+    html+='<div class="cv-pv-empty">The counter does not run its weekday service at the weekend.</div>';
+  } else {
+    counter.forEach(function(sv){
+      html+='<div class="st-card"><div class="st-top">'+
+        '<div class="st-ico" style="background:linear-gradient(135deg,#7C2D12,#EA580C)">'+(sv.name.indexOf('lunch')>-1?'\u{1F35D}':'\u{1F372}')+'</div>'+
+        '<div><div class="st-course">'+escapeHtml(sv.from)+'–'+escapeHtml(sv.to)+'</div>'+
+        '<div class="st-title">'+escapeHtml(sv.name)+'</div></div></div>'+
+        '<div class="st-desc">'+escapeHtml(sv.blurb)+'</div>'+
+        '<div class="st-foot"><span class="st-meta">'+escapeHtml(sv.cost_note)+'</span>'+
+        '<span class="st-tag">Everyone</span></div></div>';
+    });
+  }
+  html+='</div>';
+
+  /* The residents' sheet, gated. */
+  html+='<div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)">'+
+        '<div class="card-title">Set meal for hall residents</div></div>';
+  if(!v.resident){
+    html+='<div class="fd-locked">'+
+      '<div class="fd-locked-ico">\u{1F3E0}</div>'+
+      '<div><div class="fd-locked-t">Published a week ahead — to hall residents</div>'+
+      '<div class="fd-locked-d">Students living in halls get a set menu a week in advance, included in their hall fee. '+
+      'You can eat at the Canteen exactly as usual — lunch and dinner on weekdays, paid at the counter. '+
+      'There is just no menu published to you beforehand, so what is on is what you find when you get there.</div></div></div>';
+  } else {
+    const todays=weekServices(week?week.id:'').filter(function(m){return m.day===key;});
+    if(!todays.length){
+      html+='<div class="cv-pv-empty">Nothing on the sheet for today.</div>';
+    } else {
+      html+='<div class="fd-grid">'+todays.map(function(m){return serviceCard(m,week,true);}).join('')+'</div>';
+    }
+    html+='<div class="fd-note" style="margin-top:var(--sp-1)">One set each, free — a main, a side, a salad, bread and a drink, '+
+      'covered by your hall fee. The sheet goes out a week ahead so you know what your set will be. '+
+      'You can still order off the counter instead, or on top: that part is paid on the spot.</div>';
+  }
+  head.innerHTML=''; box.innerHTML=html;
+}
+
+function renderFoodWeek(){
+  const note=document.getElementById('foodWeekNote');
+  const picker=document.getElementById('foodWeekPicker');
+  const box=document.getElementById('foodWeek');
+  if(!box) return;
+  const v=foodViewer();
+  if(!v.resident){
+    note.textContent='';
+    picker.innerHTML='';
+    box.innerHTML='<div class="fd-locked">'+
+      '<div class="fd-locked-ico">\u{1F3E0}</div>'+
+      '<div><div class="fd-locked-t">The weekly sheet goes out to hall residents</div>'+
+      '<div class="fd-locked-d">It lists the set meals covered by the hall fee, published a week ahead. '+
+      'The Canteen counter is open to you as normal — you just order from what is on that day rather than from a sheet. '+
+      'If you do live in halls and this looks wrong, the Canteen keeps the register.</div></div></div>';
+    return;
+  }
+  const weeks=(DB.canteen_weeks||[]).slice().sort(function(a,b){return a.starts_on<b.starts_on?1:-1;});
+  const current=foodWeekId||liveWeekId();
+  picker.innerHTML=weeks.map(function(w){
+    return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek(\''+escapeHtml(w.id)+'\',this)">'+
+      escapeHtml(w.label.replace('Week of ',''))+(w.id===liveWeekId()?' · now':'')+'</div>';
+  }).join('');
+  const week=weeks.find(function(w){return w.id===current;})||weeks[0];
+  note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for '+escapeHtml(week.label.toLowerCase())+
+    '. '+escapeHtml(week.cost_note||'');
+  const svcs=weekServices(week.id);
+  box.innerHTML='<div class="fd-grid">'+svcs.map(function(m){return serviceCard(m,week,false);}).join('')+'</div>';
+}
+let foodWeekId=null;
+function pickFoodWeek(id){ foodWeekId=id; renderFoodWeek(); }
+
+let cafeFilter='all';
+function filterCafe(v,btn){
+  cafeFilter=v;
+  const bar=document.getElementById('cafeFilterTabs');
+  if(bar) bar.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  if(btn) btn.classList.add('active');
+  applyCafeFilter();
+}
+function applyCafeFilter(){
+  const grid=document.getElementById('cafeGrid');
+  if(!grid) return;
+  applyCollectionFilter(grid,'.st-card',function(el){
+    return cafeFilter==='all'||el.dataset.cat===cafeFilter;
+  },'Nothing in this category today.');
+}
+function renderCafeteria(){
+  const grid=document.getElementById('cafeGrid');
+  const note=document.getElementById('foodCafeNote');
+  if(!grid) return;
+  const svc=(DB.canteen_services||[]).find(function(x){return x.org_id==='cafeteria';});
+  if(note&&svc) note.innerHTML='<b>'+escapeHtml(svc.days)+' '+escapeHtml(svc.from)+'–'+escapeHtml(svc.to)+'</b> · '+escapeHtml(svc.blurb);
+  grid.innerHTML=(DB.cafeteria_items||[]).map(function(i){
+    const on=cafeAvailable(i);
+    return '<div class="st-card'+(on?'':' out')+'" data-cat="'+escapeHtml(i.category)+'">'+
+      '<div class="st-top"><div class="st-ico" style="background:linear-gradient(135deg,#0B2444,#B45309)">'+i.emoji+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(i.price_label)+'</div>'+
+      '<div class="st-title">'+escapeHtml(i.name)+'</div></div></div>'+
+      '<div class="st-foot"><span class="st-meta">'+(on?'Available now':'Off the counter today')+'</span>'+
+      (on?'':'<span class="st-tag">Sold out</span>')+'</div></div>';
+  }).join('');
+  applyCafeFilter();
+}
+
+function renderFoodServices(){
+  const box=document.getElementById('foodServices');
+  if(!box) return;
+  const v=foodViewer();
+  box.innerHTML=(DB.canteen_services||[]).map(function(sv){
+    const mine=(sv.audience==='all')||v.resident;
+    return '<div class="st-card">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+(sv.org_id==='cafeteria'
+        ?'linear-gradient(135deg,#0B2444,#B45309)':'linear-gradient(135deg,#7C2D12,#EA580C)')+'">'+
+        (sv.org_id==='cafeteria'?'☕':'\u{1F372}')+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(sv.days)+' · '+escapeHtml(sv.from)+'–'+escapeHtml(sv.to)+'</div>'+
+      '<div class="st-title">'+escapeHtml(sv.name)+'</div></div></div>'+
+      '<div class="st-desc">'+escapeHtml(sv.blurb)+'</div>'+
+      '<div class="st-foot"><span class="st-meta">'+escapeHtml(sv.cost_note)+'</span>'+
+      '<span class="st-tag'+(sv.audience==='dorm'?' halls':'')+'">'+
+        (sv.audience==='dorm'?'Halls only':'Everyone')+(mine?'':' ')+'</span></div></div>';
+  }).join('');
+}
+
+function renderFood(){
+  renderFoodToday();
+  renderFoodWeek();
+  renderCafeteria();
+  renderFoodServices();
+}
+
 async function bootstrap(){
   try{
     await loadData();
@@ -2776,6 +2984,7 @@ async function bootstrap(){
   updateNotifBadge();
   checkFriendBirthdays();
   initChatSwipeBack();
+  renderFood();
   showAnnouncements();   /* land on the main page */
 }
 bootstrap();
