@@ -203,9 +203,9 @@ function renderOrgMenu(){
   const liveId=liveWeekId();
   const viewing=orgMenuWeek||liveId;
   const heads=residentCount();
-  note.innerHTML='The set menu for hall residents — <b>'+heads+' residents on the register</b>, one free set each, '+
+  note.innerHTML='The set menu for dorm residents — <b>'+heads+' residents on the register</b>, one free set each, '+
     'so every sitting below is '+(heads*SETS_PER_RESIDENT)+' sets. Publishing a week is what students see on '+
-    '<b>Food → This week</b>; students who do not live in halls never see this sheet.'+
+    '<b>Food → This week</b>; students who do not live in the dormitory never see this sheet.'+
     (can('act')?'':' <b>Your level is view-only.</b>');
 
   pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+

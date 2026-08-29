@@ -17,7 +17,7 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   },
   {
     "id": "menu-b",
@@ -37,7 +37,7 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   },
   {
     "id": "menu-c",
@@ -57,7 +57,7 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   },
   {
     "id": "menu-d",
@@ -77,7 +77,7 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   },
   {
     "id": "menu-e",
@@ -97,7 +97,7 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   },
   {
     "id": "menu-f",
@@ -117,6 +117,6 @@
       }
     ],
     "cost": "included",
-    "cost_note": "Residents' meals are included in the hall fee — nothing to pay at the counter."
+    "cost_note": "Residents' meals are included in the dorm fee — nothing to pay at the counter."
   }
 ]

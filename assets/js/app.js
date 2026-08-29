@@ -2730,11 +2730,11 @@ function assembleViews(){
 /* ── Food on campus ──────────────────────────────────────────────────────────
    Two kitchens, and they do not feed the same people. The Canteen counter serves
    lunch and dinner on weekdays to anyone, paid. Layered on top is a SET menu for
-   students living in halls — free, because it is part of the hall fee — published a
+   students living in the dormitory — free, because it is part of the dorm fee — published a
    week ahead as one sheet. That sheet is dinner-only Monday to Friday and adds lunch
    at the weekend, when there are no classes.
 
-   Who sees what matters here: a student who does not live in halls has no reason to
+   Who sees what matters here: a student who does not live in the dorm has no reason to
    see the residents' sheet and in practice never does, so the page resolves the
    signed-in account and hides the menu behind that rather than showing it to all. */
 function foodViewer(){
@@ -2742,7 +2742,7 @@ function foodViewer(){
   const acct=ss?accountFor(ss.person):null;
   /* No session identity (or a staff console session wandering in) → treat as a
      non-resident, which is the safe default: it reveals nothing. */
-  return {account:acct, resident:!!acct&&acct.residence==='dorm', hall:(acct&&acct.hall)||null};
+  return {account:acct, resident:!!acct&&acct.residence==='dorm'};
 }
 function switchFoodTab(name){ switchTab('#page-food','svc-tab-content','food','food-',name); }
 
@@ -2799,8 +2799,8 @@ function renderFoodToday(){
   /* Everyone gets the counter: it is the service that is actually open to them. */
   let html='<div class="fd-today-hd"><div><div class="fd-today-date">'+escapeHtml(nice)+'</div>'+
     '<div class="pg-sub" style="margin:0">'+(v.resident
-      ? 'You are in '+escapeHtml(v.hall||'halls')+', so tonight\'s set meal is yours at no charge.'
-      : 'Everything open to you today. The Canteen counter is yours as normal — only the set weekly sheet is halls-only.')+
+      ? 'You live in the dormitory, so tonight\'s set meal is yours at no charge.'
+      : 'Everything open to you today. The Canteen counter is yours as normal — only the set weekly sheet is for dorm residents.')+
     '</div></div></div>';
 
   html+='<div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Open to everyone</div></div><div class="study-grid">';
@@ -2821,12 +2821,12 @@ function renderFoodToday(){
 
   /* The residents' sheet, gated. */
   html+='<div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)">'+
-        '<div class="card-title">Set meal for hall residents</div></div>';
+        '<div class="card-title">Set meal for dorm residents</div></div>';
   if(!v.resident){
     html+='<div class="fd-locked">'+
       '<div class="fd-locked-ico">\u{1F3E0}</div>'+
-      '<div><div class="fd-locked-t">Published a week ahead — to hall residents</div>'+
-      '<div class="fd-locked-d">Students living in halls get a set menu a week in advance, included in their hall fee. '+
+      '<div><div class="fd-locked-t">Published a week ahead — to dorm residents</div>'+
+      '<div class="fd-locked-d">Students living in the campus dormitory get a set menu a week in advance, included in their dorm fee. '+
       'You can eat at the Canteen exactly as usual — lunch and dinner on weekdays, paid at the counter. '+
       'There is just no menu published to you beforehand, so what is on is what you find when you get there.</div></div></div>';
   } else {
@@ -2837,7 +2837,7 @@ function renderFoodToday(){
       html+='<div class="fd-grid">'+todays.map(function(m){return serviceCard(m,week,true);}).join('')+'</div>';
     }
     html+='<div class="fd-note" style="margin-top:var(--sp-1)">One set each, free — a main, a side, a salad, bread and a drink, '+
-      'covered by your hall fee. The sheet goes out a week ahead so you know what your set will be. '+
+      'covered by your dorm fee. The sheet goes out a week ahead so you know what your set will be. '+
       'You can still order off the counter instead, or on top: that part is paid on the spot.</div>';
   }
   head.innerHTML=''; box.innerHTML=html;
@@ -2854,10 +2854,10 @@ function renderFoodWeek(){
     picker.innerHTML='';
     box.innerHTML='<div class="fd-locked">'+
       '<div class="fd-locked-ico">\u{1F3E0}</div>'+
-      '<div><div class="fd-locked-t">The weekly sheet goes out to hall residents</div>'+
-      '<div class="fd-locked-d">It lists the set meals covered by the hall fee, published a week ahead. '+
+      '<div><div class="fd-locked-t">The weekly sheet goes out to dorm residents</div>'+
+      '<div class="fd-locked-d">It lists the set meals covered by the dorm fee, published a week ahead. '+
       'The Canteen counter is open to you as normal — you just order from what is on that day rather than from a sheet. '+
-      'If you do live in halls and this looks wrong, the Canteen keeps the register.</div></div></div>';
+      'If you do live in the dormitory and this looks wrong, the Canteen keeps the register.</div></div></div>';
     return;
   }
   const weeks=(DB.canteen_weeks||[]).slice().sort(function(a,b){return a.starts_on<b.starts_on?1:-1;});
@@ -2923,7 +2923,7 @@ function renderFoodServices(){
       '<div class="st-desc">'+escapeHtml(sv.blurb)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(sv.cost_note)+'</span>'+
       '<span class="st-tag'+(sv.audience==='dorm'?' halls':'')+'">'+
-        (sv.audience==='dorm'?'Halls only':'Everyone')+(mine?'':' ')+'</span></div></div>';
+        (sv.audience==='dorm'?'Dorm only':'Everyone')+'</span></div></div>';
   }).join('');
 }
 

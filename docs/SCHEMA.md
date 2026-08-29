@@ -579,14 +579,15 @@ create table catering_stock (                 -- shared shape, both catering org
 );
 ```
 
-**The set menu is for hall residents, and only they see it.** `accounts.residence` (`'dorm'` |
-`'off_campus'`, with `accounts.hall` naming the hall) is what decides it. A student who does not live
-in halls is not shown the sheet at all — which is true to life: it is published to residents, so
-nobody else knows what is on. That is a visibility rule, not a restriction on eating: the Canteen
-counter is open to everyone, and the Food page says so on the same screen.
+**The set menu is for dorm residents, and only they see it.** `accounts.residence` (`'dorm'` |
+`'off_campus'`) is what decides it. BMU has exactly one dormitory and it is on campus, so there is no
+hall column to carry — the boolean fact is the whole fact. A student who does not live there is not
+shown the sheet at all, which is true to life: it is published to residents, so nobody else knows what
+is on. That is a visibility rule, not a restriction on eating: the Canteen counter is open to
+everyone, and the Food page says so on the same screen.
 
 **Every row in `canteen_menu` is `audience: 'dorm'`.** The sheet is the residents' entitlement:
-**one free set each** — a main, a side, a salad, bread and a drink — covered by the hall fee.
+**one free set each** — a main, a side, a salad, bread and a drink — covered by the dorm fee.
 `residentCount()` × `SETS_PER_RESIDENT` is therefore the kitchen's headcount, which is where the
 console's "sets to prepare" figure comes from. Residents can order off the counter as well, or
 instead; that part is paid on the spot like anyone else's.
@@ -621,8 +622,7 @@ create table accounts (
   initials   text,
   initial_password text not null,             -- ISSUED credential: position + first initial
   kind       text not null,                   -- 'student' | 'staff'
-  residence  text,                            -- 'dorm' | 'off_campus'; null for staff
-  hall       text                             -- which hall, when residence = 'dorm'
+  residence  text                             -- 'dorm' | 'off_campus'; null for staff
 );
 
 create table org_members (                    -- a HAT, not a login

@@ -5,8 +5,7 @@
     "initials": "AS",
     "initial_password": "StudentA",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Riverside Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u050012",
@@ -22,8 +21,7 @@
     "initials": "AK",
     "initial_password": "PresidentA",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Riverside Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u050019",
@@ -39,8 +37,7 @@
     "initials": "MN",
     "initial_password": "LeadPhotographerM",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Yunusobod Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u040007",
@@ -56,8 +53,7 @@
     "initials": "KZ",
     "initial_password": "PresidentK",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Riverside Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u040052",
@@ -73,8 +69,7 @@
     "initials": "JT",
     "initial_password": "QuizmasterJ",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Yunusobod Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u070001",
@@ -82,8 +77,7 @@
     "initials": "NY",
     "initial_password": "StudentN",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Riverside Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u070014",
@@ -91,8 +85,7 @@
     "initials": "BA",
     "initial_password": "StudentB",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Yunusobod Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u070022",
@@ -108,8 +101,7 @@
     "initials": "SN",
     "initial_password": "TeamCaptainS",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Riverside Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u050044",
@@ -125,8 +117,7 @@
     "initials": "MY",
     "initial_password": "DrumsM",
     "kind": "student",
-    "residence": "dorm",
-    "hall": "Yunusobod Hall"
+    "residence": "dorm"
   },
   {
     "person_id": "u060023",

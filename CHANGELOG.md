@@ -24,17 +24,19 @@ the Canteen's own sheets, each dish carried in English with the original Russian
 is dinner Monday to Friday and adds lunch at the weekend, when there are no classes. Every sitting is
 a set: a main, a side, a salad, bread and a drink.
 
-**Who sees it, and who pays.** Accounts now carry `residence` and `hall`. Students living in halls get
-**one free set each**, covered by the hall fee, and the sheet is published to them a week ahead so they
-know what their set will be — which is also where the console's "sets to prepare" headcount comes from.
-Students who do not live in halls are not shown the sheet at all: it is published to residents, so in
-practice nobody else knows what is on. That is a visibility rule and not a restriction on eating — the
+**Who sees it, and who pays.** Accounts now carry `residence`. BMU has one dormitory, on campus, so
+that single flag is the whole fact. Students living there get **one free set each**, covered by the
+dorm fee, and the sheet is published to them a week ahead so they know what their set will be — which
+is also where the console's "sets to prepare" headcount comes from. Students who do not live in the
+dormitory are not shown the sheet at all: it is published to residents, so in practice nobody else
+knows what is on. That is a visibility rule and not a restriction on eating — the
 Canteen counter serves lunch and dinner à la carte to everyone on weekdays, the page says so on the
 same screen, and residents can order off the counter too, paying the difference on the spot.
 
 **Also.** The Cafeteria console runs its counter (20 items, availability toggles) and both consoles
-run stock against par levels. Catering consoles no longer report "0 in the inbox" they do not have,
-and consoles without an inbox stopped promising one in their subtitle. Fixed an unhandled promise
+run stock against par levels. The dormitory now appears on the campus map, and a seeded news item
+that implied several off-campus dorms was retargeted. Catering consoles no longer report "0 in the
+inbox" they do not have, and consoles without an inbox stopped promising one in their subtitle. Fixed an unhandled promise
 rejection from the browser password-manager call, which had been logging an error on every sign-in.
 
 ## v0.2.2.0 — 2026-07-27

@@ -36,7 +36,7 @@
     "on_sheet": true,
     "cost": "included",
     "cost_note": "Free — one set each. Anything beyond it is paid on the spot.",
-    "blurb": "A fixed set for students living in halls: one main, a side, a salad, bread and a drink. It runs during the same sitting as the counter dinner — the difference is that it is set, and it is free."
+    "blurb": "A fixed set for students living in the dormitory: one main, a side, a salad, bread and a drink. It runs during the same sitting as the counter dinner — the difference is that it is set, and it is free."
   },
   {
     "id": "svc-lunch-dorm",
@@ -62,6 +62,6 @@
     "on_sheet": false,
     "cost": "paid",
     "cost_note": "Paid per item.",
-    "blurb": "Coffee, bakery and hot snacks between classes. Nothing here is part of the hall fee."
+    "blurb": "Coffee, bakery and hot snacks between classes. Nothing here is part of the dorm fee."
   }
 ]
