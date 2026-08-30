@@ -2934,6 +2934,79 @@ function renderFood(){
   renderFoodServices();
 }
 
+/* ── switching to a console ──────────────────────────────────────────────────
+   Consoles are no longer chosen at the door. You sign in as yourself with your
+   BMU ID, land in your own portal, and switch from here — which is the only way
+   a person holding several positions can reach more than one of them. The
+   authenticator still stands in front of every console: the switch proves which
+   hat you are putting on, the code proves it is still you. */
+function myConsoles(){
+  const ss=getSession();
+  return ss?consolesFor(ss.person):[];
+}
+function initConsoleSwitcher(){
+  const nav=document.getElementById('consoleSwitchNav');
+  if(!nav) return;
+  /* nothing to switch to → no dead control */
+  nav.style.display=myConsoles().length?'':'none';
+}
+function openConsoleSwitcher(){
+  const ss=getSession(), hats=myConsoles();
+  if(!hats.length) return;
+  const rows=hats.map(function(h){
+    const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
+    return '<button class="console-opt" onclick="chooseConsole(\''+escapeHtml(h.org_id)+'\')">'+
+      '<span class="console-opt-ico" style="background:'+escapeHtml(o.gradient||'var(--navy)')+'">'+
+        (o.emoji||'\u{1F3E2}')+'</span>'+
+      '<span><span class="console-opt-n">'+escapeHtml(o.name||h.org_id)+'</span>'+
+      '<span class="console-opt-r">'+escapeHtml(h.position)+' · '+levelLabel(h.level)+'</span></span></button>';
+  }).join('');
+  openModal('Switch account',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(ss.name)+
+      '</b> · ID '+escapeHtml(ss.person)+'. These are the positions your ID carries.</div>'+
+    '<div class="console-list">'+
+      '<button class="console-opt active" onclick="closeModal()">'+
+        '<span class="console-opt-ico" style="background:var(--navy)">\u{1F393}</span>'+
+        '<span><span class="console-opt-n">My student account</span>'+
+        '<span class="console-opt-r">Where you are now</span></span></button>'+
+      rows+
+    '</div>'+
+    '<div class="login-hint" style="text-align:left;margin-bottom:0">Opening a console asks for your authenticator code.</div>');
+}
+function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member'; }
+
+let PENDING_CONSOLE=null;
+function chooseConsole(orgId){
+  const ss=getSession();
+  const hat=consolesFor(ss.person).find(function(h){return h.org_id===orgId;});
+  const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
+  if(!hat||!org) return;
+  PENDING_CONSOLE={org:org,hat:hat,person:ss};
+  openModal('Authenticator',
+    '<div class="org-step-badge">'+(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+
+      '</b> — '+escapeHtml(hat.position)+'. Enter the 6-digit code from your authenticator app.</div>'+
+    '<input class="form-input code-input" id="switchCode" type="text" inputmode="numeric" maxlength="7" '+
+      'autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
+    '<div class="login-error" id="switchErr">That code isn\'t right. Try again.</div>'+
+    '<div class="login-hint" style="text-align:left">Demo build — the code is always <b>123 456</b>.</div>'+
+    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
+  const f=document.getElementById('switchCode'); if(f) f.focus();
+}
+function confirmConsoleSwitch(){
+  const err=document.getElementById('switchErr');
+  if(!verifyAuthCode((document.getElementById('switchCode')||{}).value)){
+    if(err) err.classList.add('show');
+    const f=document.getElementById('switchCode'); if(f) f.select();
+    return;
+  }
+  const c=PENDING_CONSOLE;
+  setSession({org:c.org.id,orgName:c.org.name,portal:'org',
+              person:c.person.person,name:c.person.name,initials:c.person.initials,
+              position:c.hat.position,level:c.hat.level});
+  location.href='org.html';
+}
+
 async function bootstrap(){
   try{
     await loadData();
@@ -2985,6 +3058,7 @@ async function bootstrap(){
   checkFriendBirthdays();
   initChatSwipeBack();
   renderFood();
+  initConsoleSwitcher();
   showAnnouncements();   /* land on the main page */
 }
 bootstrap();

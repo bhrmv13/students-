@@ -25,11 +25,13 @@ the UI renders from one of them; a few one-off page blocks are still markup and 
 
 ```sql
 create table people (
-  id              text primary key,          -- BMU id, format u0G0NNN: u=undergraduate,
-                                             -- G=enrolment generation, NNN=number in that generation.
-                                             -- Gen counts down with seniority (Year 2 = gen 5,
-                                             -- Year 3 = gen 4); foundation-year students are gen 7.
-                                             -- e.g. 'u050012'
+  id              text primary key,          -- BMU id, format aBBCCCC (the university's own):
+                                             --   a    = degree      ('u' = undergraduate)
+                                             --   BB   = generation  (two digits)
+                                             --   CCCC = student number within that generation
+                                             -- Generation counts down with seniority (Year 2 = 05,
+                                             -- Year 3 = 04); foundation-year students are 07.
+                                             -- e.g. 'u050012', 'u070123'
   name            text not null,
   email           text not null unique,
   initials        text not null,
@@ -579,6 +581,27 @@ create table catering_stock (                 -- shared shape, both catering org
 );
 ```
 
+**Authority is expressed as tags.** A console's `tag` is the lowercase short name of the club or
+profile it belongs to. Holding the tag opens the console; there is nothing to type. For ordinary
+people the tags simply *are* their `org_members` rows, so there is one source of truth rather than a
+second list to keep in step — `tagsFor()` derives them, and `consolesFor()` turns them into the
+switcher's contents.
+
+`admin` is the only tag that is not an org, and it **gives you every tag**: `effectiveTagsFor()`
+expands it to all 27 rather than special-casing each check, so inspecting someone's tags shows the
+truth directly. It belongs to exactly one account, which cannot sign in.
+
+The tag is the horizontal axis — *which* console. `org_members.level` remains the vertical one —
+*how much* you may do inside it (1 member · 2 officer · 3 lead).
+
+**One account is deliberately inert.** `a000001` (`kind: 'admin'`, `authority: 'absolute'`,
+scopes covering every org console, every staff console and a student view) records the authority the
+owner will hold — but it has `initial_password: null` and `login_enabled: false`, so it cannot
+authenticate by any path. `attemptLogin()` refuses it *before* reaching the password check, so there
+is no route in rather than a difficult one. It carries no `org_members` rows either, which keeps it
+off every console's People roster. It is a placeholder with a shape, waiting on the design for how
+non-student logins get registered at all — the same open question as the staff ID scheme.
+
 **The set menu is for dorm residents, and only they see it.** `accounts.residence` (`'dorm'` |
 `'off_campus'`) is what decides it. BMU has exactly one dormitory and it is on campus, so there is no
 hall column to carry — the boolean fact is the whole fact. A student who does not live there is not
@@ -608,7 +631,10 @@ console a publish action with visible consequences.
 create table orgs (
   id           text primary key,              -- 'helpdesk', 'newspaper', 'student'
   name         text not null,
-  login_code   text not null unique,          -- the HORIZONTAL credential, e.g. 'BMU-NEWS'
+  tag          text not null unique,          -- AUTHORITY TAG: lowercase short name
+                                             -- ('helpdesk', 'su', 'cafeteria'); holding
+                                             -- it is what opens this console
+  login_code   text,                         -- legacy label; no longer a credential
   kind         text not null,                 -- student | service | union | club
   emoji        text, gradient text,
   portal       text not null,                 -- 'app' (student portal) | 'org' (console)
@@ -621,8 +647,11 @@ create table accounts (
   name       text not null,
   initials   text,
   initial_password text not null,             -- ISSUED credential: position + first initial
-  kind       text not null,                   -- 'student' | 'staff'
-  residence  text                             -- 'dorm' | 'off_campus'; null for staff
+  kind       text not null,                   -- 'student' | 'staff' | 'admin'
+  residence  text,                            -- 'dorm' | 'off_campus'; null for staff
+  login_enabled boolean not null default true,-- false = exists, cannot authenticate
+  authority  text,                            -- 'absolute' on the admin record
+  scopes     jsonb                            -- what that authority would cover
 );
 
 create table org_members (                    -- a HAT, not a login
@@ -636,19 +665,18 @@ create table org_members (                    -- a HAT, not a login
 );
 ```
 
-**One field identifies, always: the BMU ID.** Whichever portal you are heading for, the first field
-is your ID, and `accounts` resolves it to exactly one person. Nothing else ever identifies you —
-which is why the second field is free to be a secret, or a signpost:
+**Two fields, and nothing else: your BMU ID and your password.** `accounts` resolves the ID to
+exactly one person, and the password only proves it. There are no organisation codes any more —
+`orgs.login_code` survives as a label, not a credential. What you may open is not something you type;
+it is what the database already says about you.
 
-- **Your password** → your own student account (`app.html`). No second step: a student account holds
-  no powers worth a second factor.
-- **An organisation code** (`orgs.login_code` such as `BMU-NEWS`, or the org's name) → that org's
-  console, *if* `org_members` already places your ID in that org. The code is not a secret and never
-  stands in for one; it only says which of your hats you want to wear. What admits you is the
-  authenticator step that follows. A password alone never opens a console.
+- **A student** lands in their own portal, and switches to any console their `org_members` rows give
+  them from inside it. The authenticator is asked at the moment of switching.
+- **Staff** have no student account, so the console *is* the destination: password, then authenticator.
+  Holding several, they pick one first.
 
-Because the ID identifies and the code only routes, the console already knows who is acting and in
-what position before it asks for anything: it read both out of the database.
+The switcher is the only route to a console, which is what makes a person with three positions
+workable — previously they had to sign out and back in to change hat.
 
 The same person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but
 President of the Math Club) with one identity, one password and no second account.

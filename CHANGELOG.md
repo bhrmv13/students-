@@ -11,6 +11,44 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.4.0 — 2026-08-30
+
+**Organisation codes are gone.** The sign-in form is now a BMU ID and a password, and nothing else.
+Codes like `BMU-NEWS` were always a routing device rather than a credential, and asking someone to
+type one to reach a console they already hold a position in was backwards: what you may open is not
+something you should have to know, it is what the database already says about you. `orgs.login_code`
+survives as a label; nothing reads it as a way in.
+
+**Consoles moved inside the portal.** *Switch account*, above Log out in the sidebar, lists the
+positions your ID carries — drawn from your own `org_members` rows and labelled with the authority
+each one gives you (member, officer, lead). Opening one asks for the authenticator code, so the
+second factor still stands in front of every console. This is also the first time a person holding
+several positions can move between them at all: Timur is Editor-in-Chief of the Newspaper and a PR
+Executive in the SU, and until now reaching the second meant signing out. Staff have no student
+account, so for them the console remains the destination — password, then the code, choosing first if
+they hold more than one.
+
+**The ID field enforces `aBBCCCC`.** The university's own format: one Latin letter for the degree, two
+digits of generation, four of student number. Enforced as you type rather than only on submit, so a
+wrong character never lands in the box, with the caret preserved when editing mid-string. The seeded
+IDs already fitted the format, so no data moved — only the documented reading of it changed.
+
+**Authority became tags.** Every console carries one — the lowercase short name of the club or
+profile it belongs to (`helpdesk`, `su`, `cafeteria`, `media`) — and holding the tag is what opens it.
+For ordinary people the tags simply are their membership rows, so nothing new has to be maintained.
+`admin` is the one tag that is not an org and gives you every tag; it belongs to exactly one account.
+Tags are the horizontal axis, *which* console; level stays the vertical one, *how much* inside it.
+
+**An account can now exist without being able to sign in.** `login_enabled: false` and no password is
+refused before the password check, so there is no route in rather than a hard one. The admin record
+(`a000001`) is exactly that: it holds the `admin` tag, so it resolves to all 27 tags, every one of the
+25 consoles and a student view — absolute authority, recorded in full — while carrying no password and
+`login_enabled: false`. The authority is written down; the way in is deliberately absent, waiting on
+the design for how non-student logins get registered at all.
+
+*Also: the password exemption for students who hold no position no longer reaches staff or admin
+accounts, which hold no student position either but exist precisely to carry authority.*
+
 ## v0.2.3.0 — 2026-08-29
 
 **BMU Canteen and BMU Cafeteria, and a Food page that knows where you live.** Two new structural

@@ -17,51 +17,56 @@ function handleLoginSubmit(e){
   attemptLogin();
   return false;
 }
+/* ── the ID field ──
+   aBBCCCC is a strict shape: one Latin letter for the degree, then six digits —
+   two for the generation, four for the student number. Enforced as you type
+   rather than only on submit, so a wrong character never lands in the box.
+   Caret position is preserved, otherwise editing mid-string throws you to the end. */
+const BMU_ID_RE=/^[a-z][0-9]{6}$/;
+function normalizeBmuId(el){
+  const raw=String(el.value||'');
+  let caret=el.selectionStart; if(caret===null||caret===undefined) caret=raw.length;
+  let out='', keptBeforeCaret=0;
+  for(let i=0;i<raw.length&&out.length<7;i++){
+    let ch=raw.charAt(i), ok;
+    if(out.length===0){ ok=/[A-Za-z]/.test(ch); if(ok) ch=ch.toLowerCase(); }
+    else ok=/[0-9]/.test(ch);
+    if(ok){ out+=ch; if(i<caret) keptBeforeCaret++; }
+  }
+  if(out!==raw){
+    el.value=out;
+    try{ el.setSelectionRange(keptBeforeCaret,keptBeforeCaret); }catch(e){}
+  }
+}
+
 let PENDING=null;                      /* the account proven by the password */
 
 function attemptLogin(){
-  /* One door, one identity: the BMU ID says WHO you are — the same ID whichever
-     portal you are heading for — and the password only proves it. Because the ID
-     identifies, the password never has to, so it can be changed freely and two
-     people sharing one is harmless. */
+  /* One door, one identity. The BMU ID (aBBCCCC — degree, generation, student
+     number) says WHO you are; the password only proves it. Nothing else goes in
+     either field: there are no organisation codes any more, because the ID plus
+     the memberships behind it already say what you are and what you may open. */
   const rawId=(document.getElementById('loginIdentifier').value||'').trim();
   const pass=(document.getElementById('loginPassword').value||'');
   const errEl=document.getElementById('loginError');
+  if(!rawId) return failLogin(errEl,'Enter your BMU ID.');
+  if(!BMU_ID_RE.test(rawId.toLowerCase()))
+    return failLogin(errEl,'A BMU ID is one letter then six digits — like u050001.');
   const acct=findAccount(rawId);
   if(!acct) return failLogin(errEl,'No BMU ID matches that.');
-  if(!pass) return failLogin(errEl,'Enter your password, or an organisation code.');
+  /* An account can exist in the database without being able to sign in. The admin
+     record is exactly that: it carries the authority it WOULD hold, but has no
+     credential, because how non-student logins get registered is not designed yet.
+     Checked before the password so there is no path in at all, not merely a hard one. */
+  if(acct.login_enabled===false||!currentPassword(acct))
+    return failLogin(errEl,'This account exists but cannot sign in yet.');
+  if(!pass) return failLogin(errEl,'Enter your password.');
 
-  /* The second field is either your password (→ your own account) or an
-     ORGANISATION CODE (→ that org's sign-in). The code is not a secret and never
-     stands in for one: it only routes, and it routes only if the database already
-     has you in that org. What admits you to a console is the authenticator step
-     on the next screen — a password alone never opens one. */
-  const org=resolveOrg(pass);
-  if(org&&org.portal==='org'){
-    const hat=orgHatsFor(acct.person_id).find(function(m){return m.org_id===org.id;});
-    if(hat){
-      errEl.classList.remove('show');
-      PENDING={account:acct,org:org,hat:hat};
-      return showStep('org');
-    }
-    /* Not in that org. For someone who holds positions elsewhere that is a real
-       mistake worth naming; for a plain student it is simply not a code at all,
-       so it falls through and is treated as what they typed — a password. */
-    if(!isPlainStudent(acct.person_id)) return failLogin(errEl,'You are not a member of '+org.name+'.');
-  }
-
-  /* A student who holds no position anywhere has nothing to protect — no console,
-     no publishing, no roster — so their password is not checked. Deliberate: it
-     keeps the prototype open to walk through, and it is safe precisely because
-     those accounts carry no powers. Everyone who does hold a position is checked,
-     as is any plain student who has chosen a password of their own. */
+  /* A student who holds no position anywhere has nothing to protect, so their
+     password is not checked — until they deliberately set one. Everyone who does
+     hold a position is checked in full. */
   if(!passwordIsOptional(acct)&&currentPassword(acct)!==pass)
     return failLogin(errEl,'Incorrect password. Please try again.');
-
-  /* Staff have no student side, so a correct password lands them nowhere. Their
-     way in is the org code, which keeps the authenticator on every console. */
-  if(!hasStudentAccount(acct.person_id))
-    return failLogin(errEl,'This account has no student portal — enter your organisation code in this field instead.');
 
   errEl.classList.remove('show');
   PENDING={account:acct};
@@ -69,23 +74,16 @@ function attemptLogin(){
   if(isInitialPassword(acct)&&!isPlainStudent(acct.person_id)) return showStep('newpass');
   completeLogin();
 }
+
 function failLogin(errEl,msg){
   errEl.textContent=msg;
   errEl.classList.add('show');
+  const idBad=/BMU ID/.test(msg);
   document.getElementById('loginPassword').value='';
-  document.getElementById('loginPassword').focus();
+  document.getElementById(idBad?'loginIdentifier':'loginPassword').focus();
   const link=document.getElementById('loginHelpLink');
   if(link) link.classList.add('show');
   if(!loginHelpShown) showLoginHelp();
-}
-/* accepts the designated code (BMU-NEWS) or the org's name, punctuation-insensitive */
-function normOrg(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
-function resolveOrg(v){
-  const q=normOrg(v);
-  if(!q) return null;
-  return (DB.orgs||[]).find(function(o){
-    return normOrg(o.login_code)===q || normOrg(o.name)===q || normOrg(o.id)===q;
-  })||null;
 }
 function findAccount(id){
   const q=String(id||'').toLowerCase().replace(/\s/g,'');
@@ -100,7 +98,30 @@ function showStep(name){
   document.getElementById('newPassStep').classList.toggle('show',name==='newpass');
   document.getElementById('orgStep').classList.toggle('show',name==='org');
   if(name==='org'){
-    /* it already knows who is acting, and for which org */
+    /* Reached from the password route by staff, who have no student account.
+       With several consoles it asks which one first; with one it goes straight
+       to the code, because the ID has already said who is acting. */
+    const many=document.getElementById('orgStepPick');
+    const codeArea=document.getElementById('orgStepCode');
+    if(!PENDING.hat){
+      const hats=consolesFor(PENDING.account.person_id);
+      document.getElementById('orgStepBadge').textContent='\uD83C\uDFE2 Choose a console';
+      document.getElementById('orgStepWho').innerHTML=
+        'Signing in as <b>'+escapeHtml(PENDING.account.name)+'</b>. You hold '+hats.length+' positions — pick one.';
+      many.innerHTML=hats.map(function(h){
+        const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
+        return '<button class="console-opt" onclick="pickConsole(\''+escapeHtml(h.org_id)+'\')">'+
+          '<span class="console-opt-ico">'+(o.emoji||'\uD83C\uDFE2')+'</span>'+
+          '<span><span class="console-opt-n">'+escapeHtml(o.name||h.org_id)+'</span>'+
+          '<span class="console-opt-r">'+escapeHtml(h.position)+'</span></span></button>';
+      }).join('');
+      many.style.display='';
+      codeArea.style.display='none';
+      return;
+    }
+    many.style.display='none';
+    many.innerHTML='';
+    codeArea.style.display='';
     document.getElementById('orgStepBadge').textContent=PENDING.org.emoji+' '+PENDING.org.name;
     document.getElementById('orgStepWho').innerHTML=
       'Signing in as <b>'+escapeHtml(PENDING.account.name)+'</b> — '+escapeHtml(PENDING.hat.position)+
@@ -147,19 +168,33 @@ function submitNewPassword(){
   setPassword(PENDING.account,a);
   completeLogin();
 }
-/* You land on your own account. Which consoles you may open is decided by your
-   memberships, and is chosen from inside — the ID has already identified you. */
+/* You land on your own account. Consoles are not chosen here any more — a student
+   picks one from the switcher inside the portal. Staff have no student account, so
+   for them the console IS the destination, and the authenticator still guards it. */
 function completeLogin(){
   const acct=PENDING.account;
-  const hats=hatsFor(acct.person_id);
-  const student=hats.find(function(h){return h.org_id==='student';});
-  const hat=student||hats[0];                 /* staff have no student account */
-  const org=(DB.orgs||[]).find(function(o){return o.id===(hat?hat.org_id:'student');})||{};
   rememberCredential(acct.person_id,currentPassword(acct));
-  setSession({org:org.id||'student',orgName:org.name,portal:org.portal||'app',
+  if(!hasStudentAccount(acct.person_id)){
+    const hats=consolesFor(acct.person_id);
+    if(!hats.length) return failLogin(document.getElementById('loginError'),
+      'This account has no portal and no console yet.');
+    PENDING.hat=(hats.length===1)?hats[0]:null;
+    PENDING.org=PENDING.hat?(DB.orgs||[]).find(function(o){return o.id===PENDING.hat.org_id;}):null;
+    return showStep('org');
+  }
+  const hat=hatsFor(acct.person_id).find(function(h){return h.org_id==='student';});
+  const org=(DB.orgs||[]).find(function(o){return o.id==='student';})||{};
+  setSession({org:'student',orgName:org.name,portal:'app',
               person:acct.person_id,name:acct.name,initials:acct.initials,
               position:hat?hat.position:'Student',level:hat?hat.level:1});
-  location.href=(org.portal==='org')?'org.html':'app.html';
+  location.href='app.html';
+}
+/* staff with more than one console */
+function pickConsole(orgId){
+  const hats=consolesFor(PENDING.account.person_id);
+  PENDING.hat=hats.find(function(h){return h.org_id===orgId;})||null;
+  PENDING.org=(DB.orgs||[]).find(function(o){return o.id===orgId;})||null;
+  showStep('org');
 }
 /* Ask the browser's own password manager to remember this — it is the browser
    that stores it, we never persist a credential ourselves. Chromium-only API,

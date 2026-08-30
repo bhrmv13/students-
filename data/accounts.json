@@ -1,5 +1,23 @@
 [
   {
+    "person_id": "a000001",
+    "name": "Diyor Bahromov",
+    "initials": "DB",
+    "initial_password": null,
+    "login_enabled": false,
+    "kind": "admin",
+    "residence": null,
+    "authority": "absolute",
+    "scopes": [
+      "all_org_consoles",
+      "all_staff_consoles",
+      "student_view"
+    ],
+    "tags": [
+      "admin"
+    ]
+  },
+  {
     "person_id": "u050001",
     "name": "Alex Smirnov",
     "initials": "AS",

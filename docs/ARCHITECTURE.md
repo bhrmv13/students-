@@ -23,40 +23,34 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
 
 ```
-                        ┌─[ password ]──────────────> app.html   (your student account)
-index.html ─────────────┤
-  field 1 = BMU ID      └─[ org code + you are      ─> authenticator ─> org.html
-  field 2 = password         in that org ]                              (that org's console)
-       ^                                                    │
-       └────────────────[ no session, or Log out ]───────────┘
+                                     ┌─ student ─> app.html  (your own portal)
+index.html ── ID + password ─────────┤                 │
+  aBBCCCC       (that is all)        └─ staff ───> authenticator ─> org.html
+       ^                                               ^           (that console)
+       │                              Switch account ──┘
+       └──────────[ no session, or Log out ]───────────┘
 ```
 
-**The ID identifies you wherever you are going** — it is the same field on the same form whichever
-portal you want. `accounts` turns it into exactly one person, so the second field never has to say
-who you are. That frees it to mean one of two things:
+**The ID identifies you; the password only proves it.** The ID is the university's own `aBBCCCC` —
+a degree letter, a two-digit generation, a four-digit student number — and the field enforces exactly
+that shape as you type. Nothing else goes in either box: organisation codes are gone, because what
+you may open was never something you should have to type. It is already in `org_members`.
 
-- **your password** → your own student account, and
-- **an organisation code** → that org's console — but only if `org_members` already places your ID
-  in that org. If it does, the next screen asks for an authenticator code and nothing else, because
-  it has already read *who is acting* and *in what position* out of the database.
+Students land in their own portal and reach a console through **Switch account**, above Log out in
+the sidebar; the list is drawn from their own membership rows, labelled with the authority each
+carries (member / officer / lead), and opening one asks for the authenticator code. Staff have no
+student account, so for them the console is the destination — password, then the same code, choosing
+first if they hold more than one.
 
-Your position resolves to an access level (1 member · 2 officer · 3 lead) that gates what the console
-allows. Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an
-org session opening `app.html` is returned to its console.
+An account can exist without being able to sign in at all: `login_enabled: false` with no password is
+refused before the password check, which is what the admin record is.
 
-Two consequences of putting identity in the ID rather than the password:
+Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an org
+session opening `app.html` is returned to its console.
 
-- **A password alone never opens a console.** Staff have no student account, so their password lands
-  nowhere by design — the org code is the only way in, and it always passes through the authenticator.
-- **A student holding no position is not asked for a password at all.** Any value is accepted, an org
-  code included: without a hat the code matches no org, so it is just a string they typed. Those
-  accounts reach no console and publish nothing, so a password would guard nothing, and the prototype
-  stays open to walk through. Choosing a password in the changer opts back in — it is enforced from
-  then on. Everyone holding a position is checked in full.
-
-Sign-in is a three-step machine in one card: ID + second field → **authenticator code** (the org
-route only) → **choose your own password** (asked only of position-holders still on the issued one).
-No session exists until every step it reaches has passed.
+Sign-in is a small machine in one card: ID + password → **choose your own password** (asked only of
+position-holders still on the issued one) → **authenticator code** (staff only, on the way to their
+console). No session exists until every step it reaches has passed.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 

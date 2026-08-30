@@ -5,14 +5,15 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 
 **Live:** https://bhrmv13.github.io/students-/
 
-> Demo access — the first field is always your **BMU ID**: `u050001` (Alex Smirnov), password
-> `StudentA`. Alex holds no position, so any password gets him in.
-> For an **organisation console**, put its code in the password field instead — `u050012` +
-> `BMU-NEWS` (Newspaper, Editor-in-Chief) or `s010002` + `BMU-HD` (HelpDesk, Desk Officer). It admits
-> you only if that ID really is in that org, then asks for an authenticator code — always `123 456`.
+> Demo access — sign in with a **BMU ID and your password**, nothing else. The ID is the
+> university's own `aBBCCCC` format: a degree letter, a two-digit generation, a four-digit student
+> number. Try `u050001` (Alex Smirnov) / `StudentA` — Alex holds no position, so any password works.
+> **Consoles are reached from inside the portal**, via *Switch account* above Log out: the list comes
+> from your own membership rows, and opening one asks for an authenticator code (always `123 456`).
+> Sign in as `u050012` / `EditorinChiefT` to see someone who holds two.
+> Staff have no student portal, so their console is the destination: `s060001` / `HeadofCateringG`
+> runs the Canteen — publish a week or pull a dish and the student **Food** page changes to match.
 > Issued passwords are *position + first initial*; position-holders choose their own on first sign-in.
-> The catering consoles are `s060001` + `BMU-CANT` (Canteen) and `s070001` + `BMU-CAFE` (Cafeteria) —
-> publish a week or pull a dish there and the student **Food** page changes to match.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

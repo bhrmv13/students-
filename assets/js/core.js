@@ -63,14 +63,59 @@ function hatsFor(personId){
 function orgHatsFor(personId){
   return hatsFor(personId).filter(function(m){return m.org_id!=='student';});
 }
-/* Undergraduates have a student account; staff (s…) only ever have a console. */
+/* ── authority tags ──
+   Which consoles you may open is expressed as TAGS, not as anything you type. A
+   console's tag is the lowercase short name of the club or profile it belongs to —
+   'helpdesk', 'su', 'cafeteria', 'media' — and holding it is what opens that console.
+   For ordinary people the tags simply ARE their membership rows, so there is one
+   source of truth and no second list to keep in step.
+
+   'admin' is the one tag that is not an org: it stands for all of them, and it
+   belongs solely to the dead admin record, which cannot sign in. */
+const ADMIN_TAG='admin';
+function orgByTag(tag){ return (DB.orgs||[]).find(function(o){return o.tag===tag;})||null; }
+function tagsFor(personId){
+  const acct=accountFor(personId);
+  const explicit=(acct&&Array.isArray(acct.tags))?acct.tags:[];
+  const fromHats=orgHatsFor(personId).map(function(h){return h.org_id;});
+  const all=explicit.concat(fromHats), out=[];
+  all.forEach(function(t){ if(out.indexOf(t)===-1) out.push(t); });
+  return out;
+}
+function hasAdminTag(personId){ return tagsFor(personId).indexOf(ADMIN_TAG)!==-1; }
+/* The admin tag GIVES you every tag, so expand it rather than special-casing each
+   check — inspecting someone's effective tags then shows the truth directly. */
+function effectiveTagsFor(personId){
+  if(!hasAdminTag(personId)) return tagsFor(personId);
+  const all=[ADMIN_TAG];
+  (DB.orgs||[]).forEach(function(o){ if(all.indexOf(o.tag)===-1) all.push(o.tag); });
+  return all;
+}
+function hasTag(personId,tag){ return effectiveTagsFor(personId).indexOf(tag)!==-1; }
+/* Every console this person may open. The admin tag resolves to all of them, as
+   synthetic hats — deliberately not 26 rows in org_members, which would put the
+   administrator on every club's People roster as though they were a member. */
+function consolesFor(personId){
+  if(hasAdminTag(personId)){
+    return (DB.orgs||[]).filter(function(o){return o.portal==='org';}).map(function(o){
+      return {id:'admin-'+o.id, org_id:o.id, person_id:personId,
+              position:'Administrator', level:3, via:ADMIN_TAG};
+    });
+  }
+  return orgHatsFor(personId);
+}
+/* Undergraduates have a student account; staff (s…) only ever have a console.
+   The admin tag carries a student view as well, which is why it is checked here. */
 function hasStudentAccount(personId){
-  return hatsFor(personId).some(function(m){return m.org_id==='student';});
+  return hatsFor(personId).some(function(m){return m.org_id==='student';})||hasAdminTag(personId);
 }
 /* A plain student holds no position anywhere, so their account carries no powers
-   and their password guards nothing — see the note on attemptLogin(). */
+   and their password guards nothing — see the note on attemptLogin(). The kind
+   check matters: staff and admin accounts also hold no *student* position, but
+   they exist precisely to carry authority, so the exemption must never reach them. */
 function isPlainStudent(personId){
-  return !orgHatsFor(personId).length;
+  const a=accountFor(personId);
+  return !!a && a.kind==='student' && !orgHatsFor(personId).length;
 }
 /* …so their sign-in does not check it. Only while they are still on the issued
    one, though: choosing a password is a deliberate act, and honouring it is the

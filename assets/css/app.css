@@ -1452,3 +1452,17 @@ input{font-family:inherit}
   .fd-grid{grid-template-columns:1fr}
   .ct-row{flex-wrap:wrap}
 }
+
+/* ── account / console switcher ── */
+.console-list{display:flex;flex-direction:column;gap:var(--sp-1);margin-bottom:var(--sp-1h)}
+.console-opt{display:flex;align-items:center;gap:var(--sp-1h);width:100%;text-align:left;
+  padding:var(--sp-1h);border:1.5px solid var(--border);border-radius:var(--rm);
+  background:var(--surface);cursor:pointer;transition:border-color .14s,transform .14s}
+.console-opt:hover{border-color:var(--navy-ink);transform:translateY(-1px)}
+.console-opt.active{border-color:var(--navy-ink);background:var(--accent-lt)}
+.console-opt-ico{width:34px;height:34px;min-width:34px;border-radius:9px;display:flex;
+  align-items:center;justify-content:center;font-size:16px;background:var(--navy)}
+.console-opt-n{display:block;font-weight:600;color:var(--text);font-size:var(--fs-md)}
+.console-opt-r{display:block;font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
+.form-hint{font-size:var(--fs-2xs);color:var(--t3);margin-top:var(--sp-h);letter-spacing:.02em}
+.form-hint b{font-family:'Space Grotesk',sans-serif;color:var(--navy-ink);font-weight:700;letter-spacing:.08em}

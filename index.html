@@ -21,10 +21,14 @@
       <div class="form-row">
         <label class="form-label" for="loginIdentifier">BMU ID</label>
         <input class="form-input" id="loginIdentifier" name="username" type="text"
-               autocomplete="username" inputmode="latin" placeholder="e.g. u050001">
+               autocomplete="username" inputmode="latin" placeholder="e.g. u050001"
+               maxlength="7" spellcheck="false" autocapitalize="off"
+               pattern="[A-Za-z][0-9]{6}" title="One letter for the degree, then six digits"
+               oninput="normalizeBmuId(this)">
+        <div class="form-hint" id="idHint">Degree letter, generation, student number — <b>a</b><b>BB</b><b>CCCC</b></div>
       </div>
       <div class="form-row">
-        <label class="form-label" for="loginPassword">Password <span style="color:var(--t3);font-weight:400">— or an organisation code</span></label>
+        <label class="form-label" for="loginPassword">Password</label>
         <div class="pw-field-wrap">
           <input class="form-input" id="loginPassword" name="password" type="password"
                  autocomplete="current-password" placeholder="••••••••">
@@ -44,11 +48,14 @@
       <div class="org-step-badge" id="orgStepBadge">—</div>
       <div class="login-step-hd">Organisation sign-in</div>
       <div class="login-step-sub" id="orgStepWho">—</div>
-      <input class="form-input code-input" id="twofaCode" type="text" inputmode="numeric" maxlength="7"
-             autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key==='Enter')submitAuthCode()">
-      <div class="login-error" id="twofaError">That code isn't right. Try again.</div>
-      <div class="login-hint">Demo build — the code is always <b>123 456</b>.</div>
-      <button class="pg-action" style="width:100%;justify-content:center" onclick="submitAuthCode()">Enter console</button>
+      <div class="console-list" id="orgStepPick" style="display:none"></div>
+      <div id="orgStepCode">
+        <input class="form-input code-input" id="twofaCode" type="text" inputmode="numeric" maxlength="7"
+               autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key==='Enter')submitAuthCode()">
+        <div class="login-error" id="twofaError">That code isn't right. Try again.</div>
+        <div class="login-hint">Demo build — the code is always <b>123 456</b>.</div>
+        <button class="pg-action" style="width:100%;justify-content:center" onclick="submitAuthCode()">Enter console</button>
+      </div>
       <div class="login-help-link show" onclick="cancelLogin()">← Back to sign-in</div>
     </div>
 

@@ -47,6 +47,20 @@ function renderOrgIdentity(){
     '<div class="org-who-role">'+escapeHtml(ME.position)+' · '+levelName(ME.level)+'</div></div>';
   who.onclick=openPasswordChanger; who.style.cursor='pointer'; who.title='Change password';
   /* the mirror: jump straight to the student-facing side of this same org */
+  /* Staff have no student account, so only offer the way back to people who do —
+     otherwise it is a door onto someone else's portal. */
+  const back=document.getElementById('orgBack');
+  if(back){
+    if(hasStudentAccount(SESSION.person)){
+      back.style.display='';
+      back.onclick=function(){
+        setSession({org:'student',orgName:'BMU Students',portal:'app',
+                    person:SESSION.person,name:SESSION.name,initials:SESSION.initials,
+                    position:'Student',level:1});
+        location.href='app.html';
+      };
+    } else back.style.display='none';
+  }
   const mirror=document.getElementById('orgMirror');
   if(ORG.student_page){
     mirror.textContent='🪞 Student-facing view: '+ORG.name+' →';
@@ -317,6 +331,13 @@ async function bootstrapOrg(){
   }
   ORG=(DB.orgs||[]).find(function(o){return o.id===SESSION.org;});
   ME=(DB.org_members||[]).find(function(m){return m.org_id===SESSION.org&&m.person_id===SESSION.person;});
+  /* Held by tag rather than by membership — the admin tag opens every console
+     without appearing on any roster, so ME comes from the session instead. */
+  if(!ME&&hasTag(SESSION.person,SESSION.org)){
+    ME={org_id:SESSION.org, person_id:SESSION.person, name:SESSION.name,
+        initials:SESSION.initials, position:SESSION.position||'Administrator',
+        level:SESSION.level||3, via:'tag'};
+  }
   if(!ORG||!ME){ clearSession(); location.replace('index.html'); return; }
   applyThemeMode(themeMode);
   renderOrgIdentity();
