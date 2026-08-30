@@ -71,6 +71,12 @@ knows what is on. That is a visibility rule and not a restriction on eating — 
 Canteen counter serves lunch and dinner à la carte to everyone on weekdays, the page says so on the
 same screen, and residents can order off the counter too, paying the difference on the spot.
 
+**Club categories.** Four clubs — Cybersport, Book Lovers, Board Games and Volunteers — moved from
+`Tech`, `Cultural` and `Charity` to `Others`. Those three categories had no filter tab on the Clubs
+page, so the clubs carrying them only ever appeared under *All*; `Others` is a real tab, so they are
+now reachable by filter. (This change came from outside the release's own work and was carried in
+with it — recorded here so the history is complete.)
+
 **Also.** The Cafeteria console runs its counter (20 items, availability toggles) and both consoles
 run stock against par levels. The dormitory now appears on the campus map, and a seeded news item
 that implied several off-campus dorms was retargeted. Catering consoles no longer report "0 in the

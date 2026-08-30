@@ -16,7 +16,12 @@ function setSession(identity){
   try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify(payload)); }catch(e){}
 }
 function getSession(){
-  try{ return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); }catch(e){ return null; }
+  try{
+    const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
+    /* A session naming someone who is not a valid ID is not a session. */
+    if(s&&!isValidBmuId(s.person)) return null;
+    return s;
+  }catch(e){ return null; }
 }
 function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
 
@@ -33,8 +38,23 @@ const CRED_KEY='bmuCreds';
 function credStore(){
   try{ return JSON.parse(localStorage.getItem(CRED_KEY)||'{}'); }catch(e){ return {}; }
 }
+/* ── what an ID is ──
+   aBBCCCC, the university's own shape: one Latin letter for the degree, two digits
+   of generation, four of student number. Enforced HERE rather than only in the
+   sign-in box, so every lookup in the app agrees on what an identifier even is.
+
+   This is also what keeps the parked admin row unmatchable. Its person_id is "",
+   and a blank is not a valid ID — so it cannot resolve, cannot be verified against,
+   and cannot pass its authority to anything. Structure does the work; there is no
+   special case to remember and no order of checks to get right. */
+const BMU_ID_RE=/^[a-z][0-9]{6}$/;
+function normalizeId(v){ return String(v==null?'':v).trim().toLowerCase(); }
+function isValidBmuId(v){ return BMU_ID_RE.test(normalizeId(v)); }
+
 function accountFor(personId){
-  return (DB.accounts||[]).find(function(a){return a.person_id===personId;})||null;
+  const q=normalizeId(personId);
+  if(!isValidBmuId(q)) return null;
+  return (DB.accounts||[]).find(function(a){return normalizeId(a.person_id)===q;})||null;
 }
 function currentPassword(account){
   if(!account) return null;
@@ -54,9 +74,11 @@ function passwordProblem(account,next){
   if(!/[A-Za-z]/.test(next)||!/[0-9]/.test(next)) return 'Include at least one letter and one number.';
   return null;
 }
-/* every hat this person can wear */
+/* every hat this person can wear — same rule: not an ID, not a person */
 function hatsFor(personId){
-  return (DB.org_members||[]).filter(function(m){return m.person_id===personId;});
+  const q=normalizeId(personId);
+  if(!isValidBmuId(q)) return [];
+  return (DB.org_members||[]).filter(function(m){return normalizeId(m.person_id)===q;});
 }
 /* Organisational hats only. Being a student is itself a membership row, so it has
    to be excluded here: what "holds a position" means is a hat OTHER than student. */
@@ -74,17 +96,25 @@ function orgHatsFor(personId){
    belongs solely to the dead admin record, which cannot sign in. */
 const ADMIN_TAG='admin';
 function orgByTag(tag){ return (DB.orgs||[]).find(function(o){return o.tag===tag;})||null; }
-function tagsFor(personId){
-  const acct=accountFor(personId);
-  const explicit=(acct&&Array.isArray(acct.tags))?acct.tags:[];
-  const fromHats=orgHatsFor(personId).map(function(h){return h.org_id;});
-  const all=explicit.concat(fromHats), out=[];
-  all.forEach(function(t){ if(out.indexOf(t)===-1) out.push(t); });
-  return out;
+
+/* THE RULE: the admin tag IS every tag.
+   Nothing is wired by hand — no list of orgs on the account, no 26 membership
+   rows. An account of kind 'admin' holds ADMIN_TAG, and holding ADMIN_TAG expands
+   to every console tag there is. Add an organisation tomorrow and the admin
+   reaches it with no change here and no edit to the data. */
+function hasAdminTag(personId){
+  const a=accountFor(personId);
+  return !!a && a.kind===ADMIN_TAG;
 }
-function hasAdminTag(personId){ return tagsFor(personId).indexOf(ADMIN_TAG)!==-1; }
-/* The admin tag GIVES you every tag, so expand it rather than special-casing each
-   check — inspecting someone's effective tags then shows the truth directly. */
+function tagsFor(personId){
+  const a=accountFor(personId);
+  if(!a) return [];
+  if(a.kind===ADMIN_TAG) return [ADMIN_TAG];
+  /* for everyone else the tags simply ARE the membership rows */
+  return orgHatsFor(personId).map(function(h){return h.org_id;});
+}
+/* …expanded, so inspecting someone's effective tags shows the truth directly
+   rather than hiding it behind a special case at every call site. */
 function effectiveTagsFor(personId){
   if(!hasAdminTag(personId)) return tagsFor(personId);
   const all=[ADMIN_TAG];

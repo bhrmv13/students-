@@ -22,7 +22,6 @@ function handleLoginSubmit(e){
    two for the generation, four for the student number. Enforced as you type
    rather than only on submit, so a wrong character never lands in the box.
    Caret position is preserved, otherwise editing mid-string throws you to the end. */
-const BMU_ID_RE=/^[a-z][0-9]{6}$/;
 function normalizeBmuId(el){
   const raw=String(el.value||'');
   let caret=el.selectionStart; if(caret===null||caret===undefined) caret=raw.length;
@@ -50,7 +49,7 @@ function attemptLogin(){
   const pass=(document.getElementById('loginPassword').value||'');
   const errEl=document.getElementById('loginError');
   if(!rawId) return failLogin(errEl,'Enter your BMU ID.');
-  if(!BMU_ID_RE.test(rawId.toLowerCase()))
+  if(!isValidBmuId(rawId))
     return failLogin(errEl,'A BMU ID is one letter then six digits — like u050001.');
   const acct=findAccount(rawId);
   if(!acct) return failLogin(errEl,'No BMU ID matches that.');
@@ -86,10 +85,8 @@ function failLogin(errEl,msg){
   if(!loginHelpShown) showLoginHelp();
 }
 function findAccount(id){
-  const q=String(id||'').toLowerCase().replace(/\s/g,'');
-  return (DB.accounts||[]).find(function(a){
-    return String(a.person_id||'').toLowerCase()===q;
-  })||null;
+  /* the one definition lives in core.js, and it rejects anything that is not aBBCCCC */
+  return accountFor(id);
 }
 
 /* ── steps ── */

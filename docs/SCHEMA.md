@@ -594,13 +594,28 @@ truth directly. It belongs to exactly one account, which cannot sign in.
 The tag is the horizontal axis — *which* console. `org_members.level` remains the vertical one —
 *how much* you may do inside it (1 member · 2 officer · 3 lead).
 
+**The ID shape is enforced at every lookup, not just in the sign-in box.** `isValidBmuId()` in
+`core.js` is the single definition of what an identifier is, and `accountFor()`, `hatsFor()` and
+`getSession()` all refuse anything that is not exactly `aBBCCCC`. That is deliberate load-bearing
+structure rather than tidiness: the admin row is parked with `person_id: ""`, and because a blank is
+not a valid ID it cannot resolve, cannot be verified against, and cannot pass its authority to
+anything. Had blank matched, blanking the row would have *created* the hole instead of closing it —
+every empty box would have signed you in as the administrator.
+
 **One account is deliberately inert.** `a000001` (`kind: 'admin'`, `authority: 'absolute'`,
 scopes covering every org console, every staff console and a student view) records the authority the
 owner will hold — but it has `initial_password: null` and `login_enabled: false`, so it cannot
 authenticate by any path. `attemptLogin()` refuses it *before* reaching the password check, so there
 is no route in rather than a difficult one. It carries no `org_members` rows either, which keeps it
-off every console's People roster. It is a placeholder with a shape, waiting on the design for how
-non-student logins get registered at all — the same open question as the staff ID scheme.
+off every console's People roster, and nothing about its reach is written down: there is no `tags` or
+`scopes` list on the account. The rule lives in code — an account of `kind: 'admin'` holds `admin`,
+and `admin` expands to every tag — so a new organisation is reachable with no edit anywhere.
+
+**Working convention.** A session that genuinely needs to act as the administrator may set any ID
+satisfying `aBBCCCC` and any password on that row, and **must blank both again before the session
+ends**. Working admin credentials are never committed. The row is a placeholder with a shape, waiting
+on the design for how non-student logins get registered at all — the same open question as the staff
+ID scheme, which is still a placeholder by intent.
 
 **The set menu is for dorm residents, and only they see it.** `accounts.residence` (`'dorm'` |
 `'off_campus'`) is what decides it. BMU has exactly one dormitory and it is on campus, so there is no

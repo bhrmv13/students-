@@ -311,7 +311,9 @@ function stepStock(id,delta){
 
 async function bootstrapOrg(){
   SESSION=getSession();
-  if(!SESSION) { location.replace('index.html'); return; }
+  /* getSession() refuses a session naming anyone who is not a valid BMU ID, so a
+     forged or stale one lands here. Clear it rather than leaving a zombie entry. */
+  if(!SESSION) { clearSession(); location.replace('index.html'); return; }
   try{
     const res=await Promise.all([
       fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'), fetchTable('accounts'),
