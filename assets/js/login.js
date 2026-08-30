@@ -69,8 +69,9 @@ function attemptLogin(){
 
   errEl.classList.remove('show');
   PENDING={account:acct};
-  /* Only worth asking of accounts whose password actually guards something. */
-  if(isInitialPassword(acct)&&!isPlainStudent(acct.person_id)) return showStep('newpass');
+  /* No forced first-run change: the database password is the real one, held for you
+     the way a university holds it, not a placeholder you must trade in. Changing it
+     stays available from Settings whenever you want to. */
   completeLogin();
 }
 
@@ -101,7 +102,7 @@ function showStep(name){
     const many=document.getElementById('orgStepPick');
     const codeArea=document.getElementById('orgStepCode');
     if(!PENDING.hat){
-      const hats=consolesFor(PENDING.account.person_id);
+      const hats=consolesFor(PENDING.account.id);
       document.getElementById('orgStepBadge').textContent='\uD83C\uDFE2 Choose a console';
       document.getElementById('orgStepWho').innerHTML=
         'Signing in as <b>'+escapeHtml(PENDING.account.name)+'</b>. You hold '+hats.length+' positions — pick one.';
@@ -152,7 +153,7 @@ function submitAuthCode(){
 function enterConsole(){
   const a=PENDING.account, org=PENDING.org, hat=PENDING.hat;
   setSession({org:org.id,orgName:org.name,portal:'org',
-              person:a.person_id,name:a.name,initials:a.initials,
+              account_id:a.id,name:a.name,initials:a.initials,
               position:hat.position,level:hat.level});
   location.href='org.html';
 }
@@ -170,25 +171,25 @@ function submitNewPassword(){
    for them the console IS the destination, and the authenticator still guards it. */
 function completeLogin(){
   const acct=PENDING.account;
-  rememberCredential(acct.person_id,currentPassword(acct));
-  if(!hasStudentAccount(acct.person_id)){
-    const hats=consolesFor(acct.person_id);
+  rememberCredential(acct.id,currentPassword(acct));
+  if(!hasStudentAccount(acct.id)){
+    const hats=consolesFor(acct.id);
     if(!hats.length) return failLogin(document.getElementById('loginError'),
       'This account has no portal and no console yet.');
     PENDING.hat=(hats.length===1)?hats[0]:null;
     PENDING.org=PENDING.hat?(DB.orgs||[]).find(function(o){return o.id===PENDING.hat.org_id;}):null;
     return showStep('org');
   }
-  const hat=hatsFor(acct.person_id).find(function(h){return h.org_id==='student';});
+  const hat=hatsFor(acct.id).find(function(h){return h.org_id==='student';});
   const org=(DB.orgs||[]).find(function(o){return o.id==='student';})||{};
   setSession({org:'student',orgName:org.name,portal:'app',
-              person:acct.person_id,name:acct.name,initials:acct.initials,
+              account_id:acct.id,name:acct.name,initials:acct.initials,
               position:hat?hat.position:'Student',level:hat?hat.level:1});
   location.href='app.html';
 }
 /* staff with more than one console */
 function pickConsole(orgId){
-  const hats=consolesFor(PENDING.account.person_id);
+  const hats=consolesFor(PENDING.account.id);
   PENDING.hat=hats.find(function(h){return h.org_id===orgId;})||null;
   PENDING.org=(DB.orgs||[]).find(function(o){return o.id===orgId;})||null;
   showStep('org');

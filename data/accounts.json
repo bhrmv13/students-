@@ -1,228 +1,267 @@
 [
   {
-    "person_id": "",
+    "id": "",
+    "bmu_id": null,
     "name": "Diyor Bahromov",
     "initials": "DB",
-    "initial_password": "",
+    "password": "",
     "login_enabled": false,
     "kind": "admin",
     "residence": null,
     "authority": "absolute"
   },
   {
-    "person_id": "u050001",
+    "id": "u050001",
+    "bmu_id": "u050001",
     "name": "Alex Smirnov",
     "initials": "AS",
-    "initial_password": "StudentA",
+    "password": "StudentA",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u050012",
+    "id": "u050012",
+    "bmu_id": "u050012",
     "name": "Timur Bekov",
     "initials": "TB",
-    "initial_password": "EditorinChiefT",
+    "password": "EditorinChiefT",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u050008",
+    "id": "u050008",
+    "bmu_id": "u050008",
     "name": "Aizat Karimova",
     "initials": "AK",
-    "initial_password": "PresidentA",
+    "password": "PresidentA",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u050019",
+    "id": "u050019",
+    "bmu_id": "u050019",
     "name": "Dmitri Volkov",
     "initials": "DV",
-    "initial_password": "GameMasterD",
+    "password": "GameMasterD",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u040033",
+    "id": "u040033",
+    "bmu_id": "u040033",
     "name": "Maria Nurgali",
     "initials": "MN",
-    "initial_password": "LeadPhotographerM",
+    "password": "LeadPhotographerM",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u040007",
+    "id": "u040007",
+    "bmu_id": "u040007",
     "name": "Sabina Akhmetova",
     "initials": "SA",
-    "initial_password": "PresidentS",
+    "password": "PresidentS",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u040041",
+    "id": "u040041",
+    "bmu_id": "u040041",
     "name": "Kanat Zhumagulov",
     "initials": "KZ",
-    "initial_password": "PresidentK",
+    "password": "PresidentK",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u040052",
+    "id": "u040052",
+    "bmu_id": "u040052",
     "name": "Roman Tsoi",
     "initials": "RT",
-    "initial_password": "PresidentR",
+    "password": "PresidentR",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u050027",
+    "id": "u050027",
+    "bmu_id": "u050027",
     "name": "Jasur Tashkentov",
     "initials": "JT",
-    "initial_password": "QuizmasterJ",
+    "password": "QuizmasterJ",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u070001",
+    "id": "u070001",
+    "bmu_id": "u070001",
     "name": "Nodira Yusupova",
     "initials": "NY",
-    "initial_password": "StudentN",
+    "password": "StudentN",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u070014",
+    "id": "u070014",
+    "bmu_id": "u070014",
     "name": "Bekhzod Aliyev",
     "initials": "BA",
-    "initial_password": "StudentB",
+    "password": "StudentB",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u070022",
+    "id": "u070022",
+    "bmu_id": "u070022",
     "name": "Kamila Rustamova",
     "initials": "KR",
-    "initial_password": "StudentK",
+    "password": "StudentK",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u050031",
+    "id": "u050031",
+    "bmu_id": "u050031",
     "name": "Salim Nazarov",
     "initials": "SN",
-    "initial_password": "TeamCaptainS",
+    "password": "TeamCaptainS",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u050044",
+    "id": "u050044",
+    "bmu_id": "u050044",
     "name": "Youngblood",
     "initials": "YB",
-    "initial_password": "GuitarVocalsY",
+    "password": "GuitarVocalsY",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "u060012",
+    "id": "u060012",
+    "bmu_id": "u060012",
     "name": "Malika Yusupova",
     "initials": "MY",
-    "initial_password": "DrumsM",
+    "password": "DrumsM",
     "kind": "student",
     "residence": "dorm"
   },
   {
-    "person_id": "u060023",
+    "id": "u060023",
+    "bmu_id": "u060023",
     "name": "Ahmed Rustamov",
     "initials": "AR",
-    "initial_password": "ChoreographerA",
+    "password": "ChoreographerA",
     "kind": "student",
     "residence": "off_campus"
   },
   {
-    "person_id": "s010001",
+    "id": "s010001",
+    "bmu_id": null,
     "name": "Nodira Alimova",
     "initials": "NA",
-    "initial_password": "HeadofStudentServicesN",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s010002",
+    "id": "s010002",
+    "bmu_id": null,
     "name": "Bekzod Karimov",
     "initials": "BK",
-    "initial_password": "DeskOfficerB",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s020001",
+    "id": "s020001",
+    "bmu_id": null,
     "name": "Dr. Amina Rashidova",
     "initials": "AR",
-    "initial_password": "LeadCounsellorA",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s020002",
+    "id": "s020002",
+    "bmu_id": null,
     "name": "Jack Holloway",
     "initials": "JH",
-    "initial_password": "CounsellorJ",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s030001",
+    "id": "s030001",
+    "bmu_id": null,
     "name": "Bekzod Rashidov",
     "initials": "BR",
-    "initial_password": "SportsCentreManagerB",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s040001",
+    "id": "s040001",
+    "bmu_id": null,
     "name": "Nodira Yusupova",
     "initials": "NY",
-    "initial_password": "CareersAdviserN",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s050001",
+    "id": "s050001",
+    "bmu_id": null,
     "name": "Laura Bennett",
     "initials": "LB",
-    "initial_password": "HeadLibrarianL",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s060001",
+    "id": "s060001",
+    "bmu_id": null,
     "name": "Gulnora Sattorova",
     "initials": "GS",
-    "initial_password": "HeadofCateringG",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s060002",
+    "id": "s060002",
+    "bmu_id": null,
     "name": "Feruz Tashmatov",
     "initials": "FT",
-    "initial_password": "ShiftCookF",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s070001",
+    "id": "s070001",
+    "bmu_id": null,
     "name": "Dilnoza Umarova",
     "initials": "DU",
-    "initial_password": "CafeteriaManagerD",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   },
   {
-    "person_id": "s070002",
+    "id": "s070002",
+    "bmu_id": null,
     "name": "Sardor Yuldashev",
     "initials": "SY",
-    "initial_password": "BaristaS",
+    "password": "",
     "kind": "staff",
-    "residence": null
+    "residence": null,
+    "login_enabled": false
   }
 ]

@@ -11,7 +11,7 @@ const SESSION_KEY='bmuSession';
    who you are within it (vertical) — so every portal can gate on level and
    attribute published work to a real person. */
 function setSession(identity){
-  const payload=(typeof identity==='string')?{org:'student',portal:'app',person:identity}:(identity||{});
+  const payload=(typeof identity==='string')?{org:'student',portal:'app',account_id:identity}:(identity||{});
   payload.at=Date.now();
   try{ sessionStorage.setItem(SESSION_KEY,JSON.stringify(payload)); }catch(e){}
 }
@@ -19,7 +19,7 @@ function getSession(){
   try{
     const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
     /* A session naming someone who is not a valid ID is not a session. */
-    if(s&&!isValidBmuId(s.person)) return null;
+    if(s&&!isValidBmuId(s.account_id)) return null;
     return s;
   }catch(e){ return null; }
 }
@@ -28,7 +28,7 @@ function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){
 
 /* ── credentials ──
    One BMU ID identifies a person everywhere, so there is exactly ONE password per
-   person — keyed by person_id, never by org. This is the fix for the earlier model,
+   person — keyed by the account id, never by org. This is the fix for the earlier model,
    where an org login was resolved BY password: that made the password identify as
    well as authenticate, so two members choosing the same string became ambiguous,
    and the only way to prevent it ("that password is taken") would leak someone
@@ -43,7 +43,7 @@ function credStore(){
    of generation, four of student number. Enforced HERE rather than only in the
    sign-in box, so every lookup in the app agrees on what an identifier even is.
 
-   This is also what keeps the parked admin row unmatchable. Its person_id is "",
+   This is also what keeps the parked admin row unmatchable. Its id is "",
    and a blank is not a valid ID — so it cannot resolve, cannot be verified against,
    and cannot pass its authority to anything. Structure does the work; there is no
    special case to remember and no order of checks to get right. */
@@ -54,23 +54,27 @@ function isValidBmuId(v){ return BMU_ID_RE.test(normalizeId(v)); }
 function accountFor(personId){
   const q=normalizeId(personId);
   if(!isValidBmuId(q)) return null;
-  return (DB.accounts||[]).find(function(a){return normalizeId(a.person_id)===q;})||null;
+  return (DB.accounts||[]).find(function(a){return normalizeId(a.id)===q;})||null;
 }
 function currentPassword(account){
   if(!account) return null;
-  return credStore()[account.person_id]||account.initial_password;
+  return credStore()[account.id]||account.password;
 }
-function isInitialPassword(account){
-  return !!account && !credStore()[account.person_id];
+/* True while the person is still using the password the university holds for them,
+   rather than one they chose themselves. Not "initial" any more — the database
+   password is a real password, issued the way a university issues one, not a
+   placeholder waiting to be replaced. */
+function usesDatabasePassword(account){
+  return !!account && !credStore()[account.id];
 }
 function setPassword(account,next){
   const all=credStore();
-  all[account.person_id]=next;
+  all[account.id]=next;
   try{ localStorage.setItem(CRED_KEY,JSON.stringify(all)); }catch(e){}
 }
 function passwordProblem(account,next){
   if(!next||next.length<8) return 'Use at least 8 characters.';
-  if(account&&next===account.initial_password) return 'That is still the password you were issued.';
+  if(account&&next===currentPassword(account)) return 'That is the password you are already using.';
   if(!/[A-Za-z]/.test(next)||!/[0-9]/.test(next)) return 'Include at least one letter and one number.';
   return null;
 }
@@ -78,7 +82,7 @@ function passwordProblem(account,next){
 function hatsFor(personId){
   const q=normalizeId(personId);
   if(!isValidBmuId(q)) return [];
-  return (DB.org_members||[]).filter(function(m){return normalizeId(m.person_id)===q;});
+  return (DB.org_members||[]).filter(function(m){return normalizeId(m.account_id)===q;});
 }
 /* Organisational hats only. Being a student is itself a membership row, so it has
    to be excluded here: what "holds a position" means is a hat OTHER than student. */
@@ -128,7 +132,7 @@ function hasTag(personId,tag){ return effectiveTagsFor(personId).indexOf(tag)!==
 function consolesFor(personId){
   if(hasAdminTag(personId)){
     return (DB.orgs||[]).filter(function(o){return o.portal==='org';}).map(function(o){
-      return {id:'admin-'+o.id, org_id:o.id, person_id:personId,
+      return {id:'admin-'+o.id, org_id:o.id, account_id:personId,
               position:'Administrator', level:3, via:ADMIN_TAG};
     });
   }
@@ -151,7 +155,7 @@ function isPlainStudent(personId){
    one, though: choosing a password is a deliberate act, and honouring it is the
    whole point of the changer. Out of the box that is every plain student. */
 function passwordIsOptional(account){
-  return !!account && isPlainStudent(account.person_id) && isInitialPassword(account);
+  return !!account && isPlainStudent(account.id) && usesDatabasePassword(account);
 }
 
 /* ── catering ──
@@ -257,14 +261,14 @@ async function fetchBrandSvg(file){
    the student portal and every console and always edits the same credential. */
 function findSessionAccount(){
   const ss=getSession();
-  return ss?accountFor(ss.person):null;
+  return ss?accountFor(ss.account_id):null;
 }
 function openPasswordChanger(){
   const a=findSessionAccount();
   if(!a){ openModal('Change password','<div class="td-bio">Could not identify your account.</div>'); return; }
   openModal('Change password',
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(a.name)+
-      '</b> · ID '+escapeHtml(a.person_id)+'. This is your one password — it works wherever you sign in.</div>'+
+      '</b> · ID '+escapeHtml(a.bmu_id||a.id)+'. This is your one password — it works wherever you sign in.</div>'+
     (passwordIsOptional(a)
       ? '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You hold no organisation position, so sign-in currently accepts <b>any</b> password for your ID. Set one here and it will be required from then on.</div>'
       : '')+

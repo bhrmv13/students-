@@ -51,11 +51,11 @@ function renderOrgIdentity(){
      otherwise it is a door onto someone else's portal. */
   const back=document.getElementById('orgBack');
   if(back){
-    if(hasStudentAccount(SESSION.person)){
+    if(hasStudentAccount(SESSION.account_id)){
       back.style.display='';
       back.onclick=function(){
         setSession({org:'student',orgName:'BMU Students',portal:'app',
-                    person:SESSION.person,name:SESSION.name,initials:SESSION.initials,
+                    account_id:SESSION.account_id,name:SESSION.name,initials:SESSION.initials,
                     position:'Student',level:1});
         location.href='app.html';
       };
@@ -155,13 +155,13 @@ function renderOrgPeople(){
   const members=(DB.org_members||[]).filter(function(m){return m.org_id===ORG.id;})
     .slice().sort(function(a,b){return b.level-a.level;});
   document.getElementById('orgPeople').innerHTML=members.map(function(m){
-    const me=m.person_id===ME.person_id;
+    const me=m.account_id===ME.account_id;
     return '<div class="st-card">'+
       '<div class="st-top"><div class="st-ico" style="background:var(--navy)">'+escapeHtml(m.initials||'')+'</div>'+
       '<div><div class="st-course">'+escapeHtml(levelName(m.level))+' · level '+m.level+'</div>'+
       '<div class="st-title">'+escapeHtml(m.name)+(me?' (you)':'')+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
-      '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.person_id||'—')+'</span>'+
+      '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
       (can('manage')?'<span class="st-tag">Can manage</span>':'')+'</div></div>';
   }).join('');
 }
@@ -332,11 +332,11 @@ async function bootstrapOrg(){
     return;
   }
   ORG=(DB.orgs||[]).find(function(o){return o.id===SESSION.org;});
-  ME=(DB.org_members||[]).find(function(m){return m.org_id===SESSION.org&&m.person_id===SESSION.person;});
+  ME=(DB.org_members||[]).find(function(m){return m.org_id===SESSION.org&&m.account_id===SESSION.account_id;});
   /* Held by tag rather than by membership — the admin tag opens every console
      without appearing on any roster, so ME comes from the session instead. */
-  if(!ME&&hasTag(SESSION.person,SESSION.org)){
-    ME={org_id:SESSION.org, person_id:SESSION.person, name:SESSION.name,
+  if(!ME&&hasTag(SESSION.account_id,SESSION.org)){
+    ME={org_id:SESSION.org, account_id:SESSION.account_id, name:SESSION.name,
         initials:SESSION.initials, position:SESSION.position||'Administrator',
         level:SESSION.level||3, via:'tag'};
   }

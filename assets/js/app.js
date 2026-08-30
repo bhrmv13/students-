@@ -2289,7 +2289,7 @@ function renderQuizLeaderboard(){
   (DB.people||[]).forEach(function(p){people[p.id]=p;});
   const rows=(DB.quiz_leaderboard||[]).slice().sort(function(a,b){return b.points-a.points;});
   box.innerHTML=rows.map(function(r,i){
-    const p=people[r.person_id]||{name:r.person_id,initials:'?',avatar_gradient:'var(--navy)'};
+    const p=people[r.account_id]||{name:r.account_id,initials:'?',avatar_gradient:'var(--navy)'};
     const me=p.is_self?' (you)':'';
     const av=p.avatar_gradient==='#ffffff'
       ? 'background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)'
@@ -2306,8 +2306,8 @@ function awardQuizPoints(points){
   if(!points) return;
   const me=(DB.people||[]).find(function(p){return p.is_self;});
   if(!me) return;
-  let row=(DB.quiz_leaderboard||[]).find(function(r){return r.person_id===me.id;});
-  if(!row){ row={id:'ql-me',person_id:me.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
+  let row=(DB.quiz_leaderboard||[]).find(function(r){return r.account_id===me.id;});
+  if(!row){ row={id:'ql-me',account_id:me.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
   row.points+=points*10;                 /* 10 pts a correct answer */
   renderQuizLeaderboard();
 }
@@ -2739,7 +2739,7 @@ function assembleViews(){
    signed-in account and hides the menu behind that rather than showing it to all. */
 function foodViewer(){
   const ss=getSession();
-  const acct=ss?accountFor(ss.person):null;
+  const acct=ss?accountFor(ss.account_id):null;
   /* No session identity (or a staff console session wandering in) → treat as a
      non-resident, which is the safe default: it reveals nothing. */
   return {account:acct, resident:!!acct&&acct.residence==='dorm'};
@@ -2942,7 +2942,7 @@ function renderFood(){
    hat you are putting on, the code proves it is still you. */
 function myConsoles(){
   const ss=getSession();
-  return ss?consolesFor(ss.person):[];
+  return ss?consolesFor(ss.account_id):[];
 }
 function initConsoleSwitcher(){
   const nav=document.getElementById('consoleSwitchNav');
@@ -2963,7 +2963,7 @@ function openConsoleSwitcher(){
   }).join('');
   openModal('Switch account',
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(ss.name)+
-      '</b> · ID '+escapeHtml(ss.person)+'. These are the positions your ID carries.</div>'+
+      '</b> · ID '+escapeHtml(ss.account_id)+'. These are the positions your ID carries.</div>'+
     '<div class="console-list">'+
       '<button class="console-opt active" onclick="closeModal()">'+
         '<span class="console-opt-ico" style="background:var(--navy)">\u{1F393}</span>'+
@@ -2978,10 +2978,10 @@ function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member';
 let PENDING_CONSOLE=null;
 function chooseConsole(orgId){
   const ss=getSession();
-  const hat=consolesFor(ss.person).find(function(h){return h.org_id===orgId;});
+  const hat=consolesFor(ss.account_id).find(function(h){return h.org_id===orgId;});
   const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
   if(!hat||!org) return;
-  PENDING_CONSOLE={org:org,hat:hat,person:ss};
+  PENDING_CONSOLE={org:org,hat:hat,session:ss};
   openModal('Authenticator',
     '<div class="org-step-badge">'+(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+
@@ -3002,9 +3002,34 @@ function confirmConsoleSwitch(){
   }
   const c=PENDING_CONSOLE;
   setSession({org:c.org.id,orgName:c.org.name,portal:'org',
-              person:c.person.person,name:c.person.name,initials:c.person.initials,
+              account_id:c.session.account_id,name:c.session.name,initials:c.session.initials,
               position:c.hat.position,level:c.hat.level});
   location.href='org.html';
+}
+
+/* ── moderate this page ──────────────────────────────────────────────────────
+   The tag does the talking. Every org declares the student page it runs
+   (orgs.student_page), so a page knows which console sits behind it; if the
+   signed-in person holds that org's tag, a Moderate control appears there and
+   opens the console. If they do not, the control is not rendered at all rather
+   than shown and refused — the button was previously wired to showPage('clubs'),
+   which went somewhere unrelated for everybody. */
+function orgBehindPage(pageId){
+  return (DB.orgs||[]).find(function(o){
+    return o.portal==='org'&&o.student_page===pageId;
+  })||null;
+}
+function refreshModerationControls(){
+  const ss=getSession();
+  document.querySelectorAll('.mod-open').forEach(function(btn){
+    const page=btn.closest('.page,.page-groups-wrap');
+    const org=page?orgBehindPage(String(page.id||'').replace('page-','')):null;
+    const allowed=!!(ss&&org&&hasTag(ss.account_id,org.tag));
+    btn.style.display=allowed?'':'none';
+    if(!allowed){ btn.onclick=null; return; }
+    btn.title='Open the '+org.name+' console';
+    btn.onclick=function(){ chooseConsole(org.id); };
+  });
 }
 
 async function bootstrap(){
@@ -3059,6 +3084,7 @@ async function bootstrap(){
   initChatSwipeBack();
   renderFood();
   initConsoleSwitcher();
+  refreshModerationControls();
   showAnnouncements();   /* land on the main page */
 }
 bootstrap();

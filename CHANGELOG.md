@@ -11,6 +11,35 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.5.0 — 2026-08-30
+
+**`person_id` became `id` and `bmu_id`.** The old name broke the project's own rule — *string `id`
+primary keys, `*_id` foreign keys* — by giving a foreign-key spelling to a table where the person *is*
+the row. `accounts` now has an internal `id` that everything points at, plus `bmu_id`: the
+university's own student identifier, which only students have. Staff are not students and neither is
+the administrator, so their `bmu_id` is null. Referencing tables use `account_id`, because the account
+they point at may be staff.
+
+**A password is now just a password.** `initial_password` became `password`: the one the university
+holds for you, seeded in the database the way a university seeds one rather than sent out as an invite
+to thousands of students. It is a real password, not a placeholder to trade in, so the forced change
+on first sign-in is gone. Changing it stays available from Settings.
+
+**Organisations have no login at all.** `orgs.login_code` is deleted rather than deprecated. A club or
+an office is not something you sign in *as*; it is something a signed-in person opens. Consoles are
+reached only from inside the portal — by *Switch account*, or by the new **Moderate** control, which
+appears on a page when you hold the tag of the organisation running it and opens that console. Both
+ask for the authenticator code. Moderate replaces two buttons that had been wired to
+`showPage('clubs')` and went somewhere unrelated for everybody.
+
+**Only students can sign in for now.** Staff have no `bmu_id`, a blank password and
+`login_enabled: false`; they keep an internal `id` so the People rosters still resolve, and are to be
+administered through the admin profile once that is designed. Said plainly, because it is visible:
+**nine consoles currently have nobody who can reach them** — helpdesk, wellbeing, sports, career, lrc,
+canteen and cafeteria are staff-run, and podcast and volunteers have no members. The sixteen club
+consoles held by students work as before. This is an interim state pending the login scheme for
+non-students, not a regression.
+
 ## v0.2.4.0 — 2026-08-30
 
 **Organisation codes are gone.** The sign-in form is now a BMU ID and a password, and nothing else.

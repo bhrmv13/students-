@@ -8,7 +8,6 @@
     "portal": "app",
     "student_page": null,
     "inbox": null,
-    "login_code": "BMU-STU",
     "tag": "student"
   },
   {
@@ -20,7 +19,6 @@
     "portal": "org",
     "student_page": "helpdesk",
     "inbox": "lost_found",
-    "login_code": "BMU-HD",
     "tag": "helpdesk"
   },
   {
@@ -32,7 +30,6 @@
     "portal": "org",
     "student_page": "su",
     "inbox": null,
-    "login_code": "BMU-SU",
     "tag": "su"
   },
   {
@@ -44,7 +41,6 @@
     "portal": "org",
     "student_page": "therapist",
     "inbox": null,
-    "login_code": "BMU-WELL",
     "tag": "wellbeing"
   },
   {
@@ -56,7 +52,6 @@
     "portal": "org",
     "student_page": "gym",
     "inbox": null,
-    "login_code": "BMU-SPORT",
     "tag": "sports"
   },
   {
@@ -68,7 +63,6 @@
     "portal": "org",
     "student_page": "career",
     "inbox": null,
-    "login_code": "BMU-CAREER",
     "tag": "career"
   },
   {
@@ -80,7 +74,6 @@
     "portal": "org",
     "student_page": "lrc",
     "inbox": null,
-    "login_code": "BMU-LRC",
     "tag": "lrc"
   },
   {
@@ -92,7 +85,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-FIN",
     "tag": "finance"
   },
   {
@@ -104,7 +96,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-DATA",
     "tag": "analytics"
   },
   {
@@ -116,7 +107,6 @@
     "portal": "org",
     "student_page": "quiz",
     "inbox": null,
-    "login_code": "BMU-QUIZ",
     "tag": "intellectual"
   },
   {
@@ -128,7 +118,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-FC",
     "tag": "football"
   },
   {
@@ -140,7 +129,6 @@
     "portal": "org",
     "student_page": "media",
     "inbox": null,
-    "login_code": "BMU-MEDIA",
     "tag": "media"
   },
   {
@@ -152,7 +140,6 @@
     "portal": "org",
     "student_page": "journal",
     "inbox": null,
-    "login_code": "BMU-NEWS",
     "tag": "newspaper"
   },
   {
@@ -164,7 +151,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-MUSIC",
     "tag": "music"
   },
   {
@@ -176,7 +162,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-DANCE",
     "tag": "dance"
   },
   {
@@ -188,7 +173,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-VOCAL",
     "tag": "vocal"
   },
   {
@@ -200,7 +184,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-ESPORT",
     "tag": "cybersport"
   },
   {
@@ -212,7 +195,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-MATH",
     "tag": "math"
   },
   {
@@ -224,7 +206,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-BOOKS",
     "tag": "books"
   },
   {
@@ -236,7 +217,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-GAMES",
     "tag": "boardgames"
   },
   {
@@ -248,7 +228,6 @@
     "portal": "org",
     "student_page": "movieclub",
     "inbox": null,
-    "login_code": "BMU-MOVIE",
     "tag": "movie"
   },
   {
@@ -260,7 +239,6 @@
     "portal": "org",
     "student_page": "clubs",
     "inbox": null,
-    "login_code": "BMU-DEBATE",
     "tag": "debate"
   },
   {
@@ -272,7 +250,6 @@
     "portal": "org",
     "student_page": "radio",
     "inbox": null,
-    "login_code": "BMU-RADIO",
     "tag": "podcast"
   },
   {
@@ -284,7 +261,6 @@
     "portal": "org",
     "student_page": "volclub",
     "inbox": null,
-    "login_code": "BMU-VOL",
     "tag": "volunteers"
   },
   {
@@ -296,7 +272,6 @@
     "portal": "org",
     "student_page": "food",
     "inbox": null,
-    "login_code": "BMU-CANT",
     "tag": "canteen"
   },
   {
@@ -308,7 +283,6 @@
     "portal": "org",
     "student_page": "food",
     "inbox": null,
-    "login_code": "BMU-CAFE",
     "tag": "cafeteria"
   }
 ]

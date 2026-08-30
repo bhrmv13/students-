@@ -11,9 +11,11 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > **Consoles are reached from inside the portal**, via *Switch account* above Log out: the list comes
 > from your own membership rows, and opening one asks for an authenticator code (always `123 456`).
 > Sign in as `u050012` / `EditorinChiefT` to see someone who holds two.
-> Staff have no student portal, so their console is the destination: `s060001` / `HeadofCateringG`
-> runs the Canteen — publish a week or pull a dish and the student **Food** page changes to match.
-> Issued passwords are *position + first initial*; position-holders choose their own on first sign-in.
+> Passwords are seeded in the database the way a university issues them — *position + first initial*
+> — and you can change yours from Settings; there is no forced change on first sign-in.
+> Only students sign in at present. Staff and the admin have no credentials yet, so the nine
+> staff-run consoles (HelpDesk, Wellbeing, Sports, Career, LRC, Canteen, Cafeteria) are unreachable
+> until that scheme is designed; the sixteen student-held club consoles work today.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

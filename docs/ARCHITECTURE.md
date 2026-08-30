@@ -23,34 +23,37 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
 
 ```
-                                     ┌─ student ─> app.html  (your own portal)
-index.html ── ID + password ─────────┤                 │
-  aBBCCCC       (that is all)        └─ staff ───> authenticator ─> org.html
-       ^                                               ^           (that console)
-       │                              Switch account ──┘
-       └──────────[ no session, or Log out ]───────────┘
+                                        ┌── your own portal (app.html)
+index.html ── BMU ID + password ────────┤
+  aBBCCCC, students only                └── Switch account / Moderate
+                                              └─ authenticator ─> org.html
+       ^                                                          (that console)
+       └──────────[ no session, or Log out ]────────────────────────┘
 ```
 
 **The ID identifies you; the password only proves it.** The ID is the university's own `aBBCCCC` —
 a degree letter, a two-digit generation, a four-digit student number — and the field enforces exactly
-that shape as you type. Nothing else goes in either box: organisation codes are gone, because what
-you may open was never something you should have to type. It is already in `org_members`.
+that shape as you type. Nothing else goes in either box.
 
-Students land in their own portal and reach a console through **Switch account**, above Log out in
-the sidebar; the list is drawn from their own membership rows, labelled with the authority each
-carries (member / officer / lead), and opening one asks for the authenticator code. Staff have no
-student account, so for them the console is the destination — password, then the same code, choosing
-first if they hold more than one.
+**Sign-in is one step.** The password is the one the university holds for you, seeded in the database
+rather than sent as an invite, so there is no forced change on arrival; you may change it from
+Settings whenever you like.
 
-An account can exist without being able to sign in at all: `login_enabled: false` with no password is
-refused before the password check, which is what the admin record is.
+**Consoles are never a destination you type your way to.** They are opened from inside the portal —
+by *Switch account* above Log out, or by the *Moderate* control that appears on a page when you hold
+the tag of the organisation running it. Both ask for the authenticator code. An organisation has no
+login of its own: a club is not something you sign in *as*, it is something a signed-in person opens.
+
+**Only students have credentials at present.** `bmu_id` is a student identifier, so staff and the
+admin have none; they are to be administered through the admin profile once that is designed. Nine
+staff-run consoles are therefore unreachable today, which is a stated interim state rather than a bug.
 
 Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an org
 session opening `app.html` is returned to its console.
 
-Sign-in is a small machine in one card: ID + password → **choose your own password** (asked only of
-position-holders still on the issued one) → **authenticator code** (staff only, on the way to their
-console). No session exists until every step it reaches has passed.
+No session exists until every step it reaches has passed, and a session naming anyone who is not a
+valid BMU ID is refused by `getSession()` and cleared — which is what keeps the credential-less admin
+row, parked with an empty id, from being inherited by anything.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 

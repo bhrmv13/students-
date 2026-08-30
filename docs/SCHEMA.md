@@ -7,7 +7,9 @@ rather than a rewrite.
 **Conventions**
 
 - One file per table, named after the table. Each file is a JSON array of row objects.
-- `snake_case` column names, string `id` primary keys, `*_id` foreign keys.
+- `snake_case` column names, string `id` primary keys, `*_id` foreign keys. The one
+  deliberate exception is `accounts.bmu_id`, named for the real-world identifier it
+  holds; the tables referencing it use the same name, so one thing has one name.
 - Absent values are `null` — never `""` and never invented.
 - Colours/gradients are stored as complete CSS values (`linear-gradient(135deg,#0B2444,#16366A)`),
   so presentation stays data-driven without a theme lookup table.
@@ -480,9 +482,9 @@ chat replies with a canned acknowledgement. With Supabase these become realtime 
 
 ```sql
 create table quiz_leaderboard (
-  id        text primary key,
-  person_id text not null references people(id) on delete cascade,
-  points    integer not null default 0
+  id         text primary key,
+  account_id text not null references accounts(id) on delete cascade,
+  points     integer not null default 0
 );
 ```
 
@@ -581,6 +583,17 @@ create table catering_stock (                 -- shared shape, both catering org
 );
 ```
 
+**Only students sign in, for now.** `bmu_id` is a *student* identifier — one letter of degree, two
+digits of generation, four of student number — so staff and the admin do not have one. Staff rows keep
+an internal `id` because `org_members` points at it and the People rosters would otherwise lose their
+linkage, but their `password` is blank and `login_enabled` is false: they are to be administered
+through the admin profile once that exists. Organisations are not accounts at all.
+
+The consequence is deliberate and worth stating plainly: **nine consoles currently have no one who can
+reach them** — helpdesk, wellbeing, sports, career, lrc, canteen and cafeteria are staff-run, and
+podcast and volunteers have no members at all. The sixteen club consoles held by students remain
+reachable through the switcher. This lasts until the login scheme for non-students is designed.
+
 **Authority is expressed as tags.** A console's `tag` is the lowercase short name of the club or
 profile it belongs to. Holding the tag opens the console; there is nothing to type. For ordinary
 people the tags simply *are* their `org_members` rows, so there is one source of truth rather than a
@@ -597,14 +610,14 @@ The tag is the horizontal axis — *which* console. `org_members.level` remains 
 **The ID shape is enforced at every lookup, not just in the sign-in box.** `isValidBmuId()` in
 `core.js` is the single definition of what an identifier is, and `accountFor()`, `hatsFor()` and
 `getSession()` all refuse anything that is not exactly `aBBCCCC`. That is deliberate load-bearing
-structure rather than tidiness: the admin row is parked with `person_id: ""`, and because a blank is
+structure rather than tidiness: the admin row is parked with `bmu_id: ""`, and because a blank is
 not a valid ID it cannot resolve, cannot be verified against, and cannot pass its authority to
 anything. Had blank matched, blanking the row would have *created* the hole instead of closing it —
 every empty box would have signed you in as the administrator.
 
 **One account is deliberately inert.** `a000001` (`kind: 'admin'`, `authority: 'absolute'`,
 scopes covering every org console, every staff console and a student view) records the authority the
-owner will hold — but it has `initial_password: null` and `login_enabled: false`, so it cannot
+owner will hold — but it has a blank `id`, a blank `password` and `login_enabled: false`, so it cannot
 authenticate by any path. `attemptLogin()` refuses it *before* reaching the password check, so there
 is no route in rather than a difficult one. It carries no `org_members` rows either, which keeps it
 off every console's People roster, and nothing about its reach is written down: there is no `tags` or
@@ -649,7 +662,6 @@ create table orgs (
   tag          text not null unique,          -- AUTHORITY TAG: lowercase short name
                                              -- ('helpdesk', 'su', 'cafeteria'); holding
                                              -- it is what opens this console
-  login_code   text,                         -- legacy label; no longer a credential
   kind         text not null,                 -- student | service | union | club
   emoji        text, gradient text,
   portal       text not null,                 -- 'app' (student portal) | 'org' (console)
@@ -658,10 +670,15 @@ create table orgs (
 );
 
 create table accounts (
-  person_id  text primary key,                -- the BMU ID — the one identity, everywhere
+  id         text primary key,                -- internal key every account has; what the
+                                              -- referencing tables point at
+  bmu_id     text unique,                     -- the university's own STUDENT id, aBBCCCC.
+                                              -- NULL for anyone who is not a student: staff
+                                              -- are not students and neither is the admin.
+                                              -- For a student, id = bmu_id.
   name       text not null,
   initials   text,
-  initial_password text not null,             -- ISSUED credential: position + first initial
+  password   text not null,                   -- held by the university, as a university holds it
   kind       text not null,                   -- 'student' | 'staff' | 'admin'
   residence  text,                            -- 'dorm' | 'off_campus'; null for staff
   login_enabled boolean not null default true,-- false = exists, cannot authenticate
@@ -672,7 +689,7 @@ create table accounts (
 create table org_members (                    -- a HAT, not a login
   id         text primary key,
   org_id     text not null references orgs(id) on delete cascade,
-  person_id  text not null references accounts(person_id),
+  account_id text not null references accounts(id),  -- the account, which may be staff
   name       text not null,                   -- denormalized: staff and club members are
   initials   text,                            -- not all in `people`, same reason as messages
   position   text not null,                   -- 'Editor-in-Chief', 'Desk Officer'…
@@ -682,7 +699,9 @@ create table org_members (                    -- a HAT, not a login
 
 **Two fields, and nothing else: your BMU ID and your password.** `accounts` resolves the ID to
 exactly one person, and the password only proves it. There are no organisation codes any more —
-`orgs.login_code` survives as a label, not a credential. What you may open is not something you type;
+An organisation has no login of its own at all — no code, no password, no row in `accounts`. A club
+or an office is not something you sign in *as*; it is something a signed-in person opens. What you may
+open is not something you type;
 it is what the database already says about you.
 
 - **A student** lands in their own portal, and switches to any console their `org_members` rows give
@@ -696,11 +715,16 @@ workable — previously they had to sign out and back in to change hat.
 The same person can hold different levels in different orgs (Roman Tsoi is Treasurer of the SU but
 President of the Math Club) with one identity, one password and no second account.
 
-**Passwords.** `accounts.initial_password` is the position with punctuation removed plus the first
-letter of the first name (`Editor-in-Chief` + Timur → `EditorinChiefT`) — one per *person*, not per
-membership. Anyone holding a position is made to replace it at first sign-in and can change it
-afterwards from either portal; changes live in `localStorage` under `bmuCreds`, keyed by `person_id`.
-Duplicates across people are harmless, because no password is ever resolved *to* anyone.
+**Passwords.** `accounts.password` is the password the university holds for you — seeded in the
+database ahead of time, the way a university issues one, rather than sent out as an invite. It is a
+real password, not a placeholder: there is no forced change on first sign-in. You may still change it
+whenever you like from either portal, and changes live in `localStorage` under `bmuCreds`, keyed by
+`bmu_id`. Duplicates across people are harmless, because no password is ever resolved *to* anyone.
+
+*Known gap:* because a static site cannot write back to `data/`, a change is per-browser and the
+table keeps the seeded value. With a backend, `password` disappears entirely — Supabase Auth stores a
+hash, `accounts` becomes a profile row linked to `auth.users(id)`, and `usesDatabasePassword()` reads
+a `password_set_at` column instead of inferring from local storage.
 
 **A student who holds no position is not asked for a password at all** — any value is accepted, an
 org code included, since without a hat the code matches nothing and is just a string they typed.
