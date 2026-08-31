@@ -53,8 +53,31 @@ function isValidBmuId(v){ return BMU_ID_RE.test(normalizeId(v)); }
 
 function accountFor(personId){
   const q=normalizeId(personId);
-  if(!isValidBmuId(q)) return null;
+  if(!q) return null;
   return (DB.accounts||[]).find(function(a){return normalizeId(a.id)===q;})||null;
+}
+/* The two doors resolve different populations, so neither can be used to probe the
+   other. The student page looks up by bmu_id — which only students have — so a staff
+   id typed there is simply not a BMU ID. The staff page looks up staff by their
+   internal id. Neither will ever return the admin row: its id is blank, and a blank
+   is not an identifier on either side. */
+function studentAccountFor(bmuId){
+  const q=normalizeId(bmuId);
+  if(!isValidBmuId(q)) return null;
+  return (DB.accounts||[]).find(function(a){
+    return a.kind==='student'&&normalizeId(a.bmu_id)===q;
+  })||null;
+}
+/* Provisional: staff ids are placeholders (s + six digits) until the scheme is
+   designed. One regex to change when it is. */
+const STAFF_ID_RE=/^s[0-9]{6}$/;
+function isValidStaffId(v){ return STAFF_ID_RE.test(normalizeId(v)); }
+function staffAccountFor(staffId){
+  const q=normalizeId(staffId);
+  if(!isValidStaffId(q)) return null;
+  return (DB.accounts||[]).find(function(a){
+    return a.kind==='staff'&&normalizeId(a.id)===q;
+  })||null;
 }
 function currentPassword(account){
   if(!account) return null;

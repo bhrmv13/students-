@@ -7,9 +7,9 @@ rather than a rewrite.
 **Conventions**
 
 - One file per table, named after the table. Each file is a JSON array of row objects.
-- `snake_case` column names, string `id` primary keys, `*_id` foreign keys. The one
-  deliberate exception is `accounts.bmu_id`, named for the real-world identifier it
-  holds; the tables referencing it use the same name, so one thing has one name.
+- `snake_case` column names, string `id` primary keys, `*_id` foreign keys. `accounts.id`
+  is the primary key everything points at, via `account_id`; `accounts.bmu_id` sits
+  alongside it as the university's own student identifier, which only students have.
 - Absent values are `null` — never `""` and never invented.
 - Colours/gradients are stored as complete CSS values (`linear-gradient(135deg,#0B2444,#16366A)`),
   so presentation stays data-driven without a theme lookup table.
@@ -582,6 +582,10 @@ create table catering_stock (                 -- shared shape, both catering org
   qty integer not null, par integer not null  -- par = the level a line should not drop below
 );
 ```
+
+**Two doors.** Students sign in at `index.html` and staff at `staff.html`. Each resolves only its own
+population — `studentAccountFor()` matches `bmu_id`, `staffAccountFor()` matches a staff `id` — so
+neither page can be used to discover whether an account exists on the other side.
 
 **Only students sign in, for now.** `bmu_id` is a *student* identifier — one letter of degree, two
 digits of generation, four of student number — so staff and the admin do not have one. Staff rows keep

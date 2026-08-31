@@ -32,6 +32,13 @@ appears on a page when you hold the tag of the organisation running it and opens
 ask for the authenticator code. Moderate replaces two buttons that had been wired to
 `showPage('clubs')` and went somewhere unrelated for everybody.
 
+**Staff get their own door.** `staff.html`, at its own link, cross-linked with the student card. The
+student field enforces `aBBCCCC` strictly, so a staff identifier could not be typed into it even once
+they have a credential — the two populations need two doors. Each resolves only its own: the student
+page matches on `bmu_id`, which only students have, and the staff page matches staff by their internal
+id, so neither can be used to discover whether an account exists on the other side. A staff id typed
+into the student box now returns "no BMU ID matches that" rather than confirming the account.
+
 **Only students can sign in for now.** Staff have no `bmu_id`, a blank password and
 `login_enabled: false`; they keep an internal `id` so the People rosters still resolve, and are to be
 administered through the admin profile once that is designed. Said plainly, because it is visible:

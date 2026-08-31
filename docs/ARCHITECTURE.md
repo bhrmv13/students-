@@ -3,12 +3,14 @@
 ## Layout
 
 ```
-index.html            sign-in page — the single door to every portal
+index.html            student sign-in
+staff.html            staff sign-in — a separate door, at its own link
 app.html              student portal (markup only)
 org.html              organisation console — the mirror side, one page for every org
 assets/css/app.css    every style, shared by both pages
 assets/js/core.js     shared runtime: data access, theme, modal, session
-assets/js/login.js    sign-in behaviour
+assets/js/login.js    student sign-in behaviour
+assets/js/staff.js    staff sign-in behaviour
 assets/js/app.js      student portal behaviour
 assets/js/org.js      org console behaviour
 data/*.json           content, one file per table   → docs/SCHEMA.md
@@ -23,30 +25,33 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 10 KB against the portal's 135 KB — so there is nothing to reveal by editing styles in devtools.
 
 ```
-                                        ┌── your own portal (app.html)
-index.html ── BMU ID + password ────────┤
-  aBBCCCC, students only                └── Switch account / Moderate
-                                              └─ authenticator ─> org.html
-       ^                                                          (that console)
-       └──────────[ no session, or Log out ]────────────────────────┘
+index.html ── BMU ID + password ─────> app.html   (your own portal)
+  aBBCCCC, students only                    │
+                                            └─ Switch account / Moderate
+                                                  └─ authenticator ─> org.html
+staff.html ─ staff ID + password ─── authenticator ─────────────────┘
+  provisional shape, staff only
 ```
 
-**The ID identifies you; the password only proves it.** The ID is the university's own `aBBCCCC` —
-a degree letter, a two-digit generation, a four-digit student number — and the field enforces exactly
-that shape as you type. Nothing else goes in either box.
+**Two doors, because there are two populations.** A student signs in with the university's own
+`aBBCCCC` — degree letter, two-digit generation, four-digit student number — and the field enforces
+exactly that shape as you type. Staff are not students and their identifier is not a BMU ID, so the
+student field could not accept one even if they had a credential; they have their own page at
+`staff.html`, linked from the student card and back again.
 
-**Sign-in is one step.** The password is the one the university holds for you, seeded in the database
-rather than sent as an invite, so there is no forced change on arrival; you may change it from
-Settings whenever you like.
+Keeping them apart is not only tidiness. Each door resolves only its own population —
+`studentAccountFor()` matches on `bmu_id`, which only students have; `staffAccountFor()` matches staff
+by their internal `id` — so neither page can be used to discover whether an account exists on the
+other side. A staff id typed into the student box is simply not a BMU ID.
 
-**Consoles are never a destination you type your way to.** They are opened from inside the portal —
-by *Switch account* above Log out, or by the *Moderate* control that appears on a page when you hold
-the tag of the organisation running it. Both ask for the authenticator code. An organisation has no
-login of its own: a club is not something you sign in *as*, it is something a signed-in person opens.
+**Consoles are never a destination you type your way to.** For students they are opened from inside
+the portal — by *Switch account* above Log out, or by the *Moderate* control that appears on a page
+when you hold the tag of the organisation running it. For staff the console is the destination, since
+they have no student portal. Both routes ask for the authenticator code. An organisation has no login
+of its own: a club is not something you sign in *as*, it is something a signed-in person opens.
 
-**Only students have credentials at present.** `bmu_id` is a student identifier, so staff and the
-admin have none; they are to be administered through the admin profile once that is designed. Nine
-staff-run consoles are therefore unreachable today, which is a stated interim state rather than a bug.
+**Staff credentials are not issued yet**, so `staff.html` currently ends in an honest refusal for
+everyone. The page exists so that the door is already the right shape on the day they are.
 
 Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an org
 session opening `app.html` is returned to its console.

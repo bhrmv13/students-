@@ -1466,3 +1466,7 @@ input{font-family:inherit}
 .console-opt-r{display:block;font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
 .form-hint{font-size:var(--fs-2xs);color:var(--t3);margin-top:var(--sp-h);letter-spacing:.02em}
 .form-hint b{font-family:'Space Grotesk',sans-serif;color:var(--navy-ink);font-weight:700;letter-spacing:.08em}
+.login-alt{margin-top:var(--sp-1h);padding-top:var(--sp-1h);border-top:1px solid var(--border);
+  font-size:var(--fs-sm);color:var(--t3);text-align:center}
+.login-alt a{color:var(--navy-ink);font-weight:600;text-decoration:none}
+.login-alt a:hover{text-decoration:underline}

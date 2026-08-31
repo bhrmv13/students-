@@ -86,8 +86,9 @@ function failLogin(errEl,msg){
   if(!loginHelpShown) showLoginHelp();
 }
 function findAccount(id){
-  /* the one definition lives in core.js, and it rejects anything that is not aBBCCCC */
-  return accountFor(id);
+  /* Students only. Staff have their own door at staff.html; resolving them here would
+     let the student box confirm which staff ids exist. */
+  return studentAccountFor(id);
 }
 
 /* ── steps ── */

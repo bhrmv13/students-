@@ -13,9 +13,10 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > Sign in as `u050012` / `EditorinChiefT` to see someone who holds two.
 > Passwords are seeded in the database the way a university issues them — *position + first initial*
 > — and you can change yours from Settings; there is no forced change on first sign-in.
-> Only students sign in at present. Staff and the admin have no credentials yet, so the nine
-> staff-run consoles (HelpDesk, Wellbeing, Sports, Career, LRC, Canteen, Cafeteria) are unreachable
-> until that scheme is designed; the sixteen student-held club consoles work today.
+> Staff have their own door at [`staff.html`](staff.html), linked from the sign-in card. Their
+> credentials are not issued yet, so it ends in an honest refusal for now — which is why the nine
+> staff-run consoles (HelpDesk, Wellbeing, Sports, Career, LRC, Canteen, Cafeteria) are unreachable;
+> the sixteen student-held club consoles work today.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it
@@ -31,11 +32,12 @@ python3 -m http.server 8000
 ## Layout
 
 ```
-index.html      sign-in page — the one door to every portal
+index.html      student sign-in
+staff.html      staff sign-in — a separate door
 app.html        the student portal
 org.html        organisation console (one page, renders whichever org you signed in as)
 assets/css/     app.css — every style, shared by both pages
-assets/js/      core.js (shared) · login.js · app.js · org.js
+assets/js/      core.js (shared) · login.js · staff.js · app.js · org.js
 data/           content as JSON tables (see docs/SCHEMA.md)
 assets/brand/   crest and lion artwork
 storage/        buckets for user uploads (empty; mirrors Supabase Storage)
