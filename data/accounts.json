@@ -159,109 +159,109 @@
     "bmu_id": null,
     "name": "Nodira Alimova",
     "initials": "NA",
-    "password": "",
+    "password": "HeadofStudentServicesN",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s010002",
     "bmu_id": null,
     "name": "Bekzod Karimov",
     "initials": "BK",
-    "password": "",
+    "password": "DeskOfficerB",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s020001",
     "bmu_id": null,
     "name": "Dr. Amina Rashidova",
     "initials": "AR",
-    "password": "",
+    "password": "LeadCounsellorD",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s020002",
     "bmu_id": null,
     "name": "Jack Holloway",
     "initials": "JH",
-    "password": "",
+    "password": "CounsellorJ",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s030001",
     "bmu_id": null,
     "name": "Bekzod Rashidov",
     "initials": "BR",
-    "password": "",
+    "password": "SportsCentreManagerB",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s040001",
     "bmu_id": null,
     "name": "Nodira Yusupova",
     "initials": "NY",
-    "password": "",
+    "password": "CareersAdviserN",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s050001",
     "bmu_id": null,
     "name": "Laura Bennett",
     "initials": "LB",
-    "password": "",
+    "password": "HeadLibrarianL",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s060001",
     "bmu_id": null,
     "name": "Gulnora Sattorova",
     "initials": "GS",
-    "password": "",
+    "password": "HeadofCateringG",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s060002",
     "bmu_id": null,
     "name": "Feruz Tashmatov",
     "initials": "FT",
-    "password": "",
+    "password": "ShiftCookF",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s070001",
     "bmu_id": null,
     "name": "Dilnoza Umarova",
     "initials": "DU",
-    "password": "",
+    "password": "CafeteriaManagerD",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   },
   {
     "id": "s070002",
     "bmu_id": null,
     "name": "Sardor Yuldashev",
     "initials": "SY",
-    "password": "",
+    "password": "BaristaS",
     "kind": "staff",
     "residence": null,
-    "login_enabled": false
+    "login_enabled": true
   }
 ]

@@ -13,10 +13,10 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > Sign in as `u050012` / `EditorinChiefT` to see someone who holds two.
 > Passwords are seeded in the database the way a university issues them — *position + first initial*
 > — and you can change yours from Settings; there is no forced change on first sign-in.
-> Staff have their own door at [`staff.html`](staff.html), linked from the sign-in card. Their
-> credentials are not issued yet, so it ends in an honest refusal for now — which is why the nine
-> staff-run consoles (HelpDesk, Wellbeing, Sports, Career, LRC, Canteen, Cafeteria) are unreachable;
-> the sixteen student-held club consoles work today.
+> Staff have a separate door at [`staff.html`](staff.html) — deliberately not linked from the student
+> page. A basic login with no imposed ID shape, straight into their console: try `s060001` /
+> `HeadofCateringG` for the Canteen. Only `podcast` and `volunteers` have no way in, because no one
+> is a member of them.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

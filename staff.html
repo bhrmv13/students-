@@ -22,10 +22,8 @@
       <div class="form-row">
         <label class="form-label" for="staffIdentifier">Staff ID</label>
         <input class="form-input" id="staffIdentifier" name="username" type="text"
-               autocomplete="username" inputmode="latin" placeholder="e.g. s060001"
-               maxlength="7" spellcheck="false" autocapitalize="off"
-               oninput="normalizeStaffId(this)">
-        <div class="form-hint">Staff identifiers are provisional while the scheme is decided.</div>
+               autocomplete="username" spellcheck="false" autocapitalize="off"
+               placeholder="Your staff ID">
       </div>
       <div class="form-row">
         <label class="form-label" for="staffPassword">Password</label>
@@ -45,18 +43,9 @@
       <div class="org-step-badge" id="staffBadge">—</div>
       <div class="login-step-hd">Choose a console</div>
       <div class="login-step-sub" id="staffWho">—</div>
-      <div class="console-list" id="staffPick" style="display:none"></div>
-      <div id="staffCodeArea">
-        <input class="form-input code-input" id="staffCode" type="text" inputmode="numeric" maxlength="7"
-               autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key==='Enter')submitStaffCode()">
-        <div class="login-error" id="staffCodeError">That code isn't right. Try again.</div>
-        <div class="login-hint">Demo build — the code is always <b>123 456</b>.</div>
-        <button class="pg-action" style="width:100%;justify-content:center" onclick="submitStaffCode()">Enter console</button>
-      </div>
+      <div class="console-list" id="staffPick"></div>
       <div class="login-help-link show" onclick="cancelStaffLogin()">← Back</div>
     </div>
-
-    <div class="login-alt">Not staff? <a href="index.html">Student sign-in →</a></div>
   </div>
 </div>
 

@@ -11,6 +11,28 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.7.0 — 2026-08-31
+
+**Staff sign-in became a basic, working login.** `aBBCCCC` is a *student* rule, so nothing is imposed
+on the shape of a staff identifier any more — only that it is not blank, since blank is the parked
+admin row's id and nothing may inherit its authority. Staff carry a password again and go **straight
+into their console**: identifier, password, done. No authenticator step, and no student portal on the
+way, because staff do not have one. Only someone holding more than one position is asked which console
+they want.
+
+**The two doors no longer reference each other.** The cross-links are gone in both directions: you
+reach `staff.html` because you were told where it is. They still resolve separate populations —
+`studentAccountFor()` on `bmu_id`, `staffAccountFor()` on a staff `id` — so neither can be used to
+discover whether an account exists on the other side.
+
+**Twenty-three of twenty-five consoles are reachable again.** The seven staff-run ones that had no way
+in — HelpDesk, Wellbeing, Sports, Career, LRC, Canteen, Cafeteria — are back, which also restores the
+Canteen console that operates the student Food page. Only `podcast` and `volunteers` remain, and that
+is because they have no members at all rather than any credential rule.
+
+*The authenticator still stands in front of every console a **student** opens, via Switch account or
+Moderate. Staff bypass it by design under this change; say the word if it should apply to them too.*
+
 ## v0.2.5.0 — 2026-08-30
 
 **`person_id` became `id` and `bmu_id`.** The old name broke the project's own rule — *string `id`

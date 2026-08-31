@@ -29,29 +29,30 @@ index.html ── BMU ID + password ─────> app.html   (your own portal
   aBBCCCC, students only                    │
                                             └─ Switch account / Moderate
                                                   └─ authenticator ─> org.html
-staff.html ─ staff ID + password ─── authenticator ─────────────────┘
-  provisional shape, staff only
+staff.html ─ staff ID + password ──────────────────────────────────> org.html
+  no imposed shape, staff only                         (straight in, no code)
 ```
 
-**Two doors, because there are two populations.** A student signs in with the university's own
-`aBBCCCC` — degree letter, two-digit generation, four-digit student number — and the field enforces
-exactly that shape as you type. Staff are not students and their identifier is not a BMU ID, so the
-student field could not accept one even if they had a credential; they have their own page at
-`staff.html`, linked from the student card and back again.
+**Two doors, standing apart.** A student signs in at `index.html` with the university's own
+`aBBCCCC` — degree letter, two-digit generation, four-digit student number — enforced as you type.
+Staff sign in at `staff.html`. There is **no link between the two pages in either direction**: you
+reach the staff door because you were told where it is, which is how a staff entrance should work.
 
-Keeping them apart is not only tidiness. Each door resolves only its own population —
-`studentAccountFor()` matches on `bmu_id`, which only students have; `staffAccountFor()` matches staff
-by their internal `id` — so neither page can be used to discover whether an account exists on the
-other side. A staff id typed into the student box is simply not a BMU ID.
+The staff login is deliberately basic. `aBBCCCC` is a *student* rule, so nothing is imposed on the
+shape of a staff identifier — only that it is not blank, since blank is the parked admin row's id and
+nothing may inherit its authority. It also goes **straight through**: identifier, password, console.
+No authenticator step, and no student portal on the way, because staff do not have one. Only a staff
+member holding more than one position is asked which console they want.
 
-**Consoles are never a destination you type your way to.** For students they are opened from inside
-the portal — by *Switch account* above Log out, or by the *Moderate* control that appears on a page
-when you hold the tag of the organisation running it. For staff the console is the destination, since
-they have no student portal. Both routes ask for the authenticator code. An organisation has no login
-of its own: a club is not something you sign in *as*, it is something a signed-in person opens.
+Each door resolves only its own population — `studentAccountFor()` matches on `bmu_id`, which only
+students have; `staffAccountFor()` matches staff by their internal `id` — so neither page can be used
+to discover whether an account exists on the other side.
 
-**Staff credentials are not issued yet**, so `staff.html` currently ends in an honest refusal for
-everyone. The page exists so that the door is already the right shape on the day they are.
+**Consoles are never a destination a student types their way to.** They open from inside the portal —
+by *Switch account* above Log out, or by the *Moderate* control that appears on a page when you hold
+the tag of the organisation running it — and both ask for the authenticator code. An organisation has
+no login of its own: a club is not something you sign in *as*, it is something a signed-in person
+opens.
 
 Guards run both ways: a student session opening `org.html` is returned to `app.html`, and an org
 session opening `app.html` is returned to its console.

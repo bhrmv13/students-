@@ -583,20 +583,19 @@ create table catering_stock (                 -- shared shape, both catering org
 );
 ```
 
-**Two doors.** Students sign in at `index.html` and staff at `staff.html`. Each resolves only its own
-population — `studentAccountFor()` matches `bmu_id`, `staffAccountFor()` matches a staff `id` — so
-neither page can be used to discover whether an account exists on the other side.
+**Two doors, unlinked.** Students sign in at `index.html`, staff at `staff.html`, and neither page
+links to the other. Each resolves only its own population — `studentAccountFor()` matches `bmu_id`,
+`staffAccountFor()` matches a staff `id` — so neither can be used to discover whether an account
+exists on the other side. The staff login imposes no shape on the identifier: `aBBCCCC` is a student
+rule, and only blank is refused.
 
-**Only students sign in, for now.** `bmu_id` is a *student* identifier — one letter of degree, two
-digits of generation, four of student number — so staff and the admin do not have one. Staff rows keep
-an internal `id` because `org_members` points at it and the People rosters would otherwise lose their
-linkage, but their `password` is blank and `login_enabled` is false: they are to be administered
-through the admin profile once that exists. Organisations are not accounts at all.
+**Staff sign in with a basic login.** `bmu_id` is a *student* identifier, so staff and the admin do
+not have one; staff carry an internal `id` (which `org_members` points at) and a password, and go
+straight to their console. The admin record remains parked with no credential at all, pending the
+design for how such accounts are registered.
 
-The consequence is deliberate and worth stating plainly: **nine consoles currently have no one who can
-reach them** — helpdesk, wellbeing, sports, career, lrc, canteen and cafeteria are staff-run, and
-podcast and volunteers have no members at all. The sixteen club consoles held by students remain
-reachable through the switcher. This lasts until the login scheme for non-students is designed.
+Two consoles still have nobody who can reach them — `podcast` and `volunteers` — because they have no
+members at all, not because of any credential rule.
 
 **Authority is expressed as tags.** A console's `tag` is the lowercase short name of the club or
 profile it belongs to. Holding the tag opens the console; there is nothing to type. For ordinary

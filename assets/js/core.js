@@ -18,8 +18,10 @@ function setSession(identity){
 function getSession(){
   try{
     const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
-    /* A session naming someone who is not a valid ID is not a session. */
-    if(s&&!isValidBmuId(s.account_id)) return null;
+    /* A session naming nobody is not a session. Deliberately not the student ID rule:
+       staff ids have no imposed shape. Blank is what matters — it is the parked admin
+       row's id, and nothing may inherit its authority. */
+    if(s&&!normalizeId(s.account_id)) return null;
     return s;
   }catch(e){ return null; }
 }
@@ -68,13 +70,12 @@ function studentAccountFor(bmuId){
     return a.kind==='student'&&normalizeId(a.bmu_id)===q;
   })||null;
 }
-/* Provisional: staff ids are placeholders (s + six digits) until the scheme is
-   designed. One regex to change when it is. */
-const STAFF_ID_RE=/^s[0-9]{6}$/;
-function isValidStaffId(v){ return STAFF_ID_RE.test(normalizeId(v)); }
+/* Staff logins are basic on purpose: no imposed shape. `aBBCCCC` is a student rule
+   and staff are not students, so the only requirement here is that the identifier is
+   not blank — a blank would otherwise match the parked admin row. */
 function staffAccountFor(staffId){
   const q=normalizeId(staffId);
-  if(!isValidStaffId(q)) return null;
+  if(!q) return null;
   return (DB.accounts||[]).find(function(a){
     return a.kind==='staff'&&normalizeId(a.id)===q;
   })||null;
@@ -104,7 +105,7 @@ function passwordProblem(account,next){
 /* every hat this person can wear — same rule: not an ID, not a person */
 function hatsFor(personId){
   const q=normalizeId(personId);
-  if(!isValidBmuId(q)) return [];
+  if(!q) return [];
   return (DB.org_members||[]).filter(function(m){return normalizeId(m.account_id)===q;});
 }
 /* Organisational hats only. Being a student is itself a membership row, so it has
