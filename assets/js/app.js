@@ -24,7 +24,7 @@ function openSettingsModal(){
 let ME=null;
 function personById(id){ return (DB.people||[]).find(function(p){return p.id===id;})||null; }
 function isMe(accountId){ return !!ME&&!!accountId&&accountId===ME.id; }
-/* "Alex Smirnov" → "Alex S.", the form listings are signed with */
+/* "Name Surname" → "Name S.", the form listings are signed with */
 function shortName(name){
   const w=String(name||'').trim().split(/\s+/);
   return w.length>1?w[0]+' '+w[w.length-1].charAt(0)+'.':w[0];
@@ -193,8 +193,6 @@ function renderPersonalBlocks(){
   keep('[data-group]',function(el){return el.dataset.group===ME.group;});
   keep('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
   keep('#calmode-clubs [data-club]',function(el){return ME.clubIds.indexOf(el.dataset.club)!==-1;},'calClubsEmpty');
-  keep('.map-pin[data-friend]',function(el){return ME.friendIds.indexOf(el.dataset.friend)!==-1;});
-  keep('.on-item[data-friend]',function(el){return ME.friendIds.indexOf(el.dataset.friend)!==-1;},'mapFriendsEmpty');
 
   document.getElementById('lrcRentalsList').innerHTML=(DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
     return '<div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">'+escapeHtml(l.due_month)+'</div><div class="ev-dy">'+l.due_day+'</div></div>'+
@@ -577,7 +575,7 @@ function addNotification(icon,text,onClickFn){
 }
 /* ── friend birthdays — auto-posted as a generic Admin announcement in the
    BMU Family chat, with a matching notification (app's fixed "today" is
-   June 12, so Maria's birthday fires on load to demo the feature). ── */
+   June 12). ── */
 function checkFriendBirthdays(){
   const today='06-12';
   (DB.people||[]).forEach(function(p){
@@ -784,40 +782,13 @@ function applyArtFilter(){
 }
 
 /* ── THERAPIST ──
-   Two independent calendars are in play: the THERAPIST'S availability (green-dot days
-   below, set by the counsellor) and the STUDENT'S personal Calendar (the lectures/events
+   Two independent calendars are in play: the Wellbeing Office's availability (green-dot days
+   below) and the STUDENT'S personal Calendar (the lectures/events
    already on the Calendar page). Slot conflict checks are pre-computed here against that
    real Calendar data, so a student can't accidentally double-book over class. */
 let therapistSlots={};
-let therapistProfiles={};
-function viewTherapistProfile(key){
-  const p=therapistProfiles[key];
-  document.getElementById('tdAv').textContent=p.initials;
-  document.getElementById('tdAv').style.background=p.avBg;
-  document.getElementById('tdName').textContent=p.name;
-  document.getElementById('tdCred').textContent=p.credentials;
-  document.getElementById('tdRating').textContent=p.rating;
-  document.getElementById('tdStats').innerHTML=p.stats.map(s=>'<div class="td-stat"><b>'+escapeHtml(s.n)+'</b>'+escapeHtml(s.l)+'</div>').join('');
-  document.getElementById('tdEducation').innerHTML=p.education.map(e=>'<li>'+escapeHtml(e)+'</li>').join('');
-  document.getElementById('tdCerts').innerHTML=p.certifications.map(c=>'<span class="pill p-navy">'+escapeHtml(c)+'</span>').join('');
-  document.getElementById('tdSpecialties').innerHTML=p.specialties.map(s=>'<span class="pill p-accent">'+escapeHtml(s)+'</span>').join('');
-  document.getElementById('tdBio').textContent=p.bio;
-  const panel=document.getElementById('therapistDetail');
-  panel.dataset.key=key;
-  panel.style.display='block';
-  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
-}
-function closeTherapistProfile(){
-  document.getElementById('therapistDetail').style.display='none';
-}
-function bookFromProfile(){
-  const key=document.getElementById('therapistDetail').dataset.key;
-  const btn=document.querySelector('.therapist-card[data-therapist="'+key+'"] .jbtn');
-  if(btn) btn.click();
-  closeTherapistProfile();
-  document.querySelector('.cal-card').scrollIntoView({block:'start',behavior:'smooth'});
-}
-let currentTherapist='amina', currentTherapistName='Dr. Amina Rashidova', currentDay='12', selectedSlot=null;
+const WELLBEING='Student Wellbeing Office';
+let currentDay='12', selectedSlot=null;
 let therYear=2026, therMonth=5;
 let therBookedDays={};
 function isTherJune2026(){return therYear===2026&&therMonth===5;}
@@ -836,7 +807,7 @@ function renderTherCalendar(){
     let cls='cd';
     const isToday=june&&d===12;
     if(isToday) cls+=' today';
-    if(june&&therapistSlots[currentTherapist]&&therapistSlots[currentTherapist][String(d)]) cls+=' avail';
+    if(june&&therapistSlots[String(d)]) cls+=' avail';
     if(therBookedDays[therYear+'-'+therMonth+'-'+d]) cls+=' booked';
     html+='<div class="'+cls+'" onclick="selectTherapistDay(this,'+jsArg(d)+')">'+d+'</div>';
   }
@@ -844,16 +815,6 @@ function renderTherCalendar(){
   for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
   document.getElementById('therapistCalDays').innerHTML=html;
   document.getElementById('therMonthLabel').textContent=MONTH_NAMES[therMonth]+' '+therYear;
-}
-function selectTherapist(btn,key,name){
-  document.querySelectorAll('.therapist-card').forEach(c=>c.classList.remove('active'));
-  btn.closest('.therapist-card').classList.add('active');
-  currentTherapist=key; currentTherapistName=name;
-  document.getElementById('bookingWithName').textContent=name;
-  document.getElementById('confirmCard').style.display='none';
-  selectedSlot=null;
-  renderTherCalendar();
-  renderSlots();
 }
 function selectTherapistDay(el,day){
   document.querySelectorAll('#therapistCalDays .cd').forEach(d=>d.classList.remove('sel'));
@@ -866,9 +827,9 @@ function selectTherapistDay(el,day){
 }
 function renderSlots(){
   const grid=document.getElementById('slotGrid');
-  const slots=isTherJune2026() ? ((therapistSlots[currentTherapist]||{})[currentDay]||[]) : [];
+  const slots=isTherJune2026() ? (therapistSlots[currentDay]||[]) : [];
   if(!slots.length){
-    grid.innerHTML='<div style="grid-column:1/-1;color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-1) 0">No availability this day — pick a green-marked day on the calendar (June 2026 has this therapist\'s schedule).</div>';
+    grid.innerHTML='<div style="grid-column:1/-1;color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-1) 0">No availability this day — pick a green-marked day on the calendar (only June 2026 has times).</div>';
     return;
   }
   grid.innerHTML=slots.map(s=>{
@@ -880,7 +841,6 @@ function pickSlot(el,time){
   document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));
   el.classList.add('sel');
   selectedSlot=time;
-  document.getElementById('confirmTherapist').textContent=currentTherapistName;
   document.getElementById('confirmWhen').textContent=MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+time;
   document.getElementById('confirmCard').style.display='block';
   document.getElementById('confirmCard').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -915,16 +875,16 @@ function confirmBooking(){
   const row=document.createElement('div');
   row.className='ev-row';
   row.onclick=function(){showPage('calendar')};
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+escapeHtml(currentDay)+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(currentTherapistName)+'</div><div class="ev-det">'+escapeHtml(selectedSlot)+' · Added to your Calendar</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+escapeHtml(currentDay)+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(WELLBEING)+'</div><div class="ev-det">'+escapeHtml(selectedSlot)+' · Added to your Calendar</div></div>';
   list.prepend(row);
   therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
   renderTherCalendar();
-  if(isTherJune2026()) addToCalendar(currentDay,currentTherapistName,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
+  if(isTherJune2026()) addToCalendar(currentDay,WELLBEING,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
   document.querySelectorAll('.slot.sel').forEach(s=>{
     s.classList.remove('sel');s.classList.add('booked');
     s.onclick=null;s.textContent=s.textContent+' ✓';
   });
-  addNotification('🩺','Your appointment with '+currentTherapistName+' is confirmed for '+MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+selectedSlot,function(){showPage('therapist')});
+  addNotification('🩺','Preview only, not sent to the office: '+WELLBEING+', '+MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+selectedSlot,function(){showPage('therapist')});
   document.getElementById('confirmCard').style.display='none';
   selectedSlot=null;
 }
@@ -1085,11 +1045,6 @@ function sendRadioChat(){
   log.insertAdjacentHTML('beforeend', radioChatRow(true,'You',text,'now'));
   inp.value='';
   log.scrollTop=log.scrollHeight;
-  /* the studio replies — no backend, so this is a canned acknowledgement */
-  setTimeout(function(){
-    log.insertAdjacentHTML('beforeend', radioChatRow(false,'Sabina (on air)','Got it — shout-out coming up after this track! 🎧','now'));
-    log.scrollTop=log.scrollHeight;
-  }, 1200);
 }
 /* quiz runner lives in the Study section (startAcademicQuiz) */
 function toggleLike(btn){
@@ -1550,7 +1505,7 @@ function renderSUContacts(){
     const lead=c.team&&c.team[0];
     if(!lead) return '';
     return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="background:'+escapeHtml(lead.grad)+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
-  }).join('');
+  }).join('')||'<div class="cv-pv-empty">No club leaders have been added yet.</div>';
 }
 function submitSUFeedback(){
   const msg=document.getElementById('fbMessage').value.trim();
@@ -1869,22 +1824,22 @@ function renderJobs(){
 function renderSUTeam(){
   const host=document.getElementById('suTeamList');
   if(!host) return;
-  host.innerHTML='';
+  host.innerHTML=(DB.su_team||[]).length?'':'<div class="cv-pv-empty">The team has not been added yet.</div>';
   (DB.su_team||[]).forEach(function(m){
     const el=document.createElement('div');
-    el.className='on-item'+(m.chat_key?' on-item-link':'');
+    el.className='on-item on-item-link';
     el.innerHTML='<div class="on-av"></div><div><div class="on-name"></div><div class="on-st"></div></div>';
     const av=el.querySelector('.on-av'); av.style.background=m.gradient; av.textContent=m.initials;
     el.querySelector('.on-name').textContent=m.name;
     el.querySelector('.on-st').textContent=m.role;
-    if(m.chat_key) el.onclick=function(){goToChat(m.chat_key);};
+    el.onclick=function(){openDirectChat(m.id);};
     host.appendChild(el);
   });
 }
 function renderSUElections(){
   const host=document.getElementById('suElectionsList');
   if(!host) return;
-  host.innerHTML='';
+  host.innerHTML=(DB.su_elections||[]).length?'':'<div class="cv-pv-empty">No elections have been recorded yet.</div>';
   (DB.su_elections||[]).forEach(function(e){
     const card=document.createElement('div');
     card.className='elect-card';
@@ -2271,7 +2226,7 @@ function renderLecturers(){
       '<div class="st-desc">📧 '+escapeHtml(l.email)+'<br>📍 '+escapeHtml(l.office)+'<br>🕑 '+escapeHtml(l.office_hours)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(l.course)+'</span>'+
       '<button class="pg-action-outline" onclick="contactLecturer('+jsArg(l.name)+','+jsArg(l.email)+')">Message</button></div></div>';
-  }).join('');
+  }).join('')||'<div class="cv-pv-empty">No lecturers have been added yet.</div>';
 }
 function contactLecturer(name,email){
   openModal('Contact '+name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(email)+'</div>'+
@@ -2292,7 +2247,7 @@ function renderJeopardyRooms(){
       '<div class="st-foot"><span class="jeo-room-players">'+
         (live?'<span class="jeo-live">Live</span>':'')+' 👥 '+r.players+'/'+r.max_players+'</span>'+
         '<button class="jbtn join" onclick="joinRoom(this,'+jsArg(r.id)+')">'+(live?'Spectate':'Join')+'</button></div></div>';
-  }).join('');
+  }).join('')||'<div class="cv-pv-empty">No open rooms right now. Create one to start a game.</div>';
 }
 function joinRoom(btn,id){
   const r=(DB.jeopardy_rooms||[]).find(function(x){return x.id===id;});
@@ -2409,7 +2364,7 @@ function scoreClue(id,got){
    ════════════════════════════════════════════════════════════ */
 /* DB lives in core.js — shared by both pages */
 const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
-  'therapists','therapist_slots','library_items','marketplace_items','media_items','media_albums',
+  'therapist_slots','library_items','marketplace_items','media_items','media_albums',
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
@@ -2511,18 +2466,11 @@ function assembleViews(){
     return row;
   });
 
-  therapistProfiles={};
-  (DB.therapists||[]).forEach(function(t){
-    therapistProfiles[t.id]={initials:t.initials,avBg:t.avatar_gradient,name:t.name,
-      credentials:t.credentials,rating:t.rating,stats:t.stats,education:t.education,
-      certifications:t.certifications,specialties:t.specialties,bio:t.bio};
-  });
   therapistSlots={};
   (DB.therapist_slots||[]).forEach(function(s){
     const day=String(s.day);
-    if(!therapistSlots[s.therapist_id]) therapistSlots[s.therapist_id]={};
-    if(!therapistSlots[s.therapist_id][day]) therapistSlots[s.therapist_id][day]=[];
-    therapistSlots[s.therapist_id][day].push(s.conflict?{t:s.time,conflict:s.conflict}:{t:s.time});
+    if(!therapistSlots[day]) therapistSlots[day]=[];
+    therapistSlots[day].push(s.conflict?{t:s.time,conflict:s.conflict}:{t:s.time});
   });
 }
 

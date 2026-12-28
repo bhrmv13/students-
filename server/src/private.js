@@ -3,7 +3,7 @@
 
 /* rows chosen for each person by visibleTo() */
 const PERSONAL = ['accounts', 'people', 'profiles', 'org_members', 'conversations', 'conversation_members',
-  'messages', 'notifications', 'library_loans'];
+  'messages', 'notifications', 'library_loans', 'su_team'];
 /* the same for everyone, but only after signing in: these name real people */
 const CAMPUS = ['profile_posts', 'quiz_leaderboard', 'lost_found', 'marketplace_items', 'radio_chat',
   'club_team', 'club_posts', 'revision_requests', 'track_requests', 'media_items'];
@@ -17,6 +17,15 @@ const PERSON_CARD = ['id', 'name', 'email', 'initials', 'avatar_gradient', 'chat
 /* level 2 and above answer for an organisation; level 1 only looks */
 export const holds = (table, user, org, level = 1) =>
   table('org_members').some((m) => m.account_id === user && m.org_id === org && m.level >= level);
+
+/* The Students' Union holds elected posts, so every signed-in person sees who holds them.
+   Built from org_members, so there is no second list to keep up to date. The union's own
+   staff account is not a member of the team. */
+const unionTeam = (table) => table('org_members').filter((m) => m.org_id === 'su').flatMap((m) => {
+  const a = table('accounts').find((x) => x.id === m.account_id && x.kind === 'student');
+  const p = table('people').find((x) => x.id === m.account_id) || {};
+  return a ? [{ id: a.id, name: a.name, role: m.position, initials: a.initials, gradient: p.avatar_gradient }] : [];
+});
 
 export function visibleTo(user, table) {
   const me = table('accounts').find((a) => a.id === user);
@@ -57,6 +66,7 @@ export function visibleTo(user, table) {
     messages,
     notifications: table('notifications').filter((n) => !n.account_id || mine(n)),
     library_loans: table('library_loans').filter(mine),
+    su_team: unionTeam(table),
   };
   for (const t of CAMPUS) out[t] = table(t);
   /* the kitchen needs to know how many to cook for, not who lives in the dormitory */

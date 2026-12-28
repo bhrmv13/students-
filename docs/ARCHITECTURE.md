@@ -151,7 +151,7 @@ sidesteps the iOS Quick Look problem, where a previewed local file never runs Ja
 ## Data-driven rendering
 
 Every repeating, filterable collection renders from its table — clubs, marketplace, media, chat
-list and threads, library, therapists, calendar events, journal announcements, Lost & Found,
+list and threads, library, wellbeing appointment times, calendar events, journal announcements, Lost & Found,
 vacancies, the Students' Union team/elections/tickets, the Study & Revise page
 (materials, flashcard decks + cards, quizzes + questions, practice exams, podcasts, revision
 sessions, revision requests, lecturers, and the Jeopardy clues and rooms), the Sports Centre's

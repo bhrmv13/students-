@@ -284,6 +284,11 @@ test('staff see their desk and their roster, not student chats', async () => {
   assert.deepEqual(k.counts, { residents: 2 });
   assert.equal(k.tables.accounts.filter((x) => x.residence).length, 0, 'how many, not who');
 });
+test('everyone signed in sees the union team, and only its students', async () => {
+  const team = [{ id: T, name: 'Tom', role: 'x', initials: 'To' }];
+  for (const id of [A, 's010001']) assert.deepEqual((await data(id)).tables.su_team, team);
+  assert.ok(!(await data(A)).tables.org_members.some((m) => m.org_id === 'su'), 'the roster itself stays with the union');
+});
 test('a console document stays with its organisation', async () => {
   const desk = (id, org, doc) => post('desk', { token: tok[id], org, doc });
   await joinAs('s070001'); await joinAs('s070002');

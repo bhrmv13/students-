@@ -11,6 +11,13 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.0.1.0 — 2026-12-28
+
+**No invented people on the public pages.** Made-up lecturers, therapists, trainers, librarians, desk staff, authors,
+election winners and map friends are gone. Pages name the office instead, or say that nothing has been added yet.
+The Students' Union team now comes from the server, so only signed-in people see it. Therapist booking says it is a
+preview that nobody receives. The studio chat no longer answers by itself. Map buildings are readable in dark mode.
+
 ## v1.0.0.0 — 2026-12-28
 
 **A real sign-in and a private database.** Until now every file about people was public and passwords were
