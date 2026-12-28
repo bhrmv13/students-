@@ -242,7 +242,10 @@ function netConnect(){
   if(net.ws||!net.token) return;
   net.state='connecting'; renderNetBar();
   const ws=net.ws=new WebSocket(net.url.replace(/^http/,'ws')+'/ws');
-  ws.onopen=function(){ net.alive=true; ws.send(JSON.stringify({t:'auth',token:net.token})); };
+  ws.onopen=function(){
+    net.alive=true;
+    provenToken(net.token).then(function(token){ ws.send(JSON.stringify({t:'auth',token:token})); }).catch(function(){ ws.close(); });
+  };
   ws.onmessage=function(e){
     if(net.ws!==ws) return;
     net.alive=true;
@@ -820,7 +823,7 @@ function localFile(how,id,blob){
 async function storeFile(conv,f){
   if(isLocal()){ const id=newCid(); await localFile('put',id,f.blob); return id; }
   const q=new URLSearchParams({conv:conv,name:f.name,type:f.type,w:f.w||'',h:f.h||''});
-  const res=await fetch(net.url+'/api/file?'+q,{method:'POST',headers:{Authorization:'Bearer '+net.token},body:f.blob});
+  const res=await fetch(net.url+'/api/file?'+q,{method:'POST',headers:{Authorization:'Bearer '+await provenToken(net.token)},body:f.blob});
   const d=await res.json();
   if(!d.id) throw Object.assign(new Error(d.error||'The file could not be sent.'),{refused:true});
   return d.id;
@@ -833,7 +836,7 @@ function fileUrl(f){
       let data;
       if(isLocal()) data=await localFile('get',f.id);
       else {
-        const res=await fetch(net.url+'/api/file/'+encodeURIComponent(f.id),{headers:{Authorization:'Bearer '+net.token}});
+        const res=await fetch(net.url+'/api/file/'+encodeURIComponent(f.id),{headers:{Authorization:'Bearer '+await provenToken(net.token)}});
         if(res.ok) data=await res.arrayBuffer();
       }
       if(!data) throw new Error('missing');

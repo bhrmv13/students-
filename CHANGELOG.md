@@ -11,6 +11,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.5.0 — 2026-12-28
+
+**Signed-in devices.** Settings, and the account menu in the consoles, now list where you are signed in and when each device was last used.
+You can sign out one device, or every device at once. A sign-in is also tied to a key that never leaves the browser, so
+a copied sign-in does not work on another device, and the pages may send data only to the portal's own server.
+
 ## v1.1.4.0 — 2026-12-28
 
 **What testers asked for.** Log out, Settings and a light/dark switch stay at the bottom of the sidebar; on phones the
