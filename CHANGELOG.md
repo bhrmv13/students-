@@ -11,6 +11,13 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.8.0 — 2026-12-28
+
+**Messages in BMU's own style.** The chats use the blue of the BMU crest, with its lion faint in the background and
+groups in the shape of its shield. The time and "Read" stand once under a run of messages instead of in every bubble,
+and the bars above and below a chat are see-through. On a phone, a held message rises out of the chat, with the
+reactions above it and the actions below. An event that changes nothing on the screen no longer redraws the chat.
+
 ## v1.1.7.0 — 2026-12-28
 
 **New look for Messages.** Chats are in one list, newest first, with larger pictures and text, and the search also finds
