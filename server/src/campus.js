@@ -646,6 +646,9 @@ export class Campus extends DurableObject {
   async getFile(token, id) {
     const user = await this.session(token);
     if (!user) return { status: 401, data: { error: 'Please sign in again.' } };
+    /* pictures on the Media page: for everyone who can sign in */
+    const shared = this.account(user) && this.table('media_files').find((x) => x.id === id);
+    if (shared) return { status: 200, bytes: Uint8Array.from(atob(shared.data), (c) => c.charCodeAt(0)).buffer };
     /* only someone who can see the message can have its file */
     const f = this.one(`SELECT f.size FROM files f JOIN members m ON m.conv=f.conv AND m.user=? WHERE f.id=? AND f.seq>m.from_seq`, user, id);
     if (!f) return { status: 404, data: { error: 'This file is not available.' } };

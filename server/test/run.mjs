@@ -277,6 +277,23 @@ test('a student gets their own data and only the directory of others', async () 
   }
   assert.ok(other.includes('for everyone') && other.includes('hello class'));
 });
+test('photos on the Media page open for signed-in people only', async () => {
+  const id = 'ab'.repeat(16), bytes = new Uint8Array([255, 216, 0, 7]);
+  const items = [{ id: 'p1', media_type: 'photo', album: 'Trip', file: id }];
+  const load = (tables) => post('admin/load', { key: KEY, tables });
+  assert.equal((await load({ media_files: [{ id: 'x', data: 'AAAA' }] })).status, 400);
+  assert.equal((await load({ media_files: [{ id, data: '<svg>' }] })).status, 400);
+  assert.equal((await load({ media_items: items, media_files: [{ id, data: Buffer.from(bytes).toString('base64') }] })).status, 200);
+  const r = await data(A);
+  assert.deepEqual(r.tables.media_items, items);
+  assert.equal(r.tables.media_files, undefined, 'the pictures are not part of the data');
+  assert.equal((await download('nope', id)).status, 401);
+  const got = await download(tok[A], id);
+  assert.equal(got.status, 200);
+  assert.deepEqual(new Uint8Array(await got.arrayBuffer()), bytes);
+  assert.equal((await load({ media_items: [], media_files: [] })).status, 200);
+  assert.equal((await download(tok[A], id)).status, 404, 'gone once it is taken off');
+});
 test('staff see their desk and their roster, not student chats', async () => {
   const h = await data('s010001'), text = JSON.stringify(h);
   assert.ok(text.includes('my card is lost'));

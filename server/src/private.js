@@ -8,6 +8,9 @@ const PERSONAL = ['accounts', 'people', 'profiles', 'org_members', 'conversation
 const CAMPUS = ['profile_posts', 'quiz_leaderboard', 'lost_found', 'marketplace_items', 'radio_chat',
   'club_team', 'club_posts', 'revision_requests', 'track_requests', 'media_items'];
 export const PRIVATE_TABLES = [...PERSONAL, ...CAMPUS];
+/* The pictures themselves. They are never part of the private data a page loads:
+   media_items names a file, and the page asks for it by id. */
+const FILE_TABLES = ['media_files'];
 
 const pick = (row, keys) => Object.fromEntries(keys.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]));
 /* the campus directory: how people find each other */
@@ -80,10 +83,12 @@ export function cleanUpload(tables, idOk) {
   if (!tables || typeof tables !== 'object' || Array.isArray(tables)) return { error: 'That file does not hold any tables.' };
   const out = {};
   for (const [name, rows] of Object.entries(tables)) {
-    if (!PRIVATE_TABLES.includes(name)) return { error: 'The portal has no private table called "' + name.slice(0, 40) + '".' };
+    if (!PRIVATE_TABLES.includes(name) && !FILE_TABLES.includes(name)) return { error: 'The portal has no private table called "' + name.slice(0, 40) + '".' };
     if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) return { error: name + ' is not a list of rows.' };
     out[name] = rows;
   }
+  const badFile = (out.media_files || []).find((f) => !/^[0-9a-f]{32}$/.test(f.id) || typeof f.data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(f.data));
+  if (badFile) return { error: 'The picture "' + String(badFile.id).slice(0, 40) + '" is not in the right form.' };
   if (!Object.keys(out).length) return { error: 'That file does not hold any tables.' };
   if (out.accounts) {
     out.accounts = out.accounts.filter((a) => a.id).map(({ password, ...a }) => ({ ...a, id: String(a.id).toLowerCase() }));
