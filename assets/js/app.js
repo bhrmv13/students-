@@ -573,17 +573,13 @@ function addNotification(icon,text,onClickFn){
   list.prepend(div);
   updateNotifBadge();
 }
-/* ── friend birthdays — auto-posted as a generic Admin announcement in the
-   BMU Family chat, with a matching notification (app's fixed "today" is
-   June 12). ── */
+/* ── friend birthdays: a notification that opens a chat with that friend
+   (app's fixed "today" is June 12). ── */
 function checkFriendBirthdays(){
   const today='06-12';
   (DB.people||[]).forEach(function(p){
-    if(p.birthday!==today) return;
-    const msg='🎉 Today is '+p.name+"'s birthday! Join us in wishing them a wonderful year ahead 🎂";
-    if(chatMessages.bmufamily) chatMessages.bmufamily.messages.push({sender:'Admin',init:'AD',grad:'linear-gradient(135deg,#071A33,#16366A)',text:msg,time:'08:00'});
-    /* the announcement is public; only that person's friends are notified */
-    if(ME.friendIds.indexOf(p.id)!==-1) addNotification('🎂','Admin: '+msg,function(){goToChat('bmufamily')});
+    if(p.birthday!==today||ME.friendIds.indexOf(p.id)===-1) return;
+    addNotification('🎂','Today is '+p.name+"'s birthday. Send them a message!",function(){ openDirectChat(p.id); });
   });
 }
 function markNotifRead(item){
@@ -2810,7 +2806,7 @@ async function bootstrap(){
   renderMovieVote();
   renderMarketplace();
   renderMediaGrid();
-  checkFriendBirthdays();   /* posts into a chat, so before the messenger draws it */
+  checkFriendBirthdays();
   initMessenger(ME.id);
   renderCalendarEvents();
   renderLostFound();
