@@ -77,11 +77,12 @@ function attemptLogin(){
 }
 
 async function attemptServerLogin(id,pass,errEl){
-  if(!pass) return failLogin(errEl,'Enter your password.');
   const btn=document.querySelector('.login-btn');
   btn.disabled=true;
   const a=await serverSignIn('student',id,pass);
   btn.disabled=false;
+  if(a&&a.join){ document.getElementById('loginPassword').value=''; errEl.classList.remove('show'); return openJoin('student',enterPortal,{id:id,code:pass}); }
+  if(!pass) return failLogin(errEl,'Enter your password.');
   if(!a||a.error) return failLogin(errEl,(a&&a.error)||'This account is not ready yet.');
   enterPortal(a,pass);
 }

@@ -344,6 +344,17 @@ test('signing out ends the session', async () => {
   assert.equal(await t.closed, 4001);
   assert.equal(await new Client(tok[T]).closed, 4001);
 });
+test('a new ID is sent to its join code, and only so often', async () => {
+  const hint = async (body) => (await post('login', body)).join;
+  assert.equal(await hint({ id: D, password: '' , door: 'student' }), true, 'waiting to join');
+  assert.equal(await hint({ id: D, password: 'x', door: 'staff' }), undefined, 'the other door');
+  assert.equal(await hint({ id: A, password: 'wrong' }), undefined, 'has joined');
+  assert.equal(await hint({ id: 'z999999', password: 'x' }), undefined, 'no such person');
+  for (let i = 0; i < 40; i++) await post('login', { id: 'z' + (100000 + i), password: 'x' });
+  const late = await post('login', { id: D, password: 'x' });
+  assert.equal(late.join, undefined, 'a stranger trying many IDs stops being told');
+  assert.match(late.error, /do not match/, 'and nobody is locked out');
+});
 test('password guessing is slowed down', async () => {
   let last;
   for (let i = 0; i < 9; i++) last = await post('login', { id: T, password: 'guess' + i });
