@@ -148,7 +148,9 @@ action-dispatch format. A calendar event carries either a `detail` string (opens
 `link_page`/`link_tab` pair (navigates); the renderer picks. A journal post carries an optional
 `visual` object and an author link that is either a page or a chat key. Where content is trusted
 seed copy with inline emphasis, `body_html` is set with `innerHTML`; everything user-written goes
-through `textContent`.
+through `textContent`, or through one of two helpers in `core.js` when it is built into a string:
+`escapeHtml(v)` inside markup or an attribute, and `jsArg(v)` for an argument of an inline handler
+(`onclick="openClub('+jsArg(id)+')"`).
 
 Bespoke page furniture — the About prose, the Journal's radio player and quiz, form panels — stays
 as markup for the same reason.
