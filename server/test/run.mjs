@@ -345,6 +345,39 @@ test('taking someone off the list signs them out and closes their rooms', async 
   c.ws.close();
   await load({ conversation_members: TABLES.conversation_members });
 });
+test('a sign-in with no account is deleted, with what it wrote', async () => {
+  const load = (tables) => post('admin/load', { key: KEY, tables });
+  const left = (ids) => post('admin/leftovers', { key: KEY, ids });
+  assert.match((await post('admin/leftovers', { key: 'wrong' })).error, /key/);
+  assert.deepEqual((await left()).ids, []);
+  const extra = ['u900001', 'u900002'].map((id) => ({ id, bmu_id: id, name: 'Test ' + id, initials: 'T', kind: 'student' }));
+  await load({ accounts: [...TABLES.accounts, ...extra] });
+  for (const x of extra) await joinAs(x.id);
+  const c = new Client(tok.u900001);
+  await c.next('hello');
+  c.send({ t: 'send', conv: 'dm:u900001:u900002', cid: 'left-1', text: 'only theirs' });
+  await c.next('ack');
+  c.send({ t: 'send', conv: 'dm:' + A + ':u900001', cid: 'left-2', text: 'to a real person' });
+  await c.next('ack');
+  await load({ accounts: TABLES.accounts });
+  assert.equal(await c.closed, 4001);
+  assert.deepEqual((await left()).ids, ['u900001', 'u900002']);
+  assert.match((await left([A])).error, /Nothing was deleted/, 'never somebody with an account');
+  assert.match((await left(['u900001', A])).error, /Nothing was deleted/);
+  assert.deepEqual((await left(['u900001', 'u900002'])).deleted, ['u900001', 'u900002']);
+  assert.deepEqual((await left()).ids, []);
+  const again = new Client(tok[A]);
+  const { convs } = await again.next('hello');
+  assert.ok(convs.length && !JSON.stringify(convs).includes('to a real person'));
+  again.ws.close();
+  /* the same ID, added again, starts from nothing */
+  await load({ accounts: [...TABLES.accounts, ...extra] });
+  await joinAs('u900001');
+  const fresh = new Client(tok.u900001);
+  assert.ok(!JSON.stringify(await fresh.next('hello')).includes('theirs'));
+  await load({ accounts: TABLES.accounts });
+  await left(['u900001']);
+});
 test('a large table survives being stored in parts', async () => {
   const lost_found = Array.from({ length: 9000 }, (_, i) => ({ id: 'l' + i, title: 'Зонт '.repeat(20) }));
   assert.equal((await post('admin/load', { key: KEY, tables: { lost_found } })).loaded.lost_found, 9000);

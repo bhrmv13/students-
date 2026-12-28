@@ -296,6 +296,14 @@ export class Campus extends DurableObject {
     if (!same(await sha256(String(body.key || '')), await sha256(this.adminKey()))) throw new Refusal('That admin key is not right.');
     this.sql.exec('DELETE FROM attempts WHERE key=?', 'admin::' + ip);
     if (path === 'admin/load') return { status: 200, data: { loaded: this.load(body.tables) } };
+    if (path === 'admin/leftovers') {
+      const left = this.leftovers();
+      if (!Array.isArray(body.ids)) return { status: 200, data: { ids: left } };
+      const ids = body.ids.map(String);
+      if (!ids.length || ids.some((id) => !left.includes(id))) throw new Refusal('That list has changed. Nothing was deleted. Look at it again.');
+      this.ctx.storage.transactionSync(() => ids.forEach((id) => this.forget(id)));
+      return { status: 200, data: { deleted: ids } };
+    }
     if (path === 'admin/codes') {
       const waiting = this.table('accounts').filter((a) => a.login_enabled !== false && !this.joined(a.id));
       const people = [];
@@ -394,6 +402,33 @@ export class Campus extends DurableObject {
     this.sql.exec('DELETE FROM devices WHERE session=?', hash); /* a session that only ran out keeps its notifications */
     for (const [ws, a] of this.sockets()) if (a.session === hash) ws.close(4001, 'signed out');
     return { status: 200, data: { ok: true } };
+  }
+  /* sign-ins whose account is no longer in the accounts table */
+  leftovers() {
+    const known = new Set(this.table('accounts').map((a) => a.id));
+    return this.all('SELECT id FROM users ORDER BY id').map((u) => u.id).filter((id) => !known.has(id));
+  }
+  /* Deletes a sign-in and everything it wrote. A chat goes too once nobody is left in it. */
+  forget(id) {
+    this.dropSessions(id);
+    for (const f of this.all('SELECT id FROM files WHERE owner=?', id)) this.dropFile(f.id);
+    this.sql.exec('DELETE FROM reactions WHERE user=? OR seq IN (SELECT seq FROM messages WHERE sender=?)', id, id);
+    this.sql.exec('DELETE FROM messages WHERE sender=?', id);
+    const convs = this.all('SELECT c.id, c.kind, c.owner FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=?', id);
+    this.sql.exec('DELETE FROM members WHERE user=?', id);
+    for (const c of convs) {
+      const rest = this.members(c.id);
+      if (!rest.length && c.kind !== 'room') this.dropConv(c.id);
+      else if (c.kind === 'group' && c.owner === id) this.sql.exec('UPDATE convs SET owner=? WHERE id=?', rest[0], c.id);
+    }
+    this.sql.exec('DELETE FROM blocks WHERE user=? OR other=?', id, id);
+    for (const [t, col] of [['birthdays', 'user'], ['resets', 'id'], ['users', 'id']]) this.sql.exec(`DELETE FROM ${t} WHERE ${col}=?`, id);
+  }
+  dropConv(conv) {
+    this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
+    for (const f of this.all('SELECT id FROM files WHERE conv=?', conv)) this.dropFile(f.id);
+    this.sql.exec('DELETE FROM messages WHERE conv=?', conv);
+    this.sql.exec('DELETE FROM convs WHERE id=?', conv);
   }
   dropSessions(id, keep = '') {
     this.sql.exec('DELETE FROM sessions WHERE user=? AND token<>?', id, keep);
@@ -845,14 +880,8 @@ const OPS = {
     const g = this.group(user, conv, false);
     this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', user, conv);
     const rest = this.members(conv);
-    if (!rest.length) {
-      this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
-      for (const f of this.all('SELECT id FROM files WHERE conv=?', conv)) this.dropFile(f.id);
-      this.sql.exec('DELETE FROM messages WHERE conv=?', conv);
-      this.sql.exec('DELETE FROM convs WHERE id=?', conv);
-    } else if (g.owner === user) {
-      this.sql.exec('UPDATE convs SET owner=? WHERE id=?', rest[0], conv);
-    }
+    if (!rest.length) this.dropConv(conv);
+    else if (g.owner === user) this.sql.exec('UPDATE convs SET owner=? WHERE id=?', rest[0], conv);
     this.push([user], { t: 'gone', conv });
     this.refresh(conv);
   },
