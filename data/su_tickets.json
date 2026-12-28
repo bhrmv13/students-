@@ -8,7 +8,8 @@
     "remaining": 142,
     "price_label": "30,000 so'm",
     "price_value": 30000,
-    "action_label": "Buy"
+    "action_label": "Buy",
+    "date": "2026-06-30"
   },
   {
     "id": "tk-2",
@@ -19,7 +20,8 @@
     "remaining": 89,
     "price_label": "15,000 so'm",
     "price_value": 15000,
-    "action_label": "Buy"
+    "action_label": "Buy",
+    "date": "2026-06-21"
   },
   {
     "id": "tk-3",
@@ -30,7 +32,8 @@
     "remaining": 210,
     "price_label": "80,000 so'm",
     "price_value": 80000,
-    "action_label": "Buy"
+    "action_label": "Buy",
+    "date": "2026-07-18"
   },
   {
     "id": "tk-4",
@@ -41,6 +44,7 @@
     "remaining": 500,
     "price_label": "Free",
     "price_value": 0,
-    "action_label": "RSVP"
+    "action_label": "RSVP",
+    "date": "2026-09-01"
   }
 ]

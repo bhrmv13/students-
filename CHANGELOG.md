@@ -27,6 +27,15 @@ installers only from paid developer accounts, so the Xcode project in `apps/ios`
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
 
+## v1.1.3.0 — 2026-12-28
+
+**The real date and real contacts.** The site uses today's date in Tashkent instead of a fixed 12 June 2026. Tickets,
+vacancies, revision sessions and menus whose date has passed no longer show as current. The calendar has the
+Students' Union's announced events, and club meetings show the announced times.
+
+Office pages show the rooms, phones, hours and channels that BMU publishes. Invented ratings, member counts and figures
+are gone. Counselling is booked on PickTime, the page the office uses, instead of a pretend calendar.
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and

@@ -232,6 +232,10 @@ function liveWeekId(){
   const w=(DB.canteen_weeks||[]).find(function(x){return x.status==='live';});
   return w?w.id:((DB.canteen_weeks||[])[0]||{}).id;
 }
+function weekCovers(w,d){
+  const p=w.starts_on.split('-').map(Number), days=Math.round((d-new Date(p[0],p[1]-1,p[2]))/864e5);
+  return days>=0&&days<7;
+}
 function setLiveWeek(id){ const s=cateringStore(); s.live_week=id; saveCatering(s); }
 /* a service the kitchen has run out of — students see it struck through, not hidden */
 function serviceSoldOut(id){ const s=cateringStore(); return !!(s.sold_out&&s.sold_out[id]); }
@@ -336,15 +340,14 @@ function residentAccounts(){
 function residentCount(){ return SERVER?((DB.counts||{}).residents||0):residentAccounts().length; }
 const SETS_PER_RESIDENT=1;
 
-/* ── the prototype's fixed "today" ──
-   config.app.today pins the demo to one date so seeded content never drifts out of
-   range. Parsed by parts rather than Date(string), which would read it as UTC and slip
-   a day west of Greenwich. */
+/* ── today ──
+   The date in Tashkent (UTC+5 all year), wherever the device is. config.app.today can pin
+   another date for a test. */
 const DAY_KEYS=['sun','mon','tue','wed','thu','fri','sat'];
 function appToday(){
-  const t=(DB.config&&DB.config.app&&DB.config.app.today)||'2026-06-12';
-  const p=String(t).split('-').map(Number);
-  return new Date(p[0],(p[1]||1)-1,p[2]||1);
+  const pin=DB.config&&DB.config.app&&DB.config.app.today;
+  const p=(pin||new Date(Date.now()+5*36e5).toISOString().slice(0,10)).split('-').map(Number);
+  return new Date(p[0],p[1]-1,p[2]);
 }
 function appTodayKey(){ return DAY_KEYS[appToday().getDay()]; }
 
