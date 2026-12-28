@@ -11,6 +11,20 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.8.0 — 2026-12-28
+
+**The portal shows whoever signed in.** Alex Smirnov was written into `app.html`, so every student saw
+Alex. The sidebar, profile, messages, quiz points, notifications, marketplace listings, CV builder,
+timetable, map and library loans now read the signed-in account.
+
+**Alex's details moved into the data.** New tables: `profiles`, `profile_posts`,
+`conversation_members`, `notifications` and `library_loans`. The `is_self` flags are gone; a message is
+yours when its `account_id` is you, so the same thread reads correctly from both sides. HelpDesk and
+Career Advisor threads are private to each student.
+
+**Empty states instead of someone else's life.** An account with no profile row says so, field by
+field. Positions still appear, because they come from `org_members`.
+
 ## v0.2.7.0 — 2026-08-31
 
 **Staff sign-in became a basic, working login.** `aBBCCCC` is a *student* rule, so nothing is imposed

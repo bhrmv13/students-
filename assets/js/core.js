@@ -357,6 +357,14 @@ function escapeHtml(s){
   });
 }
 
+/* An avatar's inline style from its stored gradient. White is the one value that needs
+   help: it has to follow the theme, with ink and an edge, or initials vanish on it. */
+function avatarStyle(gradient){
+  return (!gradient||gradient==='#ffffff')
+    ? 'background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)'
+    : 'background:'+gradient;
+}
+
 /* ── theme ── */
 /* Two real artworks, not a recolour: a NAVY shield (for light backgrounds) and a
    WHITE shield (for dark ones). Named by the ink, not by a theme, because each

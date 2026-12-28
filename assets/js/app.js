@@ -16,6 +16,48 @@ function openSettingsModal(){
     '</div></div>'
   );
 }
+/* ── WHO IS SIGNED IN ──
+   The one place the portal turns a session into a person. Everything personal reads ME,
+   so there is no default student: a field the data does not hold stays null and the
+   page shows an empty state for it. Built by buildMe() once the tables have loaded. */
+let ME=null;
+function personById(id){ return (DB.people||[]).find(function(p){return p.id===id;})||null; }
+function isMe(accountId){ return !!ME&&!!accountId&&accountId===ME.id; }
+/* "Alex Smirnov" → "Alex S.", the form listings are signed with */
+function shortName(name){
+  const w=String(name||'').trim().split(/\s+/);
+  return w.length>1?w[0]+' '+w[w.length-1].charAt(0)+'.':w[0];
+}
+/* Friendship is mutual, but only one side has to have it recorded. */
+function friendIdsOf(id){
+  const ids=[];
+  (DB.profiles||[]).forEach(function(p){
+    if(p.account_id===id) (p.friend_ids||[]).forEach(function(f){ if(ids.indexOf(f)===-1) ids.push(f); });
+    else if((p.friend_ids||[]).indexOf(id)!==-1&&ids.indexOf(p.account_id)===-1) ids.push(p.account_id);
+  });
+  return ids;
+}
+function buildMe(){
+  const a=findSessionAccount();
+  if(!a) return null;
+  const person=personById(a.id)||{};
+  const profile=(DB.profiles||[]).find(function(p){return p.account_id===a.id;})||{};
+  const hats=orgHatsFor(a.id);
+  const clubIds=(profile.club_ids||[]).slice();
+  hats.forEach(function(h){
+    if((DB.clubs||[]).some(function(c){return c.id===h.org_id;})&&clubIds.indexOf(h.org_id)===-1) clubIds.push(h.org_id);
+  });
+  /* people carries MM-DD; the year is only known where a profile gives it */
+  const birthday=person.birthday?((profile.birth_year||'')+'-'+person.birthday):'';
+  return {id:a.id,name:a.name,initials:a.initials,email:person.email||null,
+    group:person.group_code||null,role:person.role||null,
+    headline:profile.headline||person.role||null,bio:profile.bio||null,birthday:birthday,
+    profile:profile,hats:hats,clubIds:clubIds,friendIds:friendIdsOf(a.id)};
+}
+/* The avatar beside your own message, in every chat window. */
+function meAvatar(){
+  return '<div class="msg-av" style="'+avatarStyle(null)+'">'+escapeHtml(ME.initials)+'</div>';
+}
 /* ── GROUPS & MESSAGES ── */
 function createNewGroup(){
   const name=prompt('Name your new group:');
@@ -60,21 +102,28 @@ function startDirectChat(i){
   const entry=addChatMatches[i];
   if(!entry) return;
   closeModal();
-  showPage('groups');
-  const key=entry.chatKey||('dm-'+entry.init.toLowerCase());
-  let el=document.querySelector('.gr[data-chat="'+key+'"]');
-  if(!el){
-    const friendsLabel=[...document.querySelectorAll('#chatList .gs-lbl')].find(function(l){return l.textContent.indexOf('Friends')!==-1;});
-    const div=document.createElement('div');
-    div.className='gr';
-    div.dataset.chat=key;
-    div.dataset.cat='personal';
-    div.setAttribute('onclick',"loadChat(this,'"+entry.name.replace(/'/g,"\\'")+"','"+entry.grad+"','"+entry.init+"','"+entry.id+"')");
-    div.innerHTML='<div class="gr-ico" style="background:'+entry.grad+'">'+entry.init+'</div><div class="gr-body"><div class="gr-name">'+entry.name+'</div><div class="gr-prev">Say hello 👋</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
-    friendsLabel.insertAdjacentElement('afterend',div);
-    el=div;
+  openDirectChat(entry.id);
+}
+/* Your 1:1 with someone: the existing thread if you share one, otherwise a new row. */
+function openDirectChat(personId){
+  if(isMe(personId)){ showPage('profile'); return; }
+  const p=personById(personId);
+  if(!p) return;
+  let conv=myConversations.find(function(c){return c.other_id===personId;});
+  if(!conv){
+    conv={id:'dm-'+p.id,kind:'chat',category:'personal',title:p.name,icon:p.initials,gradient:p.avatar_gradient,
+      meta:p.role||p.id,preview:'Say hello 👋',time_label:'now',unread:0,other_id:p.id};
+    myConversations.push(conv);
+    const list=document.getElementById('chatList');
+    let label=list.querySelector('.gs-lbl[data-sec="personal"]');
+    if(!label){
+      label=chatSectionLabel(CHAT_SECTIONS.find(function(s){return s.key==='personal';}));
+      list.insertBefore(label,list.querySelector('.gs-lbl[data-sec="official"]'));
+    }
+    label.insertAdjacentElement('afterend',chatRow(conv));
   }
-  el.click();
+  showPage('groups');
+  document.querySelector('.gr[data-chat="'+conv.id+'"]').click();
 }
 function showChatParticipants(){
   const senders=new Set();
@@ -161,24 +210,123 @@ function submitClubProposal(){
 
 /* ── PROFILE ── */
 function openEditProfileModal(){
-  const name=document.querySelector('.p-name').textContent;
-  const role=document.querySelector('.p-role').textContent;
-  const bio=document.querySelector('.p-bio').textContent;
   openModal('Edit profile',
-    '<div class="form-row"><label class="form-label">Name</label><input class="form-input" id="editName" type="text" value="'+name+'"></div>'+
-    '<div class="form-row"><label class="form-label">Role / Programme</label><input class="form-input" id="editRole" type="text" value="'+role+'"></div>'+
-    '<div class="form-row"><label class="form-label">Bio</label><textarea class="form-textarea" id="editBio">'+bio+'</textarea></div>'+
-    '<div class="form-row"><label class="form-label">Birthdate</label><input class="form-input" id="editBirthday" type="date" value="'+myBirthday+'"></div>'+
+    '<div class="form-row"><label class="form-label">Name</label><input class="form-input" id="editName" type="text" value="'+escapeHtml(ME.name)+'"></div>'+
+    '<div class="form-row"><label class="form-label">Role / Programme</label><input class="form-input" id="editRole" type="text" value="'+escapeHtml(ME.headline)+'"></div>'+
+    '<div class="form-row"><label class="form-label">Bio</label><textarea class="form-textarea" id="editBio" placeholder="A line or two about you">'+escapeHtml(ME.bio)+'</textarea></div>'+
+    '<div class="form-row"><label class="form-label">Birthdate</label><input class="form-input" id="editBirthday" type="date" value="'+(/^\d{4}-/.test(ME.birthday)?ME.birthday:'')+'"></div>'+
     '<div class="pg-action" onclick="saveProfileEdit()">Save changes</div>'
   );
 }
 function saveProfileEdit(){
-  document.querySelector('.p-name').textContent=document.getElementById('editName').value;
-  document.querySelector('.p-role').textContent=document.getElementById('editRole').value;
-  document.querySelector('.p-bio').textContent=document.getElementById('editBio').value;
-  const bday=document.getElementById('editBirthday').value;
-  if(bday) setBirthday(bday);
+  ME.name=document.getElementById('editName').value.trim()||ME.name;
+  ME.headline=document.getElementById('editRole').value.trim()||null;
+  ME.bio=document.getElementById('editBio').value.trim()||null;
+  ME.birthday=document.getElementById('editBirthday').value||ME.birthday;
+  renderIdentity();
+  renderProfile();
   closeModal();
+}
+/* ── rendering the signed-in student ── */
+function fillAvatar(el){
+  if(el&&!el.style.backgroundImage) el.textContent=ME.initials;   /* a photo stays put */
+}
+function renderIdentity(){
+  allAvatarEls().forEach(fillAvatar);
+  document.querySelector('.lsb-uname').textContent=ME.name;
+  document.querySelector('.lsb-role').textContent=ME.role||ME.id;
+  document.getElementById('mapMeInitials').textContent=ME.initials;
+}
+function birthdayLabel(value){
+  const m=/^(\d{4})?-(\d{2})-(\d{2})$/.exec(value||'');
+  return m?MONTH_NAMES[+m[2]-1]+' '+(+m[3])+(m[1]?', '+m[1]:''):null;
+}
+function profileEmpty(text){ return '<div class="cv-pv-empty p-empty">'+escapeHtml(text)+'</div>'; }
+function renderProfile(){
+  const p=ME.profile;
+  const badge=document.getElementById('pCoverBadge');
+  badge.textContent=p.badge||'';
+  badge.style.display=p.badge?'':'none';
+  document.querySelector('.p-name').textContent=ME.name;
+  document.querySelector('.p-role').textContent=ME.headline||'BMU ID '+ME.id;
+  const bio=document.querySelector('.p-bio');
+  bio.textContent=ME.bio||'No bio yet. Use Edit profile to add one.';
+  bio.classList.toggle('is-empty',!ME.bio);
+
+  /* positions come from your membership rows, so they are right for everyone */
+  const hats=ME.hats.map(function(h){
+    const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
+    return {emoji:o.emoji||'',org:o.name||h.org_id,position:h.position};
+  });
+  document.getElementById('pPills').innerHTML=(p.pills||[]).concat(hats.map(function(h){
+    return {cls:'p-navy',text:(h.emoji+' '+h.org+' · '+h.position).trim()};
+  })).map(function(x){ return '<span class="pill '+escapeHtml(x.cls)+'">'+escapeHtml(x.text)+'</span>'; }).join('');
+
+  const posts=(DB.profile_posts||[]).filter(function(x){return x.account_id===ME.id;});
+  const friends=ME.friendIds.map(personById).filter(Boolean);
+  const stats=p.stats||{posts:posts.length,connections:friends.length,clubs:ME.clubIds.length,
+    groups:myConversations.filter(function(c){return c.category==='academic';}).length};
+  document.getElementById('pStatPosts').textContent=stats.posts;
+  document.getElementById('pStatConnections').textContent=stats.connections;
+  document.getElementById('pStatGroups').textContent=stats.groups;
+  document.getElementById('pStatClubs').textContent=stats.clubs;
+
+  document.getElementById('ptab-posts').innerHTML=posts.map(function(x){
+    return '<div class="post"><div class="post-hd"><div class="post-av" style="'+avatarStyle(null)+'">'+escapeHtml(ME.initials)+'</div>'+
+      '<div class="post-by"><div class="post-name">'+escapeHtml(ME.name)+'</div><div class="post-when">'+escapeHtml(x.meta_label)+'</div></div></div>'+
+      '<div class="post-body">'+escapeHtml(x.text)+'</div>'+
+      '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:'+escapeHtml(x.reaction_color)+'">'+escapeHtml(x.reaction_emoji)+'</div></div>'+x.reactions+' reactions</div>'+
+      '<div class="ps-c">'+x.comments+' comments</div></div></div>';
+  }).join('')||profileEmpty('No posts yet.');
+
+  document.getElementById('aboutTitle').textContent='About '+ME.name.split(' ')[0];
+  const rows=[['Programme',p.programme],['Faculty',p.faculty],['Group',ME.group],['Year',p.year_label],
+    ['Student email',ME.email],['Phone',p.phone],['Joined BMU',p.joined_label],['Birthday',birthdayLabel(ME.birthday)]];
+  const position=[p.position].concat(hats.map(function(h){return h.position+', '+h.org;})).filter(Boolean).join(' · ');
+  if(position) rows.push(['Position',position]);
+  if(p.status) rows.push(['Status',p.status]);
+  document.getElementById('aboutRows').innerHTML=rows.map(function(r){
+    return '<div class="about-row"><div class="al">'+r[0]+'</div><div class="ar'+(r[1]?'':' is-empty')+'">'+escapeHtml(r[1]||'Not added yet')+'</div></div>';
+  }).join('');
+
+  document.getElementById('ptab-friends').innerHTML=friends.length?'<div class="friends-grid">'+friends.map(function(f){
+    return '<div class="friend-item" onclick="openDirectChat(\''+escapeHtml(f.id)+'\')"><div class="friend-av" style="'+avatarStyle(f.avatar_gradient)+'">'+escapeHtml(f.initials)+'</div>'+
+      '<div><div class="friend-name">'+escapeHtml(f.name)+'</div><div class="friend-meta">'+escapeHtml(f.role||'')+'</div></div></div>';
+  }).join('')+'</div>':profileEmpty('No connections yet. Add a chat by BMU ID to get started.');
+}
+/* The personal corners of other pages: forms that know you, and blocks that belong to
+   one group, club or circle of friends and mean nothing to anyone outside it. */
+function renderPersonalBlocks(){
+  const p=ME.profile;
+  document.getElementById('lfContact').value=ME.email||'';
+  document.getElementById('cvName').value=ME.name;
+  document.getElementById('cvEmail').value=ME.email||'';
+  document.getElementById('cvPhone').value=p.phone||'';
+  document.getElementById('cvEducation').innerHTML=p.programme
+    ? '🎓 '+escapeHtml(p.programme)+' — British Management University'+(p.study_years?', '+escapeHtml(p.study_years):'')+
+      ' <span style="color:var(--t3)">(auto-filled from your profile)</span>'
+    : '<span style="color:var(--t3)">Your programme hasn\'t been added to your profile yet.</span>';
+  document.getElementById('cvPvEdu').innerHTML='<div class="cv-pv-exp"><div class="cv-pv-exp-title">'+escapeHtml(p.programme||'British Management University')+'</div>'+
+    (p.programme?'<div class="cv-pv-exp-meta">British Management University'+(p.study_years?' · '+escapeHtml(p.study_years):'')+'</div>':'')+'</div>';
+
+  const keep=function(selector,mine,emptyId){
+    let shown=0;
+    document.querySelectorAll(selector).forEach(function(el){
+      const on=mine(el); el.style.display=on?'':'none'; if(on) shown++;
+    });
+    if(emptyId) document.getElementById(emptyId).style.display=shown?'none':'';
+  };
+  keep('[data-group]',function(el){return el.dataset.group===ME.group;});
+  keep('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
+  keep('#calmode-clubs [data-club]',function(el){return ME.clubIds.indexOf(el.dataset.club)!==-1;},'calClubsEmpty');
+  keep('.map-pin[data-friend]',function(el){return ME.friendIds.indexOf(el.dataset.friend)!==-1;});
+  keep('.on-item[data-friend]',function(el){return ME.friendIds.indexOf(el.dataset.friend)!==-1;},'mapFriendsEmpty');
+
+  document.getElementById('lrcRentalsList').innerHTML=(DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
+    return '<div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">'+escapeHtml(l.due_month)+'</div><div class="ev-dy">'+l.due_day+'</div></div>'+
+      '<div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(l.title)+'</div>'+
+      '<div class="ev-det">Due '+escapeHtml(l.due_month)+' '+l.due_day+' · <span style="color:var(--t2)">'+escapeHtml(l.left_label)+'</span></div></div></div>';
+  }).join('')||'<div class="ev-row" id="lrcRentalsEmpty" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">Nothing borrowed</div><div class="ev-det">Books you borrow from the Library tab appear here.</div></div></div>';
 }
 /* ── profile picture ── */
 function handleAvatarUpload(e){
@@ -203,7 +351,7 @@ function removeAvatarPhoto(){
   allAvatarEls().forEach(function(el){
     if(!el) return;
     el.style.backgroundImage='';
-    el.textContent='AS';
+    el.textContent=ME.initials;
   });
   document.getElementById('avatarUpload').value='';
   document.getElementById('pAvRemoveBtn').style.display='none';
@@ -236,16 +384,6 @@ function handleBannerUpload(e){
   };
   reader.readAsDataURL(file);
 }
-/* ── birthday ── */
-let myBirthday='2004-03-15';
-function setBirthday(iso){
-  myBirthday=iso;
-  const d=new Date(iso+'T00:00:00');
-  const formatted=MONTH_NAMES[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
-  const row=document.getElementById('aboutBirthday');
-  if(row) row.textContent=formatted;
-}
-
 /* ── CALENDAR: ADD EVENT ── */
 function openAddEventModal(){
   openModal('Add an event',
@@ -280,7 +418,6 @@ function submitNewEvent(){
 }
 
 /* ── MARKETPLACE ── */
-const SELLER_CHAT_KEYS={'Timur B.':'timur','Aizat K.':'aizat','Dmitri V.':'dmitri','Maria N.':'maria'};
 function openMktDetail(card){
   const title=card.querySelector('.mkt-title').textContent;
   const price=card.querySelector('.mkt-price').textContent;
@@ -289,11 +426,9 @@ function openMktDetail(card){
   sellerEl.querySelector('.mkt-av').remove();
   const seller=sellerEl.textContent.trim();
   const emoji=card.querySelector('.mkt-img').textContent;
-  const isMe=seller.indexOf('Alex S.')!==-1;
-  const chatKey=SELLER_CHAT_KEYS[seller];
-  const actionBtn=isMe
+  const actionBtn=isMe(card.dataset.seller)
     ?'<div class="pg-action-outline" style="margin-top:var(--sp-1h)">This is your listing</div>'
-    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();goToChat(\''+(chatKey||'mktchat')+'\')">Message seller</div>';
+    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();openDirectChat(\''+escapeHtml(card.dataset.seller)+'\')">Message seller</div>';
   openModal(title,
     '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+emoji+'</div>'+
     '<div class="plan-price" style="text-align:left">'+price+'</div>'+
@@ -319,8 +454,9 @@ function submitListing(){
   const div=document.createElement('div');
   div.className='mkt-card';
   div.dataset.cat='other';
+  div.dataset.seller=ME.id;
   div.setAttribute('onclick','openMktDetail(this)');
-  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">AS</div>Alex S.</div></div></div>';
+  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">'+escapeHtml(ME.initials)+'</div>'+escapeHtml(shortName(ME.name))+'</div></div></div>';
   document.querySelector('.mkt-grid').prepend(div);
   applyMktFilter();
   addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
@@ -356,7 +492,7 @@ function submitMediaUpload(){
   div.className='med-item';
   div.dataset.media='photo'; div.dataset.mine='1';
   div.setAttribute('onclick','openMedDetail(this)');
-  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#fff;color:#0B2444">AS</div>You</div></div>';
+  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#fff;color:#0B2444">'+escapeHtml(ME.initials)+'</div>You</div></div>';
   grid.prepend(div);
   applyMediaFilter();
   addNotification('📸','Your photo was posted to Media',function(){showPage('media')});
@@ -531,6 +667,19 @@ function initChatSwipeBack(){
 }
 
 /* ── NOTIFICATIONS (right sidebar) ── */
+/* account_id null means everyone; anything else is for that student alone */
+function renderNotifications(){
+  const list=document.getElementById('notifList');
+  list.innerHTML='';
+  (DB.notifications||[]).filter(function(n){return !n.account_id||isMe(n.account_id);}).forEach(function(n){
+    const el=document.createElement('div');
+    el.className='notif-item'+(n.unread?' unread':'');
+    el.onclick=function(){showPage(n.link_page);};
+    el.innerHTML='<div class="notif-ico">'+escapeHtml(n.icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(n.text)+'</div>'+
+      '<div class="notif-time">'+escapeHtml(n.time_label)+'</div></div>'+(n.unread?'<div class="notif-dot"></div>':'');
+    list.appendChild(el);
+  });
+}
 function updateNotifBadge(){
   const count=document.querySelectorAll('#notifList .notif-item.unread').length;
   const badge=document.getElementById('notifBadge');
@@ -558,15 +707,14 @@ function addNotification(icon,text,onClickFn){
 /* ── friend birthdays — auto-posted as a generic Admin announcement in the
    BMU Family chat, with a matching notification (app's fixed "today" is
    June 12, so Maria's birthday fires on load to demo the feature). ── */
-let friendsBirthdays={};
 function checkFriendBirthdays(){
   const today='06-12';
-  Object.keys(friendsBirthdays).forEach(function(key){
-    const f=friendsBirthdays[key];
-    if(f.date!==today) return;
-    const msg='🎉 Today is '+f.name+"'s birthday! Join us in wishing them a wonderful year ahead 🎂";
+  (DB.people||[]).forEach(function(p){
+    if(p.birthday!==today) return;
+    const msg='🎉 Today is '+p.name+"'s birthday! Join us in wishing them a wonderful year ahead 🎂";
     if(chatMessages.bmufamily) chatMessages.bmufamily.messages.push({sender:'Admin',init:'AD',grad:'linear-gradient(135deg,#071A33,#16366A)',text:msg,time:'08:00'});
-    addNotification('🎂','Admin: '+msg,function(){goToChat('bmufamily')});
+    /* the announcement is public; only that person's friends are notified */
+    if(ME.friendIds.indexOf(p.id)!==-1) addNotification('🎂','Admin: '+msg,function(){goToChat('bmufamily')});
   });
 }
 function markNotifRead(item){
@@ -609,13 +757,11 @@ function renderChatMessages(key,unreadCount){
       return;
     }
   }
-  const data=chatMessages[key];
-  if(!data){
-    msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
-    return;
-  }
-  if(!data.messages||!data.messages.length){
-    msgs.innerHTML='<div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div>';
+  renderChatInto(msgs,chatMessages[key],unreadCount);
+}
+function renderChatInto(msgs,data,unreadCount){
+  if(!data||!data.messages.length){
+    msgs.innerHTML='<div class="chat-none"><div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div></div>';
     return;
   }
   /* Group consecutive messages from the same sender: a burst reads as one block
@@ -629,8 +775,8 @@ function renderChatMessages(key,unreadCount){
     const divider=(i===firstUnread)?'<div class="date-sep unread-sep"><span>New messages</span></div>':'';
     const cls='msg'+(m.me?' me':'')+(sameSender?' grouped':'');
     const av=m.me
-      ? '<div class="msg-av" style="background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)">AS</div>'
-      : '<div class="msg-av" style="background:'+m.grad+'">'+escapeHtml(m.init||'')+'</div>';
+      ? meAvatar()
+      : '<div class="msg-av" style="'+avatarStyle(m.grad)+'">'+escapeHtml(m.init||'')+'</div>';
     const sender=(!m.me&&!sameSender)?'<div class="msg-sender">'+escapeHtml(m.sender||'')+'</div>':'';
     const tick=m.me?'<span class="msg-tick">✓✓</span>':'';
     return divider+'<div class="'+cls+'">'+av+'<div class="msg-col">'+sender+
@@ -647,12 +793,12 @@ function loadChat(el,name,bg,ico,meta){
   const displayName=cust.nickname||name;
   const displayColor=cust.color||bg;
   document.getElementById('chatIco').textContent=ico;
-  document.getElementById('chatIco').style.background=displayColor;
+  document.getElementById('chatIco').style.cssText=avatarStyle(displayColor);
   document.getElementById('chatName').textContent=displayName;
   document.getElementById('chatMeta').textContent=meta;
   document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
   /* opening a conversation reads it — clear the badge for real */
-  const conv=(DB.conversations||[]).find(function(c){return c.id===key;});
+  const conv=myConversations.find(function(c){return c.id===key;});
   const hadUnread=conv&&conv.unread?conv.unread:0;
   if(conv&&conv.unread){
     conv.unread=0;
@@ -699,17 +845,21 @@ function saveChatCustomization(key){
   const displayName=nicknameInput||document.getElementById('chatName').textContent.replace(/ 🔕$/,'');
   document.getElementById('chatName').textContent=displayName;
   document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
-  if(color) document.getElementById('chatIco').style.background=color;
+  if(color) document.getElementById('chatIco').style.cssText=avatarStyle(color);
   const row=document.querySelector('.gr[data-chat="'+key+'"]');
   if(row){
     const nameEl=row.querySelector('.gr-name');
     nameEl.textContent=displayName+(muted?' 🔕':'');
-    if(color) row.querySelector('.gr-ico').style.background=color;
+    if(color){ const ico=row.querySelector('.gr-ico'); ico.style.background=color; ico.style.color=''; ico.style.border=''; }
   }
   addNotification('🎨','Chat customized — changes saved for this session',function(){});
   closeModal();
 }
+/* key is a conversation id or a person's chat_key. People are resolved first, because the
+   same thread is "timur" from one side and Alex's from the other. */
 function goToChat(key){
+  const p=(DB.people||[]).find(function(x){return x.chat_key===key;});
+  if(p){ openDirectChat(p.id); return; }
   showPage('groups');
   const el=document.querySelector('.gr[data-chat="'+key+'"]');
   if(el) el.click();
@@ -721,11 +871,13 @@ function sendChatMsg(inputId,msgsId){
   const txt=inp.value.trim();
   if(!txt) return;
   const msgs=document.getElementById(msgsId);
+  const none=msgs.querySelector('.chat-none');
+  if(none) none.remove();
   const d=document.createElement('div');
   d.className='msg me';
   const t=new Date();
   const ts=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');
-  d.innerHTML='<div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble"></div><div class="msg-t">'+ts+'</div></div>';
+  d.innerHTML=meAvatar()+'<div class="msg-col"><div class="msg-bubble"></div><div class="msg-t">'+ts+'</div></div>';
   d.querySelector('.msg-bubble').textContent=txt;
   msgs.appendChild(d);
   msgs.scrollTop=msgs.scrollHeight;
@@ -1203,7 +1355,7 @@ function renderRadioChat(){
   const log=document.getElementById('radioChatLog');
   if(!log) return;
   log.innerHTML=(DB.radio_chat||[]).map(function(m){
-    return radioChatRow(m.is_self, m.author, m.text, m.time_label);
+    return radioChatRow(isMe(m.account_id), m.author, m.text, m.time_label);
   }).join('');
   log.scrollTop=log.scrollHeight;
 }
@@ -1324,11 +1476,11 @@ function addCVSkill(){
 function renderCVPreview(){
   const name=document.getElementById('cvName').value.trim()||'Your Name';
   const role=document.getElementById('cvRole').value.trim()||'Target role';
-  const email=document.getElementById('cvEmail').value.trim()||'you@example.com';
-  const phone=document.getElementById('cvPhone').value.trim()||'+998 ..';
+  const email=document.getElementById('cvEmail').value.trim();
+  const phone=document.getElementById('cvPhone').value.trim();
   document.getElementById('cvPvName').textContent=name;
   document.getElementById('cvPvRole').textContent=role;
-  document.getElementById('cvPvContact').textContent=email+'  ·  '+phone;
+  document.getElementById('cvPvContact').textContent=[email,phone].filter(Boolean).join('  ·  ')||'Email and phone';
 
   const expBlocks=[...document.querySelectorAll('#cvExpList .cv-exp-item')];
   const expHTML=expBlocks.map(b=>{
@@ -1568,6 +1720,8 @@ function borrowBook(btn,title){
   btn.disabled=true;
   btn.onclick=null;
   const list=document.getElementById('lrcRentalsList');
+  const none=document.getElementById('lrcRentalsEmpty');
+  if(none) none.remove();
   const row=document.createElement('div');
   row.className='ev-row';
   row.style.cursor='default';
@@ -1801,7 +1955,7 @@ function renderMarketplace(){
   const grid=document.getElementById('mktGrid');
   if(!grid) return;
   grid.innerHTML=(DB.marketplace_items||[]).map(function(m){
-    return '<div class="mkt-card" data-cat="'+m.category+'" onclick="openMktDetail(this)">'+
+    return '<div class="mkt-card" data-cat="'+m.category+'" data-seller="'+escapeHtml(m.seller_id)+'" onclick="openMktDetail(this)">'+
       '<div class="mkt-img" style="background:'+m.bg_color+'">'+m.emoji+'</div>'+
       '<div class="mkt-body"><div class="mkt-title">'+m.title+'</div>'+
       '<div class="mkt-price">'+m.price_label+'</div>'+
@@ -1923,6 +2077,11 @@ const CHAT_SECTIONS=[
   {key:'clubs',    label:'🎓 Clubs'},
   {key:'community',label:'🌐 BMU Community'}
 ];
+function chatSectionLabel(sec){
+  const lbl=document.createElement('div');
+  lbl.className='gs-lbl'; lbl.dataset.sec=sec.key; lbl.textContent=sec.label;
+  return lbl;
+}
 function chatRow(c){
   const el=document.createElement('div');
   el.className='gr';
@@ -1931,7 +2090,7 @@ function chatRow(c){
   el.innerHTML='<div class="gr-ico"></div><div class="gr-body"><div class="gr-name"></div>'+
     '<div class="gr-prev"></div></div><div class="gr-meta"><div class="gr-time"></div></div>';
   const ico=el.querySelector('.gr-ico');
-  ico.style.background=c.gradient; ico.textContent=c.icon;
+  ico.style.cssText=avatarStyle(c.gradient); ico.textContent=c.icon;
   /* presence only means something for a 1:1 chat, not a group or an office */
   if(c.category==='personal'){
     const dot=document.createElement('div');
@@ -1955,11 +2114,11 @@ function chatRow(c){
   }
   return el;
 }
-/* One source of truth for the Messages pip: the conversations table. */
+/* One source of truth for the Messages pip: your own conversations. */
 function updateChatBadge(){
   const b=document.getElementById('chatBadge');
   if(!b) return;
-  const n=(DB.conversations||[]).reduce(function(t,c){return t+(c.unread||0);},0);
+  const n=myConversations.reduce(function(t,c){return t+(c.unread||0);},0);
   b.textContent=n;
   b.style.display=n>0?'':'none';
 }
@@ -1978,12 +2137,10 @@ function renderChatList(){
                 time_label:'Club',unread:0};
       });
     } else {
-      rows=(DB.conversations||[]).filter(function(c){return c.category===sec.key;});
+      rows=myConversations.filter(function(c){return c.category===sec.key;});
     }
     if(!rows.length) return;
-    const lbl=document.createElement('div');
-    lbl.className='gs-lbl'; lbl.textContent=sec.label;
-    list.appendChild(lbl);
+    list.appendChild(chatSectionLabel(sec));
     rows.forEach(function(c){ list.appendChild(chatRow(c)); });
   });
   /* open the first real conversation so the window reflects data, not markup */
@@ -1994,6 +2151,7 @@ function renderChatList(){
     if(layout) layout.classList.remove('chat-open'); /* don't auto-open the mobile pane */
   }
   applyChatFilters();
+  updateChatBadge();
 }
 
 /* ── Calendar events ── */
@@ -2002,6 +2160,8 @@ function renderCalendarEvents(){
   if(!box) return;
   box.innerHTML='';
   (DB.calendar_events||[]).forEach(function(e){
+    /* a class belongs to one group; everything else is campus-wide */
+    if(e.group_code&&e.group_code!==ME.group){ delete CAL_EVENT_DAYS[e.day]; return; }
     const row=document.createElement('div');
     row.className='ev-row'; row.dataset.cat=e.category;
     row.innerHTML='<div class="ev-db"><div class="ev-mo"></div><div class="ev-dy"></div></div>'+
@@ -2141,19 +2301,14 @@ function renderSUTickets(){
 }
 
 /* ── Support threads that also live on their own pages, from the same table ── */
-function renderThreadInto(containerId,conversationId,dateLabel){
+function renderThreadInto(containerId,conversationId){
   const box=document.getElementById(containerId);
   if(!box) return;
-  const rows=(DB.messages||[]).filter(function(m){return m.conversation_id===conversationId;});
-  box.innerHTML='<div class="date-sep">'+escapeHtml(dateLabel)+'</div>'+rows.map(function(m){
-    return m.is_self
-      ? '<div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">'+escapeHtml(m.text)+'</div><div class="msg-t">'+escapeHtml(m.time_label)+'</div></div></div>'
-      : '<div class="msg"><div class="msg-av" style="background:'+m.sender_gradient+'">'+escapeHtml(m.sender_initials)+'</div><div class="msg-col"><div class="msg-sender">'+escapeHtml(m.sender_name)+'</div><div class="msg-bubble">'+escapeHtml(m.text)+'</div><div class="msg-t">'+escapeHtml(m.time_label)+'</div></div></div>';
-  }).join('');
+  renderChatInto(box,chatMessages[conversationId],0);
 }
 function renderSupportThreads(){
-  renderThreadInto('hdMsgs','helpdesk','Today');
-  renderThreadInto('cdcMsgs','careeradvisor','Today');
+  renderThreadInto('hdMsgs','helpdesk');
+  renderThreadInto('cdcMsgs','careeradvisor');
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -2293,11 +2448,9 @@ function renderQuizLeaderboard(){
   (DB.people||[]).forEach(function(p){people[p.id]=p;});
   const rows=(DB.quiz_leaderboard||[]).slice().sort(function(a,b){return b.points-a.points;});
   box.innerHTML=rows.map(function(r,i){
-    const p=people[r.account_id]||{name:r.account_id,initials:'?',avatar_gradient:'var(--navy)'};
-    const me=p.is_self?' (you)':'';
-    const av=p.avatar_gradient==='#ffffff'
-      ? 'background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)'
-      : 'background:'+p.avatar_gradient;
+    const p=people[r.account_id]||accountFor(r.account_id)||{name:r.account_id,initials:'?'};
+    const me=isMe(r.account_id)?' (you)':'';
+    const av=avatarStyle(p.avatar_gradient);
     return '<div class="lb-row'+(i<3?' top':'')+'">'+
       '<div class="lb-rank">'+(i+1)+'</div>'+
       '<div class="on-av" style="'+av+'">'+escapeHtml(p.initials||'')+'</div>'+
@@ -2308,10 +2461,8 @@ function renderQuizLeaderboard(){
 /* Every quiz awards points — course practice included. */
 function awardQuizPoints(points){
   if(!points) return;
-  const me=(DB.people||[]).find(function(p){return p.is_self;});
-  if(!me) return;
-  let row=(DB.quiz_leaderboard||[]).find(function(r){return r.account_id===me.id;});
-  if(!row){ row={id:'ql-me',account_id:me.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
+  let row=(DB.quiz_leaderboard||[]).find(function(r){return isMe(r.account_id);});
+  if(!row){ row={id:'ql-me',account_id:ME.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
   row.points+=points*10;                 /* 10 pts a correct answer */
   renderQuizLeaderboard();
 }
@@ -2647,7 +2798,8 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
   'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts',
-  'canteen_weeks','canteen_menu','canteen_services','cafeteria_items','catering_stock'];
+  'canteen_weeks','canteen_menu','canteen_services','cafeteria_items','catering_stock',
+  'profiles','profile_posts','conversation_members','notifications','library_loans'];
 
 async function loadData(){
   const both=await Promise.all([
@@ -2659,6 +2811,34 @@ async function loadData(){
   BMU_CREST_NAVY=both[1];
   BMU_CREST_WHITE=both[2];
   assembleViews();
+}
+
+/* One conversation as the signed-in student sees it, or null if it is not theirs.
+   'members' threads need a membership row; 'everyone' is campus-wide; 'support' is open
+   to all but starts empty, because each student has a private thread with the desk. */
+let myConversations=[];
+function conversationForMe(c){
+  const members=(DB.conversation_members||[]).filter(function(m){return m.conversation_id===c.id;});
+  const mine=members.find(function(m){return isMe(m.account_id);});
+  if(c.audience==='members'&&!mine) return null;
+  const view=Object.assign({},c,{unread:mine?mine.unread:0});
+  if(c.preview_account_id){
+    const from=accountFor(c.preview_account_id);
+    view.preview=(isMe(c.preview_account_id)?'You':(from?from.name.split(' ')[0]:''))+': '+c.preview;
+  }
+  if(c.audience==='support'&&!(DB.messages||[]).some(function(m){return m.conversation_id===c.id&&isMe(m.thread_account_id);})){
+    view.preview='Say hello 👋'; view.time_label='';
+  }
+  if(c.category==='personal'){
+    const other=members.find(function(m){return !isMe(m.account_id);});
+    const p=other&&personById(other.account_id);
+    if(p){
+      view.other_id=p.id;
+      /* the row is written from one side; from the other it is named after its author */
+      if(p.name!==c.title){ view.title=p.name; view.icon=p.initials; view.gradient=p.avatar_gradient; view.meta=p.role||p.id; }
+    }
+  }
+  return view;
 }
 
 /* Joins the normalized tables into the denormalized shapes the
@@ -2684,26 +2864,26 @@ function assembleViews(){
     };
   });
 
+  ME=buildMe();
+  if(!ME) return;   /* bootstrap() sends an unknown session back to sign-in */
+
+  myConversations=(DB.conversations||[]).map(conversationForMe).filter(Boolean);
   chatMessages={};
-  (DB.conversations||[]).filter(function(c){return c.kind==='chat';}).forEach(function(c){
+  myConversations.forEach(function(c){
     chatMessages[c.id]={
       date:c.date_label,
-      messages:(DB.messages||[]).filter(function(m){return m.conversation_id===c.id;}).map(function(m){
-        return m.is_self?{me:true,text:m.text,time:m.time_label}
+      messages:(DB.messages||[]).filter(function(m){
+        /* a support desk is one conversation row but a private thread per student */
+        return m.conversation_id===c.id&&(!m.thread_account_id||isMe(m.thread_account_id));
+      }).map(function(m){
+        return isMe(m.account_id)?{me:true,text:m.text,time:m.time_label}
                         :{sender:m.sender_name,init:m.sender_initials,grad:m.sender_gradient,text:m.text,time:m.time_label};
       })
     };
   });
 
-  bmuDirectory=(DB.people||[]).filter(function(p){return !p.is_self;}).map(function(p){
-    const row={id:p.id,email:p.email,name:p.name,init:p.initials,grad:p.avatar_gradient};
-    if(p.chat_key) row.chatKey=p.chat_key;
-    return row;
-  });
-
-  friendsBirthdays={};
-  (DB.people||[]).forEach(function(p){
-    if(p.chat_key&&p.birthday) friendsBirthdays[p.chat_key]={name:p.name,date:p.birthday};
+  bmuDirectory=(DB.people||[]).filter(function(p){return !isMe(p.id);}).map(function(p){
+    return {id:p.id,email:p.email,name:p.name,init:p.initials,grad:p.avatar_gradient};
   });
 
   libraryCatalog=(DB.library_items||[]).map(function(b){
@@ -3046,6 +3226,11 @@ async function bootstrap(){
       '<p style="color:#58617A;font-size:.9rem">Open this over http(s) — a copy opened straight from disk cannot fetch its data files.</p></div>';
     return;
   }
+  if(!ME){ logout(); return; }
+  renderIdentity();
+  renderProfile();
+  renderPersonalBlocks();
+  renderNotifications();
   renderClubsGrid();
   renderMovieVote();
   renderMarketplace();

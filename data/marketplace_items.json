@@ -9,7 +9,8 @@
     "emoji": "📘",
     "bg_color": "#EEF2FF",
     "seller_name": "Timur B.",
-    "seller_initials": "TB"
+    "seller_initials": "TB",
+    "seller_id": "u050012"
   },
   {
     "id": "mkt-2",
@@ -21,7 +22,8 @@
     "emoji": "📙",
     "bg_color": "#EEF1F8",
     "seller_name": "Aizat K.",
-    "seller_initials": "AK"
+    "seller_initials": "AK",
+    "seller_id": "u050008"
   },
   {
     "id": "mkt-3",
@@ -33,7 +35,8 @@
     "emoji": "🎧",
     "bg_color": "#F0FDF4",
     "seller_name": "Dmitri V.",
-    "seller_initials": "DV"
+    "seller_initials": "DV",
+    "seller_id": "u050019"
   },
   {
     "id": "mkt-4",
@@ -45,7 +48,8 @@
     "emoji": "💻",
     "bg_color": "#FEF2F2",
     "seller_name": "Maria N.",
-    "seller_initials": "MN"
+    "seller_initials": "MN",
+    "seller_id": "u040033"
   },
   {
     "id": "mkt-5",
@@ -57,7 +61,8 @@
     "emoji": "📗",
     "bg_color": "#EFF6FF",
     "seller_name": "Sabina A.",
-    "seller_initials": "SA"
+    "seller_initials": "SA",
+    "seller_id": "u040007"
   },
   {
     "id": "mkt-6",
@@ -69,7 +74,8 @@
     "emoji": "⌨️",
     "bg_color": "#FDF4FF",
     "seller_name": "Alex S.",
-    "seller_initials": "AS"
+    "seller_initials": "AS",
+    "seller_id": "u050001"
   },
   {
     "id": "mkt-7",
@@ -81,7 +87,8 @@
     "emoji": "🚲",
     "bg_color": "#FFF7ED",
     "seller_name": "Kanat Z.",
-    "seller_initials": "KZ"
+    "seller_initials": "KZ",
+    "seller_id": "u040041"
   },
   {
     "id": "mkt-8",
@@ -93,6 +100,7 @@
     "emoji": "🖥️",
     "bg_color": "#F0FDF4",
     "seller_name": "Roman T.",
-    "seller_initials": "RT"
+    "seller_initials": "RT",
+    "seller_id": "u040052"
   }
 ]

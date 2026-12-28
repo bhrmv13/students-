@@ -939,6 +939,9 @@ input{font-family:inherit}
 .cv-pv-exp-desc{font-size:var(--fs-sm);color:var(--t2);margin-top:var(--sp-h);line-height:1.5}
 .cv-pv-skills{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
 .cv-pv-empty{color:var(--t3);font-size:var(--fs-sm);font-style:italic}
+/* a profile field or tab with nothing in it yet */
+.p-bio.is-empty,.about-row .ar.is-empty{color:var(--t3);font-weight:400;font-style:italic}
+.p-empty{padding:var(--sp-2h) var(--sp-2);text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--rl)}
 @media print{
   body *{visibility:hidden}
   #cvPreview,#cvPreview *{visibility:visible}

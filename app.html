@@ -34,8 +34,8 @@
 
 <aside class="lsb collapsed">
   <div class="lsb-user" onclick="showPage('profile')">
-    <div class="lsb-av">AS</div>
-    <div><div class="lsb-uname">Alex Smirnov</div><div class="lsb-role">BBA · Year 2 · Group 2501</div></div>
+    <div class="lsb-av"></div>
+    <div><div class="lsb-uname"></div><div class="lsb-role"></div></div>
   </div>
   <nav class="lsb-nav">
     <div class="nlbl">Main</div>
@@ -43,7 +43,7 @@
       <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messages<span class="npip" id="chatBadge">0</span>
     </div>
     <div class="nl" id="notifNav" onclick="toggleRsb()">
-      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications<span class="npip" id="notifBadge">3</span>
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications<span class="npip" id="notifBadge" style="display:none">0</span>
     </div>
     <div class="nl" data-page="clubs" onclick="showPage('clubs')">
       <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Clubs &amp; Societies
@@ -149,15 +149,7 @@
           <div class="chat-hd-btn" onclick="openChatCustomize()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
         </div>
       </div>
-      <div class="chat-msgs" id="chatMsgs">
-        <div class="date-sep">Today, June 12</div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div class="msg-col"><div class="msg-sender">Aizat Karimova</div><div class="msg-bubble">Hey everyone! Anyone joining the strategic management study session tonight?</div><div class="msg-t">10:15</div></div></div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div><div class="msg-col"><div class="msg-sender">Timur Bekov</div><div class="msg-bubble">I'm in! Library or Starbucks?</div><div class="msg-t">10:18</div></div></div>
-        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Library 3rd floor, 17:00? I'll bring the past papers</div><div class="msg-t">10:22</div></div></div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div class="msg-col"><div class="msg-sender">Dmitri Volkov</div><div class="msg-bubble">Can someone share lecture 8 slides? Missed that class 😅</div><div class="msg-t">10:25</div></div></div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div class="msg-col"><div class="msg-sender">Aizat Karimova</div><div class="msg-bubble">Sending now 📎</div><div class="msg-t">10:27</div></div></div>
-        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">See everyone at 5 👍</div><div class="msg-t">10:30</div></div></div>
-      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
       <div class="chat-inp">
         <button class="chat-inp-btn" onclick="addNotification('📎','Attachments are coming in a later release',function(){})" title="Attach" aria-label="Attach a file"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></button>
         <input class="chat-inp-box" id="chatInput" type="text" placeholder="Message BBA-2501…" onkeydown="if(event.key==='Enter')sendMsg()">
@@ -189,11 +181,11 @@
   <div class="profile-wrap">
     <div class="profile-header">
       <div class="p-cover" id="pCover">
-        <div class="p-cover-badge" id="pCoverBadge">🎓 Class Representative · BBA-2501</div>
+        <div class="p-cover-badge" id="pCoverBadge" style="display:none"></div>
         <div class="p-cover-edit-btn" onclick="openBannerModal()" title="Change banner"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
       </div>
       <div class="p-av-wrap">
-        <div class="p-av" id="pAv">AS</div>
+        <div class="p-av" id="pAv"></div>
         <div class="p-av-edit-btn" onclick="document.getElementById('avatarUpload').click()" title="Change photo"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
         <div class="p-av-remove-btn" id="pAvRemoveBtn" onclick="removeAvatarPhoto()" title="Remove photo" style="display:none">✕</div>
         <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
@@ -201,21 +193,15 @@
     </div>
     <div class="p-card">
       <button class="p-edit" onclick="openEditProfileModal()">Edit profile</button>
-      <div class="p-name">Alex Smirnov</div>
-      <div class="p-role">Business Administration · Year 2 · Group BBA-2501</div>
-      <div class="p-bio">Passionate about corporate finance, emerging markets and entrepreneurship. Part-time barista. Always up for a good debate.</div>
-      <div class="p-pills">
-        <span class="pill p-accent">🏛 BMU Class of 2028</span>
-        <span class="pill p-accent">🎓 Class Representative</span>
-        <span class="pill p-navy">📈 Finance Club · Member</span>
-        <span class="pill p-navy">📊 Analytics Club · Member</span>
-        <span class="pill p-green">📸 Media Club · Member</span>
-      </div>
+      <div class="p-name"></div>
+      <div class="p-role"></div>
+      <div class="p-bio"></div>
+      <div class="p-pills" id="pPills"></div>
       <div class="p-stats">
-        <div class="pst" onclick="switchPTab('posts')"><div class="pst-n">142</div><div class="pst-l">Posts</div></div>
-        <div class="pst" onclick="switchPTab('friends')"><div class="pst-n">481</div><div class="pst-l">Connections</div></div>
-        <div class="pst" onclick="showPage('groups')"><div class="pst-n">12</div><div class="pst-l">Groups</div></div>
-        <div class="pst" onclick="showPage('clubs')"><div class="pst-n">18</div><div class="pst-l">Clubs</div></div>
+        <div class="pst" onclick="switchPTab('posts')"><div class="pst-n" id="pStatPosts">0</div><div class="pst-l">Posts</div></div>
+        <div class="pst" onclick="switchPTab('friends')"><div class="pst-n" id="pStatConnections">0</div><div class="pst-l">Connections</div></div>
+        <div class="pst" onclick="showPage('groups')"><div class="pst-n" id="pStatGroups">0</div><div class="pst-l">Groups</div></div>
+        <div class="pst" onclick="showPage('clubs')"><div class="pst-n" id="pStatClubs">0</div><div class="pst-l">Clubs</div></div>
       </div>
     </div>
     <div class="p-tabs">
@@ -223,22 +209,11 @@
       <div class="ptab" data-pt="about" onclick="switchPTab('about')">About</div>
       <div class="ptab" data-pt="friends" onclick="switchPTab('friends')">Friends</div>
     </div>
-    <div class="ptab-content active" id="ptab-posts">
-      <div class="post"><div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div><div class="post-by"><div class="post-name">Alex Smirnov</div><div class="post-when">2 days ago · BBA-2501</div></div></div><div class="post-body">Just submitted my Corporate Finance coursework! 🎉 Big thanks to everyone in the study group for the late-night sessions.</div><div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#0B2444">❤</div></div>38 reactions</div><div class="ps-c">9 comments</div></div></div>
-      <div class="post"><div class="post-hd"><div class="post-av" style="background:#fff;color:#0B2444">AS</div><div class="post-by"><div class="post-name">Alex Smirnov</div><div class="post-when">5 days ago · Marketplace</div></div></div><div class="post-body">Looking for a flatmate near campus for next semester 🏠 DM if interested — splitting rent + utilities, walking distance to BMU.</div><div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:#2563EB">👍</div></div>14 reactions</div><div class="ps-c">6 comments</div></div></div>
-    </div>
+    <div class="ptab-content active" id="ptab-posts"></div>
     <div class="ptab-content" id="ptab-about">
-      <div class="card" style="margin-bottom:0"><div class="card-hd"><div class="card-title">About Alex</div></div><div style="padding:0 var(--sp-2) var(--sp-1h)"><div class="about-row"><div class="al">Programme</div><div class="ar">BBA in Business Administration</div></div><div class="about-row"><div class="al">Faculty</div><div class="ar">Faculty of Management</div></div><div class="about-row"><div class="al">Group</div><div class="ar">BBA-2501</div></div><div class="about-row"><div class="al">Year</div><div class="ar">2nd Year (2025 – 2028)</div></div><div class="about-row"><div class="al">Student email</div><div class="ar">a.smirnov@bmu-edu.uz</div></div><div class="about-row"><div class="al">Phone</div><div class="ar">+998 90 123 45 67</div></div><div class="about-row"><div class="al">Joined BMU</div><div class="ar">September 2025</div></div><div class="about-row"><div class="al">Birthday</div><div class="ar" id="aboutBirthday">March 15, 2004</div></div><div class="about-row"><div class="al">Position</div><div class="ar">🎓 Class Representative, BBA-2501</div></div><div class="about-row"><div class="al">Status</div><div class="ar">🏛 Dean's List — Spring 2026</div></div></div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-hd"><div class="card-title" id="aboutTitle">About</div></div><div id="aboutRows" style="padding:0 var(--sp-2) var(--sp-1h)"></div></div>
     </div>
-    <div class="ptab-content" id="ptab-friends">
-      <div class="friends-grid">
-        <div class="friend-item" onclick="goToChat('timur')"><div class="friend-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB</div><div><div class="friend-name">Timur Bekov</div><div class="friend-meta">BBA-2501</div></div></div>
-        <div class="friend-item" onclick="goToChat('aizat')"><div class="friend-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK</div><div><div class="friend-name">Aizat Karimova</div><div class="friend-meta">BBA-2501</div></div></div>
-        <div class="friend-item" onclick="goToChat('dmitri')"><div class="friend-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV</div><div><div class="friend-name">Dmitri Volkov</div><div class="friend-meta">BBA-2501</div></div></div>
-        <div class="friend-item" onclick="goToChat('maria')"><div class="friend-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN</div><div><div class="friend-name">Maria Nurgali</div><div class="friend-meta">Media Club</div></div></div>
-        <div class="friend-item" onclick="goToChat('sabina')"><div class="friend-av" style="background:linear-gradient(135deg,#0EA5E9,#0284C7)">SA</div><div><div class="friend-name">Sabina Akhmetova</div><div class="friend-meta">Finance Club</div></div></div>
-      </div>
-    </div>
+    <div class="ptab-content" id="ptab-friends"></div>
   </div>
 </div>
 
@@ -285,8 +260,9 @@
   </div>
 
   <div class="calmode-content" id="calmode-classes">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Recurring weekly timetable — BBA-2501, Semester 2</div>
-    <div class="tt-week">
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)" data-group="BBA-2501">Recurring weekly timetable — BBA-2501, Semester 2</div>
+    <div class="cv-pv-empty" id="ttEmpty" style="display:none">Your group's timetable hasn't been added yet.</div>
+    <div class="tt-week" data-group="BBA-2501">
       <div class="tt-day">
         <div class="tt-day-hd">Monday</div>
         <div class="tt-class" style="border-left-color:var(--navy-ink)"><div class="tt-time">10:00 – 11:30</div><div class="tt-course">Strategic Management</div><div class="tt-meta">Room B204 · Prof. Ellis</div></div>
@@ -314,7 +290,7 @@
   <div class="calmode-content" id="calmode-clubs">
     <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Recurring meetings for clubs you've joined</div>
     <div class="clubs-grid">
-      <div class="club-card" style="cursor:default">
+      <div class="club-card" data-club="finance" style="cursor:default">
         <div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div>
         <div class="club-body">
           <div class="club-name">Finance &amp; Investment Club</div>
@@ -323,7 +299,7 @@
           <div class="club-foot"><button class="jbtn join" data-ev-title="Investment Summit 2026" data-ev-day="13" data-ev-det="14:00 · Room D110" data-ev-color="#0B2444" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
         </div>
       </div>
-      <div class="club-card" style="cursor:default">
+      <div class="club-card" data-club="analytics" style="cursor:default">
         <div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">📊</div>
         <div class="club-body">
           <div class="club-name">Business Analytics Club</div>
@@ -332,7 +308,7 @@
           <div class="club-foot"><button class="jbtn join" data-ev-title="Power BI Workshop" data-ev-day="16" data-ev-det="17:30 · Computer Lab 2" data-ev-color="#7C3AED" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
         </div>
       </div>
-      <div class="club-card" style="cursor:default">
+      <div class="club-card" data-club="media" style="cursor:default">
         <div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">📸</div>
         <div class="club-body">
           <div class="club-name">Media Club</div>
@@ -342,6 +318,7 @@
         </div>
       </div>
     </div>
+    <div class="cv-pv-empty" id="calClubsEmpty" style="display:none">None of your clubs have a recurring meeting listed yet.</div>
     <div class="pg-sub" style="margin-top:var(--sp-1h)">Want more? <span class="card-link" onclick="showPage('clubs')" style="cursor:pointer">Browse all clubs →</span></div>
   </div>
 </div>
@@ -427,22 +404,22 @@
             <text x="660" y="450" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="18" fill="var(--navy-ink)" opacity=".55">Dormitory</text>
           </svg>
           <div class="map-pin pin-me" style="left:15%;top:32%" title="You are here">
-            <div class="pin-dot"><span>AS</span></div>
+            <div class="pin-dot"><span id="mapMeInitials"></span></div>
             <div class="pin-label">You</div>
           </div>
-          <div class="map-pin" style="left:14%;top:23%" onclick="goToChat('timur')">
+          <div class="map-pin" style="left:14%;top:23%" data-friend="u050012" onclick="goToChat('timur')">
             <div class="pin-dot" style="background:linear-gradient(135deg,#0B2444,#16366A)"><span>TB</span></div>
             <div class="pin-label">Timur · Library</div>
           </div>
-          <div class="map-pin" style="left:70%;top:21%" onclick="goToChat('aizat')">
+          <div class="map-pin" style="left:70%;top:21%" data-friend="u050008" onclick="goToChat('aizat')">
             <div class="pin-dot" style="background:linear-gradient(135deg,#7C3AED,#C026D3)"><span>AK</span></div>
             <div class="pin-label">Aizat · Student Union</div>
           </div>
-          <div class="map-pin" style="left:78%;top:57%" onclick="goToChat('dmitri')">
+          <div class="map-pin" style="left:78%;top:57%" data-friend="u050019" onclick="goToChat('dmitri')">
             <div class="pin-dot" style="background:linear-gradient(135deg,#DC2626,#EF4444)"><span>DV</span></div>
             <div class="pin-label">Dmitri · Sports Complex</div>
           </div>
-          <div class="map-pin" style="left:16.5%;top:66%" onclick="goToChat('maria')">
+          <div class="map-pin" style="left:16.5%;top:66%" data-friend="u040033" onclick="goToChat('maria')">
             <div class="pin-dot" style="background:linear-gradient(135deg,#16A34A,#065F46)"><span>MN</span></div>
             <div class="pin-label">Maria · Innovation Hub</div>
           </div>
@@ -470,10 +447,11 @@
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">Friends nearby</div></div>
         <div style="padding:0 0 var(--sp-1h)">
-          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('timur')"><div class="on-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB<div class="on-dot on-g"></div></div><div><div class="on-name">Timur Bekov</div><div class="on-st">📍 Library, 2nd floor</div></div></div>
-          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('aizat')"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK<div class="on-dot on-g"></div></div><div><div class="on-name">Aizat Karimova</div><div class="on-st">📍 Student Union</div></div></div>
-          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('dmitri')"><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV<div class="on-dot on-away"></div></div><div><div class="on-name">Dmitri Volkov</div><div class="on-st">📍 Sports Complex</div></div></div>
-          <div class="on-item on-item-link" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('maria')"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN<div class="on-dot on-gr"></div></div><div><div class="on-name">Maria Nurgali</div><div class="on-st">📍 Innovation Hub</div></div></div>
+          <div class="cv-pv-empty" id="mapFriendsEmpty" style="display:none;padding:0 var(--sp-2)">None of your friends are sharing their location right now.</div>
+          <div class="on-item on-item-link" data-friend="u050012" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('timur')"><div class="on-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">TB<div class="on-dot on-g"></div></div><div><div class="on-name">Timur Bekov</div><div class="on-st">📍 Library, 2nd floor</div></div></div>
+          <div class="on-item on-item-link" data-friend="u050008" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('aizat')"><div class="on-av" style="background:linear-gradient(135deg,#7C3AED,#C026D3)">AK<div class="on-dot on-g"></div></div><div><div class="on-name">Aizat Karimova</div><div class="on-st">📍 Student Union</div></div></div>
+          <div class="on-item on-item-link" data-friend="u050019" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('dmitri')"><div class="on-av" style="background:linear-gradient(135deg,#DC2626,#EF4444)">DV<div class="on-dot on-away"></div></div><div><div class="on-name">Dmitri Volkov</div><div class="on-st">📍 Sports Complex</div></div></div>
+          <div class="on-item on-item-link" data-friend="u040033" style="padding-left:var(--sp-2);padding-right:var(--sp-2)" onclick="goToChat('maria')"><div class="on-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">MN<div class="on-dot on-gr"></div></div><div><div class="on-name">Maria Nurgali</div><div class="on-st">📍 Innovation Hub</div></div></div>
         </div>
       </div>
       <div class="ev-list-card">
@@ -759,12 +737,7 @@
         <div class="chat-hd-ico" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div>
         <div><div class="chat-hd-name">BMU HelpDesk</div><div class="chat-hd-meta">Usually replies within 12 min · Online</div></div>
       </div>
-      <div class="chat-msgs" id="hdMsgs">
-        <div class="date-sep">Today</div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div><div class="msg-col"><div class="msg-sender">BMU HelpDesk</div><div class="msg-bubble">Hi Alex! 👋 How can we help you today?</div><div class="msg-t">09:02</div></div></div>
-        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Hi, I lost my student ID card near the library yesterday.</div><div class="msg-t">09:05</div></div></div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div><div class="msg-col"><div class="msg-sender">BMU HelpDesk</div><div class="msg-bubble">Sorry to hear that! Check the Lost &amp; Found tab first — if it's not there, we can issue a replacement for 25,000 so'm at the counter.</div><div class="msg-t">09:06</div></div></div>
-      </div>
+      <div class="chat-msgs" id="hdMsgs"></div>
       <div class="chat-inp">
         <input class="chat-inp-box" id="hdInput" type="text" placeholder="Message HelpDesk…" onkeydown="if(event.key==='Enter')sendHelpDeskMsg()">
         <div class="chat-send" onclick="sendHelpDeskMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
@@ -798,7 +771,7 @@
       </div>
       <div class="form-row"><label class="form-label">Date</label><input class="form-input" id="lfDate" type="date"></div>
       <div class="form-row"><label class="form-label">Description</label><textarea class="form-textarea" id="lfDesc" placeholder="Colour, brand, distinguishing details…"></textarea></div>
-      <div class="form-row"><label class="form-label">Your contact</label><input class="form-input" id="lfContact" type="text" value="a.smirnov@bmu-edu.uz"></div>
+      <div class="form-row"><label class="form-label">Your contact</label><input class="form-input" id="lfContact" type="text" placeholder="Email or phone"></div>
       <div class="pg-action" onclick="submitLostFound()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Submit report</div>
     </div>
   </div>
@@ -880,13 +853,13 @@
   <div class="svc-tab-content" id="cdc-cv">
     <div class="cv-layout">
       <div class="form-card">
-        <div class="form-row"><label class="form-label">Full name</label><input class="form-input" id="cvName" type="text" value="Alex Smirnov" oninput="renderCVPreview()"></div>
+        <div class="form-row"><label class="form-label">Full name</label><input class="form-input" id="cvName" type="text" placeholder="Your name" oninput="renderCVPreview()"></div>
         <div class="form-row"><label class="form-label">Target role</label><input class="form-input" id="cvRole" type="text" placeholder="e.g. Junior Financial Analyst" oninput="renderCVPreview()"></div>
         <div class="form-2col">
-          <div class="form-row"><label class="form-label">Email</label><input class="form-input" id="cvEmail" type="text" value="a.smirnov@bmu-edu.uz" oninput="renderCVPreview()"></div>
-          <div class="form-row"><label class="form-label">Phone</label><input class="form-input" id="cvPhone" type="text" value="+998 90 123 45 67" oninput="renderCVPreview()"></div>
+          <div class="form-row"><label class="form-label">Email</label><input class="form-input" id="cvEmail" type="text" placeholder="you@example.com" oninput="renderCVPreview()"></div>
+          <div class="form-row"><label class="form-label">Phone</label><input class="form-input" id="cvPhone" type="text" placeholder="+998 …" oninput="renderCVPreview()"></div>
         </div>
-        <div class="form-row"><label class="form-label">Education</label><div style="font-size:var(--fs-sm);color:var(--t2)">🎓 BBA in Business Administration — British Management University, 2025–2028 <span style="color:var(--t3)">(auto-filled from your profile)</span></div></div>
+        <div class="form-row"><label class="form-label">Education</label><div id="cvEducation" style="font-size:var(--fs-sm);color:var(--t2)"></div></div>
         <div class="form-row">
           <label class="form-label">Experience</label>
           <div id="cvExpList">
@@ -910,12 +883,12 @@
         <div class="pg-action" onclick="downloadCV()" style="margin-top:var(--sp-1h)"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download CV</div>
       </div>
       <div class="cv-preview" id="cvPreview">
-        <div class="cv-pv-name" id="cvPvName">Alex Smirnov</div>
+        <div class="cv-pv-name" id="cvPvName"></div>
         <div class="cv-pv-role" id="cvPvRole">Target role</div>
-        <div class="cv-pv-contact" id="cvPvContact">a.smirnov@bmu-edu.uz  ·  +998 90 123 45 67</div>
+        <div class="cv-pv-contact" id="cvPvContact"></div>
         <div class="cv-pv-sec">
           <div class="cv-pv-sec-title">Education</div>
-          <div class="cv-pv-exp"><div class="cv-pv-exp-title">BBA in Business Administration</div><div class="cv-pv-exp-meta">British Management University · 2025 – 2028</div></div>
+          <div id="cvPvEdu"></div>
         </div>
         <div class="cv-pv-sec">
           <div class="cv-pv-sec-title">Experience</div>
@@ -935,12 +908,7 @@
         <div class="chat-hd-ico" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div>
         <div><div class="chat-hd-name">Nodira Yusupova</div><div class="chat-hd-meta">Career Advisor · Usually replies within 1h</div></div>
       </div>
-      <div class="chat-msgs" id="cdcMsgs">
-        <div class="date-sep">Today</div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div><div class="msg-col"><div class="msg-sender">Nodira Yusupova</div><div class="msg-bubble">Hi Alex! I saw you're interested in the Deloitte internship. Want help tailoring your CV for it?</div><div class="msg-t">11:10</div></div></div>
-        <div class="msg me"><div class="msg-av" style="background:#fff">AS</div><div class="msg-col"><div class="msg-bubble">Yes please! Not sure my CV is strong enough yet.</div><div class="msg-t">11:14</div></div></div>
-        <div class="msg"><div class="msg-av" style="background:linear-gradient(135deg,#7C3AED,#4C1D95)">NY</div><div class="msg-col"><div class="msg-sender">Nodira Yusupova</div><div class="msg-bubble">No worries — try the CV Builder tab first, then send it my way and I'll review it before the deadline 🙂</div><div class="msg-t">11:15</div></div></div>
-      </div>
+      <div class="chat-msgs" id="cdcMsgs"></div>
       <div class="chat-inp">
         <input class="chat-inp-box" id="cdcInput" type="text" placeholder="Message Nodira…" onkeydown="if(event.key==='Enter')sendCDCMsg()">
         <div class="chat-send" onclick="sendCDCMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
@@ -1228,7 +1196,7 @@
   </div>
 
   <div class="svc-tab-content active" id="lrc-library">
-    <div class="card" style="margin-bottom:var(--sp-1h)">
+    <div class="card" data-group="BBA-2501" style="margin-bottom:var(--sp-1h)">
       <div class="card-hd"><div class="card-title">Recommended for your programme</div></div>
       <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
         <div class="news-item" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--accent-lt)">📗</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Principles of Corporate Finance</div><div class="news-meta">Brealey, Myers · Recommended for BBA-2501</div></div></div>
@@ -1252,13 +1220,7 @@
   <div class="svc-tab-content" id="lrc-rentals">
     <div class="ev-list-card">
       <div class="ev-list-hd">Currently borrowed</div>
-      <div id="lrcRentalsList">
-        <div class="ev-row" style="cursor:default">
-          <div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">26</div></div>
-          <div class="ev-clr" style="background:#2563EB"></div>
-          <div class="ev-inf"><div class="ev-tit">Introduction to Marketing — Kotler</div><div class="ev-det">Due Jun 26 · <span style="color:var(--t2)">14 days left</span></div></div>
-        </div>
-      </div>
+      <div id="lrcRentalsList"></div>
     </div>
   </div>
 
@@ -1738,13 +1700,7 @@
         <button class="rsb-close" onclick="toggleRsb()" aria-label="Close notifications" title="Close"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>
-    <div id="notifList">
-      <div class="notif-item unread" onclick="showPage('groups')"><div class="notif-ico">💬</div><div class="notif-body"><div class="notif-text">Aizat Karimova commented on your post</div><div class="notif-time">15m ago</div></div><div class="notif-dot"></div></div>
-      <div class="notif-item unread" onclick="showPage('media')"><div class="notif-ico">📸</div><div class="notif-body"><div class="notif-text">Your upload to Media was approved</div><div class="notif-time">1h ago</div></div><div class="notif-dot"></div></div>
-      <div class="notif-item unread" onclick="showPage('quiz')"><div class="notif-ico">🧠</div><div class="notif-body"><div class="notif-text">New quiz: General Knowledge Battle — Week 24</div><div class="notif-time">3h ago</div></div><div class="notif-dot"></div></div>
-      <div class="notif-item" onclick="showPage('calendar')"><div class="notif-ico">🏛️</div><div class="notif-body"><div class="notif-text">Finance &amp; Investment Club: Investment Summit starts tomorrow</div><div class="notif-time">5h ago</div></div></div>
-      <div class="notif-item" onclick="showPage('profile')"><div class="notif-ico">👥</div><div class="notif-body"><div class="notif-text">Kanat Zhumagulov wants to connect</div><div class="notif-time">Yesterday</div></div></div>
-    </div>
+    <div id="notifList"></div>
   </div>
 </aside>
 
