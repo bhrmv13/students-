@@ -12,8 +12,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css">
-<script src="assets/js/keep.js"></script>
+<script>
+/* Every style and script address carries the time this page was published, so a browser cannot pair a new page
+   with an older saved file. List files here, never in plain tags (docs/ARCHITECTURE.md, "New versions"). */
+function useFiles(){
+  const stamp='?v='+Date.parse(document.lastModified);
+  document.write(Array.from(arguments).map(function(f){
+    return /\.css$/.test(f)?'<link rel="stylesheet" href="assets/css/'+f+stamp+'">':'<script src="assets/js/'+f+stamp+'"><\/script>';
+  }).join(''));
+}
+useFiles('app.css');
+</script>
+<script>useFiles('keep.js')</script>
 <script>
   /* Already signed in: go on before the form is drawn. */
   try{
@@ -102,8 +112,6 @@
   </div>
 </div>
 
-<script src="assets/js/core.js"></script>
-<script src="assets/js/devices.js"></script>
-<script src="assets/js/login.js"></script>
+<script>useFiles('core.js','devices.js','login.js')</script>
 </body>
 </html>
