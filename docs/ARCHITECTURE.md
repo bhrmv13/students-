@@ -167,6 +167,14 @@ file directly.
 This was a deliberate trade: single-file portability in exchange for a real data layer. It also
 sidesteps the iOS Quick Look problem, where a previewed local file never runs JavaScript at all.
 
+## New versions
+
+GitHub Pages lets a browser reuse a saved file for ten minutes. A new page could therefore run with the previous
+`app.css` or script. Every page loads its files with `useFiles('core.js','app.js')`, defined in its head. It adds the time
+the page was published to each address, so each update has new addresses and there is no number to raise. A new page
+needs the same function. `.github/workflows/pages.yml` fails when a page has a plain tag for a file in `assets/css` or
+`assets/js`.
+
 ## Data-driven rendering
 
 Every repeating, filterable collection renders from its table — clubs, marketplace, media, chat
