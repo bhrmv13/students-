@@ -59,6 +59,13 @@ function accountFor(personId){
   if(!q) return null;
   return (DB.accounts||[]).find(function(a){return normalizeId(a.id)===q;})||null;
 }
+/* The example ID in the sign-in box is the first number of the newest intake. A new
+   intake starts each 15 September, Tashkent time (UTC+5 all year): u07 in 2026, u08 in 2027. */
+function exampleStudentId(now){
+  const d=new Date((now===undefined?Date.now():now)+5*36e5);
+  const started=d.getUTCMonth()>8||(d.getUTCMonth()===8&&d.getUTCDate()>=15);
+  return 'u'+String(d.getUTCFullYear()-2019-(started?0:1)).padStart(2,'0')+'0001';
+}
 /* The two doors resolve different populations, so neither can be used to probe the
    other. The student page looks up by bmu_id — which only students have — so a staff
    id typed there is simply not a BMU ID. The staff page looks up staff by their
