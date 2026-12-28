@@ -531,6 +531,7 @@ input{font-family:inherit}
   display:flex;align-items:center;justify-content:center;cursor:pointer
 }
 .p-cover-edit-btn svg{width:15px;height:15px;stroke:#fff;stroke-width:2;fill:none}
+.profile-wrap{--av-lg:clamp(72px,6vw,88px)}
 .p-av-wrap{position:absolute;left:var(--sp-2h);bottom:calc(var(--av-lg) * -0.5);z-index:5}
 .p-av{
   width:var(--av-lg);height:var(--av-lg);border-radius:50%;
@@ -609,7 +610,7 @@ input{font-family:inherit}
 .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:var(--sp-h)}
 .cal-dow-c{text-align:center;font-size:var(--fs-xs);font-weight:600;color:var(--t3);letter-spacing:.03em;padding:var(--sp-h) 0}
 .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:var(--r);font-size:var(--fs-lg);font-weight:500;cursor:pointer;transition:all .14s;position:relative}
+.cd{height:clamp(40px,7.5vh,64px);display:flex;align-items:center;justify-content:center;border-radius:var(--r);font-size:var(--fs-lg);font-weight:500;cursor:pointer;transition:all .14s;position:relative}
 .cd:hover{background:var(--bg)}
 .cd.other{color:var(--t3);pointer-events:none}
 .cd.today{background:var(--navy);color:#fff;font-weight:700}
@@ -969,16 +970,17 @@ input{font-family:inherit}
   .pg-hd{flex-wrap:wrap}
 
   /* two-column layouts stack into one column on mobile */
-  .form-2col,.cv-layout,.cal-layout,.media-layout,.map-layout,.therapist-layout,.svc-layout{grid-template-columns:1fr}
+  .form-2col,.cv-layout,.cal-layout,.media-layout,.map-layout,.therapist-layout,.svc-layout{grid-template-columns:minmax(0,1fr)}
+  .map-pin.pin-high{top:28%!important}   /* the map is too short here for its label */
 
   /* Groups & Messages: a permanent two-pane split can't fit a phone
      screen, so it becomes a single pane that slides to the chat window
      when a conversation opens, with a back button to return */
   .groups-layout{grid-template-columns:1fr;position:relative;overflow:visible}
-  .groups-layout .groups-panel{position:absolute;inset:0;z-index:2;transition:transform .22s ease}
-  .groups-layout .chat-win{position:absolute;inset:0;z-index:3;transform:translateX(100%);transition:transform .22s ease}
-  .groups-layout.chat-open .groups-panel{transform:translateX(-100%)}
-  .groups-layout.chat-open .chat-win{transform:translateX(0)}
+  .groups-layout .groups-panel{position:absolute;inset:0;z-index:2;transition:transform .22s ease,visibility .22s}
+  .groups-layout .chat-win{position:absolute;inset:0;z-index:3;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+  .groups-layout.chat-open .groups-panel{transform:translateX(-100%);visibility:hidden}
+  .groups-layout.chat-open .chat-win{transform:translateX(0);visibility:visible}
   .chat-back-btn{display:flex}
 
   /* weekday grids keep their real column meaning and scroll horizontally
@@ -1587,3 +1589,11 @@ input{font-family:inherit}
   .sdk-pad button{min-height:52px;padding:0}
 }
 @media (hover:none){ .sdk-keys{display:none} }
+
+/* ── links, focus and missing fields ── */
+a.on-item{color:inherit;text-decoration:none}
+[data-keys]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nl:focus-visible,.nlbl:focus-visible,.lsb-user:focus-visible{outline:2px solid var(--chrome-active-ink);outline-offset:-2px}
+.modal-box:focus{outline:none}
+[aria-invalid="true"]{border-color:var(--red)!important}
+.confid-note.info{background:var(--accent-lt);color:var(--accent-dk);border-color:var(--border)}

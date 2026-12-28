@@ -272,15 +272,6 @@ function copyDemoField(id,btn){
     navigator.clipboard.writeText(text).then(done).catch(function(){ legacyCopy(text,done); });
   } else legacyCopy(text,done);
 }
-function legacyCopy(text,done){
-  /* clipboard API needs a secure context — fall back for plain http */
-  const ta=document.createElement('textarea');
-  ta.value=text; ta.setAttribute('readonly','');
-  ta.style.position='fixed'; ta.style.opacity='0';
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); done(); }catch(e){}
-  document.body.removeChild(ta);
-}
 function acceptLoginHelp(){
   closeModal();
   fillDemoLogin(true);
