@@ -11,6 +11,18 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v2.0.0.0 — 2026-12-28
+
+**The portal is an app.** A new page, `get.html`, gives each device its own way to install it, and is linked from
+the sign-in page and from Settings. The links disappear once you are in the app.
+
+**Android** has an installer, `downloads/students-bmu.apk`. It opens the live site, so site updates arrive without
+installing again, and birthday notifications work as they do in the browser. An address bar shows until the domain confirms
+the app; `apps/README.md` has the steps.
+
+**iPhone and iPad** use Safari's Add to Home Screen, which is free and also has notifications. Apple allows
+installers only from paid developer accounts, so the Xcode project in `apps/ios` is ready for one but not published.
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and

@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+/* The signing key is never in this repository. keystore.properties says where it is; see ../README.md. */
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'io.github.bhrmv13.students'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.bhrmv13.students'   // never change: a different id is a different app
+        minSdk 24
+        targetSdk 36
+        versionCode 1                                // raise by one for every new installer
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keyFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.2' }

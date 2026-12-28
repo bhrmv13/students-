@@ -1102,6 +1102,24 @@ input{font-family:inherit}
 .join-first.show{display:block}
 .join-first .pg-action-outline{width:100%;justify-content:center;margin-top:var(--sp-1)}
 .login-help-link:hover{text-decoration:underline}
+.login-card>.get-link{display:block;margin-top:var(--sp-2);font-size:var(--fs-sm);font-weight:600;color:var(--accent-dk);text-decoration:none}
+.login-card>.get-link:hover,.get-back:hover{text-decoration:underline}
+/* already in the app: nothing to install */
+@media (display-mode:standalone){.login-card>.get-link,.form-row.get-link{display:none}}
+.in-app .login-card>.get-link,.in-app .form-row.get-link{display:none}
+
+/* ── get the app ── */
+.get-screen{justify-content:flex-start}
+.get-card{max-width:460px;margin:auto}
+.get-way{text-align:left;border-top:1px solid var(--border);padding:var(--sp-2) 0;font-size:max(14px,var(--fs-base));color:var(--t2);line-height:1.5}
+.get-way h2{font-family:'Space Grotesk',sans-serif;font-size:max(16px,var(--fs-xl));color:var(--text);margin:0 0 var(--sp-1)}
+.get-way ol{margin:var(--sp-1h) 0 0;padding-left:1.4em}
+.get-way li{margin-bottom:var(--sp-h)}
+.get-way p{margin:0}
+.get-way b{color:var(--text)}
+.get-way .login-btn{text-decoration:none;min-height:44px;margin:0 0 var(--sp-1h)}
+.get-way .login-btn[hidden]{display:none}
+.get-back{display:block;padding-top:var(--sp-1h);font-size:max(13px,var(--fs-sm));font-weight:600;color:var(--accent-dk);text-decoration:none;border-top:1px solid var(--border)}
 .login-help-creds{background:var(--bg);border:1px solid var(--border);border-radius:var(--rm);padding:var(--sp-1h) var(--sp-2);margin:var(--sp-1h) 0;display:flex;flex-direction:column;gap:var(--sp-h)}
 .login-help-creds div{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-md)}
 .login-help-creds span{color:var(--t3)}

@@ -1,0 +1,32 @@
+# Checks that the iPhone app still builds. It signs nothing and publishes nothing.
+name: iPhone app
+on:
+  pull_request:
+    paths: ['apps/ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Open it and take a picture
+        run: |
+          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/StudentsBMU.app
+          xcrun simctl launch "$phone" io.github.bhrmv13.students
+          sleep 25
+          xcrun simctl io "$phone" screenshot iphone.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-screenshot
+          path: iphone.png
+          retention-days: 7
