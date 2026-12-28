@@ -217,8 +217,19 @@ input{font-family:inherit}
   font-size:var(--fs-2xs);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
   color:var(--chrome-dim);
   padding:var(--sp-1h) var(--sp-1) var(--sp-h);
-  white-space:nowrap;overflow:hidden
+  white-space:nowrap;
+  display:flex;align-items:center;gap:var(--sp-1);width:100%;text-align:left;border-radius:var(--r)
 }
+.nlbl:hover{color:var(--chrome-ink)}
+.nlbl svg{width:var(--ic-sm);height:var(--ic-sm);margin-left:auto;flex-shrink:0;stroke:currentColor;stroke-width:2;fill:none;transition:transform .14s}
+.nlbl[aria-expanded="false"]{padding-bottom:var(--sp-1h)}
+.nlbl[aria-expanded="false"] svg{transform:rotate(-90deg)}
+/* a closed list still shows that the open page, or something unread, is inside it */
+.nlbl[aria-expanded="false"]:has(+ .nl-group .nl.active){color:var(--chrome-ink)}
+.nlbl[aria-expanded="false"]:has(+ .nl-group .npip:not([style*="none"]))::after{
+  content:"";order:1;width:7px;height:7px;border-radius:50%;background:var(--chrome-active-ink);flex-shrink:0
+}
+.nlbl[aria-expanded="false"] svg{order:2}
 .nl{
   display:flex;align-items:center;gap:var(--sp-1);
   padding:var(--sp-1) var(--sp-1);

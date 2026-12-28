@@ -11,6 +11,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.0.3.0 — 2026-12-28
+
+**Games, and sidebar lists that close.** Quiz and Sudoku move from Community to a new Games list. Every list in the
+sidebar opens and closes from its heading, and the browser remembers which ones were closed. A closed list
+shows a dot when something inside it is unread.
+
 ## v1.0.2.0 — 2026-12-28
 
 **Sudoku.** A new page under Community, with four levels and a new puzzle every time. Each puzzle has exactly one

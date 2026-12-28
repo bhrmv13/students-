@@ -494,6 +494,23 @@ function toggleLsb(){
     :'<polyline points="9 18 15 12 9 6"/>';
   syncMobileBackdrop();
 }
+/* ── sidebar lists ── every list starts open; the ones a person closes stay closed in this browser */
+const NAV_GROUPS_KEY='bmuNavClosed';
+function setNavGroup(btn,open){
+  btn.setAttribute('aria-expanded',String(open));
+  document.getElementById(btn.getAttribute('aria-controls')).hidden=!open;
+}
+function toggleNavGroup(btn){
+  setNavGroup(btn,btn.getAttribute('aria-expanded')!=='true');
+  const closed=Array.from(document.querySelectorAll('.nlbl[aria-expanded="false"]')).map(function(b){return b.dataset.nav;});
+  try{ localStorage.setItem(NAV_GROUPS_KEY,JSON.stringify(closed)); }catch(e){}
+}
+(function(){
+  let closed=[];
+  try{ closed=JSON.parse(localStorage.getItem(NAV_GROUPS_KEY)||'[]'); }catch(e){}
+  if(!Array.isArray(closed)) return;
+  document.querySelectorAll('.nlbl').forEach(function(b){ if(closed.indexOf(b.dataset.nav)!==-1) setNavGroup(b,false); });
+})();
 function toggleRsb(){
   const rsb=document.getElementById('rightSidebar');
   const collapsed=rsb.classList.toggle('collapsed');
