@@ -32,7 +32,9 @@ function renderOrgIdentity(){
   document.getElementById('orgHdrName').firstChild.textContent=ORG.name+' ';
   document.getElementById('orgHdrSub').textContent='ORGANISATION CONSOLE';
   document.getElementById('orgTitle').textContent=ORG.name;
-  document.getElementById('orgSub').textContent=isCatering()
+  document.getElementById('orgSub').textContent=isClubsDesk()
+    ? 'Every club in one place: who is meeting, what students read, and what they propose'
+    : isCatering()
     ? 'Catering console — what goes out to students, and what is left in the store'
     : (ORG.inbox
       ? (ORG.kind==='club'
@@ -74,7 +76,7 @@ function renderOrgOverview(){
   const inbox=orgInboxItems();
   /* A catering console has no inbox, so reporting "0 in the inbox" would be noise.
      Show it the numbers it actually runs on instead. */
-  const stats=isCatering()
+  const stats=isClubsDesk()?clubsDeskStats():isCatering()
     ? [{n:members.length, l:'People with access'},
        {n:orgStockRows().filter(function(r){return stockQty(r)<r.par;}).length, l:'Stock lines below par'},
        ORG.id==='canteen'
@@ -114,6 +116,7 @@ function orgInboxItems(){
 function renderOrgInbox(){
   const box=document.getElementById('orgInbox');
   const note=document.getElementById('orgInboxNote');
+  if(isClubsDesk()) return renderClubProposals();
   if(!ORG.inbox){
     note.textContent='';
     box.innerHTML='<div class="cv-pv-empty">This organisation has no inbox wired up yet — its console is the shared shell.</div>';
@@ -360,6 +363,8 @@ async function bootstrapOrg(){
     BMU_CREST_NAVY=res[4]; BMU_CREST_WHITE=res[5];
     DB.config=res[6]; DB.canteen_weeks=res[7]; DB.canteen_menu=res[8];
     DB.canteen_services=res[9]; DB.cafeteria_items=res[10]; DB.catering_stock=res[11];
+    /* only the clubs desk needs these; with DB.clubs set, the messenger would list every club channel */
+    if(SESSION.org==='clubs') await Promise.all(['clubs','club_tracker','club_sessions'].map(async function(t){DB[t]=await fetchTable(t);}));
   }catch(err){
     console.error('[BMU console] could not load org data:',err);
     document.getElementById('orgTitle').textContent='Could not load the console';
@@ -382,6 +387,7 @@ async function bootstrapOrg(){
   renderOrgInbox();
   renderOrgPeople();
   renderOrgCatering();
+  renderClubsDesk();
   initOrgChats();
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });

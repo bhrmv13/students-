@@ -83,7 +83,7 @@ function buildChats(){
   (DB.clubs||[]).forEach(function(c){
     const d=clubsData[c.id];
     CHATS.set('club-'+c.id,newChat({id:'club-'+c.id,kind:'club',cat:'clubs',title:c.name,icon:c.emoji,grad:c.gradient,
-      meta:c.members+' members',seedPreview:(d&&d.posts&&d.posts[0])?d.posts[0].text:c.description,seedTime:'Club',order:n++}));
+      meta:memberLabel(c.members),seedPreview:(d&&d.posts&&d.posts[0])?d.posts[0].text:(c.description||''),seedTime:'Club',order:n++}));
   });
 }
 /* one student's chat with this desk, seen from the desk */

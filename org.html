@@ -50,7 +50,9 @@
 
       <div class="tabs" id="orgTabs">
         <div class="tab active" data-g="org" onclick="showOrgTab('overview')">Overview</div>
-        <div class="tab" data-g="org" onclick="showOrgTab('inbox')">Inbox</div>
+        <div class="tab" data-g="org" id="orgTabActivity" style="display:none" onclick="showOrgTab('activity')">Activity</div>
+        <div class="tab" data-g="org" id="orgTabClubs" style="display:none" onclick="showOrgTab('clubs')">Clubs page</div>
+        <div class="tab" data-g="org" id="orgTabInbox" onclick="showOrgTab('inbox')">Inbox</div>
         <div class="tab" data-g="org" id="orgTabChats" style="display:none" onclick="showOrgTab('chats');markActiveChatRead()">Messages <span class="npip" id="chatBadge" style="display:none"></span></div>
         <div class="tab" data-g="org" id="orgTabMenu" style="display:none" onclick="showOrgTab('menu')">Menu</div>
         <div class="tab" data-g="org" id="orgTabStock" style="display:none" onclick="showOrgTab('stock')">Stock</div>
@@ -68,6 +70,18 @@
       <div class="svc-tab-content" id="org-inbox">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgInboxNote"></div>
         <div id="orgInbox"></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-activity">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="clubsActNote"></div>
+        <div class="cl-tools" id="clubsActTools"></div>
+        <input type="file" id="clubsFile" accept=".xlsx" hidden onchange="importClubFile(this)">
+        <div class="card" style="margin-bottom:0"><div id="clubsActList"></div></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-clubs">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="clubsListNote"></div>
+        <div class="card" style="margin-bottom:0"><div id="clubsList"></div></div>
       </div>
 
       <div class="svc-tab-content" id="org-chats">
@@ -105,6 +119,7 @@
 </div>
 
 <script src="assets/js/core.js"></script>
+<script src="assets/js/clubs.js"></script>
 <script src="assets/js/messenger.js"></script>
 <script src="assets/js/org.js"></script>
 </body>

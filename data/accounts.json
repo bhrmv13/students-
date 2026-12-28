@@ -263,5 +263,15 @@
     "kind": "staff",
     "residence": null,
     "login_enabled": true
+  },
+  {
+    "id": "s080001",
+    "bmu_id": null,
+    "name": "Clubs Coordinator",
+    "initials": "CC",
+    "password": "ClubsCoordinatorC",
+    "kind": "staff",
+    "residence": null,
+    "login_enabled": true
   }
 ]

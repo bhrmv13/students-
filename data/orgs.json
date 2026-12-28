@@ -284,5 +284,16 @@
     "student_page": "food",
     "inbox": null,
     "tag": "cafeteria"
+  },
+  {
+    "id": "clubs",
+    "name": "BMU Clubs Office",
+    "kind": "service",
+    "emoji": "🧭",
+    "gradient": "linear-gradient(135deg,#25356F,#7C3AED)",
+    "portal": "org",
+    "student_page": "clubs",
+    "inbox": null,
+    "tag": "clubs"
   }
 ]

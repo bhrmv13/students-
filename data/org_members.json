@@ -448,5 +448,14 @@
     "initials": "SY",
     "position": "Barista",
     "level": 1
+  },
+  {
+    "id": "om-51",
+    "org_id": "clubs",
+    "account_id": "s080001",
+    "name": "Clubs Coordinator",
+    "initials": "CC",
+    "position": "Clubs Coordinator",
+    "level": 3
   }
 ]

@@ -15,6 +15,7 @@ assets/js/app.js      student portal behaviour
 assets/js/messenger.js  the Messages page, and the support chats on other pages
 server/               messenger server (Cloudflare Worker), optional
 assets/js/org.js      org console behaviour
+assets/js/clubs.js    the clubs coordinator's part of the org console
 data/*.json           content, one file per table   → docs/SCHEMA.md
 assets/brand/         crest + lion artwork, SU vector
 storage/              buckets for user-generated files (empty; mirrors Supabase Storage)
@@ -88,7 +89,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (52 tables, in parallel)
+       ├─ fetch data/*.json         (every table in DATA_TABLES, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -170,6 +171,13 @@ The HelpDesk inbox works the same way through `localStorage.bmuInbox`, keyed by 
 Resolving an item in the console stores `{status, handled_by}` there, and Lost & Found lays it over
 the seeded row, which keeps its own Lost/Found status for the filters.
 
+The clubs coordinator's console (`clubs.js`, org `clubs`) uses `localStorage.bmuClubs` in the same way.
+`edits` is laid over `clubs.json` when the portal loads, `proposals` holds what students send, and
+`import` holds the coordinator's spreadsheet. The importer unzips and reads the .xlsx in the browser, so
+leader names and notes never leave it. `data/club_tracker.json` and `data/club_sessions.json` are the
+public copy: **never add names, notes or private invite links to them.** "Last 30 days" there uses the
+real date, because the log is real, unlike the rest of the demo.
+
 On the Food page `accounts.residence` decides
 whether the residents' weekly sheet is shown at all. It is a visibility rule rather than a gate —
 the Canteen counter is open to everyone and the page says so beside it.
@@ -230,7 +238,7 @@ Most state is in-memory and resets on reload — there is no backend yet, so a p
 bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
 the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`), how each chat looks to you
 (`bmuChatPrefs`), and what the consoles change on the student side
-(`bmuCatering`, `bmuInbox`).
+(`bmuCatering`, `bmuInbox`, `bmuClubs`).
 
 `CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.
