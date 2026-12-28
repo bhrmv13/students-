@@ -27,6 +27,12 @@ installers only from paid developer accounts, so the Xcode project in `apps/ios`
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
 
+## v1.1.4.0 — 2026-12-28
+
+**What testers asked for.** Log out, Settings and a light/dark switch stay at the bottom of the sidebar; on phones the
+end of the list was cut off below the screen. The radio can be paused or stopped from any page. In Messages on a phone,
+a swipe goes to the next filter. Your row on the quiz leaderboard is highlighted and says "You".
+
 ## v1.1.3.0 — 2026-12-28
 
 **The real date and real contacts.** The site uses today's date in Tashkent instead of a fixed 12 June 2026. Tickets,
