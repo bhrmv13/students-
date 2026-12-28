@@ -50,7 +50,7 @@ function attemptLogin(){
   const errEl=document.getElementById('loginError');
   if(!rawId) return failLogin(errEl,'Enter your BMU ID.');
   if(!isValidBmuId(rawId))
-    return failLogin(errEl,'A BMU ID is one letter then six digits — like u050001.');
+    return failLogin(errEl,'A BMU ID is one letter then six digits — like '+exampleStudentId()+'.');
   if(SERVER) return attemptServerLogin(rawId,pass,errEl);
   const acct=findAccount(rawId);
   if(!acct) return failLogin(errEl,'No BMU ID matches that.');
@@ -315,6 +315,7 @@ function acknowledgeDemoNotice(){
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 
 async function bootstrapLogin(){
+  document.getElementById('loginIdentifier').placeholder='e.g. '+exampleStudentId();
   try{
     await findServer();
     /* before sign-in the server has nothing to say about anybody */

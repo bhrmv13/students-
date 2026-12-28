@@ -1006,7 +1006,7 @@ function directoryMatches(q){
   return bmuDirectory.filter(function(e){ return !q||[e.id,e.email,e.name].some(function(v){return String(v||'').toLowerCase().indexOf(q)!==-1;}); });
 }
 function openAddChatModal(){
-  openModal('Add chat','<div class="form-row"><label class="form-label" for="addChatQuery">Name, BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. u050012 or t.bekov@bmu-edu.uz"></div><div id="addChatResults"></div>');
+  openModal('Add chat','<div class="form-row"><label class="form-label" for="addChatQuery">Name, BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. '+exampleStudentId()+'"></div><div id="addChatResults"></div>');
   const box=document.getElementById('addChatQuery'), out=document.getElementById('addChatResults');
   box.oninput=function(){
     const hits=directoryMatches(box.value);
