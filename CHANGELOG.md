@@ -11,6 +11,19 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.9.0 — 2026-12-28
+
+**The messenger works.** Messages are kept, and can be answered, edited, deleted, reacted to and
+searched. Students can start groups, add and remove people, and leave. Ticks, "online" and the typing
+dots now mean what they say; before, they were drawn whatever happened.
+
+**A server for it, not switched on yet.** `server/` is a small Cloudflare Worker for the free plan that
+carries messages between devices, with its own join codes and passwords. Until its address is put in
+`config.app.messenger_url`, the portal says it is in demo mode and keeps messages in the browser.
+
+**Honest edges.** Club channels are read-only, and the HelpDesk and Career chats say that nobody can
+answer there yet. The attachment button is gone until attachments exist.
+
 ## v0.2.8.0 — 2026-12-28
 
 **The portal shows whoever signed in.** Alex Smirnov was written into `app.html`, so every student saw

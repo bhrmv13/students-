@@ -18,7 +18,7 @@ This is a small prototype, so there is no fixed response time.
 
 ## What is already known
 
-The portal is a static site without a server. There is no need to report these points:
+The portal is a static site. Its one server, the messenger in `server/`, has its own passwords and is not covered by this list. There is no need to report these points:
 
 - Signing in is a page boundary, not a security boundary. Passwords are compared in the browser.
 - The demo accounts and their passwords are public.

@@ -12,6 +12,8 @@ assets/js/core.js     shared runtime: data access, theme, modal, session
 assets/js/login.js    student sign-in behaviour
 assets/js/staff.js    staff sign-in behaviour
 assets/js/app.js      student portal behaviour
+assets/js/messenger.js  the Messages page, and the support chats on other pages
+server/               messenger server (Cloudflare Worker), optional
 assets/js/org.js      org console behaviour
 data/*.json           content, one file per table   → docs/SCHEMA.md
 assets/brand/         crest + lion artwork, SU vector
@@ -172,6 +174,20 @@ On the Food page `accounts.residence` decides
 whether the residents' weekly sheet is shown at all. It is a visibility rule rather than a gate —
 the Canteen counter is open to everyone and the page says so beside it.
 
+## Messenger
+
+`messenger.js` sends the same small messages (`send`, `edit`, `react`, `group`, …) to one of two places and
+handles the answers in one function, `receive()`:
+
+- **the server** in `server/`, over a WebSocket, when `config.app.messenger_url` is set;
+- **this browser** (`localStorage.bmuMessages`) when it is not. Support chats always use this one,
+  because no console can answer them yet.
+
+The server is one Durable Object with a SQLite database, so messages have a single order. It checks
+membership on every request and knows students only by BMU ID; names and avatars come from `data/`.
+It has its own passwords, because the portal's are public. The example threads in `data/messages.json`
+are drawn above real messages and never sent.
+
 ## Who the portal is showing
 
 `app.html` contains no student. `buildMe()` turns the session's `account_id` into `ME` — account,
@@ -206,10 +222,11 @@ behind an active filter.
 
 Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
 bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
-the theme, changed passwords (`bmuCreds`), and what the consoles change on the student side
+the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`), how each chat looks to you
+(`bmuChatPrefs`), and what the consoles change on the student side
 (`bmuCatering`, `bmuInbox`).
 
-`CAL_EVENT_DAYS`, `chatCustomizations`, `therBookedDays` and friends are session state of the kind
+`CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.
 
 ## Fixed "today"

@@ -1,0 +1,512 @@
+import { DurableObject } from 'cloudflare:workers';
+import { ROOMS } from './rooms.js';
+
+const ID_RE = /^[a-z][0-9]{6}$/;
+const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
+const MAX_TEXT = 4000;
+const PAGE = 50;
+const MAX_GROUP = 200;
+const SESSION_MS = 7 * 24 * 3600 * 1000;
+const HASH_ROUNDS = 100000; /* the most Workers' PBKDF2 allows */
+const enc = new TextEncoder();
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const random = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+
+function same(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: HASH_ROUNDS }, key, 256));
+}
+
+/* A refusal the person should read, as opposed to a bug. */
+class Refusal extends Error {}
+
+export class Campus extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.rate = new Map(); /* sends per user; losing it on hibernation is harmless */
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS users(
+        id TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, epoch INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS resets(id TEXT PRIMARY KEY, epoch INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user TEXT NOT NULL, expires INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS convs(
+        id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, owner TEXT, created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS members(
+        user TEXT NOT NULL, conv TEXT NOT NULL,
+        from_seq INTEGER NOT NULL DEFAULT 0,  -- someone added later does not see what came before
+        last_read INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(user, conv)) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS members_conv ON members(conv);
+      CREATE TABLE IF NOT EXISTS messages(
+        seq INTEGER PRIMARY KEY AUTOINCREMENT, conv TEXT NOT NULL, sender TEXT NOT NULL, cid TEXT NOT NULL,
+        text TEXT NOT NULL, reply INTEGER, at INTEGER NOT NULL, edited INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS messages_conv ON messages(conv, seq);
+      CREATE UNIQUE INDEX IF NOT EXISTS messages_cid ON messages(sender, cid);
+      CREATE TABLE IF NOT EXISTS reactions(
+        seq INTEGER NOT NULL, user TEXT NOT NULL, emoji TEXT NOT NULL, PRIMARY KEY(seq, user, emoji)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
+    `);
+  }
+
+  one(q, ...args) { return this.sql.exec(q, ...args).toArray()[0] || null; }
+  all(q, ...args) { return this.sql.exec(q, ...args).toArray(); }
+
+  /* ── accounts ── */
+
+  async api(path, body, ip) {
+    try {
+      if (path === 'join') return await this.join(body, ip);
+      if (path === 'login') return await this.login(body, ip);
+      if (path === 'logout') return await this.logout(body);
+      return await this.admin(path, body, ip);
+    } catch (e) {
+      if (e instanceof Refusal) return { status: 400, data: { error: e.message } };
+      throw e;
+    }
+  }
+
+  /* Counted before the secret is checked, so parallel guesses cannot slip past the limit. */
+  attempt(key, max) {
+    const now = Date.now();
+    const row = this.one('SELECT n, until FROM attempts WHERE key=?', key);
+    const live = row && row.until > now;
+    if (live && row.n >= max) throw new Refusal('Too many tries. Please wait 15 minutes.');
+    this.sql.exec('INSERT OR REPLACE INTO attempts(key,n,until) VALUES(?,?,?)',
+      key, live ? row.n + 1 : 1, live ? row.until : now + 15 * 60000);
+  }
+  guard(kind, id, ip) {
+    this.sql.exec('DELETE FROM attempts WHERE until<?', Date.now());
+    this.attempt('ip:' + kind + ':' + ip, 300); /* a campus can share one address */
+    this.attempt(kind + ':' + id + ':' + ip, 8);
+  }
+
+  adminKey() {
+    const k = String(this.env.ADMIN_KEY || '');
+    if (k.length < 20) throw new Refusal('The server has no admin key yet. Set ADMIN_KEY to at least 20 characters.');
+    return k;
+  }
+  /* A code is derived from the admin key, so there is no list of codes to leak. Resetting
+     a student raises the epoch, which makes their old code useless. */
+  async joinCode(id) {
+    const epoch = this.one('SELECT epoch FROM resets WHERE id=?', id)?.epoch || 0;
+    const key = await crypto.subtle.importKey('raw', enc.encode(this.adminKey()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode('join:' + id + ':' + epoch)));
+    const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789X';
+    const s = [...mac.slice(0, 12)].map((b) => abc[b & 31]).join('');
+    return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8);
+  }
+
+  async admin(path, body, ip) {
+    this.guard('admin', '', ip);
+    if (!same(await sha256(String(body.key || '')), await sha256(this.adminKey()))) throw new Refusal('That admin key is not right.');
+    this.sql.exec('DELETE FROM attempts WHERE key=?', 'admin::' + ip);
+    const id = String(body.id || '').toLowerCase();
+    if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
+    if (path === 'admin/reset') {
+      this.sql.exec('INSERT INTO resets(id,epoch) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET epoch=epoch+1', id);
+      this.sql.exec('DELETE FROM users WHERE id=?', id);
+      this.dropSessions(id);
+    }
+    return { status: 200, data: { id, code: await this.joinCode(id), joined: this.joined(id) } };
+  }
+
+  joined(id) { return !!this.one('SELECT 1 AS x FROM users WHERE id=?', id); }
+
+  async join(body, ip) {
+    const id = String(body.id || '').toLowerCase();
+    const password = String(body.password || '');
+    if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
+    if (password.length < 8 || password.length > 200) throw new Refusal('Use a password of at least 8 characters.');
+    this.guard('join', id, ip);
+    const given = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!same(given, (await this.joinCode(id)).replace(/-/g, ''))) throw new Refusal('That join code is not right for this BMU ID.');
+    const salt = random(16);
+    const hash = await hashPassword(password, salt);
+    /* checked after the last await: nothing can run between this and the insert */
+    if (this.joined(id)) throw new Refusal('This BMU ID has already joined. Sign in with your messenger password.');
+    this.sql.exec('INSERT INTO users(id,salt,hash,created) VALUES(?,?,?,?)', id, salt, hash, Date.now());
+    return { status: 200, data: { token: await this.newSession(id) } };
+  }
+
+  async login(body, ip) {
+    const id = String(body.id || '').toLowerCase();
+    if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
+    this.guard('login', id, ip);
+    const u = this.one('SELECT salt, hash FROM users WHERE id=?', id);
+    if (!u) return { status: 404, data: { error: 'This BMU ID has not joined the messenger yet.', join: true } };
+    const hash = await hashPassword(String(body.password || '').slice(0, 200), u.salt);
+    if (!same(hash, u.hash)) throw new Refusal('That messenger password is not right.');
+    this.sql.exec('DELETE FROM attempts WHERE key=?', 'login:' + id + ':' + ip);
+    return { status: 200, data: { token: await this.newSession(id) } };
+  }
+
+  async newSession(id) {
+    const token = random(32);
+    const hash = await sha256(token);
+    this.sql.exec('DELETE FROM sessions WHERE expires<?', Date.now());
+    this.sql.exec('INSERT INTO sessions(token,user,expires) VALUES(?,?,?)', hash, id, Date.now() + SESSION_MS);
+    this.enterRooms(id);
+    return token;
+  }
+  async logout(body) {
+    const hash = await sha256(String(body.token || ''));
+    this.sql.exec('DELETE FROM sessions WHERE token=?', hash);
+    for (const [ws, a] of this.sockets()) if (a.session === hash) ws.close(4001, 'signed out');
+    return { status: 200, data: { ok: true } };
+  }
+  dropSessions(id) {
+    this.sql.exec('DELETE FROM sessions WHERE user=?', id);
+    for (const [ws, a] of this.sockets()) if (a.user === id) ws.close(4001, 'signed out');
+  }
+
+  enterRooms(id) {
+    for (const [conv, room] of Object.entries(ROOMS)) {
+      if (room.members && !room.members.includes(id)) continue;
+      if (this.one('SELECT 1 AS x FROM members WHERE user=? AND conv=?', id, conv)) continue;
+      this.sql.exec('INSERT OR IGNORE INTO convs(id,kind,created) VALUES(?,?,?)', conv, 'room', Date.now());
+      this.sql.exec('INSERT INTO members(user,conv,last_read) VALUES(?,?,?)', id, conv, this.lastSeq(conv));
+    }
+  }
+
+  /* ── connections ── */
+
+  async fetch() {
+    const now = Date.now();
+    for (const [ws, a] of this.sockets()) if (!a.user && now - a.opened > 20000) ws.close(4002, 'no sign-in');
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ opened: now });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  sockets() {
+    return this.ctx.getWebSockets()
+      .filter((ws) => ws.readyState === WebSocket.OPEN)
+      .map((ws) => [ws, ws.deserializeAttachment() || {}]);
+  }
+  online(except) {
+    const s = new Set();
+    for (const [ws, a] of this.sockets()) if (a.user && ws !== except) s.add(a.user);
+    return s;
+  }
+  push(users, data, except) {
+    const set = new Set(users);
+    const text = JSON.stringify(data);
+    for (const [ws, a] of this.sockets()) {
+      if (a.user && ws !== except && set.has(a.user)) try { ws.send(text); } catch { /* closing */ }
+    }
+  }
+
+  async webSocketMessage(ws, raw) {
+    let m = null;
+    try { if (typeof raw === 'string' && raw.length <= 20000) m = JSON.parse(raw); } catch { /* below */ }
+    if (!m || typeof m !== 'object') return ws.close(4003, 'bad message');
+    const a = ws.deserializeAttachment() || {};
+    if (m.t === 'auth') return this.auth(ws, a, m);
+    if (!a.user) return ws.close(4001, 'sign in first');
+    if (a.expires < Date.now()) return ws.close(4001, 'session ended');
+    const op = OPS[m.t];
+    if (!op) return;
+    try {
+      this.throttle(a.user);
+      this.ctx.storage.transactionSync(() => op.call(this, a.user, m, ws));
+    } catch (e) {
+      if (!(e instanceof Refusal)) console.error(e);
+      if (m.t === 'typing' || m.t === 'read') return; /* nothing the person asked for */
+      ws.send(JSON.stringify({ t: 'error', op: m.t, cid: typeof m.cid === 'string' ? m.cid : undefined,
+        conv: typeof m.conv === 'string' ? m.conv : undefined,
+        error: e instanceof Refusal ? e.message : 'Something went wrong. Please try again.' }));
+    }
+  }
+  webSocketClose(ws) { this.left(ws); }
+  webSocketError(ws) { this.left(ws); }
+
+  throttle(user) {
+    const now = Date.now();
+    const r = this.rate.get(user);
+    if (!r || now > r.until) { this.rate.set(user, { n: 1, until: now + 10000 }); return; }
+    if (++r.n > 60) throw new Refusal('You are going too fast. Wait a few seconds.');
+  }
+
+  async auth(ws, a, m) {
+    if (a.user) return;
+    const hash = await sha256(String(m.token || ''));
+    const s = this.one('SELECT user, expires FROM sessions WHERE token=? AND expires>?', hash, Date.now());
+    if (!s) return ws.close(4001, 'session ended');
+    const wasOnline = this.online(ws).has(s.user);
+    ws.serializeAttachment({ user: s.user, session: hash, expires: s.expires, opened: a.opened });
+    this.enterRooms(s.user);
+    const online = this.online();
+    const peers = this.peers(s.user);
+    ws.send(JSON.stringify({
+      t: 'hello', me: s.user,
+      convs: this.all('SELECT conv FROM members WHERE user=?', s.user).map((r) => this.view(s.user, r.conv)),
+      online: peers.filter((p) => online.has(p)),
+    }));
+    if (!wasOnline) this.push(peers, { t: 'presence', user: s.user, on: true });
+  }
+  left(ws) {
+    const a = ws.deserializeAttachment() || {};
+    if (a.user && !this.online(ws).has(a.user)) this.push(this.peers(a.user), { t: 'presence', user: a.user, on: false }, ws);
+  }
+
+  /* ── reading ── */
+
+  /* the people whose presence you may see: anyone you share a 1:1 or a group with */
+  peers(user) {
+    return this.all(`SELECT DISTINCT b.user FROM members a JOIN convs c ON c.id=a.conv JOIN members b ON b.conv=a.conv
+      WHERE a.user=? AND c.kind<>'room' AND b.user<>?`, user, user).map((r) => r.user);
+  }
+  members(conv) { return this.all('SELECT user FROM members WHERE conv=?', conv).map((r) => r.user); }
+  lastSeq(conv) { return this.one('SELECT max(seq) AS s FROM messages WHERE conv=?', conv).s || 0; }
+  member(user, conv) {
+    const m = this.one('SELECT m.from_seq, m.last_read, c.kind, c.title, c.owner FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND m.conv=?',
+      user, String(conv));
+    if (!m) throw new Refusal('You are not in this chat.');
+    return m;
+  }
+  msg(row) {
+    const out = { seq: row.seq, conv: row.conv, from: row.sender, at: row.at };
+    if (row.deleted) { out.deleted = true; return out; }
+    out.text = row.text;
+    if (row.edited) out.edited = true;
+    const re = {};
+    for (const r of this.all('SELECT emoji, user FROM reactions WHERE seq=?', row.seq)) (re[r.emoji] ||= []).push(r.user);
+    if (Object.keys(re).length) out.re = re;
+    if (row.reply) {
+      const q = this.one('SELECT sender, text, deleted FROM messages WHERE seq=?', row.reply);
+      if (q) out.reply = { seq: row.reply, from: q.sender, text: q.deleted ? '' : q.text.slice(0, 160) };
+    }
+    return out;
+  }
+  page(user, conv, before, limit = PAGE) {
+    const m = this.member(user, conv);
+    const rows = this.all('SELECT * FROM messages WHERE conv=? AND seq>? AND seq<? ORDER BY seq DESC LIMIT ?',
+      conv, m.from_seq, before, limit + 1);
+    const more = rows.length > limit;
+    return { msgs: rows.slice(0, limit).reverse().map((r) => this.shown(this.msg(r), m.from_seq)), more };
+  }
+  /* a quote must not show a newcomer something said before they arrived */
+  shown(msg, fromSeq) {
+    if (msg.reply && msg.reply.seq <= fromSeq) msg.reply = { ...msg.reply, text: '' };
+    return msg;
+  }
+  view(user, conv) {
+    const m = this.member(user, conv);
+    const last = this.one('SELECT * FROM messages WHERE conv=? AND seq>? ORDER BY seq DESC LIMIT 1', conv, m.from_seq);
+    const out = {
+      id: conv, kind: m.kind, title: m.title, owner: m.owner, last_read: m.last_read,
+      unread: this.one('SELECT count(*) AS n FROM (SELECT 1 FROM messages WHERE conv=? AND seq>? AND sender<>? AND deleted=0 LIMIT 100)',
+        conv, Math.max(m.last_read, m.from_seq), user).n,
+      last: last ? this.shown(this.msg(last), m.from_seq) : null,
+    };
+    if (m.kind !== 'room') {
+      out.reads = {};
+      for (const r of this.all('SELECT user, last_read FROM members WHERE conv=?', conv)) out.reads[r.user] = r.last_read;
+      if (m.kind === 'dm') out.joined = conv.split(':').slice(1).every((id) => this.joined(id));
+    }
+    return out;
+  }
+
+  /* ── writing ── */
+
+  /* 'dm:<a>:<b>' with the ids in order, so both sides name the same chat */
+  openDm(user, conv) {
+    const ids = conv.split(':').slice(1);
+    const other = ids.find((x) => x !== user);
+    if (ids.length !== 2 || !ids.includes(user) || !other || !ids.every((x) => ID_RE.test(x)) || ids[0] > ids[1]) {
+      throw new Refusal('You are not in this chat.');
+    }
+    if (this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return false;
+    this.sql.exec('INSERT INTO convs(id,kind,owner,created) VALUES(?,?,?,?)', conv, 'dm', user, Date.now());
+    for (const id of ids) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
+    return true;
+  }
+  own(user, seq) {
+    const row = this.one('SELECT * FROM messages WHERE seq=?', Number(seq) || 0);
+    if (!row || row.sender !== user || row.deleted) throw new Refusal('You can only change your own messages.');
+    this.member(user, row.conv);
+    return row;
+  }
+  update(seq) {
+    const msg = this.msg(this.one('SELECT * FROM messages WHERE seq=?', seq));
+    this.sendMsg(msg, 'upd');
+  }
+  /* to everyone who may see it, with quotes trimmed for newcomers */
+  sendMsg(msg, t, except) {
+    for (const r of this.all('SELECT user, from_seq FROM members WHERE conv=?', msg.conv)) {
+      if (msg.seq > r.from_seq) this.push([r.user], { t, msg: this.shown({ ...msg }, r.from_seq) }, except);
+    }
+  }
+  text(v) {
+    const s = String(v ?? '').trim();
+    if (!s) throw new Refusal('Write something first.');
+    if (s.length > MAX_TEXT) throw new Refusal('That message is too long. The limit is ' + MAX_TEXT + ' characters.');
+    return s;
+  }
+  title(v) {
+    const s = String(v ?? '').trim().slice(0, 60);
+    if (!s) throw new Refusal('Give the group a name.');
+    return s;
+  }
+  ids(list) { return [...new Set(Array.isArray(list) ? list.map(String) : [])].filter((x) => ID_RE.test(x)); }
+  group(user, conv, ownerOnly) {
+    const m = this.member(user, conv);
+    if (m.kind !== 'group') throw new Refusal('This is not a group you can change.');
+    if (ownerOnly && m.owner !== user) throw new Refusal('Only the person who runs the group can do that.');
+    return m;
+  }
+  refresh(conv) {
+    for (const u of this.members(conv)) this.push([u], { t: 'conv', conv: this.view(u, conv) });
+  }
+}
+
+/* What a signed-in student can ask for. Each runs in one transaction. */
+const OPS = {
+  send(user, m, ws) {
+    const conv = String(m.conv || '');
+    const cid = String(m.cid || '').slice(0, 64);
+    if (!cid) throw new Refusal('Bad message.');
+    /* a resend after a dropped connection must not post twice */
+    const dup = this.one('SELECT * FROM messages WHERE sender=? AND cid=?', user, cid);
+    if (dup) return ws.send(JSON.stringify({ t: 'ack', cid, msg: this.msg(dup) }));
+    const text = this.text(m.text);
+    const fresh = conv.startsWith('dm:') && this.openDm(user, conv);
+    const me = this.member(user, conv);
+    let reply = null;
+    if (m.reply) {
+      const q = this.one('SELECT conv FROM messages WHERE seq=?', Number(m.reply) || 0);
+      if (q && q.conv === conv && m.reply > me.from_seq) reply = Number(m.reply);
+    }
+    const row = this.one('INSERT INTO messages(conv,sender,cid,text,reply,at) VALUES(?,?,?,?,?,?) RETURNING *',
+      conv, user, cid, text, reply, Date.now());
+    this.sql.exec('UPDATE members SET last_read=? WHERE user=? AND conv=?', row.seq, user, conv);
+    const msg = this.msg(row);
+    if (fresh) {
+      this.refresh(conv);
+      /* a first message is also the first time these two may see each other's presence */
+      const online = this.online();
+      for (const u of this.members(conv)) for (const p of this.members(conv)) {
+        if (u !== p) this.push([u], { t: 'presence', user: p, on: online.has(p) });
+      }
+    }
+    ws.send(JSON.stringify({ t: 'ack', cid, msg: this.shown({ ...msg }, me.from_seq) }));
+    this.sendMsg(msg, 'msg', ws);
+  },
+  history(user, m, ws) {
+    const conv = String(m.conv || '');
+    const before = Number(m.before) || Number.MAX_SAFE_INTEGER;
+    ws.send(JSON.stringify({ t: 'history', conv, before: m.before || null,
+      ...this.page(user, conv, before, m.far ? 200 : PAGE) })); /* far: walking back to a search result */
+  },
+  search(user, m, ws) {
+    const conv = String(m.conv || '');
+    const q = String(m.q || '').trim().toLowerCase().slice(0, 100);
+    const me = this.member(user, conv);
+    const hits = [];
+    if (q) {
+      /* filtered here because SQLite's LIKE ignores case for Latin letters only */
+      for (const r of this.sql.exec('SELECT * FROM messages WHERE conv=? AND seq>? AND deleted=0 ORDER BY seq DESC LIMIT 5000', conv, me.from_seq)) {
+        if (r.text.toLowerCase().includes(q)) hits.push(r);
+        if (hits.length === 30) break;
+      }
+    }
+    ws.send(JSON.stringify({ t: 'found', conv, q: String(m.q || ''), msgs: hits.map((r) => this.shown(this.msg(r), me.from_seq)) }));
+  },
+  edit(user, m) {
+    const row = this.own(user, m.seq);
+    const text = this.text(m.text);
+    if (text === row.text) return;
+    this.sql.exec('UPDATE messages SET text=?, edited=1 WHERE seq=?', text, row.seq);
+    this.update(row.seq);
+  },
+  del(user, m) {
+    const row = this.own(user, m.seq);
+    this.sql.exec("UPDATE messages SET text='', deleted=1 WHERE seq=?", row.seq);
+    this.sql.exec('DELETE FROM reactions WHERE seq=?', row.seq);
+    this.update(row.seq);
+  },
+  react(user, m) {
+    const row = this.one('SELECT conv, deleted FROM messages WHERE seq=?', Number(m.seq) || 0);
+    if (!row || row.deleted || !EMOJI.includes(m.emoji)) return;
+    if (this.member(user, row.conv).from_seq >= m.seq) return;
+    if (m.on) this.sql.exec('INSERT OR IGNORE INTO reactions(seq,user,emoji) VALUES(?,?,?)', m.seq, user, m.emoji);
+    else this.sql.exec('DELETE FROM reactions WHERE seq=? AND user=? AND emoji=?', m.seq, user, m.emoji);
+    this.update(m.seq);
+  },
+  read(user, m) {
+    const conv = String(m.conv || '');
+    const me = this.member(user, conv);
+    const seq = Math.min(Number(m.seq) || 0, this.lastSeq(conv));
+    if (seq <= me.last_read) return;
+    this.sql.exec('UPDATE members SET last_read=? WHERE user=? AND conv=?', seq, user, conv);
+    this.push(me.kind === 'room' ? [user] : this.members(conv), { t: 'read', conv, user, seq });
+  },
+  typing(user, m) {
+    const conv = String(m.conv || '');
+    if (conv.startsWith('dm:') && !this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return;
+    this.member(user, conv);
+    this.push(this.members(conv).filter((u) => u !== user), { t: 'typing', conv, user });
+  },
+  group(user, m, ws) {
+    const title = this.title(m.title);
+    const ids = this.ids(m.members).filter((x) => x !== user);
+    if (!ids.length) throw new Refusal('Pick at least one person for the group.');
+    if (ids.length >= MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
+    const conv = 'g:' + random(12);
+    this.sql.exec('INSERT INTO convs(id,kind,title,owner,created) VALUES(?,?,?,?,?)', conv, 'group', title, user, Date.now());
+    for (const id of [user, ...ids]) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
+    this.refresh(conv);
+    ws.send(JSON.stringify({ t: 'made', conv }));
+  },
+  gadd(user, m) {
+    const conv = String(m.conv || '');
+    this.group(user, conv, true);
+    const now = this.members(conv);
+    const ids = this.ids(m.members).filter((x) => !now.includes(x));
+    if (now.length + ids.length > MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
+    const from = this.lastSeq(conv);
+    for (const id of ids) this.sql.exec('INSERT INTO members(user,conv,from_seq,last_read) VALUES(?,?,?,?)', id, conv, from, from);
+    this.refresh(conv);
+  },
+  gremove(user, m) {
+    const conv = String(m.conv || '');
+    const id = String(m.user || '');
+    this.group(user, conv, true);
+    if (id === user) return;
+    this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', id, conv);
+    this.push([id], { t: 'gone', conv });
+    this.refresh(conv);
+  },
+  grename(user, m) {
+    const conv = String(m.conv || '');
+    this.group(user, conv, true);
+    this.sql.exec('UPDATE convs SET title=? WHERE id=?', this.title(m.title), conv);
+    this.refresh(conv);
+  },
+  gleave(user, m) {
+    const conv = String(m.conv || '');
+    const g = this.group(user, conv, false);
+    this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', user, conv);
+    const rest = this.members(conv);
+    if (!rest.length) {
+      this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
+      this.sql.exec('DELETE FROM messages WHERE conv=?', conv);
+      this.sql.exec('DELETE FROM convs WHERE id=?', conv);
+    } else if (g.owner === user) {
+      this.sql.exec('UPDATE convs SET owner=? WHERE id=?', rest[0], conv);
+    }
+    this.push([user], { t: 'gone', conv });
+    this.refresh(conv);
+  },
+};
