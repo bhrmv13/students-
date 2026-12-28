@@ -1,0 +1,15 @@
+[
+  {"id": "german", "club_id": "german", "tab": "German", "name": "German Club", "roster": 68, "telegram": "https://t.me/bmugermanclub"},
+  {"id": "yoga", "club_id": "yoga", "tab": "Girly sports", "name": "Girly Sports & Yoga Club", "roster": 15, "telegram": null},
+  {"id": "intellectual", "club_id": "intellectual", "tab": "Zakovat", "name": "Intellectual Games Club", "roster": 264, "telegram": "https://t.me/intellectualgames_bmu"},
+  {"id": "debate", "club_id": "debate", "tab": "Debate", "name": "BMU Debate Club", "roster": null, "telegram": "https://t.me/bmudebateclub"},
+  {"id": "music", "club_id": "music", "tab": "Music", "name": "BMU Music Club", "roster": null, "telegram": "https://t.me/bmumusicclub"},
+  {"id": "art", "club_id": "art", "tab": "Art", "name": "Art Club", "roster": 12, "telegram": "https://t.me/art_club_bmu"},
+  {"id": "sat", "club_id": "sat", "tab": "SAT", "name": "SAT Club", "roster": 13, "telegram": "https://t.me/SATclubBMU"},
+  {"id": "drama", "club_id": "drama", "tab": "Drama Club", "name": "Drama Club", "roster": 13, "telegram": "https://t.me/bmudramaclub"},
+  {"id": "korean", "club_id": "korean", "tab": "Korean Club", "name": "Korean Club", "roster": null, "telegram": null},
+  {"id": "dance", "club_id": "dance", "tab": "Dance", "name": "BMU Dance Club", "roster": 10, "telegram": "https://t.me/BmuDanceClubb"},
+  {"id": "chess", "club_id": "chess", "tab": "Chess", "name": "Chess Club", "roster": null, "telegram": "https://t.me/bmuchessclub"},
+  {"id": "books", "club_id": "books", "tab": "Booklovers", "name": "BMU Book Lovers Club", "roster": null, "telegram": "https://t.me/booklovers_bmu"},
+  {"id": "media", "club_id": "media", "tab": "Media", "name": "BMU Media Club", "roster": null, "telegram": "https://t.me/bmumediaclub"}
+]

@@ -240,6 +240,35 @@ function setInboxAction(table,id,action){
   try{ localStorage.setItem(INBOX_KEY,JSON.stringify(s)); }catch(e){}
 }
 
+/* ── clubs ──
+   The clubs coordinator's console writes here and the student Clubs page reads here. Three
+   parts: `edits` laid over rows of clubs.json, `proposals` students have sent, and `import`,
+   the coordinator's own spreadsheet, which only the console reads. */
+const CLUBS_KEY='bmuClubs';
+function clubsStore(){
+  try{ return JSON.parse(localStorage.getItem(CLUBS_KEY)||'{}')||{}; }catch(e){ return {}; }
+}
+function saveClubsStore(next){
+  try{ localStorage.setItem(CLUBS_KEY,JSON.stringify(next)); return true; }catch(e){ return false; }
+}
+function clubsWithEdits(){
+  const edits=clubsStore().edits||{};
+  return (DB.clubs||[]).map(function(c){return Object.assign({},c,edits[c.id]);});
+}
+function setClubEdit(id,patch){
+  const s=clubsStore(); s.edits=s.edits||{};
+  s.edits[id]=Object.assign({},s.edits[id],patch);
+  saveClubsStore(s);
+}
+const PROPOSAL_PILL={Waiting:'p-amber',Approved:'p-green',Declined:'p-red'};
+function clubProposals(){ return clubsStore().proposals||[]; }
+function addClubProposal(p){ const s=clubsStore(); s.proposals=(s.proposals||[]).concat(p); return saveClubsStore(s); }
+function updateClubProposal(id,patch){
+  const s=clubsStore();
+  s.proposals=(s.proposals||[]).map(function(p){return p.id===id?Object.assign({},p,patch):p;});
+  saveClubsStore(s);
+}
+
 /* Entitlement: one free set per resident per service. That is the whole reason the
    sheet is published a week ahead — residents need to know what their set will be.
    It also gives the kitchen its headcount, so the console reads sets-to-prepare

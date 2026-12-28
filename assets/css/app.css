@@ -336,6 +336,8 @@ input{font-family:inherit}
 .p-green{background:var(--green-lt);color:var(--green)}
 .p-red{background:var(--red-lt);color:var(--red)}
 .p-blue{background:var(--blue-lt);color:var(--blue)}
+.p-amber{background:var(--amber-lt);color:var(--amber)}
+.p-gray{background:var(--bg);color:var(--t3)}
 
 /* ════════════════════════
    ANNOUNCEMENTS
@@ -1511,3 +1513,23 @@ input{font-family:inherit}
   font-size:var(--fs-sm);color:var(--t3);text-align:center}
 .login-alt a{color:var(--navy-ink);font-weight:600;text-decoration:none}
 .login-alt a:hover{text-decoration:underline}
+
+/* ── clubs coordinator console ── */
+.cl-tools{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-bottom:var(--sp-1h)}
+.cl-tools:empty{display:none}
+.cl-row{width:100%;text-align:left;background:none;border-width:0 0 1px;font:inherit;cursor:pointer}
+.cl-row:hover{background:var(--accent-lt)}
+.cl-row .ct-t,.cl-row .ct-d,.cl-num b{display:block}
+.cl-row .cl-fix{color:var(--red)}
+.cl-num{font-size:var(--fs-xs);color:var(--t3);text-align:right}
+.cl-num b{font-family:'Space Grotesk',sans-serif;font-size:var(--fs-lg);color:var(--text);font-variant-numeric:tabular-nums}
+.cl-row .pill{min-width:92px;justify-content:center}
+.cl-btns{display:flex;gap:var(--sp-1)}
+.cl-facts{font-size:var(--fs-sm);color:var(--t2);line-height:1.8;margin-bottom:var(--sp-1h)}
+.cl-scroll{overflow-x:auto}
+.cl-table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);color:var(--text)}
+.cl-table th{text-align:left;font-size:var(--fs-xs);color:var(--t3);font-weight:600}
+.cl-table th,.cl-table td{padding:var(--sp-1) var(--sp-1) var(--sp-1) 0;border-bottom:1px solid var(--border);vertical-align:top}
+.cl-table td:nth-child(-n+3){white-space:nowrap}
+.cl-table .off{color:var(--t3)}
+@media (max-width:768px){ .cl-row .ct-main{flex-basis:100%} .cl-num{flex:1;text-align:left} }

@@ -32,7 +32,9 @@ function renderOrgIdentity(){
   document.getElementById('orgHdrName').firstChild.textContent=ORG.name+' ';
   document.getElementById('orgHdrSub').textContent='ORGANISATION CONSOLE';
   document.getElementById('orgTitle').textContent=ORG.name;
-  document.getElementById('orgSub').textContent=isCatering()
+  document.getElementById('orgSub').textContent=isClubsDesk()
+    ? 'Every club in one place: who is meeting, what students read, and what they propose'
+    : isCatering()
     ? 'Catering console — what goes out to students, and what is left in the store'
     : (ORG.inbox
       ? (ORG.kind==='club'
@@ -74,7 +76,7 @@ function renderOrgOverview(){
   const inbox=orgInboxItems();
   /* A catering console has no inbox, so reporting "0 in the inbox" would be noise.
      Show it the numbers it actually runs on instead. */
-  const stats=isCatering()
+  const stats=isClubsDesk()?clubsDeskStats():isCatering()
     ? [{n:members.length, l:'People with access'},
        {n:orgStockRows().filter(function(r){return stockQty(r)<r.par;}).length, l:'Stock lines below par'},
        ORG.id==='canteen'
@@ -114,6 +116,7 @@ function orgInboxItems(){
 function renderOrgInbox(){
   const box=document.getElementById('orgInbox');
   const note=document.getElementById('orgInboxNote');
+  if(isClubsDesk()) return renderClubProposals();
   if(!ORG.inbox){
     note.textContent='';
     box.innerHTML='<div class="cv-pv-empty">This organisation has no inbox wired up yet — its console is the shared shell.</div>';
@@ -321,12 +324,14 @@ async function bootstrapOrg(){
       fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'), fetchTable('accounts'),
       fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg'),
       fetchTable('config'), fetchTable('canteen_weeks'), fetchTable('canteen_menu'),
-      fetchTable('canteen_services'), fetchTable('cafeteria_items'), fetchTable('catering_stock')
+      fetchTable('canteen_services'), fetchTable('cafeteria_items'), fetchTable('catering_stock'),
+      fetchTable('clubs'), fetchTable('club_tracker'), fetchTable('club_sessions')
     ]);
     DB.orgs=res[0]; DB.org_members=res[1]; DB.lost_found=res[2]; DB.accounts=res[3];
     BMU_CREST_NAVY=res[4]; BMU_CREST_WHITE=res[5];
     DB.config=res[6]; DB.canteen_weeks=res[7]; DB.canteen_menu=res[8];
     DB.canteen_services=res[9]; DB.cafeteria_items=res[10]; DB.catering_stock=res[11];
+    DB.clubs=res[12]; DB.club_tracker=res[13]; DB.club_sessions=res[14];
   }catch(err){
     console.error('[BMU console] could not load org data:',err);
     document.getElementById('orgTitle').textContent='Could not load the console';
@@ -349,6 +354,7 @@ async function bootstrapOrg(){
   renderOrgInbox();
   renderOrgPeople();
   renderOrgCatering();
+  renderClubsDesk();
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 bootstrapOrg();

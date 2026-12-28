@@ -103,7 +103,7 @@ create table clubs (
   emoji            text,
   gradient         text,
   category         text not null,            -- Academic | Sports | Arts & Media | Tech | Cultural | Charity
-  members          integer not null default 0,
+  members          integer,                  -- null when nobody has given a number
   description      text,
   schedule         text,
   location         text,
@@ -129,6 +129,27 @@ create table club_team (
   role      text not null,
   initials  text,
   gradient  text
+);
+
+-- The clubs coordinator's activity log. This copy is public: no names, notes or private links.
+create table club_tracker (
+  id        text primary key,
+  club_id   text references clubs(id),
+  tab       text not null,                   -- the club's tab in the spreadsheet; the import matches on it
+  name      text not null,
+  roster    integer,                         -- signed up, not how many came
+  telegram  text                             -- public channel only
+);
+
+create table club_sessions (
+  id          text primary key,              -- tracker id + row number in the sheet
+  tracker_id  text not null references club_tracker(id) on delete cascade,
+  held_on     date,                          -- null when the leader left it out
+  room        text, starts_at time, ends_at time,
+  hours       numeric,
+  held        boolean not null,              -- false = reported as cancelled
+  attendance  integer,
+  type        text
 );
 
 create table conversations (
@@ -671,7 +692,7 @@ second list to keep in step — `tagsFor()` derives them, and `consolesFor()` tu
 switcher's contents.
 
 `admin` is the only tag that is not an org, and it **gives you every tag**: `effectiveTagsFor()`
-expands it to all 27 rather than special-casing each check, so inspecting someone's tags shows the
+expands it to all of them rather than special-casing each check, so inspecting someone's tags shows the
 truth directly. It belongs to exactly one account, which cannot sign in.
 
 The tag is the horizontal axis — *which* console. `org_members.level` remains the vertical one —

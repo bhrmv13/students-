@@ -60,15 +60,26 @@ function openProposeClubModal(){
   openModal('Propose a new club',
     '<div class="form-row"><label class="form-label">Club name</label><input class="form-input" id="propName" type="text" placeholder="e.g. Chess Club"></div>'+
     '<div class="form-row"><label class="form-label">Category</label><select class="form-select" id="propCategory"><option>Academic</option><option>Sports</option><option>Arts &amp; Media</option><option>Others</option></select></div>'+
-    '<div class="form-row"><label class="form-label">Why should BMU have this club?</label><textarea class="form-textarea" id="propDesc" placeholder="Tell the Student Council about your idea…"></textarea></div>'+
+    '<div class="form-row"><label class="form-label">Why should BMU have this club?</label><textarea class="form-textarea" id="propDesc" placeholder="Tell the clubs coordinator about your idea…"></textarea></div>'+
     '<div class="pg-action" onclick="submitClubProposal()">Submit proposal</div>'
   );
 }
 function submitClubProposal(){
   const name=document.getElementById('propName').value.trim();
   if(!name){document.getElementById('propName').focus();return;}
-  addNotification('🗳️','Your proposal for "'+name+'" club was submitted for Student Council review',function(){showPage('clubs')});
+  const sent=addClubProposal({id:'prop-'+Date.now(),name:name,category:document.getElementById('propCategory').value,
+    reason:document.getElementById('propDesc').value.trim(),by:ME.id,by_name:ME.name,at:Date.now(),status:'Waiting'});
   closeModal();
+  if(!sent) return addNotification('⚠️','Your proposal for "'+name+'" could not be saved in this browser',function(){});
+  addNotification('🗳️','Your proposal for "'+name+'" club was sent to the clubs coordinator',function(){showPage('clubs')});
+  renderMyProposals();
+}
+/* what you have proposed, and what the coordinator said */
+function renderMyProposals(){
+  document.getElementById('myProposals').innerHTML=clubProposals().filter(function(p){return isMe(p.by);}).map(function(p){
+    return '<div class="lf-item"><div class="lf-thumb">🗳️</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(p.name)+'</div>'+
+      '<span class="pill '+PROPOSAL_PILL[p.status]+'">'+escapeHtml(p.status)+'</span></div><div class="lf-meta">Your proposal for a new club</div></div></div>';
+  }).join('');
 }
 
 /* ── PROFILE ── */
@@ -1203,6 +1214,8 @@ function downloadCV(){
 /* ── CLUB DETAIL ── */
 let clubsData={};
 let currentClubKey=null;
+/* a club with no number says nothing, rather than claiming nobody is in it */
+function memberLabel(n){ return n==null?'':n+(n===1?' member':' members'); }
 function openClub(key){
   const c=clubsData[key];
   if(!c) return;
@@ -1211,9 +1224,9 @@ function openClub(key){
   document.getElementById('clubEmoji').textContent=c.emoji;
   document.getElementById('clubName').textContent=c.name;
   document.getElementById('clubCategory').textContent=c.category;
-  document.getElementById('clubMemberCount').textContent=c.members+' members';
-  document.getElementById('clubDesc').textContent=c.desc;
-  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+escapeHtml(c.schedule)+'</div><div class="tt-course">Next meeting</div><div class="tt-meta">'+escapeHtml(c.location)+'</div>';
+  document.getElementById('clubMemberCount').textContent=memberLabel(c.members);
+  document.getElementById('clubDesc').textContent=c.desc||'No description yet.';
+  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+escapeHtml(c.schedule||'No times announced yet')+'</div><div class="tt-course">'+(c.schedule?'Next meeting':'')+'</div><div class="tt-meta">'+escapeHtml(c.location)+'</div>';
   const modCard=document.getElementById('clubModLinkCard');
   if(c.moderates){
     modCard.style.display='block';
@@ -1230,10 +1243,10 @@ function openClub(key){
   }
   document.getElementById('clubFeedList').innerHTML=c.posts.map(p=>
     '<div class="lf-item"><div class="lf-thumb" style="background:'+escapeHtml(p.grad)+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
-  ).join('');
+  ).join('')||'<div class="cv-pv-empty">No posts yet.</div>';
   document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
     '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
-  ).join('');
+  ).join('')||'<div class="cv-pv-empty">No team listed yet.</div>';
   document.getElementById('clubJoinBtn').className='jbtn joined';
   document.getElementById('clubJoinBtn').textContent='✓ Joined';
   switchClubTab('about');
@@ -1622,6 +1635,7 @@ function applyCollectionFilter(container,sel,matchFn,emptyMsg){
 const MOD_TAB_LABEL={quiz:'Quiz',archive:'Media',newspaper:'Newspaper',radio:'Radio'};
 let clubsFilter='all';
 function renderClubsGrid(){
+  renderMyProposals();
   const grid=document.getElementById('clubsGrid');
   if(!grid) return;
   grid.innerHTML=(DB.clubs||[]).map(function(c){
@@ -1631,7 +1645,7 @@ function renderClubsGrid(){
       '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+mod+
       '<div class="club-desc">'+escapeHtml(c.description)+'</div>'+
-      '<div class="club-foot"><div class="club-mems">'+escapeHtml(c.members)+' members</div>'+
+      '<div class="club-foot"><div class="club-mems">'+escapeHtml(memberLabel(c.members))+'</div>'+
       '<button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button>'+
       '</div></div></div>';
   }).join('');
@@ -2412,6 +2426,8 @@ async function loadData(){
     fetchBrandSvg('crest-white.svg')
   ]);
   DATA_TABLES.forEach(function(t,i){DB[t]=both[0][i];});
+  /* the clubs coordinator's changes, and without the clubs they have hidden */
+  DB.clubs=clubsWithEdits().filter(function(c){return !c.hidden;});
   BMU_CREST_NAVY=both[1];
   BMU_CREST_WHITE=both[2];
   assembleViews();
