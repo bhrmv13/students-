@@ -30,7 +30,7 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 ```
 index.html ── BMU ID + password ─────> app.html   (your own portal)
   aBBCCCC, students only                    │
-                                            └─ Switch account / Moderate
+                                            └─ account menu / Moderate
                                                   └─ authenticator ─> org.html
 staff.html ─ staff ID + password ──────────────────────────────────> org.html
   no imposed shape, staff only                         (straight in, no code)
@@ -52,8 +52,10 @@ students have; `staffAccountFor()` matches staff by their internal `id` — so n
 to discover whether an account exists on the other side.
 
 **Consoles are never a destination a student types their way to.** They open from inside the portal —
-by *Switch account* above Log out, or by the *Moderate* control that appears on a page when you hold
-the tag of the organisation running it — and both ask for the authenticator code. An organisation has
+by the account menu in the header, which is also in every console, or by the *Moderate* control that
+appears on a page when you hold the tag of the organisation running it. Both ask for the password (the
+authenticator code in demo mode) only when 30 minutes have passed since it was typed or a console was
+opened. That guards a screen left unattended; what a person may do is decided by the server. An organisation has
 no login of its own: a club is not something you sign in *as*, it is something a signed-in person
 opens.
 
