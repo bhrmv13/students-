@@ -331,6 +331,8 @@ function receive(e){
   else if(e.t==='gone') dropChat(e.conv);
   else if(e.t==='blocked'){ if(e.on) BLOCKED.add(e.user); else BLOCKED.delete(e.user); }
   else if(e.t==='card'){ setCard(e.card); return; }
+  else if(e.t==='shared'){ sharedChanged(); return; }
+  else if(e.t==='inbox'){ if(typeof inboxNews==='function') inboxNews(e); return; }
   else if(e.t==='friends'){ if(!DESK) setFriendship(e); return; }
   else if(e.t==='made'){ closeModal(); selectChat(e.conv); return; }
   else if(e.t==='presence'){ if(e.on) onlineIds.add(e.user); else onlineIds.delete(e.user); }

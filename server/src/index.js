@@ -7,6 +7,7 @@ const MAX_BODY = 4096;
 const MAX_LOAD = 8 * 1024 * 1024; /* the owner's private tables */
 const MAX_DESK = 2 * 1024 * 1024;
 const MAX_PROFILE = 1200 * 1024; /* a photo and a cover, as text */
+const MAX_SHARED = 600 * 1024; /* one photo, as text */
 const MAX_FILE = 5 * 1024 * 1024;
 
 export default {
@@ -33,7 +34,7 @@ export default {
     }
 
     const isSocket = url.pathname === '/ws';
-    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|nonce|devices|profile|friend|admin\/(code|codes|reset|load|leftovers))$/.test(url.pathname);
+    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|nonce|devices|profile|friend|shared|admin\/(code|codes|reset|load|leftovers))$/.test(url.pathname);
     const isFile = /^\/api\/file(\/[0-9a-f]{32})?$/.test(url.pathname);
     if (!isSocket && !isApi && !isFile) return new Response('Not found', { status: 404 });
     if (!originOk) return new Response('This site may not use the messenger.', { status: 403 });
@@ -74,7 +75,7 @@ export default {
 
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
     const path = url.pathname.slice(5);
-    const max = path === 'admin/load' ? MAX_LOAD : path === 'desk' ? MAX_DESK : path === 'profile' ? MAX_PROFILE : MAX_BODY;
+    const max = path === 'admin/load' ? MAX_LOAD : path === 'desk' ? MAX_DESK : path === 'profile' ? MAX_PROFILE : path === 'shared' ? MAX_SHARED : MAX_BODY;
     /* the length is required, so an oversized body is refused before it is read */
     const length = Number(request.headers.get('Content-Length'));
     if (!length || length > max) return Response.json({ error: 'Too large.' }, { status: 413, headers: cors });
