@@ -3,117 +3,64 @@
     "id": "fac-bball",
     "name": "Basketball Court",
     "emoji": "🏀",
-    "venue": "Sports Hall A · Ground floor",
+    "venue": "Indoor sports hall",
     "category": "court",
     "capacity": "Up to 10 players",
-    "price_label": "Free for students",
+    "price_label": "Price not confirmed",
     "open_from": "07:00",
     "open_to": "22:00",
     "color": "#F97316",
-    "busy": ["18:00", "19:00", "20:00"]
+    "busy": [
+      "18:00",
+      "19:00",
+      "20:00"
+    ]
   },
   {
     "id": "fac-football",
-    "name": "5-a-side Football Pitch",
+    "name": "Football Pitch",
     "emoji": "⚽",
-    "venue": "Outdoor Astro Pitch · North campus",
+    "venue": "Outdoor football field",
     "category": "pitch",
     "capacity": "Up to 10 players",
-    "price_label": "40,000 so'm / hr",
+    "price_label": "Price not confirmed",
     "open_from": "08:00",
     "open_to": "21:00",
     "color": "#16A34A",
-    "busy": ["17:00", "18:00", "19:00"]
-  },
-  {
-    "id": "fac-tennis",
-    "name": "Tennis Court",
-    "emoji": "🎾",
-    "venue": "Outdoor Court 1 · North campus",
-    "category": "court",
-    "capacity": "Singles or doubles",
-    "price_label": "30,000 so'm / hr",
-    "open_from": "08:00",
-    "open_to": "20:00",
-    "color": "#65A30D",
-    "busy": ["09:00", "18:00"]
+    "busy": [
+      "17:00",
+      "18:00",
+      "19:00"
+    ]
   },
   {
     "id": "fac-badminton",
     "name": "Badminton Court",
     "emoji": "🏸",
-    "venue": "Sports Hall B · Ground floor",
+    "venue": "Indoor sports hall",
     "category": "court",
     "capacity": "Singles or doubles",
-    "price_label": "Free for students",
+    "price_label": "Price not confirmed",
     "open_from": "07:00",
     "open_to": "22:00",
     "color": "#0EA5E9",
-    "busy": ["19:00"]
-  },
-  {
-    "id": "fac-squash",
-    "name": "Squash Court",
-    "emoji": "🔴",
-    "venue": "Squash Court 1 · Basement level",
-    "category": "court",
-    "capacity": "Up to 2 players",
-    "price_label": "Free for students",
-    "open_from": "07:00",
-    "open_to": "22:00",
-    "color": "#DC2626",
-    "busy": ["12:00", "18:00", "19:00"]
-  },
-  {
-    "id": "fac-pool",
-    "name": "Swimming Pool Lane",
-    "emoji": "🏊",
-    "venue": "Aquatics Centre · Basement level",
-    "category": "pool",
-    "capacity": "1 lane · up to 4 swimmers",
-    "price_label": "20,000 so'm / hr",
-    "open_from": "06:00",
-    "open_to": "21:00",
-    "color": "#0284C7",
-    "busy": ["07:00", "08:00", "18:00", "19:00"]
+    "busy": [
+      "19:00"
+    ]
   },
   {
     "id": "fac-volleyball",
     "name": "Volleyball Court",
     "emoji": "🏐",
-    "venue": "Sports Hall A · Ground floor",
+    "venue": "Indoor sports hall",
     "category": "court",
     "capacity": "Up to 12 players",
-    "price_label": "Free for students",
+    "price_label": "Price not confirmed",
     "open_from": "07:00",
     "open_to": "22:00",
     "color": "#EAB308",
-    "busy": ["20:00"]
-  },
-  {
-    "id": "fac-tabletennis",
-    "name": "Table Tennis",
-    "emoji": "🏓",
-    "venue": "Recreation Room · First floor",
-    "category": "court",
-    "capacity": "1 table · up to 4 players",
-    "price_label": "Free for students",
-    "open_from": "08:00",
-    "open_to": "22:00",
-    "color": "#7C3AED",
-    "busy": []
-  },
-  {
-    "id": "fac-studio",
-    "name": "Multi-purpose Studio",
-    "emoji": "🤸",
-    "venue": "Studio 1 · First floor",
-    "category": "studio",
-    "capacity": "Up to 20 · club sessions",
-    "price_label": "Free · club bookings",
-    "open_from": "07:00",
-    "open_to": "22:00",
-    "color": "#DB2777",
-    "busy": ["07:00", "17:00"]
+    "busy": [
+      "20:00"
+    ]
   }
 ]

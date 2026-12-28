@@ -2,7 +2,6 @@
   "app": {
     "name": "Students' BMU",
     "institution": "British Management University",
-    "today": "2026-06-12",
     "messenger_url": "https://bmu-messenger.bmu-platform.workers.dev"
   },
   "avatar_gradients": [

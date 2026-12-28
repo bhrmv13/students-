@@ -190,13 +190,6 @@ create table messages (
   time_label      text
 );
 
-create table therapist_slots (
-  id           text primary key,
-  day          integer not null,             -- day of month (June 2026 in the prototype)
-  time         text not null,
-  conflict     text                          -- set when it clashes with the student's timetable
-);
-
 create table library_items (
   id          text primary key,
   emoji       text,
@@ -271,6 +264,7 @@ create table calendar_events (
   accent_color text,
   link_page    text,                         -- set instead of detail to navigate
   link_tab     text,
+  link_url     text,                         -- the public announcement the entry comes from
   group_code   text                          -- a class for one group; null = campus-wide
 );
 
@@ -314,7 +308,8 @@ create table jobs (
   tags           jsonb,                       -- [{text,cls}]
   job_type       text not null,               -- internship | fulltime | remote
   description    text,
-  deadline_label text
+  deadline_label text,
+  deadline       date                         -- hidden once this day is over
 );
 
 -- su_team has no table: the server builds it from org_members (org_id = 'su') for signed-in people
@@ -338,6 +333,7 @@ create table su_tickets (
   remaining    integer not null default 0,
   price_label  text,
   price_value  integer not null default 0,
+  date         date,                           -- hidden once this day is over
   action_label text                            -- 'Buy', or 'RSVP' when free
 );
 ```
@@ -432,7 +428,8 @@ create table revision_sessions (
   kind        text not null,                -- revision | club_session          (drives the filter)
   club_id     text references clubs(id),    -- set for club_session, else null
   host_name   text,
-  day         integer not null,             -- June 2026
+  day         integer not null,
+  date        date,                         -- hidden once this day is over
   date_label  text,                         -- e.g. "Mon, Jun 16"
   time_label  text,
   location    text,

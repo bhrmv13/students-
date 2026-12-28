@@ -272,8 +272,8 @@ that becomes real tables once auth exists.
 Pages with no office or payment behind them say so with a line from `PREVIEW_NOTES` in `app.js`. Remove a line once
 that page really works.
 
-## Fixed "today"
+## Today
 
-The prototype pins today to **2026-06-12** (`config.app.today`). Calendar dots and therapist
-availability key off it, so the demo looks alive without seeded dates drifting out of range. Birthdays do
-not: the server uses the real date in Tashkent. Real data would use `timestamptz` and compare against `now()`.
+`appToday()` in `core.js` returns today's date in Tashkent, wherever the device is. Use it, not `new Date()`, for anything
+that depends on the day. Tickets, vacancies and revision sessions carry a date and disappear once it has passed, and a
+canteen sheet counts as today's menu only in its own week. For a test, `config.app.today` (`"2027-01-23"`) pins another day.

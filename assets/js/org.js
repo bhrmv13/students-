@@ -234,7 +234,7 @@ function renderOrgMenu(){
       ? (can('publish')
           ? '<button class="pg-action" style="margin-top:var(--sp-1)" onclick="publishOrgWeek('+jsArg(viewing)+')">Publish this week to students</button>'
           : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">Only a lead can publish a different week.</div>')
-      : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">This is the week students are seeing now.</div>');
+      : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">'+(weekCovers(weeks.find(function(w){return w.id===liveId;}),appToday())?'This is the week students are seeing now.':'This is the latest published week, but it is over. Students are told that this week\'s menu is not published yet.')+'</div>');
 
   const order={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
   const svcs=(DB.canteen_menu||[]).filter(function(m){return m.week_id===viewing;})
