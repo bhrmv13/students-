@@ -417,6 +417,7 @@ function privateData(){
     const s=getSession();
     DB.counts=d.counts;
     DB.birthday=d.birthday; DB.birthdays=d.birthdays;
+    DB.cards=d.cards; DB.friendship=d.friendship;
     /* a session edited by hand to name somebody else */
     if(s&&s.account_id!==d.me){ signInAgain(); throw new Error('session does not match'); }
     return d;

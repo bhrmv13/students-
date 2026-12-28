@@ -30,17 +30,14 @@ const unionTeam = (table) => table('org_members').filter((m) => m.org_id === 'su
   return a ? [{ id: a.id, name: a.name, role: m.position, initials: a.initials, gradient: p.avatar_gradient }] : [];
 });
 
-export function visibleTo(user, table) {
+/* friends: the ids of this person's friends. birthdayOf: a person's own choice of date, which comes before the loaded one. */
+export function visibleTo(user, table, friendIds, birthdayOf) {
   const me = table('accounts').find((a) => a.id === user);
   if (!me) return null;
   const student = me.kind === 'student';
   const mine = (r) => r.account_id === user;
 
-  const friends = new Set();
-  for (const p of table('profiles')) {
-    if (mine(p)) (p.friend_ids || []).forEach((f) => friends.add(f));
-    else if ((p.friend_ids || []).includes(user)) friends.add(p.account_id);
-  }
+  const friends = new Set(friendIds);
   const orgs = new Set(table('org_members').filter((m) => mine(m) && m.org_id !== 'student').map((m) => m.org_id));
 
   const inChat = new Set(table('conversation_members').filter(mine).map((m) => m.conversation_id));
@@ -57,7 +54,7 @@ export function visibleTo(user, table) {
 
   const out = {
     accounts: table('accounts').map((a) => (a.id === user ? a : pick(a, ACCOUNT_CARD))),
-    people: table('people').map((p) => (p.id === user || friends.has(p.id) ? pick(p, [...PERSON_CARD, 'birthday']) : pick(p, PERSON_CARD))),
+    people: table('people').map((p) => (p.id === user || friends.has(p.id) ? { ...pick(p, PERSON_CARD), birthday: birthdayOf(p.id) } : pick(p, PERSON_CARD))),
     profiles: table('profiles').filter((p) => mine(p) || (p.friend_ids || []).includes(user))
       .map((p) => (mine(p) ? p : { account_id: p.account_id, friend_ids: [user] })),
     org_members: table('org_members').filter((m) => mine(m) || orgs.has(m.org_id)),

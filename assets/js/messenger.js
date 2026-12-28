@@ -35,6 +35,8 @@ function chatPerson(id){
   return {id:id,name:name,init:p.initials||a.initials||name.slice(0,2).toUpperCase(),
           grad:isMe(id)?null:(p.avatar_gradient||GROUP_GRAD),role:p.role||''};
 }
+/* whose photo stands for a chat: the other person in a 1:1, the student at a desk */
+function chatFace(c){ return c.kind==='dm'?dmOther(c):(c.kind==='support'&&DESK?c.id.split(':')[2]:''); }
 function firstName(id){ return isMe(id)?'You':chatPerson(id).name.split(' ')[0]; }
 function dmId(other){ return 'dm:'+[MY_ID,other].sort().join(':'); }
 function initialsOf(title){
@@ -328,6 +330,8 @@ function receive(e){
   else if(e.t==='conv') takeView(e.conv);
   else if(e.t==='gone') dropChat(e.conv);
   else if(e.t==='blocked'){ if(e.on) BLOCKED.add(e.user); else BLOCKED.delete(e.user); }
+  else if(e.t==='card'){ setCard(e.card); return; }
+  else if(e.t==='friends'){ if(!DESK) setFriendship(e); return; }
   else if(e.t==='made'){ closeModal(); selectChat(e.conv); return; }
   else if(e.t==='presence'){ if(e.on) onlineIds.add(e.user); else onlineIds.delete(e.user); }
   else if(e.t==='error'){
@@ -483,10 +487,11 @@ function drawChatList(){
   const scroll=list.scrollTop;
   const html=orderedChats().map(function(c){
     const pref=chatPrefs(c.id), n=chatUnread(c), typing=typingLabel(c), draft=c.draft&&activeChat!==c.id;
+    const who=pref.color?'':chatFace(c);
     const dot=c.kind==='dm'&&onlineIds.has(dmOther(c))?'<div class="on-dot" style="background:var(--green)"></div>':'';
     const when=c.last?(dayLabel(c.last.at)==='Today'?clock(c.last.at):dayLabel(c.last.at)):c.seedTime;
     return '<div class="gr'+(activeChat===c.id?' active':'')+'" role="button" tabindex="0" data-chat="'+escapeHtml(c.id)+'" data-cat="'+c.cat+'">'+
-      '<div class="gr-ico'+crestShape(c)+'" style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+escapeHtml(c.icon)+dot+'</div>'+
+      '<div class="gr-ico'+crestShape(c)+'"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+facePhoto(who)+escapeHtml(c.icon)+dot+'</div>'+
       '<div class="gr-body"><div class="gr-line"><div class="gr-name">'+escapeHtml(chatTitle(c))+(pref.muted?' 🔕':'')+(c.kind==='dm'&&BLOCKED.has(dmOther(c))?' 🚫':'')+'</div>'+
       '<div class="gr-time">'+escapeHtml(when)+'</div></div>'+
       '<div class="gr-line"><div class="gr-prev'+(typing?' typing':(draft?' draft':''))+'">'+escapeHtml(typing||previewOf(c))+'</div>'+
@@ -532,7 +537,7 @@ function applyChatFilters(){
   });
   const people=q&&!DESK?directoryMatches(q).filter(function(p){return !CHATS.has(dmId(p.id));}).slice(0,20):[];
   document.getElementById('chatPeople').innerHTML=people.length?'<div class="gs-lbl">Students</div>'+people.map(function(p){
-    return '<div class="gr" role="button" tabindex="0" data-person="'+escapeHtml(p.id)+'"><div class="gr-ico" style="'+escapeHtml(avatarStyle(p.grad))+'">'+escapeHtml(p.init)+'</div>'+
+    return '<div class="gr" role="button" tabindex="0" data-person="'+escapeHtml(p.id)+'"><div class="gr-ico"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(p.grad))+'">'+facePhoto(p.id)+escapeHtml(p.init)+'</div>'+
       '<div class="gr-body"><div class="gr-name">'+escapeHtml(p.name)+'</div><div class="gr-prev">'+escapeHtml(p.id)+'</div></div></div>';
   }).join(''):(any?'':'<div class="gp-none">'+(q?'Nothing found for “'+escapeHtml(q)+'”':'No chats here yet')+'</div>');
 }
@@ -566,7 +571,9 @@ function drawHeader(){
   const c=CHATS.get(activeChat);
   if(!c) return;
   const ico=document.getElementById('chatIco');
-  ico.textContent=c.icon;
+  const who=chatPrefs(c.id).color?'':chatFace(c);
+  ico.innerHTML=facePhoto(who)+escapeHtml(c.icon);
+  if(who) ico.dataset.face=who; else delete ico.dataset.face;
   ico.style.cssText=avatarStyle(chatPrefs(c.id).color||c.grad);
   ico.className='chat-hd-ico'+crestShape(c);
   document.getElementById('chatName').textContent=chatTitle(c);
@@ -591,7 +598,7 @@ function messageHtml(text){
   });
   return out+escapeHtml(String(text||'').slice(at));
 }
-function avatarHtml(p){ return '<div class="msg-av" style="'+escapeHtml(avatarStyle(p.grad))+'">'+escapeHtml(p.init)+'</div>'; }
+function avatarHtml(p){ return '<div class="msg-av"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(p.grad))+'">'+facePhoto(p.id)+escapeHtml(p.init)+'</div>'; }
 function isPhoto(f){ return PHOTO_TYPES.indexOf(f.type)!==-1; }
 function sizeLabel(n){ return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'; }
 /* Pictures get their final size at once, so the thread does not jump when they load. */
@@ -1214,7 +1221,7 @@ function drawFound(e){
 
 /* ── starting a chat ── */
 function personRow(p,extra){
-  return '<div class="on-av" style="'+escapeHtml(avatarStyle(p.grad))+'">'+escapeHtml(p.init)+'</div><div style="flex:1;min-width:0"><div class="on-name">'+escapeHtml(p.name)+(isMe(p.id)?' (you)':'')+'</div><div class="on-st">'+escapeHtml(extra||p.id)+'</div></div>';
+  return '<div class="on-av"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(p.grad))+'">'+facePhoto(p.id)+escapeHtml(p.init)+'</div><div style="flex:1;min-width:0"><div class="on-name">'+escapeHtml(p.name)+(isMe(p.id)?' (you)':'')+'</div><div class="on-st">'+escapeHtml(extra||p.id)+'</div></div>';
 }
 function directoryMatches(q){
   q=q.toLowerCase().trim();
@@ -1270,6 +1277,10 @@ function pickPeople(title,label,skip,withName,done){
 }
 function createNewGroup(){
   pickPeople('New group','Create group',[],true,function(name,ids){ return chatSend({t:'group',title:name,members:ids}); });
+}
+function openChatPerson(){
+  const c=CHATS.get(activeChat);
+  if(c&&chatFace(c)) openPerson(chatFace(c)); else showChatParticipants();
 }
 function showChatParticipants(){
   const c=CHATS.get(activeChat);
@@ -1363,7 +1374,7 @@ function chatLayoutHtml(desk){
 <div class="chat-win">
   <div class="chat-hd">
     <button class="chat-hd-btn chat-back-btn" onclick="closeMobileChat()" aria-label="Back to all chats"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-    <button class="chat-hd-who" onclick="showChatParticipants()" title="About this chat">
+    <button class="chat-hd-who" onclick="openChatPerson()" title="About this chat">
       <span class="chat-hd-ico" id="chatIco"></span>
       <span class="chat-hd-txt"><span class="chat-hd-name" id="chatName"></span><span class="chat-hd-meta" id="chatMeta"></span></span>
     </button>
