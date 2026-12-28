@@ -45,8 +45,8 @@ function initBirthdays(){
   others.forEach(function(p){
     addNotification('🎂','Today is '+p.name+"'s birthday. Send them a message!",function(){ openDirectChat(p.id); });
   });
-  /* once a day, unless somebody new is on the list */
-  const seen=ME.id+' '+DB.birthdays.day+' '+people.map(function(p){return p.id;}).sort().join(' ');
+  /* once a day. Only the date is kept: whose birthday it was must not stay on a shared computer */
+  const seen=ME.id+' '+new Date().toDateString();
   try{
     if(localStorage.getItem(BDAY_SEEN_KEY)===seen) return;
     localStorage.setItem(BDAY_SEEN_KEY,seen);
