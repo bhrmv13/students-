@@ -552,8 +552,8 @@ function renderAccountMenu(here){
   if(hasStudentAccount(ss.account_id)) places.unshift({id:'app',tile:tile('','\u{1F393}'),name:'My student account',role:'Student'});
   const now=places.find(function(p){return p.id===here;})||{tile:tile('','\u{1F3E2}'),role:ss.position||''};
   box.innerHTML=
-    '<button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctList" title="Switch account">'+
-      now.tile+'<span class="acct-txt"><span class="acct-n">'+escapeHtml(ss.name)+'</span><span class="acct-r">'+escapeHtml(now.role)+'</span></span>'+
+    '<button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctList" title="Switch console">'+
+      now.tile+'<span class="acct-txt"><span class="acct-n">'+escapeHtml(ss.name)+'</span><span class="acct-r">'+escapeHtml(here==='app'?'Switch console':now.role)+'</span></span>'+
       '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="7 9 12 4 17 9"/><polyline points="7 15 12 20 17 15"/></svg></button>'+
     '<div class="acct-list" id="acctList" hidden>'+
       '<div class="acct-hd"><b>'+escapeHtml(ss.name)+'</b> · '+escapeHtml(ss.account_id)+'</div>'+

@@ -13,7 +13,7 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 ## v1.1.2.0 — 2026-12-28
 
-**One menu for switching accounts.** A button at the top of the portal and of every console shows where you are and
+**One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and
 lists your student account and all your consoles, so any of them opens from any other. It replaces *Switch account* at
 the bottom of the sidebar and the back arrow in the consoles. The password is asked for again only after 30 minutes
 without switching, and going back to the student account returns to the page you left.
