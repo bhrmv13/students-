@@ -255,31 +255,13 @@ useFiles('keep.js');
   </div>
 
   <div class="calmode-content" id="calmode-classes">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)" data-group="BBA-2501">Recurring weekly timetable — BBA-2501, Semester 2</div>
-    <div class="cv-pv-empty" id="ttEmpty" style="display:none">Your group's timetable hasn't been added yet.</div>
-    <div class="tt-week" data-group="BBA-2501">
-      <div class="tt-day">
-        <div class="tt-day-hd">Monday</div>
-        <div class="tt-class" style="border-left-color:var(--navy-ink)"><div class="tt-time">10:00 – 11:30</div><div class="tt-course">Strategic Management</div><div class="tt-meta">Room B204</div></div>
-        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">13:00 – 14:30</div><div class="tt-course">Marketing Fundamentals</div><div class="tt-meta">Room C302</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Tuesday</div>
-        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">09:00 – 10:30</div><div class="tt-course">Corporate Finance</div><div class="tt-meta">Room A101</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Wednesday</div>
-        <div class="tt-class" style="border-left-color:var(--navy-ink)"><div class="tt-time">10:00 – 11:30</div><div class="tt-course">Strategic Management</div><div class="tt-meta">Room B204</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Thursday</div>
-        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">09:00 – 10:30</div><div class="tt-course">Corporate Finance</div><div class="tt-meta">Room A101</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Friday</div>
-        <div class="tt-class" style="border-left-color:var(--navy-ink)"><div class="tt-time">11:00 – 12:00</div><div class="tt-course">Strategic Management — Seminar</div><div class="tt-meta">Room B204</div></div>
-      </div>
+    <div class="tt-bar">
+      <div class="pg-sub" id="ttInfo"></div>
+      <label class="tt-pick" id="ttPick" style="display:none">Group <select class="form-select" id="ttGroup" onchange="pickTimetableGroup(this.value)"></select></label>
     </div>
+    <div class="tt-note" id="ttNote" style="display:none"></div>
+    <div class="cv-pv-empty" id="ttEmpty">Loading the timetable…</div>
+    <div class="tt-week" id="ttWeek" style="display:none"></div>
   </div>
 
   <div class="calmode-content" id="calmode-clubs">

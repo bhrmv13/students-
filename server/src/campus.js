@@ -3,6 +3,7 @@ import { cleanUpload, holds, visibleTo } from './private.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from './birthdays.js';
 import { deviceName, goodPublicKey, makeNonce, newNonceKey, proven } from './devices.js';
 import { goodSubscription, newPushKey, sendPush } from './push.js';
+import { classesOf, FRESH_MS, groupNames, readTimetable, TIMETABLE_PAGE } from './timetable.js';
 
 const ID_RE = /^[a-z][0-9]{6}$/;
 const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
@@ -216,6 +217,34 @@ export class Campus extends DurableObject {
   queue(endpoint, title, body, tag) {
     this.sql.exec('INSERT INTO outbox(endpoint,text) VALUES(?,?)', endpoint, JSON.stringify({ title, body, tag: 'birthday-' + tag }));
   }
+  /* ── class timetable ── */
+
+  /* One group's week, no more than a quarter of an hour behind EduPage while EduPage answers. */
+  async timetable(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    let copy = this.readDoc('timetable');
+    if (!copy || Date.now() - copy.at > Number(this.env.TIMETABLE_FRESH_MS ?? FRESH_MS)) {
+      /* everybody who asks meanwhile waits for the same answer */
+      this.reading = this.reading || this.refreshTimetable().finally(() => { this.reading = null; });
+      await this.reading;
+      copy = this.readDoc('timetable');
+    }
+    if (!copy) return { status: 200, data: { at: null, groups: [], classes: [] } };
+    return { status: 200, data: { at: copy.at, groups: groupNames(copy.lessons), classes: classesOf(copy.lessons, body.group) } };
+  }
+  /* When EduPage does not answer, the last copy stays and it is left alone for two minutes. */
+  async refreshTimetable() {
+    if (Date.now() < (this.timetableRest || 0)) return;
+    try {
+      const lessons = await readTimetable(this.env.TIMETABLE_ORIGIN || TIMETABLE_PAGE, campusDay());
+      this.ctx.storage.transactionSync(() => this.writeDoc('timetable', { at: Date.now(), lessons }));
+    } catch (e) {
+      this.timetableRest = Date.now() + 2 * 60000;
+      console.warn('timetable: ' + e.message);
+    }
+  }
+
   /* One working document per organisation, such as the clubs coordinator's spreadsheet. */
   async desk(body) {
     const user = await this.signedIn(body.token);
@@ -255,6 +284,7 @@ export class Campus extends DurableObject {
       if (path === 'password') return await this.changePassword(body, ip);
       if (path === 'desk') return await this.desk(body);
       if (path === 'birthday') return await this.birthday(body);
+      if (path === 'timetable') return await this.timetable(body);
       if (path === 'push') return await this.notify(body);
       return await this.admin(path, body, ip);
     } catch (e) {

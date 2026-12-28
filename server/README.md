@@ -66,6 +66,11 @@ sends the day's birthdays to every device that asked for notifications, 40 at a 
 - Only those four are ever called. A device is forgotten when its owner signs out or changes their password
   elsewhere, when the account is reset or removed, and when the push service says it is gone.
 
+## Class timetable
+
+The server reads BMU's public timetable from bmutimetable.edupage.org and keeps a copy. No password is involved.
+It asks again when the copy is over 15 minutes old and somebody opens the calendar.
+
 ## Working on it
 
 ```bash

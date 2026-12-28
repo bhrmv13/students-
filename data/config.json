@@ -4,6 +4,10 @@
     "institution": "British Management University",
     "messenger_url": "https://bmu-messenger.bmu-platform.workers.dev"
   },
+  "timetable_url": "https://bmutimetable.edupage.org/timetable/",
+  "no_classes": [
+    { "from": "2026-12-21", "to": "2027-02-07", "label": "winter break, revision week and exams" }
+  ],
   "avatar_gradients": [
     "linear-gradient(135deg,#0B2444,#16366A)",
     "linear-gradient(135deg,#7C3AED,#C026D3)",

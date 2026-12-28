@@ -9,14 +9,16 @@ import { b64url, encrypt, goodSubscription, unb64url } from '../src/push.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from '../src/birthdays.js';
 import { deviceName, makeNonce, newNonceKey, proven } from '../src/devices.js';
 import { PRIVATE_TABLES } from '../src/private.js';
-import { TABLES } from './fixture.js';
+import { classesOf, groupNames, parseTimetable, schoolYear } from '../src/timetable.js';
+import { EDUPAGE, TABLES } from './fixture.js';
 
 const PORT = 8799, BASE = 'http://127.0.0.1:' + PORT, ORIGIN = 'https://bhrmv13.github.io';
 const PUSH = 'http://127.0.0.1:8801'; /* stands in for the browsers' push services */
+const EDU = 'http://127.0.0.1:8802'; /* stands in for EduPage */
 const KEY = 'test-admin-key-not-a-real-one';
 const dir = mkdtempSync(join(tmpdir(), 'bmu-'));
 const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--var', 'ADMIN_KEY:' + KEY,
-  '--var', 'PUSH_TEST_ORIGIN:' + PUSH, '--var', 'PUSH_HOUR:0'],
+  '--var', 'PUSH_TEST_ORIGIN:' + PUSH, '--var', 'PUSH_HOUR:0', '--var', 'TIMETABLE_ORIGIN:' + EDU, '--var', 'TIMETABLE_FRESH_MS:1000'],
   { cwd: new URL('..', import.meta.url), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 server.stdout.on('data', (d) => (log += d));
@@ -567,6 +569,39 @@ test('a phone gets the birthday, encrypted and signed, and stops when told', asy
     assert.equal(to('/ann').length, 1);
     assert.ok(!(await post('push', { token: tok[A], off: mine.sub.endpoint })).error);
   } finally { service.close(); }
+});
+test('a timetable is joined into one row per class', () => {
+  const all = parseTimetable(EDUPAGE.tables);
+  assert.deepEqual(groupNames(all), ['2AF3', '2LOG', '2PM7']);
+  assert.deepEqual(classesOf(all, '2af3'), [{ day: 1, start: '13:00', end: '14:00', code: 'FIN201', name: 'Introduction to Finance',
+    kind: 'Lecture', room: 'D201', teacher: 'Ann B', weeks: '', part: '' }]);
+  const [python, finance] = classesOf(all, '2LOG');
+  assert.deepEqual([python.start, python.end, python.kind, python.part, python.weeks], ['11:00', '13:00', 'Elective', 'PYTHON', 'Week 1 of 2']);
+  assert.equal(finance.code, 'FIN201');
+  assert.deepEqual(classesOf(all, ''), []);
+  assert.throws(() => parseTimetable([]), /no classes/);
+  assert.deepEqual([schoolYear('2026-12-28'), schoolYear('2027-07-31'), schoolYear('2027-08-01')], [2026, 2026, 2027]);
+});
+test('the class timetable comes from EduPage, once for everybody, to signed-in people only', async () => {
+  assert.equal((await post('timetable', { group: '2AF3' })).status, 401);
+  const asked = [];
+  const edu = createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => (body += c)).on('end', () => {
+      asked.push([req.url.split('=')[1], ...JSON.parse(body).__args]);
+      res.end(JSON.stringify({ r: req.url.includes('ttviewer') ? { regular: { default_num: '7' } } : { dbiAccessorRes: EDUPAGE } }));
+    });
+  });
+  await new Promise((r) => edu.listen(8802, '127.0.0.1', r));
+  const ask = (id, group) => post('timetable', { token: tok[id], group });
+  const [one, two] = await Promise.all([ask(A, '2AF3'), ask(T, '2LOG')]);
+  assert.deepEqual([one.classes.length, two.classes.length], [1, 2]);
+  assert.deepEqual(one.groups, ['2AF3', '2LOG', '2PM7']);
+  assert.deepEqual(asked, [['getTTViewerData', null, schoolYear(campusDay())], ['regularttGetData', null, '7']], 'two people, one reading');
+  edu.closeAllConnections(); await new Promise((r) => edu.close(r));
+  await new Promise((r) => setTimeout(r, 1100));
+  const later = await ask(A, '2AF3');
+  assert.deepEqual([later.at, later.classes.length], [one.at, 1], 'the last copy stays while EduPage is away');
 });
 test('flooding is refused', async () => {
   for (let i = 0; i < 70; i++) d.send({ t: 'react', seq: 1, emoji: 'x' });

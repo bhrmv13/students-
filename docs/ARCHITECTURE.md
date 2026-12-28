@@ -248,6 +248,15 @@ membership on every request and knows students only by BMU ID; names and avatars
 The example threads in `data/messages.json`
 are drawn above real messages and never sent.
 
+## The class timetable
+
+BMU publishes it at bmutimetable.edupage.org, without a sign-in. A browser may not read that from another site, so
+`server/src/timetable.js` does: at most every 15 minutes, and only when somebody opens the calendar. It keeps one copy
+in the database, and serves that copy when EduPage does not answer. Groups are matched by name, so `people.group_code`
+must be spelled as on EduPage, such as `2AF3`. Changes that BMU only announces, and does not put on EduPage, are not here.
+
+`no_classes` in `data/config.json` lists the dates when the weekly timetable does not apply. Add each break there.
+
 ## Who the portal is showing
 
 `app.html` contains no student. `buildMe()` turns the session's `account_id` into `ME` — account,
