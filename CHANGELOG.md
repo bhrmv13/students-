@@ -13,8 +13,8 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 ## v1.1.0.0 — 2026-12-28
 
-**A check of every page, link and button, and the fixes.** Every page was opened at four screen sizes, in light and
-dark, and every button pressed, for a student, a new student, club leaders and each staff desk.
+**A check of every page, link and button, and the fixes.** Every page was opened at four screen sizes, and in dark
+mode on a computer. The buttons were pressed as a student, a club leader and each staff desk.
 
 **Links.** Every page and club has its own address, so Back, reload, bookmarks and shared links work; a link opened
 before sign-in is followed after it. "Student-facing view" in the consoles opens the right page. It is hidden for staff,
