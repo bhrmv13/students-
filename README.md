@@ -8,7 +8,7 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > Sign in with a **BMU ID** (`aBBCCCC`: a degree letter, a two-digit generation, a four-digit student number) and
 > your own password. The first time, use the join code you were given. Staff have a separate door at
 > [`staff.html`](staff.html), deliberately not linked from the student page.
-> Consoles are reached from inside the portal, via *Switch account* above Log out.
+> Consoles are reached from inside the portal, via the account button at the top.
 >
 > Nothing that names a person belongs in `data/`: those files are public. Personal data is kept on the server.
 

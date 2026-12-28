@@ -11,6 +11,13 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.2.0 — 2026-12-28
+
+**One menu for switching accounts.** A button at the top of the portal and of every console shows where you are and
+lists your student account and all your consoles, so any of them opens from any other. It replaces *Switch account* at
+the bottom of the sidebar and the back arrow in the consoles. The password is asked for again only after 30 minutes
+without switching, and going back to the student account returns to the page you left.
+
 ## v1.1.1.0 — 2026-12-28
 
 **Real photos on the Media page.** Photos are kept on the server and only signed-in people can open them; none are in
