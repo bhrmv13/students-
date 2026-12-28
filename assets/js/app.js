@@ -44,6 +44,7 @@ function buildMe(){
   if(!a) return null;
   const person=personById(a.id)||{};
   const profile=(DB.profiles||[]).find(function(p){return p.account_id===a.id;})||{};
+  const card=cardOf(a.id)||{};
   const hats=orgHatsFor(a.id);
   const clubIds=(profile.club_ids||[]).slice();
   hats.forEach(function(h){
@@ -54,8 +55,8 @@ function buildMe(){
   const birthday=md?((profile.birth_year||'')+'-'+md):'';
   return {id:a.id,name:a.name,initials:a.initials,email:person.email||null,
     group:person.group_code||null,role:person.role||null,
-    headline:profile.headline||person.role||null,bio:profile.bio||null,birthday:birthday,
-    profile:profile,hats:hats,clubIds:clubIds,friendIds:friendIdsOf(a.id)};
+    headline:card.headline||profile.headline||person.role||null,bio:card.bio||profile.bio||null,birthday:birthday,
+    profile:profile,hats:hats,clubIds:clubIds,friendIds:DB.friendship?DB.friendship.friends:friendIdsOf(a.id)};
 }
 /* A button pressed with something required still empty: point at the field, never do nothing. */
 function missing(id){
@@ -96,29 +97,30 @@ function renderMyProposals(){
 /* ── PROFILE ── */
 function openEditProfileModal(){
   openModal('Edit profile',
-    '<div class="form-row"><label class="form-label">Name</label><input class="form-input" id="editName" type="text" value="'+escapeHtml(ME.name)+'"></div>'+
-    '<div class="form-row"><label class="form-label">Role / Programme</label><input class="form-input" id="editRole" type="text" value="'+escapeHtml(ME.headline)+'"></div>'+
-    '<div class="form-row"><label class="form-label">Bio</label><textarea class="form-textarea" id="editBio" placeholder="A line or two about you">'+escapeHtml(ME.bio)+'</textarea></div>'+
+    '<div class="form-row"><label class="form-label" for="editName">Name</label><input class="form-input" id="editName" type="text" value="'+escapeHtml(ME.name)+'" disabled></div>'+
+    '<div class="form-row"><label class="form-label" for="editRole">Role / Programme</label><input class="form-input" id="editRole" type="text" maxlength="100" value="'+escapeHtml(ME.headline)+'"></div>'+
+    '<div class="form-row"><label class="form-label" for="editBio">Bio</label><textarea class="form-textarea" id="editBio" maxlength="500" placeholder="A line or two about you">'+escapeHtml(ME.bio)+'</textarea></div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Everyone who can sign in sees your photo, cover, role and bio.</div>'+
     birthdayFields()+
     '<div class="login-error" id="editErr"></div><button class="pg-action" onclick="saveProfileEdit()">Save changes</button>'
   );
 }
 async function saveProfileEdit(){
-  const problem=await saveBirthday();
+  const headline=document.getElementById('editRole').value.trim(), bio=document.getElementById('editBio').value.trim();
+  const problem=await saveBirthday()||await saveCard({headline:headline===ME.role?'':headline,bio:bio});
   if(problem){ const err=document.getElementById('editErr'); err.textContent=problem; err.classList.add('show'); return; }
-  ME.name=document.getElementById('editName').value.trim()||ME.name;
-  ME.headline=document.getElementById('editRole').value.trim()||null;
-  ME.bio=document.getElementById('editBio').value.trim()||null;
-  renderIdentity();
   renderProfile();
   closeModal();
 }
 /* ── rendering the signed-in student ── */
-function fillAvatar(el){
-  if(el&&!el.style.backgroundImage) el.textContent=ME.initials;   /* a photo stays put */
-}
 function renderIdentity(){
-  allAvatarEls().forEach(fillAvatar);
+  const card=cardOf(ME.id)||{};
+  [document.getElementById('pAv'),document.querySelector('.lsb-av')].forEach(function(el){
+    el.dataset.face=ME.id;
+    el.innerHTML=facePhoto(ME.id)+escapeHtml(ME.initials);
+  });
+  document.getElementById('pAvRemoveBtn').style.display=card.photo?'flex':'none';
+  paintCover(document.getElementById('pCover'),card.cover);
   document.querySelector('.lsb-uname').textContent=ME.name;
   document.querySelector('.lsb-role').textContent=ME.role||ME.id;
   document.getElementById('mapMeInitials').textContent=ME.initials;
@@ -158,7 +160,7 @@ function renderProfile(){
   document.getElementById('pStatClubs').textContent=stats.clubs;
 
   document.getElementById('ptab-posts').innerHTML=posts.map(function(x){
-    return '<div class="post"><div class="post-hd"><div class="post-av" style="'+avatarStyle(null)+'">'+escapeHtml(ME.initials)+'</div>'+
+    return '<div class="post"><div class="post-hd"><div class="post-av"'+faceAttr(ME.id)+' style="'+avatarStyle(null)+'">'+facePhoto(ME.id)+escapeHtml(ME.initials)+'</div>'+
       '<div class="post-by"><div class="post-name">'+escapeHtml(ME.name)+'</div><div class="post-when">'+escapeHtml(x.meta_label)+'</div></div></div>'+
       '<div class="post-body">'+escapeHtml(x.text)+'</div>'+
       '<div class="post-stats"><div class="ps-l"><div class="lhrt"><div class="lh" style="background:'+escapeHtml(x.reaction_color)+'">'+escapeHtml(x.reaction_emoji)+'</div></div>'+x.reactions+' reactions</div>'+
@@ -175,10 +177,7 @@ function renderProfile(){
     return '<div class="about-row"><div class="al">'+r[0]+'</div><div class="ar'+(r[1]?'':' is-empty')+'">'+escapeHtml(r[1]||'Not added yet')+'</div></div>';
   }).join('');
 
-  document.getElementById('ptab-friends').innerHTML=friends.length?'<div class="friends-grid">'+friends.map(function(f){
-    return '<div class="friend-item" onclick="openDirectChat('+jsArg(f.id)+')"><div class="friend-av" style="'+escapeHtml(avatarStyle(f.avatar_gradient))+'">'+escapeHtml(f.initials)+'</div>'+
-      '<div><div class="friend-name">'+escapeHtml(f.name)+'</div><div class="friend-meta">'+escapeHtml(f.role||'')+'</div></div></div>';
-  }).join('')+'</div>':profileEmpty('No connections yet. Add a chat by BMU ID to get started.');
+  renderFriendsTab();
 }
 function keepOnly(selector,mine,emptyId){
   let shown=0;
@@ -237,31 +236,10 @@ function renderPersonalBlocks(){
 /* ── profile picture ── */
 function handleAvatarUpload(e){
   const file=e.target.files[0];
-  if(!file) return;
-  const reader=new FileReader();
-  reader.onload=function(ev){setAvatarPhoto(ev.target.result);};
-  reader.readAsDataURL(file);
+  e.target.value='';
+  if(file) savePicture('photo',file,320,320);
 }
-function allAvatarEls(){
-  return [document.getElementById('pAv'),document.querySelector('.lsb-av')];
-}
-function setAvatarPhoto(url){
-  allAvatarEls().forEach(function(el){
-    if(!el) return;
-    el.style.backgroundImage='url('+url+')';
-    el.textContent='';
-  });
-  document.getElementById('pAvRemoveBtn').style.display='flex';
-}
-function removeAvatarPhoto(){
-  allAvatarEls().forEach(function(el){
-    if(!el) return;
-    el.style.backgroundImage='';
-    el.textContent=ME.initials;
-  });
-  document.getElementById('avatarUpload').value='';
-  document.getElementById('pAvRemoveBtn').style.display='none';
-}
+function removeAvatarPhoto(){ savePicture('photo',null); }
 /* ── banner (cover) customization ── */
 let BANNER_PRESETS=[];
 function openBannerModal(){
@@ -272,23 +250,15 @@ function openBannerModal(){
     '<div class="form-row"><label class="form-label">Or upload a custom image</label><input class="form-input" type="file" accept="image/*" onchange="handleBannerUpload(event)"></div>'
   );
 }
-function applyBannerPreset(gradient){
-  const cover=document.getElementById('pCover');
-  cover.style.backgroundImage='none';
-  cover.style.background=gradient;
+async function applyBannerPreset(gradient){
   closeModal();
+  const problem=await saveCard({cover:gradient});
+  if(problem) addNotification('⚠️',problem,function(){});
 }
 function handleBannerUpload(e){
   const file=e.target.files[0];
-  if(!file) return;
-  const reader=new FileReader();
-  reader.onload=function(ev){
-    const cover=document.getElementById('pCover');
-    cover.style.background='none';
-    cover.style.backgroundImage='url('+ev.target.result+')';
-    closeModal();
-  };
-  reader.readAsDataURL(file);
+  closeModal();
+  if(file) savePicture('cover',file,1200,400);
 }
 /* ── CALENDAR: ADD EVENT ── */
 function openAddEventModal(){
@@ -2040,7 +2010,7 @@ function renderQuizLeaderboard(){
     const av=avatarStyle(p.avatar_gradient);
     return '<div class="lb-row'+(i<3?' top':'')+(me?' me':'')+'">'+
       '<div class="lb-rank">'+(i+1)+'</div>'+
-      '<div class="on-av" style="'+escapeHtml(av)+'">'+escapeHtml(p.initials||'')+'</div>'+
+      '<div class="on-av"'+faceAttr(r.account_id)+' style="'+escapeHtml(av)+'">'+facePhoto(r.account_id)+escapeHtml(p.initials||'')+'</div>'+
       '<div class="lb-name">'+escapeHtml(p.name)+(me?'<span class="lb-you">You</span>':'')+'</div>'+
       '<div class="lb-score">'+r.points+' pts</div></div>';
   }).join('');
@@ -2775,6 +2745,7 @@ async function bootstrap(){
   renderMarketplace();
   renderMediaGrid();
   initMessenger(ME.id);
+  initPeople();
   initBirthdays();
   renderCalendarEvents();
   renderLostFound();

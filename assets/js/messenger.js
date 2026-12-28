@@ -41,6 +41,8 @@ function chatPerson(id){
   return {id:id,name:name,init:p.initials||a.initials||name.slice(0,2).toUpperCase(),
           grad:isMe(id)?null:(p.avatar_gradient||GROUP_GRAD),role:p.role||''};
 }
+/* whose photo stands for a chat: the other person in a 1:1, the student at a desk */
+function chatFace(c){ return c.kind==='dm'?dmOther(c):(c.kind==='support'&&DESK?c.id.split(':')[2]:''); }
 function firstName(id){ return isMe(id)?'You':chatPerson(id).name.split(' ')[0]; }
 function dmId(other){ return 'dm:'+[MY_ID,other].sort().join(':'); }
 function initialsOf(title){
@@ -324,6 +326,8 @@ function receive(e){
   else if(e.t==='conv') takeView(e.conv);
   else if(e.t==='gone') dropChat(e.conv);
   else if(e.t==='blocked'){ if(e.on) BLOCKED.add(e.user); else BLOCKED.delete(e.user); }
+  else if(e.t==='card'){ setCard(e.card); return; }
+  else if(e.t==='friends'){ if(!DESK) setFriendship(e); return; }
   else if(e.t==='made'){ closeModal(); selectChat(e.conv); return; }
   else if(e.t==='presence'){ if(e.on) onlineIds.add(e.user); else onlineIds.delete(e.user); }
   else if(e.t==='error'){
@@ -471,9 +475,10 @@ function drawChatList(){
       html+='<div class="gs-lbl" data-sec="'+sec+'">'+CHAT_SECTIONS.find(function(s){return s.key===sec;}).label+'</div>';
     }
     const pref=chatPrefs(c.id), n=chatUnread(c);
+    const who=pref.color?'':chatFace(c);
     const dot=c.kind==='dm'&&onlineIds.has(dmOther(c))?'<div class="on-dot" style="background:var(--green)"></div>':'';
     html+='<div class="gr'+(activeChat===c.id?' active':'')+'" role="button" tabindex="0" data-chat="'+escapeHtml(c.id)+'" data-cat="'+c.cat+'">'+
-      '<div class="gr-ico" style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+escapeHtml(c.icon)+dot+'</div>'+
+      '<div class="gr-ico"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+facePhoto(who)+escapeHtml(c.icon)+dot+'</div>'+
       '<div class="gr-body"><div class="gr-name">'+escapeHtml(chatTitle(c))+(pref.muted?' 🔕':'')+(c.kind==='dm'&&BLOCKED.has(dmOther(c))?' 🚫':'')+'</div>'+
       '<div class="gr-prev">'+escapeHtml(previewOf(c))+'</div></div>'+
       '<div class="gr-meta"><div class="gr-time">'+escapeHtml(c.last?(dayLabel(c.last.at)==='Today'?clock(c.last.at):dayLabel(c.last.at)):c.seedTime)+'</div>'+
@@ -550,7 +555,9 @@ function drawHeader(){
   const c=CHATS.get(activeChat);
   if(!c) return;
   const ico=document.getElementById('chatIco');
-  ico.textContent=c.icon;
+  const who=chatPrefs(c.id).color?'':chatFace(c);
+  ico.innerHTML=facePhoto(who)+escapeHtml(c.icon);
+  if(who) ico.dataset.face=who; else delete ico.dataset.face;
   ico.style.cssText=avatarStyle(chatPrefs(c.id).color||c.grad);
   document.getElementById('chatName').textContent=chatTitle(c);
   let meta=c.meta;
@@ -572,7 +579,7 @@ function messageHtml(text){
   });
   return out+escapeHtml(String(text||'').slice(at));
 }
-function avatarHtml(p){ return '<div class="msg-av" style="'+escapeHtml(avatarStyle(p.grad))+'">'+escapeHtml(p.init)+'</div>'; }
+function avatarHtml(p){ return '<div class="msg-av"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(p.grad))+'">'+facePhoto(p.id)+escapeHtml(p.init)+'</div>'; }
 function isPhoto(f){ return PHOTO_TYPES.indexOf(f.type)!==-1; }
 function sizeLabel(n){ return n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'; }
 /* Pictures get their final size at once, so the thread does not jump when they load. */
@@ -1019,7 +1026,7 @@ function drawFound(e){
 
 /* ── starting a chat ── */
 function personRow(p,extra){
-  return '<div class="on-av" style="'+escapeHtml(avatarStyle(p.grad))+'">'+escapeHtml(p.init)+'</div><div style="flex:1;min-width:0"><div class="on-name">'+escapeHtml(p.name)+(isMe(p.id)?' (you)':'')+'</div><div class="on-st">'+escapeHtml(extra||p.id)+'</div></div>';
+  return '<div class="on-av"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(p.grad))+'">'+facePhoto(p.id)+escapeHtml(p.init)+'</div><div style="flex:1;min-width:0"><div class="on-name">'+escapeHtml(p.name)+(isMe(p.id)?' (you)':'')+'</div><div class="on-st">'+escapeHtml(extra||p.id)+'</div></div>';
 }
 function directoryMatches(q){
   q=q.toLowerCase().trim();
@@ -1075,6 +1082,10 @@ function pickPeople(title,label,skip,withName,done){
 }
 function createNewGroup(){
   pickPeople('New group','Create group',[],true,function(name,ids){ return chatSend({t:'group',title:name,members:ids}); });
+}
+function openChatPerson(){
+  const c=CHATS.get(activeChat);
+  if(c&&chatFace(c)) openPerson(chatFace(c)); else showChatParticipants();
 }
 function showChatParticipants(){
   const c=CHATS.get(activeChat);
@@ -1169,7 +1180,7 @@ function chatLayoutHtml(desk){
   <div class="chat-hd">
     <div class="chat-back-btn" onclick="closeMobileChat()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
     <div class="chat-hd-ico" id="chatIco" style="background:linear-gradient(135deg,#0B2444,#16366A)"></div>
-    <div><div class="chat-hd-name" id="chatName"></div><div class="chat-hd-meta" id="chatMeta"></div></div>
+    <div style="cursor:pointer" onclick="openChatPerson()"><div class="chat-hd-name" id="chatName"></div><div class="chat-hd-meta" id="chatMeta"></div></div>
     <div class="chat-hd-acts">
       <div class="chat-hd-btn" title="People" onclick="showChatParticipants()"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
       <div class="chat-hd-btn" title="Search this chat" onclick="focusChatSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>

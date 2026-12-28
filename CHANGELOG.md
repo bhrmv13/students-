@@ -11,6 +11,14 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.6.0 — 2026-12-28
+
+**Profiles others can see, and friends.** Your photo, cover, role and bio are saved on the server, and everyone who can
+sign in sees them: in Messages, on the quiz leaderboard, and on your profile, which opens from your photo. *Add
+friends* on the Friends tab finds people by name or BMU ID. They get a request and accept or decline it. Friends see
+each other's birthday, and blocking someone ends the friendship. Names come from the university list, so *Edit profile*
+no longer pretends to change them.
+
 ## v1.1.5.0 — 2026-12-28
 
 **Signed-in devices.** Settings, and the account menu in the consoles, now list where you are signed in and when each device was last used.

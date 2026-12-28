@@ -14,6 +14,7 @@ assets/js/login.js    student sign-in behaviour
 assets/js/staff.js    staff sign-in behaviour
 assets/js/app.js      student portal behaviour
 assets/js/messenger.js  the Messages page, and the support chats on other pages
+assets/js/people.js   profiles other people see, avatar photos, friends
 server/               messenger server (Cloudflare Worker), optional
 assets/js/org.js      org console behaviour
 assets/js/clubs.js    the clubs coordinator's part of the org console
@@ -244,6 +245,10 @@ that: sidebar, profile, messages, leaderboard, notifications, CV builder, timeta
 
 Two rules keep it honest. There is no default person: a session that matches no account goes back to
 sign-in. And a missing value stays missing: the page shows an empty state, never another student's data.
+
+What people say about themselves (role, bio, photo, cover) and who their friends are live on the server.
+`people.js` shows them. Any avatar that names its person with `faceAttr(id)` gets their photo laid over the
+initials, also when it arrives or changes later. Pictures are cut and made small in the browser before they are sent.
 
 ## Filters
 

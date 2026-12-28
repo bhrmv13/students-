@@ -43,6 +43,11 @@ Each person can keep 50 MB of files. A sent message writes about five rows, so w
 roughly 15,000 messages a day. Past a limit the messenger stops until 00:00 UTC; the free plan does not bill.
 Source: https://developers.cloudflare.com/durable-objects/platform/pricing/
 
+## Profiles and friends
+
+Everyone who can sign in sees a person's photo, cover, role and bio. Each picture is a JPEG of up to 400 KB, and a new
+one replaces the old. Friends are students who both agreed; only they see each other's birthday. Blocking ends a friendship.
+
 ## What protects messages
 
 - Private tables are sent only to a signed-in person, row by row. A student gets their own profile, loans and chats,
