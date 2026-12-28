@@ -9,7 +9,7 @@
     "emoji": "🏠",
     "color": "linear-gradient(135deg,#0B2444,#16366A)",
     "votes": 14,
-    "suggested_by": "Dmitri Volkov"
+    "suggested_by": "Movie Club"
   },
   {
     "id": "mv-whiplash",
@@ -21,7 +21,7 @@
     "emoji": "🥁",
     "color": "linear-gradient(135deg,#7C2D12,#DC2626)",
     "votes": 11,
-    "suggested_by": "Aizat Karimova"
+    "suggested_by": "Movie Club"
   },
   {
     "id": "mv-spirited",
@@ -33,7 +33,7 @@
     "emoji": "🐉",
     "color": "linear-gradient(135deg,#0EA5E9,#0284C7)",
     "votes": 9,
-    "suggested_by": "Timur Bekov"
+    "suggested_by": "Movie Club"
   },
   {
     "id": "mv-arrival",
@@ -45,7 +45,7 @@
     "emoji": "🛸",
     "color": "linear-gradient(135deg,#374151,#0B2444)",
     "votes": 7,
-    "suggested_by": "Maria Nurgali"
+    "suggested_by": "Movie Club"
   },
   {
     "id": "mv-grand-budapest",
@@ -57,6 +57,6 @@
     "emoji": "🛎️",
     "color": "linear-gradient(135deg,#DB2777,#9D174D)",
     "votes": 5,
-    "suggested_by": "Jasur Tashkentov"
+    "suggested_by": "Movie Club"
   }
 ]
