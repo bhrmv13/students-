@@ -52,6 +52,17 @@ Source: https://developers.cloudflare.com/durable-objects/platform/pricing/
 - Passwords are stored as salted PBKDF2 hashes, sessions as hashes that end after 7 days, and guessing is limited.
 - Nothing is end-to-end encrypted: whoever controls the Cloudflare account can read it. Turn on two-step sign-in there.
 
+## Birthdays and phone notifications
+
+People type their own day and month in the portal. It is announced only if they choose that, and never to someone
+they have blocked or who has blocked them. Once a day, at 9:00 in Tashkent (`PUSH_HOUR` changes the hour), the server
+sends the day's birthdays to every device that asked for notifications, 40 at a time to stay inside the free plan.
+
+- The server makes its own signing key the first time and keeps it in the database. There is nothing to set up.
+- The text is encrypted for each device, so Google, Apple, Mozilla or Microsoft carry it without reading it.
+- Only those four are ever called. A device is forgotten when its owner signs out or changes their password
+  elsewhere, when the account is reset or removed, and when the push service says it is gone.
+
 ## Working on it
 
 ```bash

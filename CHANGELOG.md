@@ -36,6 +36,14 @@ the initials, and pages open at the top.
 **Keyboard and screen readers.** Every control can be reached and pressed from the keyboard, dialogs are announced,
 labels belong to their fields, and an empty required field is marked.
 
+## v1.0.4.0 — 2026-12-28
+
+**Birthdays and phone notifications.** On a birthday the portal opens a pop-up with a button to write to that person.
+Everyone adds their own day and month in Edit profile, and it is announced only if they tick the box; the year is
+never asked for. In Settings a person can turn on notifications for a device, and the server then sends birthdays
+there at 9:00 in Tashkent, even when the portal is closed. The portal can be added to a phone's Home Screen, which
+iPhones need before they allow notifications.
+
 ## v1.0.3.0 — 2026-12-28
 
 **Games, and sidebar lists that close.** Quiz and Sudoku move from Community to a new Games list. Every list in the

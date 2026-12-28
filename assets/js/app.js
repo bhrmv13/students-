@@ -14,7 +14,7 @@ function openSettingsModal(){
       THEME_MODES.map(function(m){
         return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode('+jsArg(m.key)+')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';
       }).join('')+
-    '</div></div>'
+    '</div></div>'+notifySettingsRow()
   );
 }
 /* ── WHO IS SIGNED IN ──
@@ -49,7 +49,8 @@ function buildMe(){
     if((DB.clubs||[]).some(function(c){return c.id===h.org_id;})&&clubIds.indexOf(h.org_id)===-1) clubIds.push(h.org_id);
   });
   /* people carries MM-DD; the year is only known where a profile gives it */
-  const birthday=person.birthday?((profile.birth_year||'')+'-'+person.birthday):'';
+  const md=DB.birthday?DB.birthday.md:person.birthday;   /* the server has what you typed yourself */
+  const birthday=md?((profile.birth_year||'')+'-'+md):'';
   return {id:a.id,name:a.name,initials:a.initials,email:person.email||null,
     group:person.group_code||null,role:person.role||null,
     headline:profile.headline||person.role||null,bio:profile.bio||null,birthday:birthday,
@@ -97,15 +98,16 @@ function openEditProfileModal(){
     '<div class="form-row"><label class="form-label">Name</label><input class="form-input" id="editName" type="text" value="'+escapeHtml(ME.name)+'"></div>'+
     '<div class="form-row"><label class="form-label">Role / Programme</label><input class="form-input" id="editRole" type="text" value="'+escapeHtml(ME.headline)+'"></div>'+
     '<div class="form-row"><label class="form-label">Bio</label><textarea class="form-textarea" id="editBio" placeholder="A line or two about you">'+escapeHtml(ME.bio)+'</textarea></div>'+
-    '<div class="form-row"><label class="form-label">Birthdate</label><input class="form-input" id="editBirthday" type="date" value="'+(/^\d{4}-/.test(ME.birthday)?ME.birthday:'')+'"></div>'+
-    '<div class="pg-action" onclick="saveProfileEdit()">Save changes</div>'
+    birthdayFields()+
+    '<div class="login-error" id="editErr"></div><button class="pg-action" onclick="saveProfileEdit()">Save changes</button>'
   );
 }
-function saveProfileEdit(){
+async function saveProfileEdit(){
+  const problem=await saveBirthday();
+  if(problem){ const err=document.getElementById('editErr'); err.textContent=problem; err.classList.add('show'); return; }
   ME.name=document.getElementById('editName').value.trim()||ME.name;
   ME.headline=document.getElementById('editRole').value.trim()||null;
   ME.bio=document.getElementById('editBio').value.trim()||null;
-  ME.birthday=document.getElementById('editBirthday').value||ME.birthday;
   renderIdentity();
   renderProfile();
   closeModal();
@@ -589,15 +591,6 @@ function addNotification(icon,text,onClickFn){
   div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
   list.prepend(div);
   updateNotifBadge();
-}
-/* ── friend birthdays: a notification that opens a chat with that friend
-   (app's fixed "today" is June 12). ── */
-function checkFriendBirthdays(){
-  const today='06-12';
-  (DB.people||[]).forEach(function(p){
-    if(p.birthday!==today||ME.friendIds.indexOf(p.id)===-1) return;
-    addNotification('🎂','Today is '+p.name+"'s birthday. Send them a message!",function(){ openDirectChat(p.id); });
-  });
 }
 function markNotifRead(item){
   if(!item.classList.contains('unread')) return;
@@ -2833,8 +2826,8 @@ async function bootstrap(){
   renderMovieVote();
   renderMarketplace();
   renderMediaGrid();
-  checkFriendBirthdays();
   initMessenger(ME.id);
+  initBirthdays();
   renderCalendarEvents();
   renderLostFound();
   renderJobs();

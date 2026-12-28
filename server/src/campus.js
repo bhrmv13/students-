@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { cleanUpload, holds, visibleTo } from './private.js';
+import { birthdayText, campusDay, campusHour, datesOn, goodDate } from './birthdays.js';
+import { goodSubscription, newPushKey, sendPush } from './push.js';
 
 const ID_RE = /^[a-z][0-9]{6}$/;
 const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
@@ -14,6 +16,9 @@ const SESSION_MS = 7 * 24 * 3600 * 1000;
 const HASH_ROUNDS = 100000; /* the most Workers' PBKDF2 allows */
 const CHUNK = 500000; /* characters of JSON in one stored row, which can hold 2 MB */
 const MAX_DOC = 1000000;
+const MAX_DEVICES = 10; /* per person, for notifications */
+const PUSH_BATCH = 40; /* one run may call 50 outside addresses on the free plan */
+const PUSH_TRIES = 3;
 const enc = new TextEncoder();
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -72,6 +77,10 @@ export class Campus extends DurableObject {
       CREATE INDEX IF NOT EXISTS files_conv ON files(conv);
       CREATE TABLE IF NOT EXISTS file_parts(file TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(file, n));
       CREATE TABLE IF NOT EXISTS docs(name TEXT NOT NULL, n INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(name, n)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS birthdays(user TEXT PRIMARY KEY, md TEXT NOT NULL, announce INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS devices(
+        endpoint TEXT PRIMARY KEY, user TEXT NOT NULL, session TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL, text TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
     /* added after the first release, so an existing database needs it too */
@@ -108,7 +117,95 @@ export class Campus extends DurableObject {
   async data(body) {
     const user = await this.signedIn(body.token);
     if (!user) return SIGNED_OUT;
-    return { status: 200, data: visibleTo(user, (t) => this.table(t)) };
+    return { status: 200, data: { ...visibleTo(user, (t) => this.table(t)),
+      birthday: this.birthdayOf(user), birthdays: { day: campusDay(), people: this.celebrating(user) } } };
+  }
+
+  /* ── birthdays and phone notifications ── */
+
+  birthdayOf(user) {
+    const row = this.one('SELECT md, announce FROM birthdays WHERE user=?', user);
+    if (row) return { md: row.md, announce: !!row.announce };
+    return { md: this.table('people').find((p) => p.id === user)?.birthday || '', announce: false };
+  }
+  /* whose birthday it is today, as far as this person may know */
+  celebrating(user, day = campusDay()) {
+    const dates = datesOn(day);
+    return this.all('SELECT user, announce FROM birthdays WHERE md IN (?,?)', dates[0], dates[1] || dates[0])
+      .filter((b) => (b.user === user || (b.announce && !this.blocked(user, b.user))) && this.account(b.user))
+      .map((b) => { const a = this.account(b.user); return { id: a.id, name: a.name, initials: a.initials }; });
+  }
+  async birthday(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    if (body.md !== undefined) {
+      if (body.md && !goodDate(body.md)) throw new Refusal('That is not a date.');
+      /* an empty date is kept as a row, so an uploaded one does not come back */
+      this.sql.exec('INSERT OR REPLACE INTO birthdays(user,md,announce) VALUES(?,?,?)', user, body.md ? String(body.md) : '', body.md && body.announce === true ? 1 : 0);
+    }
+    return { status: 200, data: this.birthdayOf(user) };
+  }
+  async pushKey() {
+    if (!this.readDoc('push:key')) {
+      const key = await newPushKey();
+      if (!this.readDoc('push:key')) this.writeDoc('push:key', key); /* another request may have been first */
+    }
+    return this.readDoc('push:key');
+  }
+  /* {} asks for the public key, {sub} turns a device on, {off: endpoint} turns it off */
+  async notify(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    if (body.off) this.sql.exec('DELETE FROM devices WHERE endpoint=?', String(body.off));
+    if (body.sub) {
+      const sub = goodSubscription(body.sub, this.env.PUSH_TEST_ORIGIN);
+      if (!sub) throw new Refusal('This browser cannot get notifications from here.');
+      const session = await sha256(String(body.token));
+      this.sql.exec('INSERT OR REPLACE INTO devices(endpoint,user,session,p256dh,auth,at) VALUES(?,?,?,?,?,?)',
+        sub.endpoint, user, session, sub.p256dh, sub.auth, Date.now());
+      this.sql.exec('DELETE FROM devices WHERE user=? AND endpoint NOT IN (SELECT endpoint FROM devices WHERE user=? ORDER BY at DESC LIMIT ?)', user, user, MAX_DEVICES);
+      if (!(await this.ctx.storage.getAlarm())) await this.nextAlarm();
+    }
+    return { status: 200, data: { key: (await this.pushKey()).pub } };
+  }
+  pushHour() { return Number(this.env.PUSH_HOUR ?? 9); }
+  async nextAlarm() {
+    if (!this.one('SELECT 1 AS x FROM devices LIMIT 1')) return;
+    const done = this.readDoc('push:day') === campusDay();
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 2000, campusHour(this.pushHour(), done ? 1 : 0)));
+  }
+  /* Every morning: work out what each device should hear, then send it in batches. */
+  async alarm() {
+    const day = campusDay();
+    if (this.readDoc('push:day') !== day && Date.now() >= campusHour(this.pushHour())) {
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec('DELETE FROM outbox'); /* yesterday's news */
+        for (const d of this.all('SELECT endpoint, user FROM devices')) {
+          if (!this.account(d.user)) continue;
+          const today = this.celebrating(d.user, day), others = today.filter((p) => p.id !== d.user);
+          if (others.length < today.length) this.queue(d.endpoint, 'Happy birthday! 🎉', 'Everyone at BMU wishes you a wonderful day.', 'own');
+          if (others.length) this.queue(d.endpoint, 'Birthday today 🎂', birthdayText(others.map((p) => p.name)), 'others');
+        }
+        this.writeDoc('push:day', day);
+      });
+    }
+    const key = await this.pushKey();
+    const batch = this.all('SELECT o.id, o.text, o.tries, d.* FROM outbox o JOIN devices d ON d.endpoint=o.endpoint ORDER BY o.id LIMIT ?', PUSH_BATCH);
+    /* counted before sending, so a crash cannot repeat a notification for ever */
+    for (const o of batch) this.sql.exec('UPDATE outbox SET tries=tries+1 WHERE id=?', o.id);
+    let retry = false;
+    await Promise.all(batch.map(async (o) => {
+      const result = await sendPush(o, o.text, key, 'https://bhrmv13.github.io/students-/');
+      if (result === 'gone') this.sql.exec('DELETE FROM devices WHERE endpoint=?', o.endpoint);
+      if (result === 'later' && o.tries + 1 < PUSH_TRIES) retry = true;
+      else this.sql.exec('DELETE FROM outbox WHERE id=?', o.id);
+    }));
+    this.sql.exec('DELETE FROM outbox WHERE endpoint NOT IN (SELECT endpoint FROM devices)');
+    if (this.one('SELECT 1 AS x FROM outbox LIMIT 1')) await this.ctx.storage.setAlarm(Date.now() + (retry ? 60000 : 1000));
+    else await this.nextAlarm();
+  }
+  queue(endpoint, title, body, tag) {
+    this.sql.exec('INSERT INTO outbox(endpoint,text) VALUES(?,?)', endpoint, JSON.stringify({ title, body, tag: 'birthday-' + tag }));
   }
   /* One working document per organisation, such as the clubs coordinator's spreadsheet. */
   async desk(body) {
@@ -131,7 +228,7 @@ export class Campus extends DurableObject {
     this.ctx.storage.transactionSync(() => { for (const [t, rows] of Object.entries(clean)) this.writeDoc('table:' + t, rows); });
     this.tables.clear();
     /* somebody taken off the list is signed out now, not when their session ends */
-    for (const s of this.all('SELECT DISTINCT user FROM sessions')) if (!this.account(s.user)) this.dropSessions(s.user);
+    for (const s of this.all('SELECT user FROM sessions UNION SELECT user FROM devices')) if (!this.account(s.user)) this.dropSessions(s.user);
     return Object.fromEntries(Object.entries(clean).map(([t, rows]) => [t, rows.length]));
   }
 
@@ -146,6 +243,8 @@ export class Campus extends DurableObject {
       if (path === 'check') return await this.check(body, ip);
       if (path === 'password') return await this.changePassword(body, ip);
       if (path === 'desk') return await this.desk(body);
+      if (path === 'birthday') return await this.birthday(body);
+      if (path === 'push') return await this.notify(body);
       return await this.admin(path, body, ip);
     } catch (e) {
       if (e instanceof Refusal) return { status: 400, data: { error: e.message } };
@@ -292,11 +391,13 @@ export class Campus extends DurableObject {
   async logout(body) {
     const hash = await sha256(String(body.token || ''));
     this.sql.exec('DELETE FROM sessions WHERE token=?', hash);
+    this.sql.exec('DELETE FROM devices WHERE session=?', hash); /* a session that only ran out keeps its notifications */
     for (const [ws, a] of this.sockets()) if (a.session === hash) ws.close(4001, 'signed out');
     return { status: 200, data: { ok: true } };
   }
   dropSessions(id, keep = '') {
     this.sql.exec('DELETE FROM sessions WHERE user=? AND token<>?', id, keep);
+    this.sql.exec('DELETE FROM devices WHERE user=? AND session<>?', id, keep);
     for (const [ws, a] of this.sockets()) if (a.user === id && a.session !== keep) ws.close(4001, 'signed out');
   }
 

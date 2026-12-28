@@ -1,6 +1,6 @@
 {
   "name": "bmu-messenger",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Sign-in, private data and messages for Students' BMU (Cloudflare Workers + one SQLite Durable Object).",
