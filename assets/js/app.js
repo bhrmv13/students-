@@ -1,4 +1,5 @@
 function logout(){
+  messengerSignOut();
   clearSession();
   location.replace('index.html');
 }
@@ -53,125 +54,6 @@ function buildMe(){
     group:person.group_code||null,role:person.role||null,
     headline:profile.headline||person.role||null,bio:profile.bio||null,birthday:birthday,
     profile:profile,hats:hats,clubIds:clubIds,friendIds:friendIdsOf(a.id)};
-}
-/* The avatar beside your own message, in every chat window. */
-function meAvatar(){
-  return '<div class="msg-av" style="'+avatarStyle(null)+'">'+escapeHtml(ME.initials)+'</div>';
-}
-/* ── GROUPS & MESSAGES ── */
-function createNewGroup(){
-  const name=prompt('Name your new group:');
-  if(!name||!name.trim()) return;
-  const clean=name.trim();
-  const key='grp'+Date.now();
-  const grad='linear-gradient(135deg,#0B2444,#16366A)';
-  const initials=clean.split(' ').map(function(w){return w[0]}).join('').slice(0,3).toUpperCase();
-  const label=document.querySelector('.gp-list .gs-lbl');
-  const div=document.createElement('div');
-  div.className='gr';
-  div.dataset.chat=key;
-  div.onclick=function(){ loadChat(div,clean,grad,initials,'You created this group'); };
-  div.innerHTML='<div class="gr-ico" style="background:'+grad+'">'+escapeHtml(initials)+'</div><div class="gr-body"><div class="gr-name">'+escapeHtml(clean)+'</div><div class="gr-prev">You created this group</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
-  label.insertAdjacentElement('afterend',div);
-  div.click();
-}
-/* ── Add chat by BMU ID / email — the small + next to "All conversations"
-   now does this, distinct from the "New group" action above it. ── */
-let bmuDirectory=[];
-let addChatMatches=[];
-function openAddChatModal(){
-  openModal('Add chat',
-    '<div class="form-row"><label class="form-label">BMU ID or email</label><input class="form-input" id="addChatQuery" type="text" placeholder="e.g. u050012 or t.bekov@bmu-edu.uz" oninput="renderAddChatResults()" autofocus></div>'+
-    '<div id="addChatResults"></div>'
-  );
-  renderAddChatResults();
-}
-function renderAddChatResults(){
-  const q=(document.getElementById('addChatQuery').value||'').toLowerCase().trim();
-  const box=document.getElementById('addChatResults');
-  if(!q){box.innerHTML='<div class="cv-pv-empty">Search by BMU ID or email to start a conversation</div>';return;}
-  addChatMatches=bmuDirectory.filter(function(e){
-    return e.id.toLowerCase().indexOf(q)!==-1||e.email.toLowerCase().indexOf(q)!==-1||e.name.toLowerCase().indexOf(q)!==-1;
-  });
-  if(!addChatMatches.length){box.innerHTML='<div class="cv-pv-empty">No student found with that BMU ID or email</div>';return;}
-  box.innerHTML=addChatMatches.map(function(e,i){
-    return '<div class="on-item" style="cursor:pointer" onclick="startDirectChat('+i+')"><div class="on-av" style="background:'+escapeHtml(e.grad)+'">'+escapeHtml(e.init)+'</div><div><div class="on-name">'+escapeHtml(e.name)+'</div><div class="on-st">'+escapeHtml(e.id)+' · '+escapeHtml(e.email)+'</div></div></div>';
-  }).join('');
-}
-function startDirectChat(i){
-  const entry=addChatMatches[i];
-  if(!entry) return;
-  closeModal();
-  openDirectChat(entry.id);
-}
-/* Your 1:1 with someone: the existing thread if you share one, otherwise a new row. */
-function openDirectChat(personId){
-  if(isMe(personId)){ showPage('profile'); return; }
-  const p=personById(personId);
-  if(!p) return;
-  let conv=myConversations.find(function(c){return c.other_id===personId;});
-  if(!conv){
-    conv={id:'dm-'+p.id,kind:'chat',category:'personal',title:p.name,icon:p.initials,gradient:p.avatar_gradient,
-      meta:p.role||p.id,preview:'Say hello 👋',time_label:'now',unread:0,other_id:p.id};
-    myConversations.push(conv);
-    const list=document.getElementById('chatList');
-    let label=list.querySelector('.gs-lbl[data-sec="personal"]');
-    if(!label){
-      label=chatSectionLabel(CHAT_SECTIONS.find(function(s){return s.key==='personal';}));
-      list.insertBefore(label,list.querySelector('.gs-lbl[data-sec="official"]'));
-    }
-    label.insertAdjacentElement('afterend',chatRow(conv));
-  }
-  showPage('groups');
-  document.querySelector('.gr[data-chat="'+conv.id+'"]').click();
-}
-function showChatParticipants(){
-  const senders=new Set();
-  document.querySelectorAll('#chatMsgs .msg-sender').forEach(function(s){senders.add(s.textContent);});
-  senders.add('You');
-  const name=document.getElementById('chatName').textContent;
-  const meta=document.getElementById('chatMeta').textContent;
-  const list=[...senders].map(function(n){
-    const init=n.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
-    return '<div class="on-item"><div class="on-av" style="background:var(--navy)">'+escapeHtml(init)+'</div><div><div class="on-name">'+escapeHtml(n)+'</div></div></div>';
-  }).join('');
-  openModal(name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(meta)+'</div>'+list);
-}
-function focusChatSearch(){
-  document.getElementById('chatListSearchInput').focus();
-}
-/* ── chat list filtering (category tabs + search, combined) ── */
-let chatActiveCat='all';
-function filterChats(cat,btn){
-  chatActiveCat=cat;
-  document.querySelectorAll('#chatFilterTabs .tab').forEach(t=>t.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  applyChatFilters();
-  updateChatBadge();
-}
-function searchChats(){
-  applyChatFilters();
-}
-function applyChatFilters(){
-  const q=(document.getElementById('chatListSearchInput').value||'').toLowerCase().trim();
-  const list=document.getElementById('chatList');
-  let lastLabel=null,labelHasVisible=false;
-  [...list.children].forEach(function(el){
-    if(el.classList.contains('gs-lbl')){
-      if(lastLabel) lastLabel.style.display=labelHasVisible?'':'none';
-      lastLabel=el;labelHasVisible=false;
-      return;
-    }
-    if(!el.classList.contains('gr')) return;
-    const matchesCat=chatActiveCat==='all'||el.dataset.cat===chatActiveCat;
-    const nameEl=el.querySelector('.gr-name');
-    const name=nameEl?nameEl.textContent.toLowerCase():'';
-    const matchesQ=!q||name.indexOf(q)!==-1;
-    const show=matchesCat&&matchesQ;
-    el.style.display=show?'':'none';
-    if(show) labelHasVisible=true;
-  });
-  if(lastLabel) lastLabel.style.display=labelHasVisible?'':'none';
 }
 /* ── CLUBS & SOCIETIES ── */
 function openProposeClubModal(){
@@ -622,9 +504,6 @@ function closeMobileDrawers(){
   const rsb=document.getElementById('rightSidebar');
   if(!rsb.classList.contains('collapsed')) toggleRsb();
 }
-function closeMobileChat(){
-  document.querySelector('.groups-layout').classList.remove('chat-open');
-}
 /* swipe-right-to-go-back on the chat pane, mirroring the back button —
    only acts while the mobile single-pane chat view is actually open */
 function initChatSwipeBack(){
@@ -717,173 +596,15 @@ function showPage(id){
   if(navEl) navEl.classList.add('active');
   if(id==='groups'){
     document.getElementById('page-groups').classList.add('active');
+    markActiveChatRead();
   } else {
     document.getElementById('page-'+id).classList.add('active');
   }
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
-/* ── per-chat message threads (fixes chat window not updating on switch) ── */
+/* The example threads from data/messages.json, keyed by conversation. messenger.js shows
+   them above whatever has really been sent. */
 let chatMessages={};
-let chatCustomizations={};
-function renderChatMessages(key,unreadCount){
-  unreadCount=unreadCount||0;
-  const msgs=document.getElementById('chatMsgs');
-  if(key&&key.indexOf('club-')===0){
-    const c=clubsData[key.slice(5)];
-    if(c&&c.posts&&c.posts.length){
-      msgs.innerHTML='<div class="date-sep">Recent</div>'+c.posts.map(function(p){
-        return '<div class="msg"><div class="msg-av" style="background:'+escapeHtml(p.grad)+'">'+escapeHtml(p.init)+'</div><div class="msg-col"><div class="msg-sender">'+escapeHtml(p.name)+'</div><div class="msg-bubble">'+escapeHtml(p.text)+'</div><div class="msg-t">'+escapeHtml(p.time)+'</div></div></div>';
-      }).join('');
-      msgs.scrollTop=0;
-      return;
-    }
-  }
-  renderChatInto(msgs,chatMessages[key],unreadCount);
-}
-function renderChatInto(msgs,data,unreadCount){
-  if(!data||!data.messages.length){
-    msgs.innerHTML='<div class="chat-none"><div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div></div>';
-    return;
-  }
-  /* Group consecutive messages from the same sender: a burst reads as one block
-     instead of four stamped rows, which is what makes a thread feel like a real
-     messenger. The avatar keeps its space (visibility) so bubbles stay aligned. */
-  const list=data.messages;
-  const firstUnread=unreadCount>0?Math.max(0,list.length-unreadCount):-1;
-  msgs.innerHTML='<div class="date-sep">'+escapeHtml(data.date)+'</div>'+list.map(function(m,i){
-    const prev=list[i-1];
-    const sameSender=prev&&(!!prev.me===!!m.me)&&(prev.me||prev.sender===m.sender);
-    const divider=(i===firstUnread)?'<div class="date-sep unread-sep"><span>New messages</span></div>':'';
-    const cls='msg'+(m.me?' me':'')+(sameSender?' grouped':'');
-    const av=m.me
-      ? meAvatar()
-      : '<div class="msg-av" style="'+escapeHtml(avatarStyle(m.grad))+'">'+escapeHtml(m.init||'')+'</div>';
-    const sender=(!m.me&&!sameSender)?'<div class="msg-sender">'+escapeHtml(m.sender||'')+'</div>':'';
-    const tick=m.me?'<span class="msg-tick">✓✓</span>':'';
-    return divider+'<div class="'+cls+'">'+av+'<div class="msg-col">'+sender+
-      '<div class="msg-bubble">'+escapeHtml(m.text||'')+'</div>'+
-      '<div class="msg-t">'+escapeHtml(m.time||'')+tick+'</div></div></div>';
-  }).join('');
-  msgs.scrollTop=msgs.scrollHeight;
-}
-function loadChat(el,name,bg,ico,meta){
-  document.querySelectorAll('.gr').forEach(g=>g.classList.remove('active'));
-  el.classList.add('active');
-  const key=el.dataset.chat;
-  const cust=chatCustomizations[key]||{};
-  const displayName=cust.nickname||name;
-  const displayColor=cust.color||bg;
-  document.getElementById('chatIco').textContent=ico;
-  document.getElementById('chatIco').style.cssText=avatarStyle(displayColor);
-  document.getElementById('chatName').textContent=displayName;
-  document.getElementById('chatMeta').textContent=meta;
-  document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
-  /* opening a conversation reads it — clear the badge for real */
-  const conv=myConversations.find(function(c){return c.id===key;});
-  const hadUnread=conv&&conv.unread?conv.unread:0;
-  if(conv&&conv.unread){
-    conv.unread=0;
-    const badge=el.querySelector('.gr-badge');
-    if(badge) badge.remove();
-    updateChatBadge();
-  }
-  renderChatMessages(key,hadUnread);
-  document.querySelector('.groups-layout').classList.add('chat-open');
-}
-/* ── chat customization (nickname, icon colour, mute) ── */
-let CUST_COLORS=[];
-let custSelectedColor=null;
-function openChatCustomize(){
-  const row=document.querySelector('.gr.active');
-  if(!row||!row.dataset.chat){
-    addNotification('🎨','Select a conversation first to customize it',function(){});
-    return;
-  }
-  const key=row.dataset.chat;
-  const cust=chatCustomizations[key]||{};
-  custSelectedColor=cust.color||null;
-  const currentName=document.getElementById('chatName').textContent;
-  openModal('Customize chat',
-    '<div class="form-row"><label class="form-label">Nickname</label><input class="form-input" id="custNickname" type="text" value="'+escapeHtml(cust.nickname||'')+'" placeholder="'+escapeHtml(currentName)+'"></div>'+
-    '<div class="form-row"><label class="form-label">Icon colour</label><div class="cust-color-row">'+
-      CUST_COLORS.map(function(c){return '<div class="cust-color-swatch'+(c===cust.color?' sel':'')+'" style="background:'+escapeHtml(c)+'" onclick="pickCustColor(this,'+jsArg(c)+')"></div>';}).join('')+
-    '</div></div>'+
-    '<div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="custMute"'+(cust.muted?' checked':'')+' style="width:16px;height:16px"><label for="custMute" style="font-size:var(--fs-sm);color:var(--t2)">Mute notifications for this chat</label></div>'+
-    '<div class="pg-action" onclick="saveChatCustomization('+jsArg(key)+')">Save</div>'
-  );
-}
-function pickCustColor(el,color){
-  document.querySelectorAll('.cust-color-swatch').forEach(s=>s.classList.remove('sel'));
-  el.classList.add('sel');
-  custSelectedColor=color;
-}
-function saveChatCustomization(key){
-  const prev=chatCustomizations[key]||{};
-  const nicknameInput=document.getElementById('custNickname').value.trim();
-  const muted=document.getElementById('custMute').checked;
-  const color=custSelectedColor||prev.color||null;
-  chatCustomizations[key]={nickname:nicknameInput||null,color:color,muted:muted};
-  const displayName=nicknameInput||document.getElementById('chatName').textContent.replace(/ 🔕$/,'');
-  document.getElementById('chatName').textContent=displayName;
-  document.querySelector('.chat-inp-box').placeholder='Message '+displayName+'…';
-  if(color) document.getElementById('chatIco').style.cssText=avatarStyle(color);
-  const row=document.querySelector('.gr[data-chat="'+key+'"]');
-  if(row){
-    const nameEl=row.querySelector('.gr-name');
-    nameEl.textContent=displayName+(muted?' 🔕':'');
-    if(color){ const ico=row.querySelector('.gr-ico'); ico.style.background=color; ico.style.color=''; ico.style.border=''; }
-  }
-  addNotification('🎨','Chat customized — changes saved for this session',function(){});
-  closeModal();
-}
-/* key is a conversation id or a person's chat_key. People are resolved first, because the
-   same thread is "timur" from one side and Alex's from the other. */
-function goToChat(key){
-  const p=(DB.people||[]).find(function(x){return x.chat_key===key;});
-  if(p){ openDirectChat(p.id); return; }
-  showPage('groups');
-  const el=document.querySelector('.gr[data-chat="'+key+'"]');
-  if(el) el.click();
-}
-/* Shared by every 1:1/group chat window (Groups & Messages, HelpDesk,
-   Career Centre advisor) — appends a timestamped "me" bubble and scrolls. */
-function sendChatMsg(inputId,msgsId){
-  const inp=document.getElementById(inputId);
-  const txt=inp.value.trim();
-  if(!txt) return;
-  const msgs=document.getElementById(msgsId);
-  const none=msgs.querySelector('.chat-none');
-  if(none) none.remove();
-  const d=document.createElement('div');
-  d.className='msg me';
-  const t=new Date();
-  const ts=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');
-  d.innerHTML=meAvatar()+'<div class="msg-col"><div class="msg-bubble"></div><div class="msg-t">'+ts+'</div></div>';
-  d.querySelector('.msg-bubble').textContent=txt;
-  msgs.appendChild(d);
-  msgs.scrollTop=msgs.scrollHeight;
-  inp.value='';
-  showTypingThenReply(msgs);
-}
-/* A reply never arrives instantly in a real messenger — show the typing bubble
-   first, then swap it for the message. */
-function showTypingThenReply(msgs){
-  if(!msgs||msgs.querySelector('.typing')) return;
-  const t=document.createElement('div');
-  t.className='msg typing';
-  t.innerHTML='<div class="msg-av" style="background:var(--t3)">·</div>'+
-    '<div class="msg-col"><div class="msg-bubble typing-bubble"><i></i><i></i><i></i></div></div>';
-  msgs.appendChild(t);
-  msgs.scrollTop=msgs.scrollHeight;
-  setTimeout(function(){ if(t.parentNode) t.remove(); },1800);
-}
-function sendMsg(){sendChatMsg('chatInput','chatMsgs');}
-function insertChatEmoji(){
-  const inp=document.getElementById('chatInput');
-  if(!inp) return;
-  inp.value+='🙂';
-  inp.focus();
-}
 /* Shared by every join/apply/sign-up button (.jbtn.join <-> .jbtn.joined)
    across Clubs, Marketplace-adjacent CDC jobs, Calendar clubs mode, Club
    Detail and Volunteers Club — only the two labels differ per use. */
@@ -1393,7 +1114,6 @@ function submitFeedback(btn){
 
 /* ── HELPDESK ── */
 function switchHDTab(name){switchTab('#page-helpdesk','svc-tab-content','hd','hd-',name);}
-function sendHelpDeskMsg(){sendChatMsg('hdInput','hdMsgs');}
 let lfCurrentType='Lost';
 function setLFType(btn,type){
   document.querySelectorAll('#lfTypeToggle .fmt-btn').forEach(b=>b.classList.remove('active'));
@@ -1425,7 +1145,6 @@ function submitLostFound(){
 
 /* ── CAREER DEVELOPMENT CENTRE ── */
 function switchCDCTab(name){switchTab('#page-career','svc-tab-content','cdc','cdc-',name);}
-function sendCDCMsg(){sendChatMsg('cdcInput','cdcMsgs');}
 function toggleSaveJob(el){
   el.classList.toggle('saved');
 }
@@ -2050,91 +1769,6 @@ function applyJobFilter(){
     'No vacancies in this category right now.');
 }
 
-/* ── Chat list (data-driven; club rows derived from the clubs table) ── */
-const CHAT_SECTIONS=[
-  {key:'academic', label:'📚 Academic groups'},
-  {key:'personal', label:'👥 Friends'},
-  {key:'official', label:'🏛 Official'},
-  {key:'clubs',    label:'🎓 Clubs'},
-  {key:'community',label:'🌐 BMU Community'}
-];
-function chatSectionLabel(sec){
-  const lbl=document.createElement('div');
-  lbl.className='gs-lbl'; lbl.dataset.sec=sec.key; lbl.textContent=sec.label;
-  return lbl;
-}
-function chatRow(c){
-  const el=document.createElement('div');
-  el.className='gr';
-  if(c.kind!=='shortcut') el.dataset.chat=c.id;
-  el.dataset.cat=c.category;
-  el.innerHTML='<div class="gr-ico"></div><div class="gr-body"><div class="gr-name"></div>'+
-    '<div class="gr-prev"></div></div><div class="gr-meta"><div class="gr-time"></div></div>';
-  const ico=el.querySelector('.gr-ico');
-  ico.style.cssText=avatarStyle(c.gradient); ico.textContent=c.icon;
-  /* presence only means something for a 1:1 chat, not a group or an office */
-  if(c.category==='personal'){
-    const dot=document.createElement('div');
-    dot.className='on-dot'; dot.style.background='var(--green)';
-    ico.style.position='relative'; ico.appendChild(dot);
-  }
-  el.querySelector('.gr-name').textContent=c.title;
-  el.querySelector('.gr-prev').textContent=c.preview||'';
-  el.querySelector('.gr-time').textContent=c.time_label||'';
-  if(c.unread){
-    const b=document.createElement('div'); b.className='gr-badge'; b.textContent=c.unread;
-    el.querySelector('.gr-meta').appendChild(b);
-  }
-  if(c.kind==='shortcut'){
-    el.onclick=function(){
-      showPage(c.target_page);
-      if(c.target_page==='helpdesk') switchHDTab(c.target_tab); else switchCDCTab(c.target_tab);
-    };
-  } else {
-    el.onclick=function(){ loadChat(el,c.title,c.gradient,c.icon,c.meta); };
-  }
-  return el;
-}
-/* One source of truth for the Messages pip: your own conversations. */
-function updateChatBadge(){
-  const b=document.getElementById('chatBadge');
-  if(!b) return;
-  const n=myConversations.reduce(function(t,c){return t+(c.unread||0);},0);
-  b.textContent=n;
-  b.style.display=n>0?'':'none';
-}
-function renderChatList(){
-  const list=document.getElementById('chatList');
-  if(!list) return;
-  list.innerHTML='';
-  CHAT_SECTIONS.forEach(function(sec){
-    let rows;
-    if(sec.key==='clubs'){
-      rows=(DB.clubs||[]).map(function(c){
-        const d=clubsData[c.id];
-        return {id:'club-'+c.id,kind:'chat',category:'clubs',title:c.name,icon:c.emoji,
-                gradient:c.gradient,meta:c.members+' members',
-                preview:(d&&d.posts&&d.posts[0])?d.posts[0].text:c.description,
-                time_label:'Club',unread:0};
-      });
-    } else {
-      rows=myConversations.filter(function(c){return c.category===sec.key;});
-    }
-    if(!rows.length) return;
-    list.appendChild(chatSectionLabel(sec));
-    rows.forEach(function(c){ list.appendChild(chatRow(c)); });
-  });
-  /* open the first real conversation so the window reflects data, not markup */
-  const first=list.querySelector('.gr[data-chat]');
-  if(first){
-    first.click();
-    const layout=document.querySelector('.groups-layout');
-    if(layout) layout.classList.remove('chat-open'); /* don't auto-open the mobile pane */
-  }
-  applyChatFilters();
-  updateChatBadge();
-}
-
 /* ── Calendar events ── */
 function renderCalendarEvents(){
   const box=document.getElementById('calEventsJune');
@@ -2279,17 +1913,6 @@ function renderSUTickets(){
     buy.onclick=function(){ buySUTicket(buy,t.title,t.price_value); };
     host.appendChild(card);
   });
-}
-
-/* ── Support threads that also live on their own pages, from the same table ── */
-function renderThreadInto(containerId,conversationId){
-  const box=document.getElementById(containerId);
-  if(!box) return;
-  renderChatInto(box,chatMessages[conversationId],0);
-}
-function renderSupportThreads(){
-  renderThreadInto('hdMsgs','helpdesk');
-  renderThreadInto('cdcMsgs','careeradvisor');
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -3216,14 +2839,14 @@ async function bootstrap(){
   renderMovieVote();
   renderMarketplace();
   renderMediaGrid();
-  renderChatList();
+  checkFriendBirthdays();   /* posts into a chat, so before the messenger draws it */
+  initMessenger();
   renderCalendarEvents();
   renderLostFound();
   renderJobs();
   renderSUTeam();
   renderSUElections();
   renderSUTickets();
-  renderSupportThreads();
   applyThemeMode(themeMode);
   renderMainCalendar();
   renderTherCalendar();
@@ -3250,7 +2873,6 @@ async function bootstrap(){
   renderTrackRequests();
   renderRadioChat();
   updateNotifBadge();
-  checkFriendBirthdays();
   initChatSwipeBack();
   renderFood();
   initConsoleSwitcher();

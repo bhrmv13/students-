@@ -1,0 +1,62 @@
+/* Front door. Everything real happens in one Durable Object, which holds the database
+   and every open connection, so messages have a single order and no polling is needed. */
+import { ADMIN_PAGE } from './admin.js';
+export { Campus } from './campus.js';
+
+const MAX_BODY = 4096;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('Origin');
+    const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const originOk = !!origin && (allowed.includes(origin) || origin === url.origin);
+
+    if (url.pathname === '/admin' && request.method === 'GET') {
+      return new Response(ADMIN_PAGE, {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy':
+            "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+          'Referrer-Policy': 'no-referrer',
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+    if (url.pathname === '/' && request.method === 'GET') {
+      return new Response('BMU messenger is running.', { headers: { 'Content-Type': 'text/plain' } });
+    }
+
+    const isSocket = url.pathname === '/ws';
+    const isApi = /^\/api\/(join|login|logout|admin\/code|admin\/reset)$/.test(url.pathname);
+    if (!isSocket && !isApi) return new Response('Not found', { status: 404 });
+    if (!originOk) return new Response('This site may not use the messenger.', { status: 403 });
+
+    const cors = {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'POST',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+      Vary: 'Origin',
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const campus = env.CAMPUS.get(env.CAMPUS.idFromName('bmu'));
+    if (isSocket) {
+      if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a websocket', { status: 426 });
+      return campus.fetch(request);
+    }
+
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });
+    const text = await request.text();
+    if (text.length > MAX_BODY) return Response.json({ error: 'Too large.' }, { status: 413, headers: cors });
+    let body;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (!body || typeof body !== 'object') return Response.json({ error: 'Bad request.' }, { status: 400, headers: cors });
+
+    const ip = request.headers.get('CF-Connecting-IP') || 'local';
+    const { status, data } = await campus.api(url.pathname.slice(5), body, ip);
+    return Response.json(data, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
+  },
+};

@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bmu-messenger",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "vars": {
+    // Sites whose pages may talk to this server, comma separated.
+    "ALLOWED_ORIGINS": "https://bhrmv13.github.io"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CAMPUS", "class_name": "Campus" }]
+  },
+  // SQLite-backed objects are the kind the free plan includes.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Campus"] }]
+}

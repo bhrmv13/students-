@@ -1,0 +1,22 @@
+{
+  "name": "bmu-messenger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Realtime messenger server for Students' BMU (Cloudflare Workers + one SQLite Durable Object).",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_KEY": {
+        "description": "Your private admin key: at least 20 random characters. You use it on the /admin page to make join codes for students. Keep it secret."
+      }
+    }
+  }
+}

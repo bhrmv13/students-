@@ -2,7 +2,8 @@
   "app": {
     "name": "Students' BMU",
     "institution": "British Management University",
-    "today": "2026-06-12"
+    "today": "2026-06-12",
+    "messenger_url": ""
   },
   "auth_demo": {
     "student_id": "u050001",
