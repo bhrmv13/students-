@@ -188,8 +188,14 @@ the Canteen counter is open to everyone and the page says so beside it.
 handles the answers in one function, `receive()`:
 
 - **the server** in `server/`, over a WebSocket, when `config.app.messenger_url` is set;
-- **this browser** (`localStorage.bmuMessages`) when it is not. Support chats always use this one,
-  because no console can answer them yet.
+- **this browser** (`localStorage.bmuMessages`, with files in IndexedDB `bmuFiles`) when it is not.
+
+The same screen runs in two pages. `initMessenger(who)` draws a student's chats in `app.html`;
+`initMessenger(who, desk)` draws a desk's student chats in `org.html`, for any organisation that a support
+conversation names in `desk_org`.
+
+Files are sent before the message that names them, and the server ties the two together. A file is only ever
+shown as a picture if its type is one of four photo types; anything else is a download.
 
 The server is one Durable Object with a SQLite database, so messages have a single order. It checks
 membership on every request and knows students only by BMU ID; names and avatars come from `data/`.

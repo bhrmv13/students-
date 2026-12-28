@@ -12,10 +12,10 @@ button.alt{background:none;color:inherit;border-color:#8889}
 output{display:block;margin-top:1.25rem;min-height:3rem;overflow-wrap:anywhere}
 </style></head><body>
 <h1>Join codes</h1>
-<p>Each student needs their own code the first time they open the messenger. Give it only to that student.</p>
+<p>Each student or desk officer needs their own code the first time they open the messenger. Give it only to that person.</p>
 <label for="k">Admin key</label><input id="k" type="password" autocomplete="off">
-<label for="i">BMU ID</label><input id="i" placeholder="u050001" autocomplete="off" maxlength="7">
-<button id="c">Show join code</button><button id="r" class="alt">Reset this student's password</button>
+<label for="i">BMU ID or staff ID</label><input id="i" placeholder="u050001" autocomplete="off" maxlength="7">
+<button id="c">Show join code</button><button id="r" class="alt">Reset this person's password</button>
 <output id="o" aria-live="polite"></output>
 <script>
 const $=function(i){return document.getElementById(i)};
@@ -26,7 +26,7 @@ async function go(path){
       body:JSON.stringify({key:$('k').value,id:$('i').value.trim().toLowerCase()})});
     const d=await res.json();
     $('o').textContent=d.error||(path==='code'
-      ?'Join code for '+d.id+': '+d.code+(d.joined?' (already used; reset the student to use it again)':'')
+      ?'Join code for '+d.id+': '+d.code+(d.joined?' (already used; reset them to use it again)':'')
       :d.id+' was signed out and can join again. New join code: '+d.code);
   }catch(e){$('o').textContent='Could not reach the server.';}
 }

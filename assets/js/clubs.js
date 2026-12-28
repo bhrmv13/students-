@@ -16,7 +16,7 @@ function isClubsDesk(){ return !!ORG&&ORG.id==='clubs'; }
    those are formulas that break when a tab is duplicated. */
 const DAY_MS=86400000;
 function isoDay(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function dayLabel(iso){
+function clubDay(iso){
   if(!iso) return '';
   const p=iso.split('-').map(Number);
   return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -89,7 +89,7 @@ function renderClubActivity(){
   document.getElementById('clubsActList').innerHTML=rows.map(function(r){
     const a=r.a, bits=[a.held+' held'];
     if(a.cancelled) bits.push(a.cancelled+' cancelled');
-    if(a.last) bits.push('last on '+dayLabel(a.last));
+    if(a.last) bits.push('last on '+clubDay(a.last));
     return '<button class="ct-row cl-row" onclick="openTrackedClub('+jsArg(r.t.id)+')">'+
       '<span class="ct-main"><span class="ct-t">'+escapeHtml(r.c.emoji+' '+r.c.name)+'</span>'+
         '<span class="ct-d">'+escapeHtml(a.held||a.cancelled?bits.join(' · '):'Nothing logged yet')+'</span>'+
@@ -121,7 +121,7 @@ function openTrackedClub(id){
     (rows.length
       ? '<div class="cl-scroll"><table class="cl-table"><thead><tr><th>Date</th><th>Room</th><th>Time</th><th>Came</th><th>Session</th></tr></thead><tbody>'+
         rows.map(function(s){
-          return '<tr'+(s.held?'':' class="off"')+'><td>'+escapeHtml(dayLabel(s.held_on)||'No date')+'</td><td>'+escapeHtml(s.room||'')+'</td>'+
+          return '<tr'+(s.held?'':' class="off"')+'><td>'+escapeHtml(clubDay(s.held_on)||'No date')+'</td><td>'+escapeHtml(s.room||'')+'</td>'+
             '<td>'+escapeHtml([s.starts_at,s.ends_at].filter(Boolean).join('–'))+'</td>'+
             '<td>'+(s.held?escapeHtml(s.attendance==null?'—':s.attendance):'Cancelled')+'</td>'+
             '<td>'+escapeHtml(s.type||'')+(s.notes?'<div class="ct-d">'+escapeHtml(s.notes)+'</div>':'')+'</td></tr>';
@@ -179,7 +179,7 @@ function renderClubProposals(){
     const waiting=p.status==='Waiting';
     return '<div class="lf-item"><div class="lf-thumb">🗳️</div><div class="lf-body">'+
       '<div class="lf-hd"><div class="lf-title">'+escapeHtml(p.name)+'</div><span class="pill '+PROPOSAL_PILL[p.status]+'">'+escapeHtml(p.status)+'</span></div>'+
-      '<div class="lf-meta">'+escapeHtml(p.category)+' · proposed by '+escapeHtml(p.by_name)+' on '+escapeHtml(dayLabel(isoDay(new Date(p.at))))+'</div>'+
+      '<div class="lf-meta">'+escapeHtml(p.category)+' · proposed by '+escapeHtml(p.by_name)+' on '+escapeHtml(clubDay(isoDay(new Date(p.at))))+'</div>'+
       '<div class="lf-desc">'+escapeHtml(p.reason||'No reason given.')+'</div>'+
       '<div class="lf-foot"><div class="lf-poster">'+(p.handled_by?'Answered by '+escapeHtml(p.handled_by):'Waiting for an answer')+'</div>'+
       (waiting&&can('act')

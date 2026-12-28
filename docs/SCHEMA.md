@@ -159,6 +159,7 @@ create table conversations (
   audience    text not null,                 -- members  = needs a conversation_members row
                                              -- everyone = campus-wide
                                              -- support  = open to all, but a private thread each
+  desk_org    text references orgs(id),      -- 'support' only: whose staff answer
   title       text not null,
   icon        text,
   gradient    text,

@@ -607,10 +607,10 @@ function showPage(id){
   if(navEl) navEl.classList.add('active');
   if(id==='groups'){
     document.getElementById('page-groups').classList.add('active');
-    markActiveChatRead();
   } else {
     document.getElementById('page-'+id).classList.add('active');
   }
+  markActiveChatRead();
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
 /* The example threads from data/messages.json, keyed by conversation. messenger.js shows
@@ -1214,8 +1214,6 @@ function downloadCV(){
 /* ── CLUB DETAIL ── */
 let clubsData={};
 let currentClubKey=null;
-/* a club with no number says nothing, rather than claiming nobody is in it */
-function memberLabel(n){ return n==null?'':n+(n===1?' member':' members'); }
 function openClub(key){
   const c=clubsData[key];
   if(!c) return;
@@ -2856,7 +2854,7 @@ async function bootstrap(){
   renderMarketplace();
   renderMediaGrid();
   checkFriendBirthdays();   /* posts into a chat, so before the messenger draws it */
-  initMessenger();
+  initMessenger(ME.id);
   renderCalendarEvents();
   renderLostFound();
   renderJobs();

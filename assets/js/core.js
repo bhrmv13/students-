@@ -260,6 +260,8 @@ function setClubEdit(id,patch){
   s.edits[id]=Object.assign({},s.edits[id],patch);
   saveClubsStore(s);
 }
+/* a club with no number says nothing, rather than claiming nobody is in it */
+function memberLabel(n){ return n==null?'':n+(n===1?' member':' members'); }
 const PROPOSAL_PILL={Waiting:'p-amber',Approved:'p-green',Declined:'p-red'};
 function clubProposals(){ return clubsStore().proposals||[]; }
 function addClubProposal(p){ const s=clubsStore(); s.proposals=(s.proposals||[]).concat(p); return saveClubsStore(s); }

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { ROOMS } from '../src/rooms.js';
+import { DESKS, ROOMS } from '../src/rooms.js';
 
 const PORT = 8799, BASE = 'http://127.0.0.1:' + PORT, ORIGIN = 'https://bhrmv13.github.io';
 const KEY = 'test-admin-key-not-a-real-one';
@@ -56,6 +56,9 @@ test('shared rooms match the portal data', () => {
     .map((c) => [c.id, { members: c.audience === 'everyone' ? null : members.filter((m) => m.conversation_id === c.id).map((m) => m.account_id).sort() }]));
   const actual = Object.fromEntries(Object.entries(ROOMS).map(([k, r]) => [k, { members: r.members && [...r.members].sort() }]));
   assert.deepEqual(actual, expected);
+  const staff = read('org_members');
+  assert.deepEqual(DESKS, Object.fromEntries(read('conversations').filter((c) => c.audience === 'support')
+    .map((c) => [c.id, { staff: staff.filter((m) => m.org_id === c.desk_org && m.level >= 2).map((m) => m.account_id) }])));
 });
 test('only the portal may call it', async () => {
   assert.equal((await post('login', { id: A, password: 'x' }, 'https://evil.example')).status, 403);
@@ -149,6 +152,72 @@ test('groups: newcomers see no earlier messages, only the owner manages', async 
   assert.match((await d.next('error')).error, /not in this chat/);
   a.send({ t: 'gleave', conv: g });
   assert.equal((await t.next('conv', (m) => m.conv.id === g && m.conv.owner === T)).conv.owner, T);
+});
+const file = (token, conv, bytes, name = 'photo.png', type = 'image/png') =>
+  fetch(`${BASE}/api/file?` + new URLSearchParams({ conv, name, type, w: 40, h: 30 }), { method: 'POST', body: bytes, headers: { Origin: ORIGIN, Authorization: 'Bearer ' + token } })
+    .then(async (r) => ({ status: r.status, ...(await r.json()) }));
+const download = (token, id) => fetch(BASE + '/api/file/' + id, { headers: { Origin: ORIGIN, Authorization: 'Bearer ' + token } });
+
+test('files reach only the people in the chat, and go with the message', async () => {
+  const bytes = new Uint8Array(2.5 * 1024 * 1024).map((_, i) => i * 7);
+  const { id } = await file(tok[A], DM, bytes, '../a\u202eb.png');
+  assert.equal((await download(tok[T], id)).status, 404, 'not before it is sent');
+  t.send({ t: 'send', conv: DM, cid: 'steal', text: '', file: id });
+  assert.match((await t.next('error')).error, /did not arrive/);
+  a.send({ t: 'send', conv: DM, cid: 'f1', text: '', file: id });
+  const m = (await t.next('msg', (x) => x.msg.file)).msg;
+  assert.equal(m.file.name, '..ab.png');
+  assert.deepEqual([m.file.w, m.file.h, m.file.size], [40, 30, bytes.length]);
+  const r = await download(tok[T], id);
+  assert.equal(r.headers.get('content-type'), 'application/octet-stream');
+  assert.deepEqual(new Uint8Array(await r.arrayBuffer()), bytes);
+  assert.equal((await download(tok[D], id)).status, 404);
+  assert.equal((await download('nope', id)).status, 401);
+  assert.equal((await file('nope', DM, bytes)).status, 401);
+  assert.equal((await file(tok[A], DM, new Uint8Array(5 * 1024 * 1024 + 1))).status, 413);
+  a.send({ t: 'del', seq: m.seq });
+  await t.next('upd', (x) => x.msg.deleted);
+  assert.equal((await download(tok[T], id)).status, 404);
+});
+test('blocking closes the chat both ways until it is lifted', async () => {
+  t.in = []; a.in = [];
+  t.send({ t: 'block', user: A, on: true });
+  await t.next('blocked');
+  assert.equal((await a.next('presence', (m) => m.user === T)).on, false);
+  a.send({ t: 'send', conv: DM, cid: 'b1', text: 'hello?' });
+  assert.match((await a.next('error')).error, /cannot message/);
+  a.send({ t: 'group', title: 'x', members: [T] });
+  assert.match((await a.next('error')).error, /cannot be added/);
+  a.send({ t: 'typing', conv: DM });
+  await t.quiet('typing'); await t.quiet('msg');
+  t.send({ t: 'block', user: A, on: false });
+  await t.next('blocked');
+  a.send({ t: 'send', conv: DM, cid: 'b2', text: 'hello again' });
+  assert.equal((await t.next('msg')).msg.text, 'hello again');
+});
+test('a desk answers its own students only', async () => {
+  const staff = async (id) => {
+    const c = (await post('admin/code', { key: KEY, id })).code;
+    const s = new Client((await post('join', { id, code: c, password: 'password-' + id })).token);
+    return [s, await s.next('hello')];
+  };
+  const [help] = await staff('s010001');
+  const HD = 'support:helpdesk:' + A;
+  a.send({ t: 'send', conv: HD, cid: 's1', text: 'I lost my card' });
+  assert.equal((await help.next('msg')).msg.text, 'I lost my card');
+  help.send({ t: 'send', conv: HD, cid: 's2', text: 'Come to the counter' });
+  assert.equal((await a.next('msg', (m) => m.msg.conv === HD)).msg.from, 's010001');
+  const [late, hello] = await staff('s010002');
+  assert.deepEqual(hello.convs.map((c) => c.id), [HD], 'a colleague sees the chat, and no student rooms');
+  const [career, other] = await staff('s040001');
+  assert.deepEqual(other.convs, []);
+  for (const x of [career, d]) {
+    x.send({ t: 'history', conv: HD });
+    assert.match((await x.next('error')).error, /not in this chat/);
+  }
+  d.send({ t: 'send', conv: 'support:toString:' + D, cid: 's3', text: 'x' });
+  assert.match((await d.next('error')).error, /not in this chat/);
+  for (const x of [help, late, career]) x.ws.close();
 });
 test('older messages load in pages', async () => {
   /* from two people, to stay under the flood limit */
