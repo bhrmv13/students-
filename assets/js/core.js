@@ -221,6 +221,25 @@ function stockQty(row){
 }
 function setStockQty(id,q){ const s=cateringStore(); s.stock=s.stock||{}; s.stock[id]=Math.max(0,q); saveCatering(s); }
 
+/* ── console inboxes ──
+   Same arrangement as catering: the console writes here, the student page reads here,
+   and an empty store renders exactly the shipped data. Keyed by table then row id, so
+   any org given an `inbox` in orgs.json is covered. The row itself is never rewritten —
+   its own status (Lost / Found) is still what the student page filters on. */
+const INBOX_KEY='bmuInbox';
+function inboxStore(){
+  try{ return JSON.parse(localStorage.getItem(INBOX_KEY)||'{}')||{}; }catch(e){ return {}; }
+}
+/* what the desk did with a row — {status, handled_by} — or null if nobody has acted */
+function inboxAction(table,id){
+  const t=inboxStore()[table];
+  return (t&&t[id])||null;
+}
+function setInboxAction(table,id,action){
+  const s=inboxStore(); s[table]=s[table]||{}; s[table][id]=action;
+  try{ localStorage.setItem(INBOX_KEY,JSON.stringify(s)); }catch(e){}
+}
+
 /* Entitlement: one free set per resident per service. That is the whole reason the
    sheet is published a week ahead — residents need to know what their set will be.
    It also gives the kitchen its headcount, so the console reads sets-to-prepare
