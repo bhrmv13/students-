@@ -5,21 +5,12 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 
 **Live:** https://bhrmv13.github.io/students-/
 
-> Demo access — sign in with a **BMU ID and your password**, nothing else. The ID is the
-> university's own `aBBCCCC` format: a degree letter, a two-digit generation, a four-digit student
-> number. Try `u050001` (Alex Smirnov) / `StudentA` — Alex holds no position, so any password works.
-> **Consoles are reached from inside the portal**, via *Switch account* above Log out: the list comes
-> from your own membership rows, and opening one asks for an authenticator code (always `123 456`).
-> Sign in as `u050012` / `EditorinChiefT` to see someone who holds two.
-> Passwords are seeded in the database the way a university issues them — *position + first initial*
-> — and you can change yours from Settings; there is no forced change on first sign-in.
-> Staff have a separate door at [`staff.html`](staff.html) — deliberately not linked from the student
-> page. A basic login with no imposed ID shape, straight into their console: try `s060001` /
-> `HeadofCateringG` for the Canteen. Only `podcast` and `volunteers` have no way in, because no one
-> is a member of them.
-> The portal shows whoever signed in. Alex has a full profile; most accounts do not, and show empty
-> states instead.
-> BMU, its students and everything in `data/` are fictional. No real personal data is used.
+> Sign in with a **BMU ID** (`aBBCCCC`: a degree letter, a two-digit generation, a four-digit student number) and
+> your own password. The first time, use the join code you were given. Staff have a separate door at
+> [`staff.html`](staff.html), deliberately not linked from the student page.
+> Consoles are reached from inside the portal, via *Switch account* above Log out.
+>
+> Nothing that names a person belongs in `data/`: those files are public. Personal data is kept on the server.
 
 ## Running it
 
