@@ -253,14 +253,15 @@ behind an active filter.
 Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
 bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
 the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`), how each chat looks to you
-(`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), and what the consoles change on the student side
-(`bmuCatering`, `bmuInbox`, `bmuClubs`).
+(`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), what the
+consoles change on the student side (`bmuCatering`, `bmuInbox`, `bmuClubs`), whose notifications this device
+gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
 
 `CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.
 
 ## Fixed "today"
 
-The prototype pins today to **2026-06-12** (`config.app.today`). Calendar dots, therapist
-availability and the birthday notification all key off it, so the demo looks alive without seeded
-dates drifting out of range. Real data would use `timestamptz` and compare against `now()`.
+The prototype pins today to **2026-06-12** (`config.app.today`). Calendar dots and therapist
+availability key off it, so the demo looks alive without seeded dates drifting out of range. Birthdays do
+not: the server uses the real date in Tashkent. Real data would use `timestamptz` and compare against `now()`.
