@@ -11,6 +11,25 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.2.0.0 — 2026-12-28
+
+**Features that only looked as if they worked now do.** What you send or choose is saved on the server, reaches the
+people it should, and is there after a reload and on your other devices.
+
+- **Requests reach an office.** Lost and found reports, court bookings, book requests, ticket reservations, feedback,
+  club proposals and song or revision requests arrive in the inbox of the organisation that answers them. The answer
+  comes back as a notification with the name of the person who gave it. Two people cannot book one court for one time.
+- **Things students share with each other.** Marketplace listings, votes, the studio chat, the film ballot and Jeopardy
+  rooms are the same for everyone and change live. Photo uploads wait for the Media Club's approval.
+- **Consoles.** Every organisation has a working inbox. Clubs can post on their page and see who joined. Menus, sold out
+  dishes, stock and the coordinator's changes to club pages are no longer kept in one browser.
+- **Your own things.** Calendar events, the CV, joined clubs, saved vacancies, read notifications and quiz points stay.
+- **Map.** Say which building you are in, and only your friends see it, for three hours. The old switch claimed to share
+  your location and did not.
+- **Removed, because nothing was behind them:** donating to invented fundraisers, playing podcasts with no recording,
+  starting exams with no questions, and applying for example vacancies. Those pages now say what is missing. A page also
+  says so while nobody from its office can sign in yet.
+
 ## v1.1.8.0 — 2026-12-28
 
 **Profiles others can see, and friends.** Your photo, cover, role and bio are saved on the server, and everyone who can

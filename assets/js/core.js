@@ -206,87 +206,13 @@ function passwordIsOptional(account){
   return !!account && isPlainStudent(account.id) && usesDatabasePassword(account);
 }
 
-/* ── catering ──
-   The Canteen and Cafeteria consoles change what students see, so the two sides need
-   one store between them. sessionStorage would not do: the console and the portal are
-   separate documents the user moves between, and the point of the mirror is that an
-   edit made in one shows up in the other. Everything here falls back to the seeded
-   value, so an empty store renders exactly the shipped data. */
-const CATERING_KEY='bmuCatering';
-function cateringStore(){
-  try{ return JSON.parse(localStorage.getItem(CATERING_KEY)||'{}'); }catch(e){ return {}; }
-}
-function saveCatering(next){
-  try{ localStorage.setItem(CATERING_KEY,JSON.stringify(next)); }catch(e){}
-}
-/* which week the Canteen has published; falls back to the row marked live in the data */
-function liveWeekId(){
-  const s=cateringStore();
-  if(s.live_week&&(DB.canteen_weeks||[]).some(function(w){return w.id===s.live_week;})) return s.live_week;
-  const w=(DB.canteen_weeks||[]).find(function(x){return x.status==='live';});
-  return w?w.id:((DB.canteen_weeks||[])[0]||{}).id;
-}
-function weekCovers(w,d){
-  const p=w.starts_on.split('-').map(Number), days=Math.round((d-new Date(p[0],p[1]-1,p[2]))/864e5);
-  return days>=0&&days<7;
-}
-function setLiveWeek(id){ const s=cateringStore(); s.live_week=id; saveCatering(s); }
-/* a service the kitchen has run out of — students see it struck through, not hidden */
-function serviceSoldOut(id){ const s=cateringStore(); return !!(s.sold_out&&s.sold_out[id]); }
-function setServiceSoldOut(id,v){
-  const s=cateringStore(); s.sold_out=s.sold_out||{};
-  if(v) s.sold_out[id]=true; else delete s.sold_out[id];
-  saveCatering(s);
-}
-function cafeAvailable(item){
-  const s=cateringStore();
-  return (s.cafe&&s.cafe[item.id]!==undefined)?!!s.cafe[item.id]:!!item.available;
-}
-function setCafeAvailable(id,v){ const s=cateringStore(); s.cafe=s.cafe||{}; s.cafe[id]=!!v; saveCatering(s); }
-function stockQty(row){
-  const s=cateringStore();
-  return (s.stock&&s.stock[row.id]!==undefined)?s.stock[row.id]:row.qty;
-}
-function setStockQty(id,q){ const s=cateringStore(); s.stock=s.stock||{}; s.stock[id]=Math.max(0,q); saveCatering(s); }
-
-/* ── console inboxes ──
-   Same arrangement as catering: the console writes here, the student page reads here,
-   and an empty store renders exactly the shipped data. Keyed by table then row id, so
-   any org given an `inbox` in orgs.json is covered. The row itself is never rewritten —
-   its own status (Lost / Found) is still what the student page filters on. */
-const INBOX_KEY='bmuInbox';
-function inboxStore(){
-  try{ return JSON.parse(localStorage.getItem(INBOX_KEY)||'{}')||{}; }catch(e){ return {}; }
-}
-/* what the desk did with a row — {status, handled_by} — or null if nobody has acted */
-function inboxAction(table,id){
-  const t=inboxStore()[table];
-  return (t&&t[id])||null;
-}
-function setInboxAction(table,id,action){
-  const s=inboxStore(); s[table]=s[table]||{}; s[table][id]=action;
-  try{ localStorage.setItem(INBOX_KEY,JSON.stringify(s)); }catch(e){}
-}
-
-/* ── clubs ──
-   The clubs coordinator's console writes here and the student Clubs page reads here. Three
-   parts: `edits` laid over rows of clubs.json, `proposals` students have sent, and `import`,
-   the coordinator's own spreadsheet, which only the console reads. */
+/* ── the clubs coordinator's spreadsheet ── */
 const CLUBS_KEY='bmuClubs';
 function clubsStore(){
   try{ return JSON.parse(localStorage.getItem(CLUBS_KEY)||'{}')||{}; }catch(e){ return {}; }
 }
 function saveClubsStore(next){
   try{ localStorage.setItem(CLUBS_KEY,JSON.stringify(next)); return true; }catch(e){ return false; }
-}
-function clubsWithEdits(){
-  const edits=clubsStore().edits||{};
-  return (DB.clubs||[]).map(function(c){return Object.assign({},c,edits[c.id]);});
-}
-function setClubEdit(id,patch){
-  const s=clubsStore(); s.edits=s.edits||{};
-  s.edits[id]=Object.assign({},s.edits[id],patch);
-  saveClubsStore(s);
 }
 /* The spreadsheet has leaders' names and notes, so with a server it is kept there and only
    the clubs office can read it. Without one it stays in this browser. */
@@ -314,14 +240,6 @@ async function loadClubImport(mayWrite){
 }
 /* a club with no number says nothing, rather than claiming nobody is in it */
 function memberLabel(n){ return n==null?'':n+(n===1?' member':' members'); }
-const PROPOSAL_PILL={Waiting:'p-amber',Approved:'p-green',Declined:'p-red'};
-function clubProposals(){ return clubsStore().proposals||[]; }
-function addClubProposal(p){ const s=clubsStore(); s.proposals=(s.proposals||[]).concat(p); return saveClubsStore(s); }
-function updateClubProposal(id,patch){
-  const s=clubsStore();
-  s.proposals=(s.proposals||[]).map(function(p){return p.id===id?Object.assign({},p,patch):p;});
-  saveClubsStore(s);
-}
 
 /* Entitlement: one free set per resident per service. That is the whole reason the
    sheet is published a week ahead — residents need to know what their set will be.
@@ -418,6 +336,7 @@ function privateData(){
     DB.counts=d.counts;
     DB.birthday=d.birthday; DB.birthdays=d.birthdays;
     DB.cards=d.cards; DB.friendship=d.friendship;
+    if(typeof setShared==='function') setShared(d.shared);
     /* a session edited by hand to name somebody else */
     if(s&&s.account_id!==d.me){ signInAgain(); throw new Error('session does not match'); }
     return d;
