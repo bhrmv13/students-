@@ -1530,3 +1530,51 @@ input{font-family:inherit}
 .cl-table td:nth-child(-n+3){white-space:nowrap}
 .cl-table .off{color:var(--t3)}
 @media (max-width:768px){ .cl-row .ct-main{flex-basis:100%} .cl-num{flex:1;text-align:left} }
+
+/* ── sudoku ── */
+.sdk{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:auto 1fr;gap:var(--sp-1h) var(--sp-3);
+  max-width:min(900px,calc(100vh + 130px))}
+.sdk .tabs{grid-column:1/-1;margin:0}
+.sdk .tab{font-size:var(--fs-md)}
+.sdk-board{container-type:inline-size;align-self:start;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));
+  background:var(--surface);border:2px solid var(--navy-ink);border-radius:var(--r);overflow:hidden}
+.sdk-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;
+  border:solid var(--border);border-width:0 1px 1px 0;color:var(--blue);
+  font-family:'Space Grotesk',sans-serif;font-size:5.6cqw;font-weight:500;line-height:1;touch-action:manipulation}
+.sdk-cell:nth-child(3n){border-right:2px solid var(--navy-ink)}
+.sdk-cell:nth-child(9n){border-right:0}
+.sdk-cell:nth-child(n+19):nth-child(-n+27),.sdk-cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--navy-ink)}
+.sdk-cell:nth-child(n+73){border-bottom:0}
+.sdk-cell.given{color:var(--text);font-weight:700}
+.sdk-cell.near{background:var(--bg)}
+.sdk-cell.same{background:var(--blue-lt)}
+.sdk-cell.bad{color:var(--red);background:var(--red-lt)}
+.sdk-cell.sel{box-shadow:inset 0 0 0 3px var(--blue);background:var(--blue-lt)}
+.sdk-cell:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--blue)}
+.sdk-side{display:flex;flex-direction:column;gap:var(--sp-2)}
+.sdk-facts{display:flex;justify-content:space-between;gap:var(--sp-1)}
+.sdk-facts b{font-variant-numeric:tabular-nums}
+.sdk-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-1)}
+.sdk-tools button,.sdk-pad button{background:var(--surface);border:1px solid var(--border);border-radius:var(--rm);
+  color:var(--text);touch-action:manipulation;transition:background .14s,border-color .14s}
+.sdk-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;font-size:var(--fs-sm);font-weight:600}
+.sdk-tools svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none}
+.sdk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-1)}
+.sdk-pad button{min-height:56px;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;line-height:1.1}
+.sdk-pad small{display:block;font:500 10px/1.3 'Inter',sans-serif;color:var(--t3)}
+.sdk-tools button:not(:disabled):hover,.sdk-pad button:not(:disabled):hover{border-color:var(--navy-ink);background:var(--accent-lt)}
+.sdk-tools button:disabled,.sdk-pad button:disabled{opacity:.4;cursor:default}
+.sdk-status{min-height:1.5em;font-size:var(--fs-lg);font-weight:600;color:var(--red)}
+.sdk-status.won{color:var(--green)}
+.sdk-keys{font-size:var(--fs-sm);color:var(--t3)}
+.sdk-ask{display:flex;justify-content:flex-end;gap:var(--sp-1)}
+@media (max-width:768px){
+  .sdk{grid-template-columns:minmax(0,1fr);max-width:520px;margin:0 auto;gap:var(--sp-1h)}
+  .sdk .tab{min-height:44px;padding:0 var(--sp-1)}
+  #page-sudoku .pg-hd{flex-wrap:nowrap}
+  #page-sudoku .pg-action{flex-shrink:0;min-height:40px}
+  .sdk-side{gap:var(--sp-1h)}
+  .sdk-pad{grid-template-columns:repeat(9,1fr);gap:4px}
+  .sdk-pad button{min-height:52px;padding:0}
+}
+@media (hover:none){ .sdk-keys{display:none} }

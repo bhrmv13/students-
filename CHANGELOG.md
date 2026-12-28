@@ -11,6 +11,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.0.2.0 — 2026-12-28
+
+**Sudoku.** A new page under Community, with four levels and a new puzzle every time. Each puzzle has exactly one
+solution. There are undo, hints and a best time for each level, and repeated numbers turn red.
+Unfinished puzzles are kept in the browser, one for each level.
+
 ## v1.0.1.0 — 2026-12-28
 
 **No invented people on the public pages.** Made-up lecturers, therapists, trainers, librarians, desk staff, authors,
