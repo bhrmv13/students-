@@ -907,6 +907,15 @@ function toggleRadioPlay(){
   if(radioIdx<0){ radioPlayIndex(0); return; }
   if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(function(){}); } else a.pause();
 }
+function stopRadio(){
+  const a=document.getElementById('radioAudio');
+  a.pause(); a.removeAttribute('src'); a.load();
+  radioIdx=-1;
+  document.getElementById('radioProgress').style.width='0%';
+  document.getElementById('radioNowTitle').textContent='BMU Radio';
+  document.getElementById('radioTrack').textContent='Tap play to tune in · student picks';
+  updateRadioUI();
+}
 function radioNext(){ const n=radioTracks().length; if(n) radioPlayIndex(radioIdx<0?0:(radioIdx+1)%n); }
 function radioPrev(){ const n=radioTracks().length; if(n) radioPlayIndex(radioIdx<0?0:(radioIdx-1+n)%n); }
 function updateRadioUI(){
@@ -924,7 +933,13 @@ function updateRadioUI(){
       ?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
       :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   }
+  /* the header keeps the controls within reach on every page */
+  document.getElementById('miniRadio').hidden=!t;
   if(t){
+    document.getElementById('mrTitle').textContent=t.title;
+    const mp=document.getElementById('mrPlay');
+    mp.innerHTML=btn.innerHTML;
+    mp.setAttribute('aria-label',playing||loading?'Pause the radio':'Play the radio');
     document.getElementById('radioNowTitle').textContent=t.title;
     document.getElementById('radioTrack').textContent=(loading?'Buffering · ':playing?'Now playing · ':'Paused · ')+t.artist;
   }
@@ -2021,12 +2036,12 @@ function renderQuizLeaderboard(){
   const rows=(DB.quiz_leaderboard||[]).slice().sort(function(a,b){return b.points-a.points;});
   box.innerHTML=rows.map(function(r,i){
     const p=people[r.account_id]||accountFor(r.account_id)||{name:r.account_id,initials:'?'};
-    const me=isMe(r.account_id)?' (you)':'';
+    const me=isMe(r.account_id);
     const av=avatarStyle(p.avatar_gradient);
-    return '<div class="lb-row'+(i<3?' top':'')+'">'+
+    return '<div class="lb-row'+(i<3?' top':'')+(me?' me':'')+'">'+
       '<div class="lb-rank">'+(i+1)+'</div>'+
       '<div class="on-av" style="'+escapeHtml(av)+'">'+escapeHtml(p.initials||'')+'</div>'+
-      '<div class="lb-name">'+escapeHtml(p.name)+me+'</div>'+
+      '<div class="lb-name">'+escapeHtml(p.name)+(me?'<span class="lb-you">You</span>':'')+'</div>'+
       '<div class="lb-score">'+r.points+' pts</div></div>';
   }).join('');
 }

@@ -17,6 +17,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 You can sign out one device, or every device at once. A sign-in is also tied to a key that never leaves the browser, so
 a copied sign-in does not work on another device, and the pages may send data only to the portal's own server.
 
+## v1.1.4.0 — 2026-12-28
+
+**What testers asked for.** Log out, Settings and a light/dark switch stay at the bottom of the sidebar; on phones the
+end of the list was cut off below the screen. The radio can be paused or stopped from any page. In Messages on a phone,
+a swipe goes to the next filter. Your row on the quiz leaderboard is highlighted and says "You".
+
 ## v1.1.3.0 — 2026-12-28
 
 **The real date and real contacts.** The site uses today's date in Tashkent instead of a fixed 12 June 2026. Tickets,

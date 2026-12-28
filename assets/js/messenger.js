@@ -490,6 +490,23 @@ function filterChats(cat,btn){
   if(btn) btn.classList.add('active');
   applyChatFilters();
 }
+/* On a phone, a swipe across the list goes to the next filter, as in Telegram. */
+function initChatFilterSwipe(){
+  const list=document.getElementById('chatList');
+  let from=null;
+  list.addEventListener('touchstart',function(e){ from=e.touches.length===1?e.touches[0]:null; },{passive:true});
+  list.addEventListener('touchend',function(e){
+    if(!from) return;
+    const to=e.changedTouches[0], dx=to.clientX-from.clientX, dy=to.clientY-from.clientY;
+    from=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2) return;
+    const now=document.querySelector('#chatFilterTabs .tab.active');
+    const next=now&&(dx<0?now.nextElementSibling:now.previousElementSibling);
+    if(!next) return;
+    next.click();
+    next.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  },{passive:true});
+}
 function searchChats(){ applyChatFilters(); }
 function applyChatFilters(){
   const q=(document.getElementById('chatListSearchInput').value||'').toLowerCase().trim();
@@ -1178,6 +1195,7 @@ function initMessenger(who,desk){
   net.url=SERVER;
   buildChats();
   const list=document.getElementById('chatList');
+  if(!DESK) initChatFilterSwipe();
   list.onclick=function(e){ const r=e.target.closest('.gr'); if(r) selectChat(r.dataset.chat); };
   /* rows made with role=button answer the keyboard too */
   document.addEventListener('keydown',function(e){

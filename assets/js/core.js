@@ -742,7 +742,11 @@ function updateFavicon(){
 function setResolvedTheme(theme){
   document.documentElement.dataset.theme=theme;
   updateLogosForTheme(theme);
+  const nav=document.querySelector('#themeNav span');
+  if(nav) nav.textContent=theme==='dark'?'Light theme':'Dark theme';
 }
+/* the quick switch in the sidebar; Settings has the automatic modes */
+function toggleTheme(){ applyThemeMode(resolveTheme(themeMode)==='dark'?'light':'dark'); }
 const THEME_MODES=[
   {key:'light',label:'Light',desc:'Always use light theme',icon:'☀️'},
   {key:'dark',label:'Dark',desc:'Always use dark theme',icon:'🌙'},
