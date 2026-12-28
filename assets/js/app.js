@@ -186,8 +186,26 @@ function keepOnly(selector,mine,emptyId){
   });
   if(emptyId) document.getElementById(emptyId).style.display=shown?'none':'';
 }
+/* The weekly timetables run Monday first; today's column carries a badge. */
+function markTimetableToday(){
+  const i=(appToday().getDay()+6)%7;
+  document.querySelectorAll('.tt-week').forEach(function(w){
+    const day=w.querySelectorAll('.tt-day')[i];
+    if(!day) return;
+    day.classList.add('today');
+    day.querySelector('.tt-day-hd').insertAdjacentHTML('beforeend',' <span class="tt-today-badge">Today</span>');
+  });
+}
 function renderMyClubMeetings(){
-  keepOnly('#calmode-clubs [data-club]',function(el){return ME.clubIds.indexOf(el.dataset.club)!==-1;},'calClubsEmpty');
+  const mine=(DB.clubs||[]).filter(function(c){return c.schedule&&ME.clubIds.indexOf(c.id)!==-1;});
+  document.getElementById('calClubs').innerHTML=mine.map(function(c){
+    return '<div class="club-card" onclick="openClub('+jsArg(c.id)+')">'+
+      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+
+      '<div class="tt-class" style="border-left-color:var(--navy-ink);margin-left:0;margin-right:0"><div class="tt-time">'+escapeHtml(c.schedule)+'</div>'+
+      '<div class="tt-meta">'+escapeHtml(c.location||'Place not announced yet')+'</div></div></div></div>';
+  }).join('');
+  document.getElementById('calClubsEmpty').style.display=mine.length?'none':'';
 }
 /* The personal corners of other pages: forms that know you, and blocks that belong to
    one group, club or circle of friends and mean nothing to anyone outside it. */
@@ -206,6 +224,7 @@ function renderPersonalBlocks(){
 
   keepOnly('[data-group]',function(el){return el.dataset.group===ME.group;});
   keepOnly('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
+  markTimetableToday();
   renderMyClubMeetings();
 
   document.getElementById('lrcRentalsList').innerHTML=(DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
@@ -710,7 +729,9 @@ function getMonthLayout(year,month){
 }
 /* The calendar opens on the app's "today". Every event is a row in #calEvents that carries its
    own date, so the dots, the month and the chosen day all read the same rows. */
-let calYear=2026, calMonth=5, calSelectedDay=null;
+let calYear=appToday().getFullYear(), calMonth=appToday().getMonth(), calSelectedDay=null;
+function dateOf(iso){ const p=iso.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function notPast(iso){ return !iso||iso>=isoDate(appToday()); }
 function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function calRow(date,title,detail,color,cat){
   const row=document.createElement('div');
@@ -762,21 +783,6 @@ function switchCalMode(mode){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector('.mode-btn[onclick*="\''+mode+'\'"]').classList.add('active');
 }
-function toggleClubCal(btn){
-  const adding=btn.classList.contains('join');
-  toggleJoinState(btn,'✓ Added to Calendar','+ Add to Calendar');
-  const title=btn.dataset.evTitle, day=parseInt(btn.dataset.evDay,10);
-  if(!title||!day) return;
-  const rowId='clubcal-'+day+'-'+title.replace(/\W+/g,'');
-  if(adding){
-    addToCalendar(new Date(2026,5,day),title,btn.dataset.evDet,btn.dataset.evColor,'social').id=rowId;
-    addNotification('🗓️','"'+title+'" was added to your Calendar',function(){showPage('calendar')});
-  } else {
-    const row=document.getElementById(rowId);
-    if(row) row.remove();
-    renderMainCalendar();
-  }
-}
 function switchPTab(name){
   document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
   document.querySelector('.ptab[data-pt="'+name+'"]').classList.add('active');
@@ -806,10 +812,16 @@ function toggleLocationShare(btn){
     sharing?'Your location is visible to BMU friends on the map':'Location sharing turned off',
     function(){showPage('map');});
 }
-function focusMapEvent(id){
-  document.querySelectorAll('.ev-row').forEach(r=>r.classList.remove('hl'));
-  const el=document.getElementById('mapev-'+id);
-  if(el){el.classList.add('hl');el.scrollIntoView({block:'nearest'});}
+/* The next few campus-wide events, beside the map. */
+function renderMapEvents(){
+  const today=isoDate(appToday());
+  const next=(DB.calendar_events||[]).filter(function(e){
+    return (!e.group_code||e.group_code===ME.group)&&isoDate(eventDate(e))>=today;
+  }).sort(function(a,b){return eventDate(a)-eventDate(b);}).slice(0,4);
+  document.getElementById('mapEvents').innerHTML=next.map(function(e){
+    return '<div class="ev-row" onclick="openCalendarEvent('+jsArg(e.id)+')"><div class="ev-db"><div class="ev-mo">'+escapeHtml(e.month_abbr)+'</div><div class="ev-dy">'+e.day+'</div></div>'+
+      '<div class="ev-clr" style="background:'+escapeHtml(e.accent_color)+'"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(e.title)+'</div><div class="ev-det">'+escapeHtml(e.time_label)+'</div></div></div>';
+  }).join('')||'<div class="cv-pv-empty">Nothing is planned yet.</div>';
 }
 
 /* ── JOURNAL ── */
@@ -860,94 +872,6 @@ function applyArtFilter(){
     'No articles in this category yet.');
 }
 
-/* ── THERAPIST ──
-   Two independent calendars are in play: the Wellbeing Office's availability (green-dot days
-   below) and the STUDENT'S personal Calendar (the lectures/events
-   already on the Calendar page). Slot conflict checks are pre-computed here against that
-   real Calendar data, so a student can't accidentally double-book over class. */
-let therapistSlots={};
-const WELLBEING='Student Wellbeing Office';
-let currentDay='12', selectedSlot=null;
-let therYear=2026, therMonth=5;
-let therBookedDays={}, therBookedSlots={};
-function isTherJune2026(){return therYear===2026&&therMonth===5;}
-function navTherMonth(delta){
-  therMonth+=delta;
-  if(therMonth<0){therMonth=11;therYear--;}
-  else if(therMonth>11){therMonth=0;therYear++;}
-  renderTherCalendar();
-}
-function renderTherCalendar(){
-  const L=getMonthLayout(therYear,therMonth);
-  const june=isTherJune2026();
-  let html='';
-  for(let i=L.startWd;i>0;i--) html+='<div class="cd other">'+(L.prevNumDays-i+1)+'</div>';
-  for(let d=1;d<=L.numDays;d++){
-    let cls='cd';
-    const isToday=june&&d===12;
-    if(isToday) cls+=' today';
-    if(june&&therapistSlots[String(d)]) cls+=' avail';
-    if(therBookedDays[therYear+'-'+therMonth+'-'+d]) cls+=' booked';
-    html+='<div class="'+cls+'" onclick="selectTherapistDay(this,'+jsArg(d)+')">'+d+'</div>';
-  }
-  const trailing=(7-((L.startWd+L.numDays)%7))%7;
-  for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
-  document.getElementById('therapistCalDays').innerHTML=html;
-  document.getElementById('therMonthLabel').textContent=MONTH_NAMES[therMonth]+' '+therYear;
-}
-function selectTherapistDay(el,day){
-  document.querySelectorAll('#therapistCalDays .cd').forEach(d=>d.classList.remove('sel'));
-  if(!el.classList.contains('today')) el.classList.add('sel');
-  currentDay=day;
-  document.getElementById('slotsDayLabel').textContent=MONTH_ABBR[therMonth]+' '+day;
-  document.getElementById('confirmCard').style.display='none';
-  selectedSlot=null;
-  renderSlots();
-}
-function renderSlots(){
-  const grid=document.getElementById('slotGrid');
-  const slots=isTherJune2026() ? (therapistSlots[currentDay]||[]) : [];
-  if(!slots.length){
-    grid.innerHTML='<div style="grid-column:1/-1;color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-1) 0">No availability this day — pick a green-marked day on the calendar (only June 2026 has times).</div>';
-    return;
-  }
-  grid.innerHTML=slots.map(s=>{
-    if(therBookedSlots[currentDay+'|'+s.t]) return '<div class="slot booked">'+escapeHtml(s.t)+' ✓</div>';
-    if(s.conflict) return '<div class="slot conflict" title="'+escapeHtml(s.conflict)+'">'+escapeHtml(s.t)+'<div class="slot-note">⚠ Conflicts with your Calendar</div></div>';
-    return '<div class="slot" onclick="pickSlot(this,'+jsArg(s.t)+')">'+escapeHtml(s.t)+'</div>';
-  }).join('');
-}
-function pickSlot(el,time){
-  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));
-  el.classList.add('sel');
-  selectedSlot=time;
-  document.getElementById('confirmWhen').textContent=MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+time;
-  document.getElementById('confirmCard').style.display='block';
-  document.getElementById('confirmCard').scrollIntoView({block:'nearest',behavior:'smooth'});
-}
-function setFormat(btn){
-  btn.parentElement.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-}
-function confirmBooking(){
-  if(!selectedSlot) return;
-  const list=document.getElementById('myAppointments');
-  const placeholder=list.querySelector('.ev-row');
-  if(placeholder && placeholder.textContent.includes('No appointments')) placeholder.remove();
-  const row=document.createElement('div');
-  row.className='ev-row';
-  row.onclick=function(){showPage('calendar')};
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+escapeHtml(currentDay)+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(WELLBEING)+'</div><div class="ev-det">'+escapeHtml(selectedSlot)+' · Added to your Calendar</div></div>';
-  list.prepend(row);
-  therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
-  therBookedSlots[currentDay+'|'+selectedSlot]=true;
-  renderTherCalendar();
-  addToCalendar(new Date(therYear,therMonth,currentDay),WELLBEING,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
-  renderSlots();
-  addNotification('🩺','Preview only, not sent to the office: '+WELLBEING+', '+MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+selectedSlot,function(){showPage('therapist')});
-  document.getElementById('confirmCard').style.display='none';
-  selectedSlot=null;
-}
 /* ── BMU Radio — real audio player over the storage/music tracks ── */
 let radioIdx=-1;
 let radioLoading=false, radioLoadTimer=null;
@@ -1253,7 +1177,7 @@ function openClub(key){
   document.getElementById('clubCategory').textContent=c.category;
   document.getElementById('clubMemberCount').textContent=memberLabel(c.members);
   document.getElementById('clubDesc').textContent=c.desc||'No description yet.';
-  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+escapeHtml(c.schedule||'No times announced yet')+'</div><div class="tt-course">'+(c.schedule?'Next meeting':'')+'</div><div class="tt-meta">'+escapeHtml(c.location)+'</div>';
+  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+escapeHtml(c.schedule||'No times announced yet')+'</div><div class="tt-course">'+(c.schedule?'Meeting time':'')+'</div><div class="tt-meta">'+escapeHtml(c.location)+'</div>';
   const modCard=document.getElementById('clubModLinkCard');
   if(c.moderates){
     modCard.style.display='block';
@@ -1303,25 +1227,31 @@ function selectGymPlan(key,name,price){
   document.getElementById('gymPlanName').textContent=name;
 }
 function renewGymSub(){
-  document.getElementById('gymPlanStatus').textContent='Active · Renews Jul 12, 2026';
-  document.getElementById('gymDaysLeft').textContent='30 days left';
+  const today=appToday(), months={monthly:1,semester:5,annual:12}[gymCurrentPlan.key];
+  const ends=new Date(today.getFullYear(),today.getMonth()+months,today.getDate());
+  document.getElementById('gymPlanStatus').textContent='Preview · would run until '+ends.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('gymDaysLeft').textContent=Math.round((ends-today)/864e5)+' days left';
+  document.getElementById('gymPlanName').textContent=gymCurrentPlan.name;
+  document.getElementById('gymStatusPill').style.display='';
   document.getElementById('gymProgressFill').style.width='100%';
   const list=document.getElementById('gymPaymentHistory');
+  const none=document.getElementById('gymNoPayments');
+  if(none) none.remove();
   const row=document.createElement('div');
   row.className='ev-row';
   row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(gymCurrentPlan.name)+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Paid · Visa •••• 4242</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[today.getMonth()]+'</div><div class="ev-dy">'+today.getDate()+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(gymCurrentPlan.name)+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Preview · nothing was charged</div></div>';
   list.prepend(row);
-  addNotification('🏋️','Your gym subscription was renewed — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
+  addNotification('🏋️','Gym membership preview started, nothing was charged — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
 }
 
 /* ── Sports Centre · facility booking ── */
 const FAC_CAT_LABEL={court:'Court',pitch:'Pitch',pool:'Pool',studio:'Studio'};
-/* 7-day window from the pinned "today" (2026-06-12, Friday) — all fall in
-   June 2026, so a booking also lands on the main Calendar. */
-const FAC_DAYS=[
-  {d:12,dow:'Fri'},{d:13,dow:'Sat'},{d:14,dow:'Sun'},{d:15,dow:'Mon'},
-  {d:16,dow:'Tue'},{d:17,dow:'Wed'},{d:18,dow:'Thu'}];
+/* the seven days from today */
+const FAC_DAYS=[0,1,2,3,4,5,6].map(function(n){
+  const t=appToday(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
+  return {date:d,d:d.getDate(),mo:MONTH_ABBR[d.getMonth()],dow:d.toLocaleDateString('en-GB',{weekday:'short'})};
+});
 let facFilter='all';
 function renderSportFacilities(){
   const grid=document.getElementById('facilitiesList');
@@ -1359,7 +1289,7 @@ function openFacilityBooking(id){
   if(!f) return;
   fbId=id; fbDayIdx=0; fbSlot=null;
   const days=FAC_DAYS.map(function(day,i){
-    return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>Jun '+day.d+'</small></div>';
+    return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>'+day.mo+' '+day.d+'</small></div>';
   }).join('');
   openModal('Book · '+f.name,
     '<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+escapeHtml(f.emoji)+' '+escapeHtml(f.venue)+' · '+escapeHtml(f.price_label)+'</div>'+
@@ -1412,16 +1342,16 @@ function confirmFacilityBooking(){
   if(ph&&ph.textContent.indexOf('No bookings')!==-1) ph.remove();
   const row=document.createElement('div');
   row.className='ev-row'; row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+day.mo+'</div><div class="ev-dy">'+day.d+'</div></div>'+
     '<div class="ev-clr" style="background:'+escapeHtml(f.color)+'"></div>'+
     '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
   row.querySelector('.ev-tit').textContent=f.name;
   row.querySelector('.ev-det').textContent=day.dow+' · '+fbSlot+' · Added to your Calendar';
   list.prepend(row);
-  addToCalendar(new Date(2026,5,day.d),f.name+' · '+fbSlot,f.venue,f.color,'social');
+  addToCalendar(day.date,f.name+' · '+fbSlot,f.venue,f.color,'social');
   renderFbSlots();
   resetFbConfirm();
-  addNotification('🏟️','Booked '+f.name+' · Jun '+day.d+' · '+fbSlot,function(){showPage('gym');switchGymTab('book');});
+  addNotification('🏟️','Booked '+f.name+' · '+day.mo+' '+day.d+' · '+fbSlot,function(){showPage('gym');switchGymTab('book');});
   closeModal();
   fbSlot=null;
 }
@@ -1570,7 +1500,7 @@ function donateToFund(btn){
   addNotification('💛','Thanks for donating '+amt.toLocaleString()+' so\'m to "'+title+'"!',function(){showPage('volclub');switchVolTab('fund');});
   if(sel) sel.classList.remove('sel');
 }
-function toggleVolunteerSignup(btn){toggleJoinState(btn,'✓ Signed up','Volunteer');}
+
 
 /* ── STUDENTS' UNION ── */
 function switchSUTab(name){switchTab('#page-su','svc-tab-content','su','su-',name);}
@@ -1598,7 +1528,7 @@ function changeTicketQty(btn,delta){
   if(v>10) v=10;
   span.textContent=v;
 }
-function buySUTicket(btn,title,unitPrice){
+function buySUTicket(btn,title,unitPrice,iso){
   const wrap=btn.parentElement;
   const qty=parseInt(wrap.querySelector('.ticket-qty-val').textContent,10);
   const total=qty*unitPrice;
@@ -1608,9 +1538,7 @@ function buySUTicket(btn,title,unitPrice){
   remainEl.textContent=Math.max(0,remain)+' tickets remaining';
   const totalText=total===0?'Free':total.toLocaleString()+" so'm";
   /* the UI promises this lands in the Calendar — make that true */
-  const org=card.querySelector('.fund-org');
-  const m=org?org.textContent.match(/([A-Za-z]{3})\s+(\d+),\s*2026/):null;
-  if(m&&MONTH_ABBR.indexOf(m[1])!==-1) addToCalendar(new Date(2026,MONTH_ABBR.indexOf(m[1]),+m[2]),title,org.textContent,'#25356F','social');
+  addToCalendar(dateOf(iso),title,card.querySelector('.fund-org').textContent,'#25356F','social');
   const list=document.getElementById('myTicketsList');
   const placeholder=list.querySelector('.ev-row');
   if(placeholder&&placeholder.textContent.includes('No tickets')) placeholder.remove();
@@ -1826,18 +1754,24 @@ function applyJobFilter(){
 }
 
 /* ── Calendar events ── */
+function eventDate(e){ return new Date(e.year,MONTH_ABBR.indexOf(e.month_abbr),e.day); }
+function openCalendarEvent(id){
+  const e=(DB.calendar_events||[]).find(function(x){return x.id===id;});
+  if(!e) return;
+  if(e.link_page){ showPage(e.link_page); if(e.link_tab) goToJournal(e.link_tab); return; }
+  openModal(e.title,'<div class="td-bio">'+escapeHtml(e.day+' '+e.month_abbr+' '+e.year+' · '+e.time_label)+(e.detail?'<br>'+escapeHtml(e.detail):'')+
+    (e.link_url?'<br><a href="'+escapeHtml(e.link_url)+'" target="_blank" rel="noopener">Read the announcement</a>':'')+'</div>');
+}
 function renderCalendarEvents(){
   document.getElementById('calEvents').innerHTML='';
   (DB.calendar_events||[]).forEach(function(e){
     /* a class belongs to one group; everything else is campus-wide */
     if(e.group_code&&e.group_code!==ME.group) return;
-    const row=calRow(new Date(e.year,MONTH_ABBR.indexOf(e.month_abbr),e.day),e.title,e.time_label,e.accent_color,e.category);
-    row.onclick=function(){
-      if(e.link_page){ showPage(e.link_page); if(e.link_tab) goToJournal(e.link_tab); return; }
-      openModal(e.title,'<div class="td-bio">'+escapeHtml(e.time_label)+(e.detail?'<br>'+escapeHtml(e.detail):'')+'</div>');
-    };
+    const row=calRow(eventDate(e),e.title,e.time_label,e.accent_color,e.category);
+    row.onclick=function(){openCalendarEvent(e.id);};
   });
   renderMainCalendar();
+  renderMapEvents();
 }
 
 /* ── Journal announcements ── */
@@ -1875,7 +1809,7 @@ function renderJobs(){
   const host=document.getElementById('jobList');
   if(!host) return;
   host.innerHTML='';
-  (DB.jobs||[]).forEach(function(j){
+  (DB.jobs||[]).filter(function(j){return notPast(j.deadline);}).forEach(function(j){
     const el=document.createElement('div');
     el.className='job-item'; el.dataset.job=j.job_type;
     el.innerHTML='<div class="job-hd"><div class="job-logo"></div>'+
@@ -1936,8 +1870,9 @@ function renderSUElections(){
 function renderSUTickets(){
   const host=document.getElementById('suTicketsList');
   if(!host) return;
-  host.innerHTML='';
-  (DB.su_tickets||[]).forEach(function(t){
+  const open=(DB.su_tickets||[]).filter(function(t){return notPast(t.date);});
+  host.innerHTML=open.length?'':'<div class="cv-pv-empty">No tickets are on sale right now.</div>';
+  open.forEach(function(t){
     const card=document.createElement('div');
     card.className='fund-card';
     card.innerHTML='<div class="fund-hd"><div class="fund-emoji"></div><div><div class="fund-title"></div><div class="fund-org"></div></div></div>'+
@@ -1955,7 +1890,7 @@ function renderSUTickets(){
     card.querySelector('.ticket-price').textContent=t.price_label;
     const buy=card.querySelector('.jbtn');
     buy.textContent=t.action_label;
-    buy.onclick=function(){ buySUTicket(buy,t.title,t.price_value); };
+    buy.onclick=function(){ buySUTicket(buy,t.title,t.price_value,t.date); };
     host.appendChild(card);
   });
 }
@@ -2215,7 +2150,7 @@ const REV_KIND={
 function renderRevisionSessions(){
   const box=document.getElementById('revSessionsList');
   if(!box) return;
-  box.innerHTML=(DB.revision_sessions||[]).map(function(s){
+  box.innerHTML=(DB.revision_sessions||[]).filter(function(s){return notPast(s.date);}).map(function(s){
     const dow=(s.date_label.split(',')[0]||'').trim();
     const full=s.registered>=s.capacity;
     const rk=REV_KIND[s.kind]||REV_KIND.revision;
@@ -2252,7 +2187,7 @@ function registerRevision(btn,id){
   const left=s.capacity-s.registered;
   document.getElementById('seats-'+id).textContent=left>0?left+' seats left':'Full';
   toggleJoinState(btn,'✓ Registered','Register');
-  addToCalendar(new Date(2026,5,s.day),s.title,s.time_label+' · '+s.location,s.color,'academic');
+  addToCalendar(dateOf(s.date),s.title,s.time_label+' · '+s.location,s.color,'academic');
   addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
 }
 const SCOPE_LABEL={course:'Course',module:'Module',semester:'Semester',component:'Component'};
@@ -2446,7 +2381,7 @@ function scoreClue(id,got){
    ════════════════════════════════════════════════════════════ */
 /* DB lives in core.js — shared by both pages */
 const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
-  'therapist_slots','library_items','marketplace_items','media_items',
+  'library_items','marketplace_items','media_items',
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
@@ -2549,14 +2484,6 @@ function assembleViews(){
     return row;
   });
 
-  therapistSlots={};
-  /* a clash with a class counts only for the group that has that class */
-  const others=(DB.calendar_events||[]).filter(function(e){return e.group_code&&e.group_code!==ME.group;});
-  (DB.therapist_slots||[]).forEach(function(s){
-    const day=String(s.day);
-    if(!therapistSlots[day]) therapistSlots[day]=[];
-    therapistSlots[day].push(s.conflict&&!others.some(function(e){return s.conflict.indexOf(e.title)!==-1;})?{t:s.time,conflict:s.conflict}:{t:s.time});
-  });
 }
 
 /* ── BOOTSTRAP ──
@@ -2581,9 +2508,10 @@ function foodViewer(){
 }
 function switchFoodTab(name){ switchTab('#page-food','svc-tab-content','food','food-',name); }
 
+/* the published week, only while it covers today: an old sheet is not today's menu */
 function liveWeek(){
-  const id=liveWeekId();
-  return (DB.canteen_weeks||[]).find(function(w){return w.id===id;})||null;
+  const w=(DB.canteen_weeks||[]).find(function(x){return x.id===liveWeekId();});
+  return w&&weekCovers(w,appToday())?w:null;
 }
 function weekServices(weekId){
   const order={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
@@ -2667,7 +2595,7 @@ function renderFoodToday(){
   } else {
     const todays=weekServices(week?week.id:'').filter(function(m){return m.day===key;});
     if(!todays.length){
-      html+='<div class="cv-pv-empty">Nothing on the sheet for today.</div>';
+      html+='<div class="cv-pv-empty">'+(week?'Nothing on the sheet for today.':'This week\'s menu has not been published yet.')+'</div>';
     } else {
       html+='<div class="fd-grid">'+todays.map(function(m){return serviceCard(m,week,true);}).join('')+'</div>';
     }
@@ -2699,11 +2627,11 @@ function renderFoodWeek(){
   const current=foodWeekId||liveWeekId();
   picker.innerHTML=weeks.map(function(w){
     return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek('+jsArg(w.id)+',this)">'+
-      escapeHtml(w.label.replace('Week of ',''))+(w.id===liveWeekId()?' · now':'')+'</div>';
+      escapeHtml(w.label.replace('Week of ',''))+(liveWeek()===w?' · now':'')+'</div>';
   }).join('');
   const week=weeks.find(function(w){return w.id===current;})||weeks[0];
   note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for '+escapeHtml(week.label.toLowerCase())+
-    '. '+escapeHtml(week.cost_note||'');
+    '. '+escapeHtml(week.cost_note||'')+(liveWeek()?'':' <b>This is an older sheet. This week\'s has not been published yet.</b>');
   const svcs=weekServices(week.id);
   box.innerHTML='<div class="fd-grid">'+svcs.map(function(m){return serviceCard(m,week,false);}).join('')+'</div>';
 }
@@ -2798,6 +2726,7 @@ function refreshModerationControls(){
    waits for an answer or thinks they paid. Take a line out once the page really works. */
 const PREVIEW_NOTES={
   'gym-book':'Booking here is a preview. No court or room is reserved.',
+  'gym-schedule':'These classes are examples. Ask at the sports hall for the real times.',
   'gym-sub':'Membership here is a preview. No card is stored and nothing is charged.',
   'vol-fund':'Fundraising here is a preview. No money is taken.',
   'su-tickets':'Tickets here are a preview. Nothing is charged and no ticket is issued.',
@@ -2851,8 +2780,6 @@ async function bootstrap(){
   renderSUElections();
   renderSUTickets();
   applyThemeMode(themeMode);
-  renderTherCalendar();
-  renderSlots();
   renderCVPreview();
   renderLibrary();
   renderSUContacts();

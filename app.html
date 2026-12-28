@@ -224,7 +224,7 @@
       <div>
         <div class="cal-card">
           <div class="cal-nav-row">
-            <div class="cal-month" id="calMonthLabel">June 2026</div>
+            <div class="cal-month" id="calMonthLabel"></div>
             <div class="cal-arrs"><div class="cal-arr" aria-label="Previous month" onclick="navCalMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" aria-label="Next month" onclick="navCalMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           </div>
           <div class="cal-grid-wrap">
@@ -240,7 +240,7 @@
         </div>
       </div>
       <div class="ev-list-card">
-        <div class="ev-list-hd" id="calEventsHd">June 2026</div>
+        <div class="ev-list-hd" id="calEventsHd"></div>
         <div id="calEvents"></div>
         <div id="calEventsEmpty" style="display:none;padding:var(--sp-2h) var(--sp-2);text-align:center;color:var(--t3);font-size:var(--fs-sm)">No events scheduled this month.</div>
       </div>
@@ -268,45 +268,17 @@
         <div class="tt-day-hd">Thursday</div>
         <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">09:00 – 10:30</div><div class="tt-course">Corporate Finance</div><div class="tt-meta">Room A101</div></div>
       </div>
-      <div class="tt-day today">
-        <div class="tt-day-hd">Friday <span class="tt-today-badge">Today</span></div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Friday</div>
         <div class="tt-class" style="border-left-color:var(--navy-ink)"><div class="tt-time">11:00 – 12:00</div><div class="tt-course">Strategic Management — Seminar</div><div class="tt-meta">Room B204</div></div>
       </div>
     </div>
   </div>
 
   <div class="calmode-content" id="calmode-clubs">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Recurring meetings for clubs you've joined</div>
-    <div class="clubs-grid">
-      <div class="club-card" data-club="finance" style="cursor:default">
-        <div class="club-cover" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div>
-        <div class="club-body">
-          <div class="club-name">Finance &amp; Investment Club</div>
-          <div class="tt-class" style="border-left-color:var(--navy-ink);margin-left:0;margin-right:0"><div class="tt-time">Every Wednesday · 18:00</div><div class="tt-meta">Room D110</div></div>
-          <div class="club-sched-note"><b>Next:</b> Investment Summit 2026 — Jun 13, 14:00</div>
-          <div class="club-foot"><button class="jbtn join" data-ev-title="Investment Summit 2026" data-ev-day="13" data-ev-det="14:00 · Room D110" data-ev-color="#0B2444" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
-        </div>
-      </div>
-      <div class="club-card" data-club="analytics" style="cursor:default">
-        <div class="club-cover" style="background:linear-gradient(135deg,#7C3AED,#A855F7)">📊</div>
-        <div class="club-body">
-          <div class="club-name">Business Analytics Club</div>
-          <div class="tt-class" style="border-left-color:#7C3AED;margin-left:0;margin-right:0"><div class="tt-time">Every Tuesday · 17:30</div><div class="tt-meta">Computer Lab 2</div></div>
-          <div class="club-sched-note"><b>Next:</b> Power BI Workshop — Jun 16, 17:30</div>
-          <div class="club-foot"><button class="jbtn join" data-ev-title="Power BI Workshop" data-ev-day="16" data-ev-det="17:30 · Computer Lab 2" data-ev-color="#7C3AED" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
-        </div>
-      </div>
-      <div class="club-card" data-club="media" style="cursor:default">
-        <div class="club-cover" style="background:linear-gradient(135deg,#F97316,#DC2626)">📸</div>
-        <div class="club-body">
-          <div class="club-name">Media Club</div>
-          <div class="tt-class" style="border-left-color:#DC2626;margin-left:0;margin-right:0"><div class="tt-time">Every Thursday · 19:00</div><div class="tt-meta">Media Room</div></div>
-          <div class="club-sched-note"><b>Next:</b> Campus Photo Walk — Jun 20, 16:00</div>
-          <div class="club-foot"><button class="jbtn join" data-ev-title="Campus Photo Walk" data-ev-day="20" data-ev-det="16:00 · Media Room" data-ev-color="#DC2626" onclick="toggleClubCal(this)">+ Add to Calendar</button></div>
-        </div>
-      </div>
-    </div>
-    <div class="cv-pv-empty" id="calClubsEmpty" style="display:none">None of your clubs have a recurring meeting listed yet.</div>
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Meeting times of the clubs you've joined</div>
+    <div class="clubs-grid" id="calClubs"></div>
+    <div class="cv-pv-empty" id="calClubsEmpty" style="display:none">None of your clubs have announced a meeting time yet.</div>
     <div class="pg-sub" style="margin-top:var(--sp-1h)">Want more? <span class="card-link" onclick="showPage('clubs')" style="cursor:pointer">Browse all clubs →</span></div>
   </div>
 </div>
@@ -391,22 +363,9 @@
             <div class="pin-dot"><span id="mapMeInitials"></span></div>
             <div class="pin-label">You</div>
           </div>
-          <div class="map-pin pin-evt" style="left:41%;top:41%" onclick="focusMapEvent('summit')">
-            <div class="pin-dot"><span>🎤</span></div>
-            <div class="pin-label">Investment Summit</div>
-          </div>
-          <div class="map-pin pin-evt" style="left:15%;top:60%" onclick="focusMapEvent('hackathon')">
-            <div class="pin-dot"><span>💻</span></div>
-            <div class="pin-label">Hackathon 2026</div>
-          </div>
-          <div class="map-pin pin-evt pin-high" style="left:69%;top:17%" onclick="focusMapEvent('social')">
-            <div class="pin-dot"><span>🎉</span></div>
-            <div class="pin-label">End-of-Year Social</div>
-          </div>
         </div>
         <div class="map-legend">
           <div class="map-legend-item" id="mapLegendMe"><div class="map-legend-dot" style="background:var(--green)"></div>You</div>
-          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy-ink)"></div>Planned events</div>
         </div>
       </div>
     </div>
@@ -419,9 +378,7 @@
       </div>
       <div class="ev-list-card">
         <div class="ev-list-hd" style="display:flex;align-items:center;justify-content:space-between">Planned events<span class="card-link" onclick="showPage('calendar')">Open calendar</span></div>
-        <div class="ev-row" id="mapev-summit" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">13</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">Investment Summit 2026</div><div class="ev-det">14:00 · Main Building Auditorium</div></div></div>
-        <div class="ev-row" id="mapev-social" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">21</div></div><div class="ev-clr" style="background:#16A34A"></div><div class="ev-inf"><div class="ev-tit">End-of-Year Social Evening</div><div class="ev-det">19:00 · Student Union</div></div></div>
-        <div class="ev-row" id="mapev-hackathon" onclick="showPage('calendar')"><div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">28</div></div><div class="ev-clr" style="background:#0B2444"></div><div class="ev-inf"><div class="ev-tit">BMU Hackathon 2026</div><div class="ev-det">09:00 – 48h · Innovation Hub</div></div></div>
+        <div id="mapEvents"></div>
       </div>
     </div>
   </div>
@@ -591,54 +548,43 @@
     <div>
       <div class="pg-title">Therapist</div>
       <div class="pg-sub">Confidential counselling and wellbeing support for BMU students</div>
-      <div class="mod-badge" style="cursor:default">🩺 Provided by BMU Student Wellbeing Office</div>
+      <div class="mod-badge" style="cursor:default">🩺 Provided by BMU Psychology &amp; Wellbeing Services</div>
     </div>
     <div class="pg-actions">
       <div class="pg-action-outline" onclick="goToArticles('studies')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Read research</div>
     </div>
   </div>
 
-  <div class="confid-note">🔒 Everything you share is confidential — never shown on your public profile or to any club. Sessions are free for enrolled BMU students.</div>
-
-  <div class="confid-note">ℹ️ Booking here is a preview and is not sent to anyone yet. If you need help now, contact the university directly.</div>
+  <div class="confid-note">🔒 Everything you share is confidential — never shown on your public profile or to any club.</div>
 
   <div class="therapist-layout">
     <div>
-      <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Book an appointment — Student Wellbeing Office</div></div>
-      <div class="cal-card">
-        <div class="cal-nav-row">
-          <div class="cal-month" id="therMonthLabel">June 2026</div>
-          <div class="cal-arrs"><div class="cal-arr" aria-label="Previous month" onclick="navTherMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" aria-label="Next month" onclick="navTherMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+      <div class="therapist-detail">
+        <div class="td-hd">
+          <div class="td-av" style="background:linear-gradient(135deg,#16A34A,#065F46)">🩺</div>
+          <div class="td-info">
+            <div class="td-name">Psychology &amp; Wellbeing Services</div>
+            <div class="td-cred">Room D402 · Monday to Friday, 10:00 – 18:00</div>
+          </div>
         </div>
-        <div class="cal-grid-wrap">
-          <div class="cal-dow"><div class="cal-dow-c">Mo</div><div class="cal-dow-c">Tu</div><div class="cal-dow-c">We</div><div class="cal-dow-c">Th</div><div class="cal-dow-c">Fr</div><div class="cal-dow-c">Sa</div><div class="cal-dow-c">Su</div></div>
-          <div class="cal-days" id="therapistCalDays"></div>
+        <div class="td-section">
+          <div class="td-label">What is offered</div>
+          <div class="td-bio"><b>Individual counselling.</b> A private, one-to-one talk with a counsellor, in English or Russian.</div>
+          <div class="td-bio"><b>Group counselling.</b> Several students and a psychologist talk about shared topics such as overthinking, perfectionism and self-doubt.</div>
+          <div class="td-bio"><b>Also.</b> Help in a crisis, workshops, and referrals to outside specialists.</div>
         </div>
-        <div class="map-legend">
-          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--green)"></div>Times available</div>
-          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy-ink)"></div>Your preview booking</div>
+        <div class="td-section">
+          <div class="td-label">Book an appointment</div>
+          <div class="td-bio">Booking opens on PickTime, the service the office uses.</div>
+          <a class="pg-action" style="margin-top:var(--sp-1h);width:max-content" href="https://www.picktime.com/7d301566-60f7-48f0-96ad-cd62cd381e7f" target="_blank" rel="noopener">Book on PickTime</a>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-hd"><div class="card-title">Times on <span id="slotsDayLabel">Jun 12</span></div></div>
-        <div class="slot-grid" id="slotGrid"></div>
-      </div>
-      <div class="confirm-card" id="confirmCard" style="display:none">
-        <div class="card-title">Confirm your appointment</div>
-        <div class="confirm-row"><span>With</span><b>Student Wellbeing Office</b></div>
-        <div class="confirm-row"><span>When</span><b id="confirmWhen">—</b></div>
-        <div class="confirm-row"><span>Format</span><span class="fmt-toggle"><button class="fmt-btn active" onclick="setFormat(this)">In person</button><button class="fmt-btn" onclick="setFormat(this)">Online</button></span></div>
-        <div class="pg-action" onclick="confirmBooking()" style="margin-top:var(--sp-1h)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirm booking</div>
-        <div class="confirm-note">✅ We checked this slot against your BMU Calendar — no conflicts. Once confirmed, the session is added to your Calendar automatically.</div>
+        <div class="td-section">
+          <div class="td-label">Contact</div>
+          <div class="td-bio">📞 <a href="tel:+998785553333">+998 78 555 33 33</a> &nbsp;·&nbsp; ✉️ <a href="mailto:info@bmu-edu.uz">info@bmu-edu.uz</a> &nbsp;·&nbsp; <a href="https://bmu-edu.uz/page/psychology-wellbeing-service" target="_blank" rel="noopener">Urgent support contact</a></div>
+        </div>
       </div>
     </div>
     <div class="map-side">
-      <div class="ev-list-card">
-        <div class="ev-list-hd" style="display:flex;align-items:center;justify-content:space-between">Your appointments<span class="card-link" onclick="showPage('calendar')">Open calendar</span></div>
-        <div id="myAppointments">
-          <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">—</div><div class="ev-dy">–</div></div><div class="ev-clr" style="background:var(--border)"></div><div class="ev-inf"><div class="ev-tit" style="color:var(--t3);font-weight:500">No appointments booked yet</div></div></div>
-        </div>
-      </div>
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">From the Journal</div></div>
         <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
@@ -720,14 +666,8 @@
         <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">HD</div>
         <div class="td-info">
           <div class="td-name">BMU HelpDesk</div>
-          <div class="td-cred">Student Services · Ground Floor, Room G12</div>
-          <div class="td-rating">⭐ 4.7 · 340 requests resolved this semester</div>
+          <div class="td-cred">Student Affairs Department · Office D107</div>
         </div>
-      </div>
-      <div class="td-stats">
-        <div class="td-stat"><b>12 min</b>Avg. response</div>
-        <div class="td-stat"><b>Mon–Fri</b>08:00 – 20:00</div>
-        <div class="td-stat"><b>Sat</b>09:00 – 14:00</div>
       </div>
       <div class="td-section">
         <div class="td-label">What we help with</div>
@@ -735,7 +675,7 @@
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📞 +998 71 200 10 10 &nbsp;·&nbsp; ✉️ helpdesk@bmu-edu.uz</div>
+        <div class="td-bio">📞 <a href="tel:+998773717503">+998 77 371 75 03</a> &nbsp;·&nbsp; ✉️ <a href="mailto:helpdesk@bmu-edu.uz">helpdesk@bmu-edu.uz</a> &nbsp;·&nbsp; 💬 <a href="https://t.me/BMU_helpdesk" target="_blank" rel="noopener">@BMU_helpdesk</a> on Telegram</div>
       </div>
     </div>
   </div>
@@ -855,22 +795,20 @@
         <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">CDC</div>
         <div class="td-info">
           <div class="td-name">BMU Career Development Centre</div>
-          <div class="td-cred">Student Services · 3rd Floor, Room 305</div>
-          <div class="td-rating">⭐ 4.8 · Rated by 210 students</div>
+          <div class="td-cred">Room D106</div>
         </div>
       </div>
       <div class="td-stats">
-        <div class="td-stat"><b>89%</b>Employed within 6mo</div>
-        <div class="td-stat"><b>120+</b>Partner employers</div>
-        <div class="td-stat"><b>340</b>Students placed in 2025/26</div>
+        <div class="td-stat"><b>Mon–Fri</b>09:00 – 17:00</div>
+        <div class="td-stat"><b>11:00–14:00</b>Drop in, no appointment (during semesters)</div>
       </div>
       <div class="td-section">
         <div class="td-label">Services</div>
-        <div class="td-pills"><span class="pill p-navy">CV reviews</span><span class="pill p-navy">Mock interviews</span><span class="pill p-navy">Employer connections</span><span class="pill p-navy">Career fairs</span></div>
+        <div class="td-pills"><span class="pill p-navy">Career counselling</span><span class="pill p-navy">CVs and cover letters</span><span class="pill p-navy">Interview preparation</span><span class="pill p-navy">Internships and jobs</span><span class="pill p-navy">Workshops</span><span class="pill p-navy">Career fairs</span></div>
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📞 +998 71 200 10 20 &nbsp;·&nbsp; ✉️ careers@bmu-edu.uz &nbsp;·&nbsp; Mon–Fri 09:00 – 18:00</div>
+        <div class="td-bio">📞 <a href="tel:+998773707517">+998 77 370 75 17</a> &nbsp;·&nbsp; ✉️ <a href="mailto:careers@bmu-edu.uz">careers@bmu-edu.uz</a></div>
       </div>
     </div>
   </div>
@@ -940,7 +878,7 @@
   </div>
 
   <div class="svc-tab-content active" id="gym-book">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Reserve a court, pitch, lane or studio. Slots are hourly — pick a day and time, and it lands on your Calendar.</div>
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Reserve a court or pitch. Slots are hourly — pick a day and time, and it lands on your Calendar.</div>
     <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Your bookings</div></div>
     <div class="ev-list-card" style="margin-bottom:var(--sp-2)">
       <div id="myBookingsList">
@@ -951,8 +889,6 @@
       <div class="tab active" data-g="fac" onclick="filterFacilities('all',this)">All</div>
       <div class="tab" data-g="fac" onclick="filterFacilities('court',this)">Courts</div>
       <div class="tab" data-g="fac" onclick="filterFacilities('pitch',this)">Pitches</div>
-      <div class="tab" data-g="fac" onclick="filterFacilities('pool',this)">Pool</div>
-      <div class="tab" data-g="fac" onclick="filterFacilities('studio',this)">Studios</div>
     </div>
     <div class="study-grid" id="facilitiesList"></div>
   </div>
@@ -963,21 +899,16 @@
         <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">🏋️</div>
         <div class="td-info">
           <div class="td-name">BMU Fitness Centre</div>
-          <div class="td-cred">Sports Complex · Basement Level</div>
-          <div class="td-rating">⭐ 4.6 · 512 active members</div>
+          <div class="td-cred">On campus</div>
         </div>
       </div>
-      <div class="td-stats">
-        <div class="td-stat"><b>06:00–23:00</b>Daily</div>
-        <div class="td-stat"><b>14</b>Classes / week</div>
-      </div>
       <div class="td-section">
-        <div class="td-label">Amenities</div>
-        <div class="td-pills"><span class="pill p-navy">Cardio zone</span><span class="pill p-navy">Free weights</span><span class="pill p-navy">Group classes</span><span class="pill p-navy">Sauna</span><span class="pill p-navy">Lockers</span></div>
+        <div class="td-label">What is on campus</div>
+        <div class="td-pills"><span class="pill p-navy">Gym: cardio, weights</span><span class="pill p-navy">Indoor sports hall</span><span class="pill p-navy">Outdoor football</span><span class="pill p-navy">Outdoor basketball</span></div>
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📞 +998 71 200 10 30 &nbsp;·&nbsp; ✉️ gym@bmu-edu.uz</div>
+        <div class="td-bio">📞 <a href="tel:+998785553333">+998 78 555 33 33</a> &nbsp;·&nbsp; ✉️ <a href="mailto:info@bmu-edu.uz">info@bmu-edu.uz</a></div>
       </div>
     </div>
   </div>
@@ -1003,8 +934,8 @@
         <div class="tt-day-hd">Thursday</div>
         <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">19:00 – 20:00</div><div class="tt-course">Boxing</div><div class="tt-meta">Studio 2</div></div>
       </div>
-      <div class="tt-day today">
-        <div class="tt-day-hd">Friday <span class="tt-today-badge">Today</span></div>
+      <div class="tt-day">
+        <div class="tt-day-hd">Friday</div>
         <div class="tt-class" style="border-left-color:#F97316"><div class="tt-time">17:00 – 18:00</div><div class="tt-course">Zumba</div><div class="tt-meta">Studio 1</div></div>
       </div>
     </div>
@@ -1014,14 +945,14 @@
     <div class="sub-card">
       <div class="sub-row">
         <div>
-          <div class="sub-plan-name" id="gymPlanName">Monthly Unlimited</div>
-          <div class="sub-status" id="gymPlanStatus">Active · Renews Jun 30, 2026</div>
+          <div class="sub-plan-name" id="gymPlanName">No membership yet</div>
+          <div class="sub-status" id="gymPlanStatus">Choose a plan below</div>
         </div>
-        <span class="pill" id="gymStatusPill" style="background:rgba(255,255,255,.16);color:#fff">Active</span>
+        <span class="pill" id="gymStatusPill" style="background:rgba(255,255,255,.16);color:#fff;display:none">Active</span>
       </div>
       <div class="sub-progress-wrap">
-        <div class="progress-track"><div class="progress-fill" id="gymProgressFill" style="width:60%"></div></div>
-        <div class="sub-progress-label"><span id="gymDaysLeft">18 days left</span><span>Payment method: Visa •••• 4242</span></div>
+        <div class="progress-track"><div class="progress-fill" id="gymProgressFill" style="width:0"></div></div>
+        <div class="sub-progress-label"><span id="gymDaysLeft"></span></div>
       </div>
     </div>
     <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Choose a plan</div></div>
@@ -1045,12 +976,11 @@
         <button class="jbtn join" style="margin-top:var(--sp-1h)" onclick="selectGymPlan('annual','Annual Membership',1900000)">Select</button>
       </div>
     </div>
-    <div class="pg-action" onclick="renewGymSub()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Pay &amp; renew now</div>
+    <div class="pg-action" onclick="renewGymSub()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Start this plan</div>
     <div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)"><div class="card-title">Payment history</div></div>
     <div class="ev-list-card">
       <div id="gymPaymentHistory">
-        <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">May</div><div class="ev-dy">25</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">Monthly Unlimited — 180,000 so'm</div><div class="ev-det">Paid · Visa •••• 4242</div></div></div>
-        <div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">Apr</div><div class="ev-dy">25</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">Monthly Unlimited — 180,000 so'm</div><div class="ev-det">Paid · Visa •••• 4242</div></div></div>
+        <div class="ev-row" id="gymNoPayments" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">No payments yet</div></div></div>
       </div>
     </div>
   </div>
@@ -1151,22 +1081,24 @@
         <div class="td-av" style="background:linear-gradient(135deg,#0B2444,#16366A)">LRC</div>
         <div class="td-info">
           <div class="td-name">BMU Learning Resource Centre</div>
-          <div class="td-cred">Library Building · All floors</div>
-          <div class="td-rating">⭐ 4.7 · Open 7 days a week</div>
+          <div class="td-cred">Main academic building, D block</div>
         </div>
       </div>
       <div class="td-stats">
-        <div class="td-stat"><b>12,400+</b>E-books</div>
-        <div class="td-stat"><b>8,600+</b>Physical volumes</div>
-        <div class="td-stat"><b>18</b>Study rooms</div>
+        <div class="td-stat"><b>20,000</b>Books</div>
+        <div class="td-stat"><b>3</b>Books you can borrow at once</div>
       </div>
       <div class="td-section">
         <div class="td-label">Hours</div>
-        <div class="td-pills"><span class="pill p-navy">Mon–Fri 08:00–22:00</span><span class="pill p-navy">Sat–Sun 10:00–18:00</span></div>
+        <div class="td-pills"><span class="pill p-navy">Mon–Fri 09:00–20:00</span><span class="pill p-navy">Sat 09:00–18:00</span><span class="pill p-navy">Sun closed</span></div><div class="td-bio">Hours can be longer before and during exams.</div>
+      </div>
+      <div class="td-section">
+        <div class="td-label">Online libraries</div>
+        <div class="td-pills"><span class="pill p-navy">EBSCO</span><span class="pill p-navy">Web of Science</span><span class="pill p-navy">Springer Nature Link</span><span class="pill p-navy">QMU e-books</span></div>
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📞 +998 71 200 10 40 &nbsp;·&nbsp; ✉️ library@bmu-edu.uz</div>
+        <div class="td-bio">📞 <a href="tel:+998785553333">+998 78 555 33 33</a> &nbsp;·&nbsp; ✉️ <a href="mailto:info@bmu-edu.uz">info@bmu-edu.uz</a></div>
       </div>
     </div>
   </div>
@@ -1279,7 +1211,7 @@
     <div>
       <div class="pg-title">BMU Movie Club</div>
       <div class="pg-sub">Weekly screenings, film discussions and the annual BMU Short Film Fest</div>
-      <div class="mod-badge" onclick="showPage('clubs')">🎬 BMU Student Club · 68 members</div>
+      <div class="mod-badge" onclick="showPage('clubs')">🎬 BMU Student Club</div>
     </div>
     <div class="pg-actions">
       <div class="pg-action-outline" onclick="openClub('movie')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About this club</div>
@@ -1313,7 +1245,7 @@
     <div>
       <div class="pg-title">Volunteers Club</div>
       <div class="pg-sub">Campus and city-wide volunteering, organised by cause</div>
-      <div class="mod-badge" onclick="showPage('clubs')">🤝 BMU Student Club · 95 members</div>
+      <div class="mod-badge" onclick="showPage('clubs')">🤝 BMU Student Club</div>
     </div>
     <div class="pg-actions">
       <div class="pg-action-outline" onclick="switchVolTab('fund')"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Start a fundraiser</div>
@@ -1332,18 +1264,16 @@
         <div class="td-av" style="background:linear-gradient(135deg,#F43F5E,#EC4899)">🤝</div>
         <div class="td-info">
           <div class="td-name">Volunteers Club</div>
-          <div class="td-cred">Student Services · Room G20</div>
-          <div class="td-rating">⭐ 4.9 · 95 members</div>
+          <div class="td-cred">BMU Student Club</div>
         </div>
       </div>
-      <div class="td-stats">
-        <div class="td-stat"><b>2,340</b>Volunteer hours (2025/26)</div>
-        <div class="td-stat"><b>5</b>Active communities</div>
-        <div class="td-stat"><b>12</b>Campaigns run this year</div>
+      <div class="td-section">
+        <div class="td-label">About</div>
+        <div class="td-bio">Volunteers for university and city events, such as the Job Fair and concerts.</div>
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📞 +998 90 555 12 34 &nbsp;·&nbsp; ✉️ volunteers@bmu-edu.uz</div>
+        <div class="td-bio">💬 <a href="https://t.me/bmu_volunteers" target="_blank" rel="noopener">@bmu_volunteers</a> on Telegram</div>
       </div>
     </div>
   </div>
@@ -1354,7 +1284,7 @@
       <div class="lf-thumb">🤲</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">BMU HeartHands</div></div>
-        <div class="lf-meta">83 members · BMU's charity arm — fundraisers, care packages &amp; outreach</div>
+        <div class="lf-meta">BMU's charity arm — fundraisers, care packages &amp; outreach</div>
         <div class="lf-foot"><div class="lf-poster">Campaigns announced in chat</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1362,7 +1292,7 @@
       <div class="lf-thumb">🤡</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">MedClowns</div></div>
-        <div class="lf-meta">134 members · Bringing smiles to children's hospitals — clown therapy &amp; play</div>
+        <div class="lf-meta">Bringing smiles to children's hospitals — clown therapy &amp; play</div>
         <div class="lf-foot"><div class="lf-poster">Sundays training · monthly hospital visits</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1370,7 +1300,7 @@
       <div class="lf-thumb">🌳</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Environmental Action</div></div>
-        <div class="lf-meta">42 members · Tree planting, clean-ups, recycling drives</div>
+        <div class="lf-meta">Tree planting, clean-ups, recycling drives</div>
         <div class="lf-foot"><div class="lf-poster">Meets: Saturdays · 10:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1378,7 +1308,7 @@
       <div class="lf-thumb">👵</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Elderly Care Visits</div></div>
-        <div class="lf-meta">28 members · Weekly visits to Tashkent care homes</div>
+        <div class="lf-meta">Weekly visits to Tashkent care homes</div>
         <div class="lf-foot"><div class="lf-poster">Meets: Sundays · 14:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1386,7 +1316,7 @@
       <div class="lf-thumb">🐾</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Animal Shelter Support</div></div>
-        <div class="lf-meta">19 members · Feeding, walks and adoption events</div>
+        <div class="lf-meta">Feeding, walks and adoption events</div>
         <div class="lf-foot"><div class="lf-poster">Meets: Bi-weekly · Saturdays</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1394,7 +1324,7 @@
       <div class="lf-thumb">📖</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Education Outreach</div></div>
-        <div class="lf-meta">31 members · Free tutoring for local schoolchildren</div>
+        <div class="lf-meta">Free tutoring for local schoolchildren</div>
         <div class="lf-foot"><div class="lf-poster">Meets: Wednesdays · 17:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1402,7 +1332,7 @@
       <div class="lf-thumb">🚨</div>
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Disaster Relief Response</div></div>
-        <div class="lf-meta">15 members · On-call for emergency response campaigns</div>
+        <div class="lf-meta">On-call for emergency response campaigns</div>
         <div class="lf-foot"><div class="lf-poster">Meets: As needed</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
       </div>
     </div>
@@ -1459,30 +1389,7 @@
 
   <div class="svc-tab-content" id="vol-research">
     <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Help fellow students finish their research — volunteer as a respondent or interviewee</div>
-    <div class="job-item">
-      <div class="job-hd">
-        <div class="job-logo" style="background:linear-gradient(135deg,#0B2444,#16366A)">📈</div>
-        <div class="job-info">
-          <div class="job-title">Survey respondents needed</div>
-          <div class="job-company">Consumer Behaviour Shifts in Central Asian E-Commerce</div>
-          <div class="job-tags"><span class="pill p-navy">10 min survey</span><span class="pill p-blue">Anonymous</span></div>
-        </div>
-      </div>
-      <div class="job-desc">Answer a short survey about your online shopping habits. Helps a published BMU study — read it in the Journal.</div>
-      <div class="job-foot"><div class="job-deadline">Open until Jul 20, 2026</div><button class="jbtn join" onclick="toggleVolunteerSignup(this)">Volunteer</button></div>
-    </div>
-    <div class="job-item">
-      <div class="job-hd">
-        <div class="job-logo" style="background:linear-gradient(135deg,#16A34A,#065F46)">🧠</div>
-        <div class="job-info">
-          <div class="job-title">Interviewees needed</div>
-          <div class="job-company">Mental Health Stigma Among First-Year Students</div>
-          <div class="job-tags"><span class="pill p-navy">30 min interview</span><span class="pill p-blue">Confidential</span></div>
-        </div>
-      </div>
-      <div class="job-desc">A one-on-one conversation about your first year at BMU. Fully confidential, results published anonymously.</div>
-      <div class="job-foot"><div class="job-deadline">Open until Jul 25, 2026</div><button class="jbtn join" onclick="toggleVolunteerSignup(this)">Volunteer</button></div>
-    </div>
+    <div class="cv-pv-empty">No study is looking for volunteers right now.</div>
     <div class="pg-sub" style="margin-top:var(--sp-1h)">Curious about the findings? <span class="card-link" onclick="goToArticles('studies')" style="cursor:pointer">Read published studies in the Journal →</span></div>
   </div>
 </div>
@@ -1522,19 +1429,19 @@
         <div class="td-bio">The BMU Students' Union (SU) is the independent, student-led body that represents every student's interests to university management — running annual elections, funding clubs and societies, organising campus-wide events, and campaigning on the issues that matter to you. Every enrolled student is automatically a member.</div>
       </div>
       <div class="td-stats">
-        <div class="td-stat"><b>1998</b>Founded</div>
-        <div class="td-stat"><b>7,400+</b>Students represented</div>
-        <div class="td-stat"><b>28</b>Events run in 2025/26</div>
+        <div class="td-stat"><b>Nearly 1,500</b>Students at BMU</div>
+        <div class="td-stat"><b>6</b>People in the elected team</div>
+        <div class="td-stat"><b>Every year</b>Elections, at the end of the academic year</div>
       </div>
       <div class="td-section">
         <div class="td-label">Official channels</div>
-        <div class="on-item on-item-link" onclick="goToChat('suofficial')"><div class="on-av" style="background:linear-gradient(135deg,#25356F,#0B2444)">SU</div><div><div class="on-name">Chat with us on this app</div><div class="on-st">BMU Students' Union · 5,100 members</div></div></div>
+        <div class="on-item on-item-link" onclick="goToChat('suofficial')"><div class="on-av" style="background:linear-gradient(135deg,#25356F,#0B2444)">SU</div><div><div class="on-name">Chat with us on this app</div><div class="on-st">BMU Students' Union</div></div></div>
         <a class="on-item on-item-link" href="https://t.me/bmustudentsunion" target="_blank" rel="noopener"><div class="on-av" style="background:#26A5E4">TG</div><div><div class="on-name">Telegram</div><div class="on-st">@bmustudentsunion</div></div></a>
-        <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</div><div><div class="on-name">Instagram</div><div class="on-st">@bmu.su</div></div></div>
+        <a class="on-item on-item-link" href="https://www.instagram.com/su_bmu" target="_blank" rel="noopener"><div class="on-av" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</div><div><div class="on-name">Instagram</div><div class="on-st">@su_bmu</div></div></a>
       </div>
       <div class="td-section">
         <div class="td-label">Contact</div>
-        <div class="td-bio">📍 Room D202 &nbsp;·&nbsp; 📞 +998 71 200 10 50 &nbsp;·&nbsp; ✉️ su@bmu-edu.uz</div>
+        <div class="td-bio">📍 Room D202 &nbsp;·&nbsp; 📞 <a href="tel:+998785553333">+998 78 555 33 33</a> &nbsp;·&nbsp; ✉️ <a href="mailto:info@bmu-edu.uz">info@bmu-edu.uz</a></div>
       </div>
     </div>
   </div>
@@ -1555,8 +1462,10 @@
     <div class="card" style="margin-bottom:var(--sp-1h)">
       <div class="card-hd"><div class="card-title">University offices</div></div>
       <div style="padding:0 var(--sp-2) var(--sp-1h)">
-        <div class="on-item"><div class="on-av" style="background:var(--navy)">SA</div><div><div class="on-name">Student Affairs Office</div><div class="on-st">Room G05 · studentaffairs@bmu-edu.uz</div></div></div>
-        <div class="on-item"><div class="on-av" style="background:var(--navy)">RO</div><div><div class="on-name">Registrar's Office</div><div class="on-st">Room G10 · registrar@bmu-edu.uz</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">BMU</div><div><div class="on-name">British Management University</div><div class="on-st"><a href="tel:+998785553333">+998 78 555 33 33</a> · <a href="mailto:info@bmu-edu.uz">info@bmu-edu.uz</a><br>35 Mirzo Bobur street, Mirzo Ulugbek district, Tashkent</div></div></div>
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">SA</div><div><div class="on-name">Student Affairs Department</div><div class="on-st">Office D107 · <a href="tel:+998773717503">+998 77 371 75 03</a></div></div></div>
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">CD</div><div><div class="on-name">Career Development Centre</div><div class="on-st">Room D106 · <a href="tel:+998773707517">+998 77 370 75 17</a></div></div></div>
+        <div class="on-item"><div class="on-av" style="background:var(--navy)">PW</div><div><div class="on-name">Psychology &amp; Wellbeing Services</div><div class="on-st">Room D402 · Mon–Fri 10:00 – 18:00</div></div></div>
       </div>
     </div>
     <div class="card" style="margin-bottom:0">
@@ -1578,13 +1487,6 @@
       <div class="form-row"><label class="form-label">Your feedback or suggestion</label><textarea class="form-textarea" id="fbMessage" placeholder="Tell us what's on your mind…"></textarea></div>
       <div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="fbAnon" style="width:16px;height:16px"><label for="fbAnon" style="font-size:var(--fs-sm);color:var(--t2)">Submit anonymously</label></div>
       <div class="pg-action" onclick="submitSUFeedback()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Submit to the SU</div>
-    </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="card-hd"><div class="card-title">Recently acted on</div></div>
-      <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-        <div class="news-item" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--green-lt)">✅</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Extended library hours during finals</div><div class="news-excerpt">Suggested by 40+ students — now live in the Learning Centre.</div></div></div>
-        <div class="news-item" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:var(--blue-lt)">✅</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Vegan station in the cafeteria</div><div class="news-excerpt">Raised at last term's town hall — rolled out this semester.</div></div></div>
-      </div>
     </div>
   </div>
 

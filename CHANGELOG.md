@@ -17,6 +17,15 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 end of the list was cut off below the screen. The radio can be paused or stopped from any page. In Messages on a phone,
 a swipe goes to the next filter. Your row on the quiz leaderboard is highlighted and says "You".
 
+## v1.1.3.0 — 2026-12-28
+
+**The real date and real contacts.** The site uses today's date in Tashkent instead of a fixed 12 June 2026. Tickets,
+vacancies, revision sessions and menus whose date has passed no longer show as current. The calendar has the
+Students' Union's announced events, and club meetings show the announced times.
+
+Office pages show the rooms, phones, hours and channels that BMU publishes. Invented ratings, member counts and figures
+are gone. Counselling is booked on PickTime, the page the office uses, instead of a pretend calendar.
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and

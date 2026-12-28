@@ -737,8 +737,6 @@ input{font-family:inherit}
 .map-pin:hover{transform:translate(-50%,-100%) scale(1.1)}
 .pin-dot{width:var(--av-sm);height:var(--av-sm);display:flex;align-items:center;justify-content:center;border:2.5px solid var(--surface);box-shadow:0 3px 10px rgba(11,36,68,.25);margin:0 auto;border-radius:50%}
 .pin-dot span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xs);color:#fff}
-.pin-evt .pin-dot{border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--navy)}
-.pin-evt .pin-dot span{display:block;transform:rotate(45deg)}
 .pin-me{cursor:default}
 .pin-me:hover{transform:translate(-50%,-100%)} /* cancel the inherited hover-grow: this marker is not clickable */
 .pin-me .pin-dot{background:var(--green);position:relative}
@@ -842,25 +840,16 @@ input{font-family:inherit}
 .therapist-layout{display:grid;grid-template-columns:1fr clamp(250px,21vw,300px);gap:var(--sp-1h);align-items:start}
 .therapist-layout .card{margin-bottom:var(--sp-1h)}
 .therapist-layout .map-side{display:flex;flex-direction:column;gap:var(--sp-1h)}
-#therapistCalDays .cd.avail::after{content:'';position:absolute;bottom:var(--sp-h);left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green)}
-#therapistCalDays .cd.today.avail::after{background:var(--surface)}
-#therapistCalDays .cd.booked{background:var(--accent-lt)}
-#therapistCalDays .cd.booked::after{background:var(--navy-ink);width:5px;height:5px}
+.td-bio a,.on-st a{color:var(--navy-ink);text-decoration:underline}
 .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:var(--sp-1);padding:0 var(--sp-2) var(--sp-1h)}
 .slot{border:1.5px solid var(--border);border-radius:var(--rm);padding:var(--sp-1) var(--sp-1h);text-align:center;cursor:pointer;transition:all .14s;font-weight:600;font-size:var(--fs-md)}
 .slot:hover{border-color:var(--navy-ink)}
 .slot.sel{background:var(--navy);border-color:var(--navy);color:#fff}
-.slot.conflict{background:var(--red-lt);border-color:rgba(220,38,38,.20);color:var(--red);cursor:not-allowed}
 .slot-note{font-size:var(--fs-2xs);font-weight:500;margin-top:2px;line-height:1.3}
 .slot.booked{background:var(--bg);border-color:var(--border);color:var(--t3);cursor:default}
-.confirm-card{background:var(--surface);border:1.5px solid var(--navy-ink);border-radius:var(--rl);padding:var(--sp-1h) var(--sp-2);margin-top:var(--sp-1h)}
-.confirm-card .card-title{margin-bottom:var(--sp-1h)}
-.confirm-row{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-1) 0;border-bottom:1px solid var(--border);font-size:var(--fs-lg)}
-.confirm-row span:first-child{color:var(--t2);font-size:var(--fs-sm)}
 .fmt-toggle{display:flex;gap:2px;background:var(--bg);border-radius:20px;padding:2px}
 .fmt-btn{padding:var(--sp-h) var(--sp-1h);border-radius:20px;font-size:var(--fs-sm);font-weight:600;color:var(--t2);cursor:pointer;background:none;border:none;font-family:inherit}
 .fmt-btn.active{background:var(--surface);color:var(--accent-dk);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.confirm-note{font-size:var(--fs-xs);color:var(--t3);margin-top:var(--sp-1h);line-height:1.5}
 
 /* ════════════════════════
    NOTIFICATIONS (right sidebar)
@@ -1001,7 +990,6 @@ input{font-family:inherit}
 
   /* two-column layouts stack into one column on mobile */
   .form-2col,.cv-layout,.cal-layout,.media-layout,.map-layout,.therapist-layout,.svc-layout{grid-template-columns:minmax(0,1fr)}
-  .map-pin.pin-high{top:28%!important}   /* the map is too short here for its label */
 
   /* Groups & Messages: a permanent two-pane split can't fit a phone
      screen, so it becomes a single pane that slides to the chat window

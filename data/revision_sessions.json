@@ -13,7 +13,8 @@
     "capacity": 40,
     "registered": 27,
     "description": "Walkthrough of competitive strategy frameworks with past-paper case questions.",
-    "color": "#0B2444"
+    "color": "#0B2444",
+    "date": "2026-06-15"
   },
   {
     "id": "rev-corpfin-01",
@@ -29,7 +30,8 @@
     "capacity": 45,
     "registered": 38,
     "description": "Cost of capital and financing decisions reviewed through worked numerical problems.",
-    "color": "#16A34A"
+    "color": "#16A34A",
+    "date": "2026-06-17"
   },
   {
     "id": "club-finance-01",
@@ -45,7 +47,8 @@
     "capacity": 35,
     "registered": 22,
     "description": "Peer-led practice building discounted cash flow models ahead of the finance exam.",
-    "color": "#16A34A"
+    "color": "#16A34A",
+    "date": "2026-06-18"
   },
   {
     "id": "rev-marketing-01",
@@ -61,7 +64,8 @@
     "capacity": 40,
     "registered": 19,
     "description": "Segmentation, targeting and positioning reviewed alongside 4Ps case examples.",
-    "color": "#7C3AED"
+    "color": "#7C3AED",
+    "date": "2026-06-19"
   },
   {
     "id": "club-analytics-01",
@@ -77,7 +81,8 @@
     "capacity": 30,
     "registered": 24,
     "description": "Hands-on session building dashboards and pivot summaries from sample datasets.",
-    "color": "#0EA5E9"
+    "color": "#0EA5E9",
+    "date": "2026-06-20"
   },
   {
     "id": "club-math-01",
@@ -93,7 +98,8 @@
     "capacity": 25,
     "registered": 14,
     "description": "Probability, regression and hypothesis testing drills for the analytics exam.",
-    "color": "#0EA5E9"
+    "color": "#0EA5E9",
+    "date": "2026-06-22"
   },
   {
     "id": "rev-analytics-01",
@@ -109,7 +115,8 @@
     "capacity": 30,
     "registered": 21,
     "description": "Interpreting regression output and forecasting models with exam-style questions.",
-    "color": "#0EA5E9"
+    "color": "#0EA5E9",
+    "date": "2026-06-23"
   },
   {
     "id": "club-debate-01",
@@ -125,7 +132,8 @@
     "capacity": 30,
     "registered": 16,
     "description": "Practice structuring strategic case arguments under timed conditions.",
-    "color": "#0B2444"
+    "color": "#0B2444",
+    "date": "2026-06-25"
   },
   {
     "id": "rev-marketing-02",
@@ -141,7 +149,8 @@
     "capacity": 40,
     "registered": 12,
     "description": "Review of buyer decision journeys and branding concepts with sample exam questions.",
-    "color": "#7C3AED"
+    "color": "#7C3AED",
+    "date": "2026-06-27"
   },
   {
     "id": "club-intellectual-01",
@@ -157,7 +166,8 @@
     "capacity": 50,
     "registered": 33,
     "description": "Team-based quiz mixing strategy, finance, marketing and analytics revision questions.",
-    "color": "#0EA5E9"
+    "color": "#0EA5E9",
+    "date": "2026-06-29"
   },
   {
     "id": "su-examskills-01",
@@ -173,7 +183,8 @@
     "capacity": 60,
     "registered": 44,
     "description": "SU-run workshop on managing exam stress, time-boxing revision and active-recall techniques. Open to all years.",
-    "color": "#2563EB"
+    "color": "#2563EB",
+    "date": "2026-06-16"
   },
   {
     "id": "su-pastpaper-01",
@@ -189,6 +200,7 @@
     "capacity": 50,
     "registered": 31,
     "description": "Bring any module and work through real past papers, with SU academic reps on hand to compare answers and share technique.",
-    "color": "#2563EB"
+    "color": "#2563EB",
+    "date": "2026-06-20"
   }
 ]
