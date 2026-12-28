@@ -4,6 +4,7 @@ import { ADMIN_PAGE } from './admin.js';
 export { Campus } from './campus.js';
 
 const MAX_BODY = 4096;
+const MAX_FILE = 5 * 1024 * 1024;
 
 export default {
   async fetch(request, env) {
@@ -30,13 +31,14 @@ export default {
 
     const isSocket = url.pathname === '/ws';
     const isApi = /^\/api\/(join|login|logout|admin\/code|admin\/reset)$/.test(url.pathname);
-    if (!isSocket && !isApi) return new Response('Not found', { status: 404 });
+    const isFile = /^\/api\/file(\/[0-9a-f]{32})?$/.test(url.pathname);
+    if (!isSocket && !isApi && !isFile) return new Response('Not found', { status: 404 });
     if (!originOk) return new Response('This site may not use the messenger.', { status: 403 });
 
     const cors = {
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'POST',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Access-Control-Max-Age': '86400',
       Vary: 'Origin',
     };
@@ -46,6 +48,25 @@ export default {
     if (isSocket) {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a websocket', { status: 426 });
       return campus.fetch(request);
+    }
+
+    if (isFile) {
+      const token = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+      if (request.method === 'GET') {
+        const { status, data, bytes } = await campus.getFile(token, url.pathname.slice(10));
+        if (!bytes) return Response.json(data, { status, headers: cors });
+        /* never a type a browser would run: the portal decides what to show as a picture */
+        return new Response(bytes, { headers: { ...cors, 'Content-Type': 'application/octet-stream',
+          'Content-Disposition': 'attachment', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
+      }
+      if (request.method !== 'POST' || url.pathname !== '/api/file') return new Response('Method not allowed', { status: 405, headers: cors });
+      /* the length is required, so an oversized body is refused before it is read */
+      const size = Number(request.headers.get('Content-Length'));
+      if (!size || size > MAX_FILE) return Response.json({ error: 'A file can be up to 5 MB.' }, { status: 413, headers: cors });
+      const q = (k) => url.searchParams.get(k) || '';
+      const { status, data } = await campus.putFile(token,
+        { conv: q('conv'), name: q('name'), type: q('type'), w: q('w'), h: q('h') }, await request.arrayBuffer());
+      return Response.json(data, { status, headers: cors });
     }
 
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors });

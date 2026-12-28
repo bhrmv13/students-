@@ -11,6 +11,17 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v0.2.10.0 — 2026-12-28
+
+**Photos and files in messages**, up to 5 MB each. Photos are made smaller before they are sent, which
+also removes the place and device a camera writes into them. Only people in the chat can open a file, and
+deleting the message deletes it.
+
+**The HelpDesk and the Career Centre can answer.** Their consoles have a Messages tab with one private
+chat per student, shared by the staff of that desk. Staff join the messenger with a code, as students do.
+
+**Blocking.** Either side of a private chat can close it, and open it again.
+
 ## v0.2.9.0 — 2026-12-28
 
 **The messenger works.** Messages are kept, and can be answered, edited, deleted, reacted to and
