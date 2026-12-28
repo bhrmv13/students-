@@ -105,6 +105,8 @@ function chatWarn(text){
   box.timer=setTimeout(function(){ box.classList.remove('show'); },4000);
 }
 function chatTitle(c){ return chatPrefs(c.id).nickname||c.title; }
+/* people are round; groups, clubs and offices have the outline of the BMU shield */
+function crestShape(c){ return c.kind==='dm'||c.cat==='support'?'':' shield'; }
 function chatUnread(c){ return c.unread+c.seedUnread; }
 function isLocal(){ return !net.url; }
 /* Other pages name a chat by conversation id or by a person's chat_key. */
@@ -455,6 +457,13 @@ function dayLabel(at){
   if(days===1) return 'Yesterday';
   return d.getDate()+' '+MONTH_ABBR[d.getMonth()]+(d.getFullYear()===now.getFullYear()?'':' '+d.getFullYear());
 }
+/* Puts html in el, unless it is already there: most events change nothing in most places, and
+   rebuilding a long chat for each of them is what makes a slow phone stutter. */
+function paint(el,html){
+  if(el.painted===html) return false;
+  el.innerHTML=el.painted=html;
+  return true;
+}
 /* who is writing in a chat right now */
 function typersIn(c){
   const t=typingIn.get(c.id);
@@ -476,19 +485,19 @@ function drawChatList(){
   const list=document.getElementById('chatList');
   if(!list) return;
   const scroll=list.scrollTop;
-  list.innerHTML=orderedChats().map(function(c){
+  const html=orderedChats().map(function(c){
     const pref=chatPrefs(c.id), n=chatUnread(c), typing=typingLabel(c), draft=c.draft&&activeChat!==c.id;
     const who=pref.color?'':chatFace(c);
     const dot=c.kind==='dm'&&onlineIds.has(dmOther(c))?'<div class="on-dot" style="background:var(--green)"></div>':'';
     const when=c.last?(dayLabel(c.last.at)==='Today'?clock(c.last.at):dayLabel(c.last.at)):c.seedTime;
     return '<div class="gr'+(activeChat===c.id?' active':'')+'" role="button" tabindex="0" data-chat="'+escapeHtml(c.id)+'" data-cat="'+c.cat+'">'+
-      '<div class="gr-ico"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+facePhoto(who)+escapeHtml(c.icon)+dot+'</div>'+
+      '<div class="gr-ico'+crestShape(c)+'"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+facePhoto(who)+escapeHtml(c.icon)+dot+'</div>'+
       '<div class="gr-body"><div class="gr-line"><div class="gr-name">'+escapeHtml(chatTitle(c))+(pref.muted?' 🔕':'')+(c.kind==='dm'&&BLOCKED.has(dmOther(c))?' 🚫':'')+'</div>'+
-      (c.last&&isMe(c.last.from)&&!c.last.deleted&&!c.pending.length?tickHtml(c,c.last):'')+'<div class="gr-time">'+escapeHtml(when)+'</div></div>'+
+      '<div class="gr-time">'+escapeHtml(when)+'</div></div>'+
       '<div class="gr-line"><div class="gr-prev'+(typing?' typing':(draft?' draft':''))+'">'+escapeHtml(typing||previewOf(c))+'</div>'+
       (n?'<div class="gr-badge'+(pref.muted?' muted':'')+'" aria-label="'+n+' unread">'+(n>99?'99+':n)+'</div>':'')+'</div></div></div>';
   }).join('')+'<div id="chatPeople"></div>';
-  list.scrollTop=scroll;
+  if(paint(list,html)) list.scrollTop=scroll;
   applyChatFilters();
   updateChatBadge();
 }
@@ -566,6 +575,7 @@ function drawHeader(){
   ico.innerHTML=facePhoto(who)+escapeHtml(c.icon);
   if(who) ico.dataset.face=who; else delete ico.dataset.face;
   ico.style.cssText=avatarStyle(chatPrefs(c.id).color||c.grad);
+  ico.className='chat-hd-ico'+crestShape(c);
   document.getElementById('chatName').textContent=chatTitle(c);
   let meta=c.meta;
   if(c.kind==='dm'){
@@ -597,28 +607,22 @@ function fileHtml(f){
   const w=Number(f.w)||240, h=Number(f.h)||180, k=Math.min(1,240/w,280/h);
   return '<button class="msg-img" data-act="file" style="width:'+Math.max(60,Math.round(w*k))+'px;height:'+Math.max(40,Math.round(h*k))+'px"><img data-file="'+escapeHtml(f.id||'')+'" alt="'+escapeHtml(f.name)+'"></button>';
 }
-/* The name above a bubble keeps one colour per person, so a busy chat can be read at a glance. */
-function hueOf(name){ let h=7; for(const ch of String(name)) h=(h*31+ch.codePointAt(0))%99991; return Math.round(h*137.508%360); }
-function tickHtml(c,m){
-  const read=Object.keys(c.reads).some(function(u){return !isMe(u)&&c.reads[u]>=m.seq;});
-  return '<span class="msg-tick'+(read?'':' sent')+'" title="'+(read?'Read':'Sent')+'">'+(read?'✓✓':'✓')+'</span>';
-}
-/* One message. first and last are its place in a run by the same person: the name goes on the first,
-   the picture and the tail on the last. In a 1:1 neither is needed. */
+function isRead(c,m){ return Object.keys(c.reads).some(function(u){return !isMe(u)&&c.reads[u]>=m.seq;}); }
+/* One message. first and last are its place in a run by the same person: the picture and the name
+   go above the first, the time below the last. A 1:1 needs neither picture nor name. */
 function rowHtml(o){
   const side=!o.me&&!o.solo;
   return '<div class="msg'+(o.me?' me':'')+(o.first?' first':'')+(o.last?' last':'')+(o.cls||'')+'"'+(o.attr||'')+'>'+
-    (side?(o.last?avatarHtml(o.person):'<div class="msg-av none"></div>'):'')+
-    '<div class="msg-col"><div class="msg-line"><div class="msg-bubble'+(o.bubble||'')+'">'+
-      (side&&o.first?'<div class="msg-sender" style="--h:'+hueOf(o.person.name)+'">'+escapeHtml(o.person.name)+'</div>':'')+
-      o.body+(o.extra?'<div class="msg-res">'+o.extra+'<span class="msg-t">'+o.foot+'</span></div>':'<span class="msg-t">'+o.foot+'</span>')+
-    '</div>'+(o.tools||'')+'</div>'+(o.under||'')+'</div></div>';
+    (side?(o.first?avatarHtml(o.person):'<div class="msg-av none"></div>'):'')+
+    '<div class="msg-col">'+(side&&o.first?'<div class="msg-sender">'+escapeHtml(o.person.name)+'</div>':'')+
+    '<div class="msg-line"><div class="msg-bubble'+(o.bubble||'')+'">'+o.body+(o.extra?'<div class="msg-res">'+o.extra+'</div>':'')+'</div>'+(o.tools||'')+'</div>'+
+    (o.foot?'<div class="msg-t">'+o.foot+'</div>':'')+'</div></div>';
 }
 function seedHtml(c){
   if(c.kind==='club'){
     const d=clubsData[c.id.slice(5)];
     if(!d||!d.posts.length) return '';
-    return '<div class="date-sep"><span>Recent</span></div>'+d.posts.map(function(p){
+    return '<div class="date-sep">Recent</div>'+d.posts.map(function(p){
       return rowHtml({first:true,last:true,person:{name:p.name,init:p.init,grad:p.grad},body:messageHtml(p.text),foot:escapeHtml(p.time)});
     }).join('');
   }
@@ -627,10 +631,10 @@ function seedHtml(c){
   const list=data.messages, unreadAt=c.showSeedDivider?Math.max(0,list.length-c.showSeedDivider):-1;
   /* does message i carry on from the one before it? */
   function goesOn(i){ const a=list[i-1], b=list[i]; return !!(a&&b)&&i!==unreadAt&&!!a.me===!!b.me&&(b.me||a.sender===b.sender); }
-  return '<div class="date-sep"><span>'+escapeHtml(data.date)+'</span></div>'+list.map(function(m,i){
+  return '<div class="date-sep">'+escapeHtml(data.date)+'</div>'+list.map(function(m,i){
     return (i===unreadAt?'<div class="unread-sep"><span>New messages</span></div>':'')+
       rowHtml({me:m.me,solo:c.kind==='dm',first:!goesOn(i),last:!goesOn(i+1),
-        person:m.me?chatPerson(MY_ID):{name:m.sender,init:m.init,grad:m.grad},body:messageHtml(m.text),foot:escapeHtml(m.time)});
+        person:m.me?chatPerson(MY_ID):{name:m.sender,init:m.init,grad:m.grad},body:messageHtml(m.text),foot:goesOn(i+1)?'':escapeHtml(m.time)});
   }).join('');
 }
 function quoteHtml(q){
@@ -656,34 +660,37 @@ function liveHtml(c){
   const solo=c.kind==='dm', list=c.msgs;
   const newAt=c.divider?list.findIndex(function(m){return m.seq>c.divider&&!isMe(m.from);}):-1;
   function goesOn(i){ const a=list[i-1], b=list[i]; return !!(a&&b)&&i!==newAt&&a.from===b.from&&b.at-a.at<6e5&&dayLabel(a.at)===dayLabel(b.at); }
+  /* "Read" stands once, under the last of your messages that was read; "Sent" under your latest */
+  let lastMine=-1, lastRead=-1;
+  list.forEach(function(m,i){ if(isMe(m.from)&&!m.deleted){ lastMine=i; if(isRead(c,m)) lastRead=i; } });
   let html='';
   list.forEach(function(m,i){
     const me=isMe(m.from), day=dayLabel(m.at);
-    if(!i||dayLabel(list[i-1].at)!==day) html+='<div class="date-sep"><span>'+day+'</span></div>';
+    if(!i||dayLabel(list[i-1].at)!==day) html+='<div class="date-sep">'+day+'</div>';
     if(i===newAt) html+='<div class="unread-sep"><span>New messages</span></div>';
-    const row={me:me,solo:solo,first:!goesOn(i),last:!goesOn(i+1),person:chatPerson(m.from),attr:' data-seq="'+Number(m.seq)+'"',foot:(m.edited?'edited ':'')+clock(m.at)};
+    const state=i===lastRead?'Read':(i===lastMine?'Sent':''), last=!goesOn(i+1);
+    const row={me:me,solo:solo,first:!goesOn(i),last:last,person:chatPerson(m.from),attr:' data-seq="'+Number(m.seq)+'"',foot:last||state?clock(m.at)+(state?' · '+state:''):''};
     if(m.deleted){ row.body='Message deleted'; row.bubble=' gone'; }
     else {
-      row.body=(m.reply?quoteHtml(m.reply):'')+contentHtml(m);
+      row.body=(m.reply?quoteHtml(m.reply):'')+contentHtml(m)+(m.edited?'<span class="msg-ed">edited</span>':'');
       row.bubble=bubbleClass(m);
       row.extra=reactionsHtml(m);
       row.tools='<button class="msg-more" data-act="menu" data-seq="'+Number(m.seq)+'" aria-label="Message actions">⋯</button>';
-      if(me) row.foot+=tickHtml(c,m);
     }
     html+=rowHtml(row);
   });
   c.pending.forEach(function(p){
     html+=rowHtml({me:true,solo:solo,first:true,last:true,person:chatPerson(MY_ID),cls:p.failed?' failed':' waiting',attr:' data-cid="'+escapeHtml(p.cid)+'"',bubble:bubbleClass(p),
-      body:contentHtml(p),foot:p.failed?'Not sent':(p.busy?'Sending the file…':'<span title="Waiting to send">🕓</span>'),
-      under:p.failed?'<div class="msg-fail">'+escapeHtml(p.failed)+' <button class="msg-link" data-act="retry" data-cid="'+escapeHtml(p.cid)+'">Try again</button> <button class="msg-link" data-act="discard" data-cid="'+escapeHtml(p.cid)+'">Remove</button></div>':''});
+      body:contentHtml(p),foot:!p.failed?(p.busy?'Sending the file…':'Waiting to send…')
+        :'<span class="msg-fail">'+escapeHtml(p.failed)+' <button class="msg-link" data-act="retry" data-cid="'+escapeHtml(p.cid)+'">Try again</button> <button class="msg-link" data-act="discard" data-cid="'+escapeHtml(p.cid)+'">Remove</button></span>'});
   });
-  if(c.kind==='support'&&c.msgs.length&&isLocal()&&!DESK) html+='<div class="date-sep"><span>Demo mode: the desk sees this only in this same browser.</span></div>';
+  if(c.kind==='support'&&c.msgs.length&&isLocal()&&!DESK) html+='<div class="date-sep">Demo mode: the desk sees this only in this same browser.</div>';
   return html;
 }
 function threadHtml(c){
   /* the example messages belong above the very first real one */
-  const top=c.more?'<div class="date-sep"><span><button class="msg-link" data-act="older">Load older messages</button></span></div>':seedHtml(c);
-  const live=!c.loaded&&c.last&&!isLocal()?'<div class="date-sep"><span>Loading messages…</span></div>':liveHtml(c);
+  const top=c.more?'<div class="date-sep"><button class="msg-link" data-act="older">Load older messages</button></div>':seedHtml(c);
+  const live=!c.loaded&&c.last&&!isLocal()?'<div class="date-sep">Loading messages…</div>':liveHtml(c);
   return (top+live)||'<div class="chat-none"><span>👋</span><b>No messages yet</b>Say hello to start the conversation</div>';
 }
 function drawThread(toEnd){
@@ -691,8 +698,7 @@ function drawThread(toEnd){
   if(!c||!el) return;
   const nearEnd=chatAtEnd;
   const top=el.scrollTop;
-  el.innerHTML=threadHtml(c)+'<div id="chatTyping"></div>';
-  loadPhotos(el,c);
+  if(paint(el,threadHtml(c)+'<div id="chatTyping"></div>')) loadPhotos(el,c);
   drawTyping();
   el.scrollTop=toEnd||nearEnd?el.scrollHeight:top;
   if(toEnd){ const sep=el.querySelector('.unread-sep'); if(sep) el.scrollTop=Math.max(0,sep.offsetTop-60); }
@@ -713,7 +719,7 @@ function drawTyping(){
   const box=document.getElementById('chatTyping'), c=CHATS.get(activeChat);
   if(!box||!c) return;
   const who=typersIn(c), el=document.getElementById('chatMsgs');
-  box.innerHTML=who.length?'<div class="msg first last typing">'+(c.kind==='dm'?'':avatarHtml(chatPerson(who[0])))+
+  box.innerHTML=who.length?'<div class="msg first typing">'+(c.kind==='dm'?'':avatarHtml(chatPerson(who[0])))+
     '<div class="msg-col"><div class="msg-bubble typing-bubble" aria-label="Typing"><i></i><i></i><i></i></div></div></div>':'';
   if(chatAtEnd) el.scrollTop=el.scrollHeight;
   drawHeader();
@@ -806,7 +812,7 @@ function initThreadTouch(){
   const el=document.getElementById('chatMsgs');
   let row=null, x=0, y=0, dx=0, hold=null, held=false;
   function messageAt(t){ const m=t.closest('.msg[data-seq]'), c=CHATS.get(activeChat); return m&&c?{row:m,c:c,m:messageOfRow(c,m)}:null; }
-  function openAt(t){ const at=messageAt(t); if(at&&at.m&&!at.m.deleted){ messageMenu(at.c,at.m,at.row.querySelector('.msg-bubble')); return true; } return false; }
+  function openAt(t){ const at=messageAt(t); if(at&&at.m&&!at.m.deleted){ messageMenu(at.c,at.m,at.row.querySelector('.msg-bubble'),true); return true; } return false; }
   function rest(){ clearTimeout(hold); if(row){ row.style.transform=''; row.classList.remove('pulled'); } row=null; dx=0; }
   el.addEventListener('touchstart',function(e){
     rest(); held=false;
@@ -1012,7 +1018,7 @@ function drawSupport(){
   SUPPORT_WINDOWS.forEach(function(w){
     const el=document.getElementById(w[1]), c=findChat(w[0]);
     if(!el||!c) return;
-    el.innerHTML=threadHtml(c);
+    if(!paint(el,threadHtml(c))) return;
     loadPhotos(el,c);
     el.onclick=function(e){
       const b=e.target.closest('[data-act=file]'), m=b&&messageOfRow(c,b.closest('.msg'));
@@ -1048,7 +1054,14 @@ function openPop(anchor,html,onClick){
   pop.onclick=function(e){ const b=e.target.closest('button'); if(b){ closePop(); onClick(b); } };
   const first=pop.querySelector('button'); if(first) first.focus();
 }
-function closePop(){ const p=document.getElementById('chatPop'); if(p) p.remove(); }
+function closePop(){
+  const p=document.getElementById('chatPop');
+  if(!p) return;
+  p.removeAttribute('id');
+  if(!p.classList.contains('chat-lift')||matchMedia('(prefers-reduced-motion:reduce)').matches){ p.remove(); return; }
+  p.classList.add('down');                 /* the message settles back; the chat is usable at once */
+  setTimeout(function(){ p.remove(); },170);
+}
 document.addEventListener('pointerdown',function(e){ if(!e.target.closest('#chatPop')) closePop(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePop(); });
 
@@ -1089,11 +1102,20 @@ function openNewMenu(btn){
 function act(c,op){
   if(!chatSend(op)) chatWarn('No connection. Please try again in a moment.');
 }
-function messageMenu(c,m,anchor){
+const ACTION_ICONS={
+  reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 017 7v4"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/>',
+  del:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'
+};
+function messageMenu(c,m,anchor,held){
   const mine=isMe(m.from);
-  openPop(anchor,'<div class="chat-pop-emoji">'+QUICK_REACTIONS.map(function(e){return '<button data-do="react" data-e="'+e+'">'+e+'</button>';}).join('')+'</div>'+
-    '<button data-do="reply">Reply</button>'+(m.text?'<button data-do="copy">Copy text</button>':'')+
-    (mine?(m.text?'<button data-do="edit">Edit</button>':'')+'<button data-do="del" class="danger">Delete for everyone</button>':''),function(b){
+  function item(what,label,cls){ return '<button data-do="'+what+'"'+(cls?' class="'+cls+'"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ACTION_ICONS[what]+'</svg>'+label+'</button>'; }
+  const faces='<div class="chat-pop-emoji">'+QUICK_REACTIONS.map(function(e){return '<button data-do="react" data-e="'+e+'"'+(((m.re||{})[e]||[]).some(isMe)?' class="on"':'')+'>'+e+'</button>';}).join('')+'</div>';
+  const actions=item('reply','Reply')+(m.text?item('copy','Copy text'):'')+
+    (mine?(m.text?item('edit','Edit'):'')+item('del','Delete for everyone','danger'):'')+
+    '<div class="chat-pop-when">'+dayLabel(m.at)+' '+clock(m.at)+(mine?(isRead(c,m)?' · Read':' · Sent'):'')+'</div>';
+  function done(b){
     const box=document.getElementById('chatInput');
     switch(b.dataset.do){
       case 'react': toggleReaction(c,m,b.dataset.e); break;
@@ -1102,7 +1124,38 @@ function messageMenu(c,m,anchor){
       case 'edit': c.edit=m; c.reply=c.attach=null; box.value=m.text; drawComposer(); box.focus(); break;
       case 'del': confirmChat('Delete this message for everyone?','Delete',function(){ act(c,{t:'del',conv:c.id,seq:m.seq}); });
     }
-  });
+  }
+  if(held&&matchMedia('(pointer:coarse)').matches) liftMessage(anchor,mine,faces,actions,done);
+  else openPop(anchor,faces+actions,done);
+}
+/* A held message rises out of the chat: a copy of it stays clear while the rest fades back, with the
+   reactions above it and the actions below. Only transform and opacity move, and nothing is blurred,
+   so a slow phone keeps up. The copy goes wherever all three parts fit on the screen. */
+function liftMessage(bubble,mine,faces,actions,done){
+  closePop();
+  document.activeElement.blur();
+  const from=bubble.getBoundingClientRect(), H=window.innerHeight, W=document.documentElement.clientWidth;
+  const lift=document.createElement('div');
+  lift.id='chatPop'; lift.className='chat-lift'+(mine?' me':''); lift.setAttribute('role','dialog'); lift.setAttribute('aria-label','Message actions');
+  lift.innerHTML='<div class="lift-veil"></div><div class="lift-faces">'+faces+'</div><div class="lift-msg msg'+(mine?' me':'')+'"></div><div class="lift-acts chat-pop">'+actions+'</div>';
+  const copy=bubble.cloneNode(true), msg=lift.children[2], top=lift.children[1], acts=lift.children[3];
+  copy.style.width=from.width+'px';
+  msg.appendChild(copy);
+  document.body.appendChild(lift);
+  const gap=10, edge=16, faceH=top.offsetHeight, actH=acts.offsetHeight;
+  const h=Math.min(from.height,Math.max(56,H-faceH-actH-2*gap-2*edge));
+  const y=Math.max(edge+faceH+gap,Math.min(from.top,H-edge-actH-gap-h));
+  function side(el,w){ el.style[mine?'right':'left']=Math.max(8,Math.min(mine?W-from.right:from.left,W-w-8))+'px'; }
+  msg.style.cssText='top:'+y+'px;left:'+from.left+'px;height:'+h+'px;--from:'+(from.top-y)+'px';
+  msg.classList.toggle('cut',h<from.height);
+  top.style.top=(y-gap-faceH)+'px'; side(top,top.offsetWidth);
+  acts.style.top=(y+h+gap)+'px'; side(acts,acts.offsetWidth);
+  lift.onclick=function(e){
+    const b=e.target.closest('[data-do]');
+    closePop();
+    if(b) done(b);
+  };
+  lift.classList.add('up');
 }
 function toggleReaction(c,m,emoji){
   const mine=((m.re||{})[emoji]||[]).some(isMe);
@@ -1125,7 +1178,7 @@ function threadClick(e){
 }
 function jumpTo(seq){
   const c=CHATS.get(activeChat);
-  const el=document.querySelector('#chatMsgs .msg[data-seq="'+seq+'"]');
+  const el=document.querySelector('#chatMsgs .msg[data-seq="'+Number(seq)+'"]');
   if(!el&&c.more&&c.msgs[0]&&c.msgs[0].seq>seq){ c.jump=seq; loadHistory(c); return; }
   c.jump=0;
   if(!el) return;
