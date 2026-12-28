@@ -11,6 +11,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.1.0 — 2026-12-28
+
+**Real photos on the Media page.** Photos are kept on the server and only signed-in people can open them; none are in
+this repository. Albums are made from the photos, replacing three invented ones, and choosing an album shows its photos.
+The grid keeps each photo's own shape and fits its rows to the screen.
+
 ## v1.1.0.0 — 2026-12-28
 
 **A check of every page, link and button, and the fixes.** Every page was opened at four screen sizes, and in dark

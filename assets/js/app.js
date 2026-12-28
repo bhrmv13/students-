@@ -342,6 +342,13 @@ function openMedDetail(el){
   const uploaderEl=el.querySelector('.med-uploader').cloneNode(true);
   uploaderEl.querySelector('.med-uploader-av').remove();
   const uploader=uploaderEl.textContent.trim();
+  const m=(DB.media_items||[]).find(function(x){return x.file&&x.id===el.dataset.id;});
+  if(m){
+    openModal(m.album||'Photo','<img class="med-photo" alt="'+escapeHtml(m.caption||'Photo')+'">'+
+      '<div class="td-bio">'+(m.caption?escapeHtml(m.caption)+' · ':'')+'Photo: '+escapeHtml(uploader)+'</div>');
+    showMediaFile(document.querySelector('#modalBody .med-photo'),m.file);
+    return;
+  }
   const vid=el.querySelector('.vid-badge');
   const isVideo=!!vid;
   const dur=isVideo?vid.textContent.replace('▶ ',''):null;
@@ -375,13 +382,53 @@ function submitMediaUpload(){
 function openAlbumDetail(name,count){
   openModal(name,'<div class="td-bio">'+escapeHtml(count)+' items in this album.</div>');
 }
+/* The albums are the ones the photos name. Choosing one shows only its photos; choosing it again shows all. */
+let mediaAlbum=null;
+function renderMediaAlbums(){
+  const box=document.getElementById('mediaAlbums');
+  if(!box) return;
+  const items=(DB.media_items||[]).filter(function(m){return m.album;});
+  const names=items.map(function(m){return m.album;}).filter(function(n,i,all){return all.indexOf(n)===i;});
+  box.innerHTML=names.map(function(n){
+    const of=items.filter(function(m){return m.album===n;});
+    return '<button type="button" class="med-album" data-album="'+escapeHtml(n)+'" aria-pressed="false" onclick="filterMediaAlbum(this)">'+
+      '<img alt="" data-file="'+escapeHtml(of[0].file||'')+'"><span><b>'+escapeHtml(n)+'</b><small>'+of.length+(of.length===1?' photo':' photos')+'</small></span></button>';
+  }).join('')||'<div class="td-bio">No albums yet.</div>';
+}
+function filterMediaAlbum(btn){
+  mediaAlbum=mediaAlbum===btn.dataset.album?null:btn.dataset.album;
+  document.querySelectorAll('#mediaAlbums .med-album').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.album===mediaAlbum));});
+  applyMediaFilter();
+}
+/* The photos are kept on the server, so each one is asked for with the person's own sign-in. */
+const mediaFiles=new Map();      /* file id -> promise of a blob: address */
+function mediaFileUrl(id){
+  if(!mediaFiles.has(id)){
+    const job=fetch(SERVER+'/api/file/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+readToken()}}).then(function(res){
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return res.arrayBuffer();
+    }).then(function(data){ return URL.createObjectURL(new Blob([data],{type:'image/jpeg'})); });
+    mediaFiles.set(id,job);
+    job.catch(function(){ mediaFiles.delete(id); });
+  }
+  return mediaFiles.get(id);
+}
+function showMediaFile(img,id){
+  mediaFileUrl(id).then(function(u){ img.src=u; }).catch(function(){ img.alt='This photo is not available right now.'; });
+}
+/* only when the page is opened: most visits never look at it */
+function loadMediaFiles(){
+  document.querySelectorAll('#page-media img[data-file]:not([src])').forEach(function(img){
+    if(img.dataset.file) showMediaFile(img,img.dataset.file);
+  });
+}
 function openNewAlbumModal(){
   openModal('New album','<div class="form-row"><label class="form-label">Album name</label><input class="form-input" id="albName" type="text" placeholder="e.g. Graduation Day"></div><div class="pg-action" onclick="submitNewAlbum()">Create album</div>');
 }
 function submitNewAlbum(){
   const name=document.getElementById('albName').value.trim();
   if(missing('albName')) return;
-  const wrap=document.querySelector('.media-sidebar .card > div:last-child');
+  const wrap=document.getElementById('mediaAlbums');
   const div=document.createElement('div');
   div.style.cssText='display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s';
   div.onmouseover=function(){this.style.background='var(--bg)'};
@@ -625,6 +672,7 @@ function showPage(id){
   const name=id==='club'?document.getElementById('clubName'):page.querySelector('.pg-title');
   document.title=(name?name.textContent:'My Profile')+" · Students' BMU";
   markActiveChatRead();
+  if(id==='media') loadMediaFiles();
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
 /* Opens what the address names; false when it names nothing. */
@@ -1652,23 +1700,58 @@ function renderMediaGrid(){
     const gid='mg'+(i+1);
     const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+escapeHtml(m.duration)+'</div>':'';
     const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
-    return '<div class="med-item" data-media="'+escapeHtml(m.media_type)+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+    const picture=m.file?'<img data-file="'+escapeHtml(m.file)+'" alt="'+escapeHtml(m.caption||'')+'">':
       '<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
       '<stop offset="0%" stop-color="'+escapeHtml(m.gradient_from)+'"/><stop offset="100%" stop-color="'+escapeHtml(m.gradient_to)+'"/>'+
-      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>'+badge+
+      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>';
+    return '<div class="med-item" data-ratio="'+(m.width/m.height||1)+'" data-id="'+escapeHtml(m.id)+'" data-album="'+escapeHtml(m.album||'')+'" data-media="'+escapeHtml(m.media_type)+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+      picture+badge+
       '<div class="med-over">'+play+'<div class="med-uploader">'+
       '<div class="med-uploader-av" style="background:'+escapeHtml(m.uploader_color)+'">'+escapeHtml(m.uploader_initials)+'</div>'+escapeHtml(m.uploader_name)+
       '</div></div></div>';
   }).join('');
+  renderMediaAlbums();
   applyMediaFilter();
+  if(document.getElementById('page-media').classList.contains('active')) loadMediaFiles();
 }
 function applyMediaFilter(){
   applyCollectionFilter(document.getElementById('mediaGrid'),'.med-item',function(el){
+    if(mediaAlbum&&el.dataset.album!==mediaAlbum) return false;
     if(mediaFilter==='all') return true;
     if(mediaFilter==='mine') return el.dataset.mine==='1';
     return el.dataset.media===mediaFilter;
   },mediaFilter==='mine'?'You have not uploaded anything yet.':'Nothing here yet.');
+  layoutMedia();
 }
+/* Rows of whole photos: every row fills the width, and each photo keeps its own shape.
+   Of all the ways to break the list into rows, this takes the one whose heights are closest to the target. */
+function layoutMedia(){
+  const grid=document.getElementById('mediaGrid'), width=grid.clientWidth;
+  if(!width) return;
+  const items=Array.from(grid.querySelectorAll('.med-item')).filter(function(el){return el.style.display!=='none';});
+  const ratio=items.map(function(el){return Number(el.dataset.ratio)||1;});
+  const gap=4, target=width<600?150:270;
+  const best=[{cost:0}];
+  for(let end=1;end<=items.length;end++){
+    let sum=0;
+    for(let start=end-1;start>=0;start--){
+      sum+=ratio[start];
+      const height=(width-gap*(end-start-1))/sum, cost=best[start].cost+Math.pow(Math.log(height/target),2);
+      if(!best[end]||cost<best[end].cost) best[end]={cost:cost,start:start,height:height};
+      if(height<target/3) break;
+    }
+  }
+  for(let end=items.length;end>0;end=best[end].start){
+    /* one or two photos alone would otherwise be blown up to fill the page */
+    const height=Math.min(best[end].height,target*2);
+    for(let i=best[end].start;i<end;i++){
+      items[i].style.width=Math.floor(ratio[i]*height*100)/100-.01+'px';
+      items[i].style.height=height+'px';
+    }
+  }
+}
+/* also runs when the page is opened, since a hidden page has no width */
+new ResizeObserver(layoutMedia).observe(document.getElementById('mediaGrid'));
 function filterMedia(kind,btn){
   mediaFilter=kind;
   document.querySelectorAll('#page-media .tab[data-g="med"]').forEach(function(t){t.classList.remove('active');});
@@ -2348,7 +2431,7 @@ function scoreClue(id,got){
    ════════════════════════════════════════════════════════════ */
 /* DB lives in core.js — shared by both pages */
 const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
-  'therapist_slots','library_items','marketplace_items','media_items','media_albums',
+  'therapist_slots','library_items','marketplace_items','media_items',
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
