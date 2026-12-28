@@ -17,6 +17,8 @@ calendar, marketplace, media, campus map, journal, wellbeing and student service
 > page. A basic login with no imposed ID shape, straight into their console: try `s060001` /
 > `HeadofCateringG` for the Canteen. Only `podcast` and `volunteers` have no way in, because no one
 > is a member of them.
+> The portal shows whoever signed in. Alex has a full profile; most accounts do not, and show empty
+> states instead.
 > BMU, its students and everything in `data/` are fictional. No real personal data is used.
 
 ## Running it

@@ -7,8 +7,8 @@
     "avatar_gradient": "#ffffff",
     "chat_key": null,
     "birthday": "03-15",
-    "is_self": true,
-    "role": "BBA · Year 2 · Group BBA-2501"
+    "role": "BBA · Year 2 · Group BBA-2501",
+    "group_code": "BBA-2501"
   },
   {
     "id": "u050012",
@@ -18,8 +18,8 @@
     "avatar_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
     "chat_key": "timur",
     "birthday": "09-02",
-    "is_self": false,
-    "role": "BBA-2501"
+    "role": "BBA-2501",
+    "group_code": "BBA-2501"
   },
   {
     "id": "u050008",
@@ -29,8 +29,8 @@
     "avatar_gradient": "linear-gradient(135deg,#7C3AED,#C026D3)",
     "chat_key": "aizat",
     "birthday": "11-20",
-    "is_self": false,
-    "role": "BBA-2501"
+    "role": "BBA-2501",
+    "group_code": "BBA-2501"
   },
   {
     "id": "u050019",
@@ -40,8 +40,8 @@
     "avatar_gradient": "linear-gradient(135deg,#DC2626,#EF4444)",
     "chat_key": "dmitri",
     "birthday": "01-08",
-    "is_self": false,
-    "role": "BBA-2501"
+    "role": "BBA-2501",
+    "group_code": "BBA-2501"
   },
   {
     "id": "u040033",
@@ -51,8 +51,8 @@
     "avatar_gradient": "linear-gradient(135deg,#16A34A,#065F46)",
     "chat_key": "maria",
     "birthday": "06-12",
-    "is_self": false,
-    "role": "Media Club"
+    "role": "Media Club",
+    "group_code": null
   },
   {
     "id": "u040007",
@@ -62,8 +62,8 @@
     "avatar_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
     "chat_key": "sabina",
     "birthday": null,
-    "is_self": false,
-    "role": "Finance Club"
+    "role": "Finance Club",
+    "group_code": null
   },
   {
     "id": "u040041",
@@ -73,8 +73,8 @@
     "avatar_gradient": "linear-gradient(135deg,#0D9488,#065F46)",
     "chat_key": "kanat",
     "birthday": null,
-    "is_self": false,
-    "role": "Analytics Club"
+    "role": "Analytics Club",
+    "group_code": null
   },
   {
     "id": "u040052",
@@ -84,8 +84,8 @@
     "avatar_gradient": "linear-gradient(135deg,#4F46E5,#7C3AED)",
     "chat_key": "roman",
     "birthday": null,
-    "is_self": false,
-    "role": "Finance Club"
+    "role": "Finance Club",
+    "group_code": null
   },
   {
     "id": "u050027",
@@ -95,8 +95,8 @@
     "avatar_gradient": "linear-gradient(135deg,#0EA5E9,#0284C7)",
     "chat_key": "jasur",
     "birthday": null,
-    "is_self": false,
-    "role": "Intellectual Games Club"
+    "role": "Intellectual Games Club",
+    "group_code": null
   },
   {
     "id": "u070001",
@@ -106,8 +106,8 @@
     "avatar_gradient": "linear-gradient(135deg,#F59E0B,#D97706)",
     "chat_key": null,
     "birthday": null,
-    "is_self": false,
-    "role": "Foundation Year · no track yet"
+    "role": "Foundation Year · no track yet",
+    "group_code": null
   },
   {
     "id": "u070014",
@@ -117,8 +117,8 @@
     "avatar_gradient": "linear-gradient(135deg,#14B8A6,#0D9488)",
     "chat_key": null,
     "birthday": null,
-    "is_self": false,
-    "role": "Foundation Year · no track yet"
+    "role": "Foundation Year · no track yet",
+    "group_code": null
   },
   {
     "id": "u070022",
@@ -128,7 +128,7 @@
     "avatar_gradient": "linear-gradient(135deg,#F43F5E,#E11D48)",
     "chat_key": null,
     "birthday": null,
-    "is_self": false,
-    "role": "Foundation Year · no track yet"
+    "role": "Foundation Year · no track yet",
+    "group_code": null
   }
 ]

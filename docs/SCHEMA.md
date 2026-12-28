@@ -21,7 +21,7 @@ rather than a rewrite.
 
 ## Live tables
 
-All 47 tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
+All 52 tables are loaded by `loadData()` at startup. Every filterable, repeating collection in
 the UI renders from one of them; a few one-off page blocks are still markup and have no table here
 (see ARCHITECTURE.md).
 
@@ -40,8 +40,61 @@ create table people (
   avatar_gradient text,
   chat_key        text unique,               -- null if no 1:1 conversation exists
   birthday        text,                      -- 'MM-DD'; year withheld
-  is_self         boolean not null default false,
-  role            text
+  role            text,
+  group_code      text                       -- teaching group, e.g. 'BBA-2501'; null if none
+);
+
+-- What a student has written about themselves. Optional: an account with no row here still
+-- has a profile page, which shows an empty state for each part. Never fill the gap with
+-- someone else's values.
+create table profiles (
+  account_id   text primary key references accounts(id) on delete cascade,
+  headline     text,
+  bio          text,
+  badge        text,                         -- the label on the cover
+  pills        jsonb,                        -- [{text,cls}]; positions are added from org_members
+  stats        jsonb,                        -- {posts,connections,groups,clubs}; counted when absent
+  programme    text,
+  faculty      text,
+  year_label   text,
+  study_years  text,
+  phone        text,
+  joined_label text,
+  birth_year   integer,                      -- people.birthday holds MM-DD only
+  position     text,
+  status       text,
+  friend_ids   jsonb,                        -- [accounts.id]; mutual, so one side is enough
+  club_ids     jsonb                         -- [clubs.id] joined without holding a position
+);
+
+create table profile_posts (
+  id             text primary key,
+  account_id     text not null references accounts(id) on delete cascade,
+  meta_label     text,
+  text           text not null,
+  reaction_emoji text,
+  reaction_color text,
+  reactions      integer not null default 0,
+  comments       integer not null default 0
+);
+
+create table notifications (
+  id         text primary key,
+  account_id text references accounts(id),   -- null = everyone
+  icon       text,
+  text       text not null,
+  time_label text,
+  unread     boolean not null default true,
+  link_page  text
+);
+
+create table library_loans (
+  id         text primary key,
+  account_id text not null references accounts(id) on delete cascade,
+  title      text not null,
+  due_month  text,
+  due_day    integer,
+  left_label text
 );
 
 create table clubs (
@@ -82,25 +135,37 @@ create table conversations (
   id          text primary key,              -- chat key, e.g. 'g2301'
   kind        text not null,                 -- 'chat' (support desks are real chats too)
   category    text not null,                 -- academic | personal | official | community
+  audience    text not null,                 -- members  = needs a conversation_members row
+                                             -- everyone = campus-wide
+                                             -- support  = open to all, but a private thread each
   title       text not null,
   icon        text,
   gradient    text,
   meta        text,
   preview     text,
+  preview_account_id text references accounts(id), -- student who wrote it: 'You: ' or 'Aizat: '
   time_label  text,
-  unread      integer not null default 0,
   date_label  text
+);
+
+create table conversation_members (
+  id              text primary key,
+  conversation_id text not null references conversations(id) on delete cascade,
+  account_id      text not null references accounts(id) on delete cascade,
+  unread          integer not null default 0
 );
 
 create table messages (
   id              text primary key,
   conversation_id text not null references conversations(id) on delete cascade,
-  sender_name     text,                      -- null when is_self
+  thread_account_id text references accounts(id), -- 'support' only: whose private thread this is
+  account_id      text references accounts(id),   -- the sender; null for offices and lecturers.
+                                                  -- "mine" = account_id is the signed-in account
+  sender_name     text,
   sender_initials text,
   sender_gradient text,
   text            text not null,
-  time_label      text,
-  is_self         boolean not null default false
+  time_label      text
 );
 
 create table therapists (
@@ -148,7 +213,8 @@ create table marketplace_items (
   emoji            text,
   bg_color         text,
   seller_name      text,
-  seller_initials  text
+  seller_initials  text,
+  seller_id        text references accounts(id)
 );
 
 create table media_items (
@@ -192,7 +258,8 @@ create table calendar_events (
   category     text not null,                -- academic | social | deadline
   accent_color text,
   link_page    text,                         -- set instead of detail to navigate
-  link_tab     text
+  link_tab     text,
+  group_code   text                          -- a class for one group; null = campus-wide
 );
 
 create table journal_posts (
@@ -472,7 +539,7 @@ create table radio_chat (
   author      text not null,
   text        text not null,
   time_label  text,
-  is_self     boolean not null default false
+  account_id  text references accounts(id)   -- null for the studio
 );
 ```
 
@@ -769,11 +836,12 @@ app rather than being user content.
 ## Notes for the Supabase migration
 
 1. **Auth replaces `config.auth_demo`.** The single demo credential becomes Supabase Auth; `people`
-   gains a `user_id uuid references auth.users`. The `is_self` flag disappears — "self" becomes
-   `auth.uid()`.
-2. **Row Level Security.** `conversations`/`messages` need a membership join table
-   (`conversation_members`) before RLS can express "a student reads only their own threads". The
-   prototype has no such table because every conversation is visible to the single demo user.
+   gains a `user_id uuid references auth.users`. "Self" is already the session's account rather
+   than a flag in the data, so `buildMe()` only has to read `auth.uid()` instead.
+2. **Row Level Security.** `conversation_members` lets RLS express "a student reads only their own
+   threads", and `messages.thread_account_id` does the same for support desks. Today that filter
+   runs in the browser (`conversationForMe()`), so it is display only: every row still ships to
+   every visitor until RLS exists.
 3. **`time_label` / `date_label` are display strings, not timestamps.** They exist because the
    prototype pins "today" to 2026-06-12. Real tables should carry `timestamptz` and format at render.
 4. **Counters are denormalized** (`clubs.members`, `journal_posts.reactions`). In Postgres these

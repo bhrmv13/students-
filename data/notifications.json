@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ntf-1",
+    "account_id": "u050001",
+    "icon": "💬",
+    "text": "Aizat Karimova commented on your post",
+    "time_label": "15m ago",
+    "unread": true,
+    "link_page": "groups"
+  },
+  {
+    "id": "ntf-2",
+    "account_id": "u050001",
+    "icon": "📸",
+    "text": "Your upload to Media was approved",
+    "time_label": "1h ago",
+    "unread": true,
+    "link_page": "media"
+  },
+  {
+    "id": "ntf-3",
+    "account_id": null,
+    "icon": "🧠",
+    "text": "New quiz: General Knowledge Battle — Week 24",
+    "time_label": "3h ago",
+    "unread": true,
+    "link_page": "quiz"
+  },
+  {
+    "id": "ntf-4",
+    "account_id": "u050001",
+    "icon": "🏛️",
+    "text": "Finance & Investment Club: Investment Summit starts tomorrow",
+    "time_label": "5h ago",
+    "unread": false,
+    "link_page": "calendar"
+  },
+  {
+    "id": "ntf-5",
+    "account_id": "u050001",
+    "icon": "👥",
+    "text": "Kanat Zhumagulov wants to connect",
+    "time_label": "Yesterday",
+    "unread": false,
+    "link_page": "profile"
+  }
+]

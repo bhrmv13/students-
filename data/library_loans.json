@@ -1,0 +1,10 @@
+[
+  {
+    "id": "loan-1",
+    "account_id": "u050001",
+    "title": "Introduction to Marketing — Kotler",
+    "due_month": "Jun",
+    "due_day": 26,
+    "left_label": "14 days left"
+  }
+]

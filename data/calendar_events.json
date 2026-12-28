@@ -10,7 +10,8 @@
     "category": "academic",
     "accent_color": "#0B2444",
     "link_page": null,
-    "link_tab": null
+    "link_tab": null,
+    "group_code": "BBA-2501"
   },
   {
     "id": "ev-2",
@@ -23,7 +24,8 @@
     "category": "academic",
     "accent_color": "#0B2444",
     "link_page": "journal",
-    "link_tab": "announcements"
+    "link_tab": "announcements",
+    "group_code": null
   },
   {
     "id": "ev-3",
@@ -36,7 +38,8 @@
     "category": "deadline",
     "accent_color": "#DC2626",
     "link_page": null,
-    "link_tab": null
+    "link_tab": null,
+    "group_code": null
   },
   {
     "id": "ev-4",
@@ -49,7 +52,8 @@
     "category": "deadline",
     "accent_color": "#2563EB",
     "link_page": null,
-    "link_tab": null
+    "link_tab": null,
+    "group_code": "BBA-2501"
   },
   {
     "id": "ev-5",
@@ -62,7 +66,8 @@
     "category": "social",
     "accent_color": "#16A34A",
     "link_page": null,
-    "link_tab": null
+    "link_tab": null,
+    "group_code": null
   },
   {
     "id": "ev-6",
@@ -75,6 +80,7 @@
     "category": "social",
     "accent_color": "#0B2444",
     "link_page": null,
-    "link_tab": null
+    "link_tab": null,
+    "group_code": null
   }
 ]

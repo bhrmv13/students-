@@ -86,7 +86,7 @@ rather than the whole dataset. The portal loads everything, and only once you ar
 ```
 app.html · bootstrap()
   └─ loadData()
-       ├─ fetch data/*.json         (47 tables, in parallel)
+       ├─ fetch data/*.json         (52 tables, in parallel)
        ├─ fetch assets/brand/*.svg  (crest, both themes)
        └─ assembleViews()           join tables → the shapes render code expects
   └─ render*() for each collection, then the init calls, landing on the Journal
@@ -162,10 +162,18 @@ portal are separate documents: publishing a week or pulling a dish in `org.html`
 an empty store renders exactly the shipped data. This is also the first real call site for
 `can('publish')` — until now the console drew a permission tick that gated nothing.
 
-The Food page is the one place the portal reads the signed-in identity: `accounts.residence` decides
+On the Food page `accounts.residence` decides
 whether the residents' weekly sheet is shown at all. It is a visibility rule rather than a gate —
-the Canteen counter is open to everyone and the page says so beside it — and it is the first step of
-the wider work to make the portal session-driven rather than hardcoded to one student.
+the Canteen counter is open to everyone and the page says so beside it.
+
+## Who the portal is showing
+
+`app.html` contains no student. `buildMe()` turns the session's `account_id` into `ME` — account,
+directory row, optional `profiles` row, positions, clubs and friends — and everything personal reads
+that: sidebar, profile, messages, leaderboard, notifications, CV builder, timetable, map and loans.
+
+Two rules keep it honest. There is no default person: a session that matches no account goes back to
+sign-in. And a missing value stays missing: the page shows an empty state, never another student's data.
 
 ## Filters
 
