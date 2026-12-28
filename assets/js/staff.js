@@ -39,11 +39,12 @@ function attemptStaffLogin(){
   openStaffDoor(acct);
 }
 async function attemptServerStaffLogin(id,pass,err){
-  if(!pass) return failStaff(err,'Enter your password.');
   const btn=document.querySelector('.login-btn');
   btn.disabled=true;
   const a=await serverSignIn('staff',id,pass);
   btn.disabled=false;
+  if(a&&a.join){ document.getElementById('staffPassword').value=''; err.classList.remove('show'); return openJoin('staff',openStaffDoor,{id:id,code:pass}); }
+  if(!pass) return failStaff(err,'Enter your password.');
   if(!a||a.error) return failStaff(err,(a&&a.error)||'This account is not ready yet.');
   openStaffDoor(a);
 }

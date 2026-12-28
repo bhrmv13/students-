@@ -1091,7 +1091,9 @@ input{font-family:inherit}
 .login-btn{width:100%;justify-content:center;margin-top:var(--sp-1);font-family:inherit;border:none;cursor:pointer}
 .login-help-link{display:none;font-size:var(--fs-sm);font-weight:600;color:var(--accent-dk);cursor:pointer;text-align:left;margin:calc(var(--sp-1) * -0.5) 0 var(--sp-1)}
 .login-help-link.show{display:block}
-button.login-help-link{background:none;border:0;padding:0;font-family:inherit;margin:var(--sp-1h) auto 0}
+.join-first{display:none;margin-top:var(--sp-2);padding-top:var(--sp-1h);border-top:1px solid var(--border);text-align:center;font-size:var(--fs-sm);color:var(--t2)}
+.join-first.show{display:block}
+.join-first .pg-action-outline{width:100%;justify-content:center;margin-top:var(--sp-1)}
 .login-help-link:hover{text-decoration:underline}
 .login-help-creds{background:var(--bg);border:1px solid var(--border);border-radius:var(--rm);padding:var(--sp-1h) var(--sp-2);margin:var(--sp-1h) 0;display:flex;flex-direction:column;gap:var(--sp-h)}
 .login-help-creds div{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-md)}

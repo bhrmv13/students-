@@ -169,6 +169,13 @@ export class Campus extends DurableObject {
     if (id) this.attempt(kind + ':' + id, 100); /* guesses spread over many addresses */
   }
 
+  /* Telling a new person to use their join code also tells a stranger that the ID is waiting
+     to join. So it is said only so often to one address, and unknown IDs count too. After
+     that the answer is the ordinary one, and nobody is locked out. */
+  mayHint(ip) {
+    try { this.attempt('hint:' + ip, 40); return true; } catch (e) { return false; }
+  }
+
   adminKey() {
     const k = String(this.env.ADMIN_KEY || '');
     if (k.length < 20) throw new Refusal('The server has no admin key yet. Set ADMIN_KEY to at least 20 characters.');
@@ -233,7 +240,11 @@ export class Campus extends DurableObject {
     /* the same answer, after the same work, whether the ID is unknown, new or behind the other door */
     const known = await this.rightPassword(id, body.password);
     const kind = this.account(id)?.kind;
-    if (!known || !kind || (body.door && body.door !== kind)) throw new Refusal('That ID and password do not match. First time here? Use your join code.');
+    if (!known || !kind || (body.door && body.door !== kind)) {
+      const error = 'That ID and password do not match. First time here? Use your join code.';
+      const isNew = !this.joined(id) && this.mayHint(ip) && kind && (!body.door || body.door === kind);
+      return { status: 400, data: isNew ? { error, join: true } : { error } };
+    }
     this.sql.exec('DELETE FROM attempts WHERE key IN (?,?)', 'login:' + id + ':' + ip, 'login:' + id);
     return { status: 200, data: { token: await this.newSession(id) } };
   }

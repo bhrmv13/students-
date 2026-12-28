@@ -405,15 +405,19 @@ async function serverSignIn(door,id,password,code){
   let r;
   try{
     r=await serverPost(code?'join':'login',{id:normalizeId(id),password:password,code:code||undefined,door:door});
-    if(!r.token) return {error:r.error||'Something went wrong. Please try again.'};
+    if(!r.token) return {error:r.error||'Something went wrong. Please try again.',
+      join:!code&&(r.join||looksLikeJoinCode(password))};
     clearSession(); saveToken(r.token); privateAsked=null;
     await Promise.all(['accounts','org_members'].map(async function(t){ DB[t]=await fetchTable(t); }));
   }catch(e){ saveToken(null); return {error:'Could not reach the server. Check your connection and try again.'}; }
   return accountFor(id);
 }
-function openJoin(door,done){
-  openModal('First time here',
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Use the join code you were given, and choose your own password. The code works once.</div>'+
+/* people type the code into the password box, because it is what they were handed */
+function looksLikeJoinCode(text){ return /^\s*[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}\s*$/i.test(text); }
+/* from: {id, code} when the sign-in page sent them here */
+function openJoin(door,done,from){
+  openModal(from?'Welcome! Set up your account':'First time here',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+(from?'You need your join code the first time. ':'Use the join code you were given. ')+'Choose your own password here, and use that from then on. The code works once. No code yet? Ask the person who invited you.</div>'+
     '<div class="form-row"><label class="form-label" for="jnId">'+(door==='staff'?'Staff ID':'BMU ID')+'</label><input class="form-input" id="jnId" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="7"></div>'+
     '<div class="form-row"><label class="form-label" for="jnCode">Join code</label><input class="form-input" id="jnCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>'+
     '<div class="form-row"><label class="form-label" for="jnPass">New password</label><input class="form-input" id="jnPass" type="password" autocomplete="new-password" placeholder="At least 8 characters, a letter and a number"></div>'+
@@ -429,7 +433,8 @@ function openJoin(door,done){
     if(a.kind!==door){ serverSignOut(); err.textContent='Please join on the '+(a.kind==='staff'?'staff':'student')+' sign-in page. Your password is saved.'; err.classList.add('show'); return; }
     closeModal(); done(a,pass);
   };
-  el('jnId').focus();
+  if(from){ el('jnId').value=normalizeId(from.id); if(looksLikeJoinCode(from.code||'')) el('jnCode').value=from.code.trim().toUpperCase(); }
+  (from?(el('jnCode').value?el('jnPass'):el('jnCode')):el('jnId')).focus();
 }
 
 /* Returns the crest twice over, because the two uses need opposite things:
