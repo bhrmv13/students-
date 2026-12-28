@@ -4,13 +4,18 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { b64url, encrypt, goodSubscription, unb64url } from '../src/push.js';
+import { birthdayText, campusDay, campusHour, datesOn, goodDate } from '../src/birthdays.js';
 import { PRIVATE_TABLES } from '../src/private.js';
 import { TABLES } from './fixture.js';
 
 const PORT = 8799, BASE = 'http://127.0.0.1:' + PORT, ORIGIN = 'https://bhrmv13.github.io';
+const PUSH = 'http://127.0.0.1:8801'; /* stands in for the browsers' push services */
 const KEY = 'test-admin-key-not-a-real-one';
 const dir = mkdtempSync(join(tmpdir(), 'bmu-'));
-const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--var', 'ADMIN_KEY:' + KEY],
+const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--var', 'ADMIN_KEY:' + KEY,
+  '--var', 'PUSH_TEST_ORIGIN:' + PUSH, '--var', 'PUSH_HOUR:0'],
   { cwd: new URL('..', import.meta.url), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 server.stdout.on('data', (d) => (log += d));
@@ -327,6 +332,98 @@ test('a large table survives being stored in parts', async () => {
   const lost_found = Array.from({ length: 9000 }, (_, i) => ({ id: 'l' + i, title: 'Зонт '.repeat(20) }));
   assert.equal((await post('admin/load', { key: KEY, tables: { lost_found } })).loaded.lost_found, 9000);
   assert.deepEqual((await data(A)).tables.lost_found, lost_found);
+});
+test('a notification is encrypted as the standard says', async () => {
+  /* the worked example in RFC 8291, section 5 */
+  const pub = unb64url('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8');
+  const jwk = { kty: 'EC', crv: 'P-256', x: b64url(pub.slice(1, 33)), y: b64url(pub.slice(33)), d: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw' };
+  const EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const pair = { publicKey: await crypto.subtle.importKey('raw', pub, EC, true, []), privateKey: await crypto.subtle.importKey('jwk', jwk, EC, false, ['deriveBits']) };
+  const out = await encrypt('When I grow up, I want to be a watermelon',
+    { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' },
+    { pair, salt: unb64url('DGv6ra1nlYgDCS1FRnbzlw') });
+  assert.equal(b64url(out), 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN');
+});
+test('only real push services are called', () => {
+  const keys = { p256dh: b64url(new Uint8Array(65).fill(4)), auth: b64url(new Uint8Array(16)) };
+  const ok = (endpoint, k = keys) => !!goodSubscription({ endpoint, keys: k });
+  for (const u of ['https://fcm.googleapis.com/fcm/send/x', 'https://web.push.apple.com/x', 'https://updates.push.services.mozilla.com/wpush/v2/x', 'https://wns2-by3p.notify.windows.com/w/?token=x']) assert.ok(ok(u), u);
+  for (const u of ['http://fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.example/x', 'https://evilpush.apple.com/x', 'https://127.0.0.1/x', 'https://fcm.googleapis.com:8443/x', PUSH + '/x', '', null]) assert.ok(!ok(u), String(u));
+  assert.ok(!ok('https://web.push.apple.com/x', { p256dh: 'AA', auth: 'AA' }));
+});
+test('campus dates', () => {
+  assert.equal(campusDay(Date.parse('2026-12-28T18:59:00Z')), '2026-12-28');
+  assert.equal(campusDay(Date.parse('2026-12-28T19:00:00Z')), '2026-12-29', 'midnight in Tashkent');
+  assert.equal(new Date(campusHour(9, 1, Date.parse('2026-12-28T19:30:00Z'))).toISOString(), '2026-12-30T04:00:00.000Z');
+  assert.deepEqual(datesOn('2027-02-28'), ['02-28', '02-29']); assert.deepEqual(datesOn('2028-02-28'), ['02-28']);
+  assert.ok(goodDate('02-29') && goodDate('12-31')); for (const d of ['02-30', '13-01', '00-10', '2-3', '2001-02-03']) assert.ok(!goodDate(d), d);
+  assert.equal(birthdayText(['Ann', 'Tom']), 'Ann and Tom have birthdays today. Send them a message!');
+  assert.equal(birthdayText(['A', 'B', 'C', 'D', 'E']), 'A, B, C and 2 more have birthdays today. Send them a message!');
+});
+test('a birthday is announced only by the person who has it', async () => {
+  const today = campusDay().slice(5), set = (id, more) => post('birthday', { token: tok[id], ...more });
+  const names = async (id) => (await data(id)).birthdays.people.map((p) => p.name).sort();
+  assert.equal((await post('birthday', { md: today })).status, 401);
+  assert.deepEqual((await data(A)).birthday, { md: '03-15', announce: false }, 'the loaded date, not announced');
+  assert.match((await set(A, { md: '02-31' })).error, /not a date/);
+  assert.deepEqual((await set(T, { md: today })), { status: 200, md: today, announce: false });
+  assert.deepEqual(await names(T), ['Tom'], 'they still get their own greeting');
+  assert.deepEqual(await names(A), [], 'nobody else is told');
+  const { birthdays, ...rest } = await data(D);
+  assert.deepEqual(birthdays.people, []); assert.ok(!JSON.stringify(rest).includes(today), 'nor is the date in what they receive');
+  await set(T, { md: today, announce: true });
+  assert.deepEqual(await names(A), ['Tom']);
+  a.send({ t: 'block', user: T, on: true }); await a.next('blocked');
+  assert.deepEqual(await names(A), [], 'not across a block');
+  a.send({ t: 'block', user: T, on: false }); await a.next('blocked');
+  assert.deepEqual(await set(D, { md: '', announce: true }), { status: 200, md: '', announce: false });
+});
+test('a phone gets the birthday, encrypted and signed, and stops when told', async () => {
+  const got = [], answer = {};
+  const service = createServer((q, r) => {
+    const parts = [];
+    q.on('data', (x) => parts.push(x)).on('end', () => { got.push({ path: q.url, headers: q.headers, body: Buffer.concat(parts) }); r.writeHead(answer[q.url] || 201).end(); });
+  }).listen(8801, '127.0.0.1');
+  const phone = async (path) => {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    const auth = crypto.getRandomValues(new Uint8Array(16)), pub = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+    return { pair, auth, pub, sub: { endpoint: PUSH + path, keys: { p256dh: b64url(pub), auth: b64url(auth) } } };
+  };
+  const read = async (p, body) => {
+    const bits = async (salt, secret, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info },
+      await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']), n * 8));
+    const salt = body.subarray(0, 16), theirs = body.subarray(21, 86);
+    const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', theirs, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, p.pair.privateKey, 256));
+    const secret = await bits(p.auth, shared, Buffer.concat([Buffer.from('WebPush: info\0'), p.pub, theirs]), 32);
+    const key = await crypto.subtle.importKey('raw', await bits(salt, secret, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']);
+    const text = Buffer.from(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await bits(salt, secret, Buffer.from('Content-Encoding: nonce\0'), 12) }, key, body.subarray(86)));
+    assert.equal(text.at(-1), 2);
+    return JSON.parse(text.subarray(0, -1));
+  };
+  try {
+    const mine = await phone('/ann'), toms = await phone('/tom'), old = await phone('/old');
+    answer['/old'] = 410;
+    assert.equal((await post('push', { sub: mine.sub })).status, 401);
+    assert.match((await post('push', { token: tok[A], sub: { ...mine.sub, endpoint: 'https://evil.example/x' } })).error, /cannot get/);
+    for (const [id, p] of [[A, old], [A, mine], [T, toms]]) assert.ok((await post('push', { token: tok[id], sub: p.sub })).key);
+    const { key } = await post('push', { token: tok[A] });
+    assert.equal(unb64url(key).length, 65); assert.ok(!JSON.stringify(await post('push', { token: tok[A] })).includes('"d"'), 'the private half stays');
+    for (let i = 0; i < 40 && got.length < 3; i++) await new Promise((r) => setTimeout(r, 200));
+    const to = (path) => got.filter((g) => g.path === path);
+    assert.deepEqual([to('/ann').length, to('/tom').length, to('/old').length], [1, 1, 1], 'one each');
+    const note = await read(mine, to('/ann')[0].body);
+    assert.equal(note.body, "Today is Tom's birthday. Send them a message!");
+    assert.match((await read(toms, to('/tom')[0].body)).title, /Happy birthday/);
+    const [, jwt, k] = /^vapid t=(.+), k=(.+)$/.exec(to('/ann')[0].headers.authorization), [h, c, sig] = jwt.split('.');
+    assert.equal(k, key); assert.equal(JSON.parse(Buffer.from(c, 'base64url')).aud, PUSH);
+    assert.ok(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' },
+      await crypto.subtle.importKey('raw', unb64url(k), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']), unb64url(sig), Buffer.from(h + '.' + c)), 'signed by the server');
+    /* a second device the same day must not make everybody hear it again */
+    await post('push', { token: tok[A], sub: (await phone('/ann2')).sub });
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.equal(to('/ann').length, 1);
+    assert.ok(!(await post('push', { token: tok[A], off: mine.sub.endpoint })).error);
+  } finally { service.close(); }
 });
 test('flooding is refused', async () => {
   for (let i = 0; i < 70; i++) d.send({ t: 'react', seq: 1, emoji: 'x' });

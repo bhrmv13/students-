@@ -11,6 +11,14 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.0.4.0 — 2026-12-28
+
+**Birthdays and phone notifications.** On a birthday the portal opens a pop-up with a button to write to that person.
+Everyone adds their own day and month in Edit profile, and it is announced only if they tick the box; the year is
+never asked for. In Settings a person can turn on notifications for a device, and the server then sends birthdays
+there at 9:00 in Tashkent, even when the portal is closed. The portal can be added to a phone's Home Screen, which
+iPhones need before they allow notifications.
+
 ## v1.0.3.0 — 2026-12-28
 
 **Games, and sidebar lists that close.** Quiz and Sudoku move from Community to a new Games list. Every list in the
