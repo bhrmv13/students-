@@ -675,6 +675,104 @@ test('friends: both agree, either can end it, and a block does', async () => {
   assert.deepEqual((await of(A)).friends, []);
   await post('admin/load', { key: KEY, tables: { profiles: TABLES.profiles } });
 });
+/* what people share */
+/* tests write faster than a person may, so they wait when the server says so */
+const share = async (id, body = {}) => {
+  const r = await post('shared', { token: tok[id], ...body });
+  if (!/too fast/.test(r.error)) return r;
+  await new Promise((done) => setTimeout(done, 10100));
+  return post('shared', { token: tok[id], ...body });
+};
+const send = async (id, kind, doc, more) => {
+  const r = await share(id, { do: 'post', kind, doc, ...more });
+  return r.error ? r : r.posts.find((p) => p.kind === kind && p.owner === id);
+};
+const sees = async (id, row) => (await share(id)).posts.some((p) => p.id === row.id);
+test('shared: a request goes to its desk, is answered there, and nobody else reads it', async () => {
+  const r = await send(A, 'lost_found', { type: 'Lost', title: 'Umbrella', location: 'Library', contact: '+998 1' });
+  const at = async (id) => (await share(id)).posts.find((p) => p.id === r.id);
+  assert.equal((await at(D)).doc.contact, undefined, 'the contact is for the desk');
+  assert.equal((await at('s010001')).doc.contact, '+998 1');
+  assert.match((await share(D, { do: 'answer', id: r.id, status: 'Resolved' })).error, /Only the people/);
+  assert.match((await share('s010001', { do: 'answer', id: r.id, status: 'Stolen' })).error, /not a possible/);
+  await share('s010001', { do: 'answer', id: r.id, status: 'Resolved' });
+  assert.deepEqual([(await at(A)).status, (await at(A)).by], ['Resolved', 's010001']);
+  assert.match((await share(D, { do: 'remove', id: r.id })).error, /cannot remove/);
+
+  const book = await send(A, 'request', { what: 'book', item: 'lib-1', title: 'A book' }, { desk: 'su' });
+  assert.ok(await sees(T, book), 'the desk'); assert.ok(!(await sees(D, book)), 'another student');
+  assert.match((await share(A, { do: 'post', kind: 'request', desk: 'canteen', doc: { what: 'x', title: 'y' } })).error, /does not take/);
+});
+test('shared: one court, one time, one booking', async () => {
+  const slot = { what: 'booking', item: 'hall|2027-01-02|10:00', title: 'Hall' };
+  const mine = await send(A, 'request', slot, { desk: 'sports' });
+  assert.match((await send(D, 'request', slot, { desk: 'sports' })).error, /just taken/);
+  const d = await share(D);
+  assert.ok(d.taken.includes(slot.item)); assert.ok(!JSON.stringify(d.posts).includes('2027-01-02'), 'not whose it is');
+  await share(A, { do: 'remove', id: mine.id });
+  assert.ok((await send(D, 'request', slot, { desk: 'sports' })).id);
+});
+test('shared: own things stay own, a place is for friends, anonymous is nameless', async () => {
+  const cv = await send(A, 'cv', { text: 'my life' });
+  for (const id of [T, D, 's010001']) assert.ok(!(await sees(id, cv)));
+  await send(A, 'cv', { text: 'my new life' });
+  assert.equal((await share(A)).posts.filter((p) => p.kind === 'cv').length, 1);
+  await post('friend', { token: tok[A], id: T, on: true }); await post('friend', { token: tok[T], id: A, on: true });
+  const place = await send(A, 'place', { place: 'Library' });
+  assert.ok(await sees(T, place)); assert.ok(!(await sees(D, place)));
+  await share(A, { do: 'post', kind: 'feedback', anonymous: true, doc: { text: 'colder water' } });
+  const f = (await share(T)).posts.find((p) => p.kind === 'feedback');
+  assert.equal(f.owner, null); assert.ok(!JSON.stringify(f).includes(A));
+  assert.ok(!(await share(D)).posts.some((p) => p.kind === 'feedback'));
+});
+test('shared: votes count once, a ballot holds one film, a quiz keeps the best', async () => {
+  const mark = (id, kind, item, value) => share(id, { do: 'mark', kind, item, value });
+  const t1 = await send(A, 'track', { title: 'Song', artist: 'Band' });
+  await mark(A, 'vote', t1.id, 1); await mark(A, 'vote', t1.id, 1);
+  assert.equal((await mark(D, 'vote', t1.id, 1)).counts.vote[t1.id], 2);
+  assert.equal((await mark(D, 'vote', t1.id, 0)).counts.vote[t1.id], 1);
+  await mark(A, 'film', 'one', 1);
+  assert.deepEqual((await mark(A, 'film', 'two', 1)).counts.film, { two: 1 });
+  await mark(A, 'quiz', 'q', 50);
+  assert.deepEqual((await mark(A, 'quiz', 'q', 20)).scores, [{ account_id: A, points: 50 }]);
+  assert.ok((await mark(A, 'quiz', 'q', 5000)).error); assert.ok((await mark(A, 'toString', 'q', 1)).error);
+  assert.ok((await mark('s010001', 'vote', t1.id, 1)).error, 'staff do not vote');
+});
+test('shared: a photo waits for approval, and only a jpeg is taken', async () => {
+  const photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]).toString('base64');
+  assert.match((await send(A, 'media', { caption: 'x' }, { picture: Buffer.from('<svg>').toString('base64') })).error, /cannot be used/);
+  assert.match((await send(A, 'media', { caption: 'x' })).error, /Choose a photo/);
+  const m = await send(A, 'media', { caption: 'Winter' }, { picture: photo });
+  const get = async (id) => (await fetch(BASE + '/api/file/' + m.id, { headers: { Origin: ORIGIN, Authorization: 'Bearer ' + tok[id] } })).status;
+  assert.equal(await get(A), 200); assert.equal(await get(D), 404); assert.ok(!(await sees(D, m)));
+});
+test('shared: a private room opens with its code only', async () => {
+  const r = await send(A, 'room', { name: 'Finals' });
+  assert.ok(!(await sees(D, r)));
+  assert.match((await share(D, { do: 'mark', kind: 'room', item: r.id, value: 0 })).error, /private/);
+  assert.match((await share(D, { do: 'enterRoom', code: 'zzzzzz' })).error, /No open room/);
+  await share(D, { do: 'enterRoom', code: r.id.slice(0, 6).toUpperCase() });
+  await share(D, { do: 'mark', kind: 'room', item: r.id, value: 300 });
+  assert.deepEqual((await share(A)).rooms[r.id][0], { user: D, points: 300 });
+  await share(D, { do: 'leaveRoom', id: r.id }); assert.ok(!(await sees(D, r)));
+});
+test('shared: consoles change only their own settings, at the right level', async () => {
+  const set = (id, org, key, value) => share(id, { do: 'set', org, key, value });
+  assert.equal((await set('s060001', 'canteen', 'live_week', 'menu-a')).settings.canteen.live_week, 'menu-a');
+  await set('s060001', 'canteen', 'stock:rice', 7);
+  const seen = (await share(A)).settings.canteen;
+  assert.deepEqual(seen, { live_week: 'menu-a' }, 'the stock is not for students');
+  for (const [id, org, key] of [[A, 'canteen', 'live_week'], ['s060001', 'clubs', 'club:x'], ['s070002', 'clubs', 'club:x'], ['s060001', 'canteen', 'other']]) assert.ok((await set(id, org, key, 1)).error, id + key);
+  assert.equal((await set('s070001', 'clubs', 'club:chess', { hidden: true })).settings.clubs['club:chess'].hidden, true);
+  assert.match((await share(D, { do: 'post', kind: 'club_post', desk: 'chess', doc: { text: 'x' } })).error, /Only a lead/);
+});
+test('shared: a change is announced to those who may see it', async () => {
+  const c = new Client(tok[D]); await c.next('hello');
+  await send(A, 'event', { title: 'Private', date: '2027-01-01' }); await c.quiet('shared');
+  await send(A, 'listing', { title: 'Lamp', price: '10' }); await c.next('shared', (m) => m.kind === 'listing');
+  c.ws.close();
+});
+
 test('flooding is refused', async () => {
   for (let i = 0; i < 70; i++) d.send({ t: 'react', seq: 1, emoji: 'x' });
   assert.match((await d.next('error')).error, /too fast/);

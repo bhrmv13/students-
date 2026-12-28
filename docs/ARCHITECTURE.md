@@ -204,20 +204,11 @@ as markup for the same reason.
 ## Food, and the first console that changes something
 
 The Canteen and Cafeteria are the first organisations whose console operates a surface students see.
-Both write through one store in `core.js` (`localStorage.bmuCatering`), because the console and the
-portal are separate documents: publishing a week or pulling a dish in `org.html` has to show up in
-`app.html`, and in-memory state cannot cross that gap. Every read falls back to the seeded value, so
-an empty store renders exactly the shipped data. This is also the first real call site for
-`can('publish')` — until now the console drew a permission tick that gated nothing.
+Both write through the shared settings below, so publishing a week or pulling a dish in `org.html` shows up in
+`app.html` for everyone. Every read falls back to the row in `data/`.
 
-The HelpDesk inbox works the same way through `localStorage.bmuInbox`, keyed by table then row id.
-Resolving an item in the console stores `{status, handled_by}` there, and Lost & Found lays it over
-the seeded row, which keeps its own Lost/Found status for the filters.
-
-The clubs coordinator's console (`clubs.js`, org `clubs`) uses `localStorage.bmuClubs` in the same way.
-`edits` is laid over `clubs.json` when the portal loads, `proposals` holds what students send, and
-`import` holds the coordinator's spreadsheet. The importer unzips and reads the .xlsx in the browser, so
-leader names and notes never leave it. `data/club_tracker.json` and `data/club_sessions.json` are the
+The clubs coordinator's console (`clubs.js`, org `clubs`) lays its changes over `clubs.json` the same way. The
+coordinator's spreadsheet is unzipped and read in the browser, and kept on the server for that office only. `data/club_tracker.json` and `data/club_sessions.json` are the
 public copy: **never add names, notes or private invite links to them.** "Last 30 days" there uses the
 real date, because the log is real, unlike the rest of the demo.
 
@@ -298,20 +289,28 @@ Each portal page has an address: `app.html#clubs`, `app.html#club/media`. `showP
 reload and bookmarks work, and `openRoute()` reads it. A link opened while signed out is kept in `bmuGoTo` and followed
 after sign-in. Consoles use the same addresses for their student-facing link.
 
+## What people share
+
+Requests to an office, lost items, listings, votes, joined clubs, photo uploads, club posts, food and club page changes
+live on the server (`server/src/shared.js`). `KINDS` there says for each kind who may read it, which organisation
+answers and which answers exist; `MARKS` holds votes, seats and scores; `SETTINGS` what a console may change.
+
+`assets/js/shared.js` holds the signed-in person's view of it in `SHARED`. Every change goes through `share()`, which
+returns the whole new view, and `drawShared()` (one in `app.js`, one in `org.js`) redraws the lists. Other people hear
+of a change over the messenger's connection; a console without chats asks every 30 seconds.
+
+To add a kind: a row in `KINDS`, one in `KIND_VIEW` and `KIND_ANSWERS`, and a form that calls `shareOr()`.
+The console's inbox then shows it by itself.
+
+While nobody from an office can sign in, its pages say so (`DESK_NOTES` in `app.js`). The line goes by itself when an
+officer joins. `EXAMPLE_NOTES` marks lists in `data/` that are invented; take a line out with the real data.
+
 ## State and persistence
 
-Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
-bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
-the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`), how each chat looks to you
-(`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), what the
-consoles change on the student side (`bmuCatering`, `bmuInbox`, `bmuClubs`), whose notifications this device
-gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
-
-`ME.clubIds`, `therBookedDays` and friends are session state of the kind
-that becomes real tables once auth exists.
-
-Pages with no office or payment behind them say so with a line from `PREVIEW_NOTES` in `app.js`. Remove a line once
-that page really works.
+These stay in the browser, in `localStorage`: the theme, messages in demo mode (`bmuMessages`), how each chat looks to
+you (`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), whose
+notifications this device gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
+`bmuClubs` is only read once more, to send what it still holds to the server.
 
 ## Today
 

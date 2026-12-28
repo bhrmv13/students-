@@ -1,3 +1,4 @@
+import { Shared, SHARED_SQL } from './shared.js';
 import { DurableObject } from 'cloudflare:workers';
 import { cleanUpload, holds, visibleTo } from './private.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from './birthdays.js';
@@ -108,6 +109,8 @@ export class Campus extends DurableObject {
       CREATE INDEX IF NOT EXISTS friends_other ON friends(other);
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
+    this.sql.exec(SHARED_SQL);
+    this.shared = new Shared(this, Refusal);
     /* added after the first release, so an existing database needs it too */
     if (!this.all('PRAGMA table_info(messages)').some((c) => c.name === 'file')) {
       this.sql.exec('ALTER TABLE messages ADD COLUMN file TEXT');
@@ -151,6 +154,7 @@ export class Campus extends DurableObject {
     const friendship = this.friendship(user);
     return { status: 200, data: { ...visibleTo(user, (t) => this.table(t), friendship.friends, (id) => this.birthdayOf(id).md),
       friendship, cards: this.all('SELECT * FROM cards').filter((c) => this.account(c.user)).map(cardOut),
+      shared: this.shared.all(user),
       birthday: this.birthdayOf(user), birthdays: { day: campusDay(), people: this.celebrating(user) } } };
   }
 
@@ -237,6 +241,27 @@ export class Campus extends DurableObject {
     this.tables.set('profiles', rows);
   }
   tellFriends(...users) { for (const u of users) this.push([u], { t: 'friends', ...this.friendship(u) }); }
+
+  /* ── what people share: see shared.js ── */
+
+  /* do: what to change, or nothing to read. The answer is always the person's own view after it. */
+  async share(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    const s = this.shared;
+    if (body.do) this.throttle(user);
+    if (body.do === 'post') {
+      const bytes = body.picture ? jpegBytes(body.picture) : null;
+      if (body.picture && !bytes) throw new Refusal('That picture cannot be used. Try another one.');
+      if (bytes && this.sql.databaseSize + bytes.byteLength > ALL_STORAGE) throw new Refusal('The server has no room for more pictures.');
+      s.post(user, body, bytes);
+    } else if (['remove', 'answer', 'mark', 'set', 'enterRoom', 'leaveRoom'].includes(body.do)) s[body.do](user, body);
+    else if (body.do) throw new Refusal('This cannot be shared.');
+    return { status: 200, data: s.all(user) };
+  }
+  newId() { return random(16); }
+  /* a code is short, so tries are counted */
+  guess(key) { this.attempt(key, 20); }
 
   /* ── birthdays and phone notifications ── */
 
@@ -394,6 +419,7 @@ export class Campus extends DurableObject {
       if (path === 'timetable') return await this.timetable(body);
       if (path === 'profile') return await this.profile(body);
       if (path === 'friend') return await this.friend(body);
+      if (path === 'shared') return await this.share(body);
       if (path === 'push') return await this.notify(body);
       return await this.admin(path, body, ip);
     } catch (e) {
@@ -611,6 +637,7 @@ export class Campus extends DurableObject {
   /* Deletes a sign-in and everything it wrote. A chat goes too once nobody is left in it. */
   forget(id) {
     this.dropSessions(id);
+    this.shared.forget(id);
     for (const f of this.all('SELECT id FROM files WHERE owner=?', id)) this.dropFile(f.id);
     this.sql.exec('DELETE FROM reactions WHERE user=? OR seq IN (SELECT seq FROM messages WHERE sender=?)', id, id);
     this.sql.exec('DELETE FROM messages WHERE sender=?', id);
@@ -897,6 +924,8 @@ export class Campus extends DurableObject {
     /* profile pictures: the same */
     const pic = this.account(user) && this.one('SELECT data FROM pictures WHERE id=?', id);
     if (pic) return { status: 200, bytes: pic.data };
+    const posted = this.account(user) && this.shared.picture(user, id);
+    if (posted) return { status: 200, bytes: posted };
     /* only someone who can see the message can have its file */
     const f = this.one(`SELECT f.size FROM files f JOIN members m ON m.conv=f.conv AND m.user=? WHERE f.id=? AND f.seq>m.from_seq`, user, id);
     if (!f) return { status: 404, data: { error: 'This file is not available.' } };

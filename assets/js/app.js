@@ -47,6 +47,12 @@ function buildMe(){
   const card=cardOf(a.id)||{};
   const hats=orgHatsFor(a.id);
   const clubIds=(profile.club_ids||[]).slice();
+  /* what you chose yourself comes before the loaded profile: 1 joined, 0 left */
+  Object.keys(SHARED.mine.club||{}).forEach(function(c){
+    const at=clubIds.indexOf(c);
+    if(SHARED.mine.club[c]&&at===-1) clubIds.push(c);
+    if(!SHARED.mine.club[c]&&at!==-1) clubIds.splice(at,1);
+  });
   hats.forEach(function(h){
     if((DB.clubs||[]).some(function(c){return c.id===h.org_id;})&&clubIds.indexOf(h.org_id)===-1) clubIds.push(h.org_id);
   });
@@ -76,22 +82,32 @@ function openProposeClubModal(){
     '<div class="pg-action" onclick="submitClubProposal()">Submit proposal</div>'
   );
 }
-function submitClubProposal(){
+async function submitClubProposal(){
   const name=document.getElementById('propName').value.trim();
   if(missing('propName')) return;
-  const sent=addClubProposal({id:'prop-'+Date.now(),name:name,category:document.getElementById('propCategory').value,
-    reason:document.getElementById('propDesc').value.trim(),by:ME.id,by_name:ME.name,at:Date.now(),status:'Waiting'});
+  const ok=await shareOr({do:'post',kind:'proposal',doc:{name:name,category:document.getElementById('propCategory').value,reason:document.getElementById('propDesc').value}});
+  if(!ok) return;
   closeModal();
-  if(!sent) return addNotification('⚠️','Your proposal for "'+name+'" could not be saved in this browser',function(){});
   addNotification('🗳️','Your proposal for "'+name+'" club was sent to the clubs coordinator',function(){showPage('clubs')});
-  renderMyProposals();
 }
 /* what you have proposed, and what the coordinator said */
 function renderMyProposals(){
-  document.getElementById('myProposals').innerHTML=clubProposals().filter(function(p){return isMe(p.by);}).map(function(p){
-    return '<div class="lf-item"><div class="lf-thumb">🗳️</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(p.name)+'</div>'+
-      '<span class="pill '+PROPOSAL_PILL[p.status]+'">'+escapeHtml(p.status)+'</span></div><div class="lf-meta">Your proposal for a new club</div></div></div>';
-  }).join('');
+  document.getElementById('myProposals').innerHTML=myPosts('proposal').map(function(p){ return mineRow(p,'Your proposal for a new club'); }).join('');
+}
+/* Something you sent to an office, with its answer. Until there is one, you can take it back. */
+function mineRow(p,about){
+  const v=KIND_VIEW[p.kind](p.doc);
+  return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(v.icon)+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(v.title)+'</div>'+
+    answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
+    (p.status?'':'<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p.id)+'</div>')+'</div></div>';
+}
+function takeBack(id){ return '<button class="msg-link danger" onclick="event.stopPropagation();removeMine('+jsArg(id)+')">Take back</button>'; }
+function removeMine(id){
+  confirmChat('Take this back? It will be removed for everyone.','Take back',function(){ shareOr({do:'remove',id:id}); });
+}
+/* Asks an office for something. The office confirms or declines it in its console. */
+function sendRequest(desk,what,item,title,detail){
+  return shareOr({do:'post',kind:'request',desk:desk,doc:{what:what,item:item,title:title,detail:detail}});
 }
 
 /* ── PROFILE ── */
@@ -123,7 +139,6 @@ function renderIdentity(){
   paintCover(document.getElementById('pCover'),card.cover);
   document.querySelector('.lsb-uname').textContent=ME.name;
   document.querySelector('.lsb-role').textContent=ME.role||ME.id;
-  document.getElementById('mapMeInitials').textContent=ME.initials;
 }
 function birthdayLabel(value){
   const m=/^(\d{4})?-(\d{2})-(\d{2})$/.exec(value||'');
@@ -290,12 +305,6 @@ function renderPersonalBlocks(){
 
   keepOnly('[data-group]',function(el){return el.dataset.group===ME.group;});
   renderMyClubMeetings();
-
-  document.getElementById('lrcRentalsList').innerHTML=(DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
-    return '<div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">'+escapeHtml(l.due_month)+'</div><div class="ev-dy">'+l.due_day+'</div></div>'+
-      '<div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(l.title)+'</div>'+
-      '<div class="ev-det">Due '+escapeHtml(l.due_month)+' '+l.due_day+' · <span style="color:var(--t2)">'+escapeHtml(l.left_label)+'</span></div></div></div>';
-  }).join('')||'<div class="ev-row" id="lrcRentalsEmpty" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">Nothing borrowed</div><div class="ev-det">Books you borrow from the Library tab appear here.</div></div></div>';
 }
 /* ── profile picture ── */
 function handleAvatarUpload(e){
@@ -333,115 +342,120 @@ function openAddEventModal(){
     '<div class="pg-action" onclick="submitNewEvent()">Add to calendar</div>'
   );
 }
-function submitNewEvent(){
-  const title=document.getElementById('evTitle').value.trim();
-  if(missing('evTitle')) return;
-  const dateVal=document.getElementById('evDate').value;
-  const timeVal=document.getElementById('evTime').value;
-  const loc=document.getElementById('evLoc').value.trim();
-  const d=dateVal?new Date(dateVal+'T00:00:00'):appToday();
-  addToCalendar(d,title,(timeVal?timeVal+(loc?' · ':''):'')+loc,'#7C3AED','academic');
-  addNotification('🗓️','Your event "'+title+'" was added to the Calendar',function(){showPage('calendar')});
+async function submitNewEvent(){
+  const val=function(id){ return document.getElementById(id).value.trim(); }, title=val('evTitle');
+  if(missing('evTitle')||missing('evDate')) return;
+  if(!await shareOr({do:'post',kind:'event',doc:{title:title,date:val('evDate'),time:val('evTime'),place:val('evLoc')}})) return;
   closeModal();
+  addNotification('🗓️','Your event "'+title+'" was added to the Calendar',function(){showPage('calendar')});
+}
+/* What this student added, booked or signed up for. It is saved, so every device shows it. */
+function renderMyCalendar(){
+  myPosts('event').forEach(function(p){
+    const d=p.doc, when=[d.time,d.place].filter(Boolean).join(' · ');
+    calRow(dateOf(d.date),d.title,when,'#7C3AED','academic').onclick=function(){
+      openModal(d.title,'<div class="td-bio">'+escapeHtml([sharedDay(d.date+'T12:00'),when].filter(Boolean).join(' · '))+'</div>'+
+        '<button class="pg-action-outline" style="margin-top:var(--sp-1h)" onclick="closeModal();removeMine('+jsArg(p.id)+')">Delete event</button>');
+    };
+  });
+  myRequests('booking').filter(function(p){return p.status!=='Declined';}).forEach(function(p){
+    const at=bookingOf(p);
+    if(at) calRow(dateOf(at.date),at.name+' · '+at.time,at.venue+(p.status?'':' · waiting for the sports hall'),at.color,'social').style.cursor='default';
+  });
+  myRequests('ticket').filter(function(p){return p.status!=='Declined';}).forEach(function(p){
+    const t=(DB.su_tickets||[]).find(function(x){return x.id===p.doc.item;});
+    if(t) calRow(dateOf(t.date),t.title,t.when_label,'#25356F','social').style.cursor='default';
+  });
+  (DB.revision_sessions||[]).filter(function(x){return myMark('seat',x.id);}).forEach(function(x){
+    calRow(dateOf(x.date),x.title,x.time_label+' · '+x.location,x.color,'academic').style.cursor='default';
+  });
 }
 
 /* ── MARKETPLACE ── */
-function openMktDetail(card){
-  const title=card.querySelector('.mkt-title').textContent;
-  const price=card.querySelector('.mkt-price').textContent;
-  const cond=card.querySelector('.mkt-cond').textContent;
-  const sellerEl=card.querySelector('.mkt-seller').cloneNode(true);
-  sellerEl.querySelector('.mkt-av').remove();
-  const seller=sellerEl.textContent.trim();
-  const emoji=card.querySelector('.mkt-img').textContent;
-  const actionBtn=isMe(card.dataset.seller)
-    ?'<div class="pg-action-outline" style="margin-top:var(--sp-1h)">This is your listing</div>'
-    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();openDirectChat('+jsArg(card.dataset.seller)+')">Message seller</div>';
-  openModal(title,
-    '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+escapeHtml(emoji)+'</div>'+
-    '<div class="plan-price" style="text-align:left">'+escapeHtml(price)+'</div>'+
-    '<div class="td-bio" style="margin-top:var(--sp-1)">Condition: '+escapeHtml(cond)+' · Seller: '+escapeHtml(seller)+'</div>'+
-    actionBtn
-  );
+function openMktDetail(id){
+  const p=sharedPost(id);
+  if(!p) return;
+  openModal(p.doc.title,
+    '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+(MKT_ICONS[p.doc.category]||'📦')+'</div>'+
+    '<div class="plan-price" style="text-align:left">'+escapeHtml(p.doc.price)+'</div>'+
+    (p.doc.description?'<div class="td-bio" style="margin-top:var(--sp-1)">'+escapeHtml(p.doc.description)+'</div>':'')+
+    '<div class="td-bio" style="margin-top:var(--sp-1)">'+escapeHtml([p.doc.condition&&'Condition: '+p.doc.condition,'Seller: '+sharedName(p.owner),'Posted '+sharedDay(p.at)].filter(Boolean).join(' · '))+'</div>'+
+    (isMe(p.owner)
+      ?'<button class="pg-action-outline" style="margin-top:var(--sp-1h)" onclick="closeModal();removeMine('+jsArg(id)+')">Sold, or no longer for sale</button>'
+      :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();openDirectChat('+jsArg(p.owner)+')">Message seller</div>'));
 }
 function openPostListingModal(){
   openModal('Post a listing',
     '<div class="form-row"><label class="form-label">Item title</label><input class="form-input" id="lstTitle" type="text" placeholder="e.g. Casio Scientific Calculator"></div>'+
     '<div class="form-2col"><div class="form-row"><label class="form-label">Price</label><input class="form-input" id="lstPrice" type="text" placeholder="e.g. 80,000"></div><div class="form-row"><label class="form-label">Condition</label><select class="form-select" id="lstCond"><option>Like new</option><option>Excellent</option><option>Good condition</option><option>Minor wear</option></select></div></div>'+
+    '<div class="form-row"><label class="form-label">Category</label><select class="form-select" id="lstCat"><option value="textbooks">Textbooks</option><option value="electronics">Electronics</option><option value="clothing">Clothing</option><option value="housing">Housing</option><option value="services">Services</option><option value="other">Other</option></select></div>'+
+    '<div class="form-row"><label class="form-label">Description</label><textarea class="form-textarea" id="lstDesc" maxlength="500" placeholder="Anything a buyer should know…"></textarea></div>'+
     '<div class="pg-action" onclick="submitListing()">Post listing</div>'
   );
 }
-function submitListing(){
-  const title=document.getElementById('lstTitle').value.trim();
-  let price=document.getElementById('lstPrice').value.trim();
+async function submitListing(){
+  const val=function(id){ return document.getElementById(id).value.trim(); }, title=val('lstTitle');
+  let price=val('lstPrice');
   if(missing('lstTitle')||missing('lstPrice')) return;
-  if(!/so.?m/i.test(price)) price+=" so'm";
-  const cond=document.getElementById('lstCond').value;
-  const emojis=['📦','📘','🎒','⌨️','🖱️','📐'];
-  const emoji=emojis[Math.floor(Math.random()*emojis.length)];
-  const div=document.createElement('div');
-  div.className='mkt-card';
-  div.dataset.cat='other';
-  div.dataset.seller=ME.id;
-  div.setAttribute('onclick','openMktDetail(this)');
-  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+escapeHtml(title)+'</div><div class="mkt-price">'+escapeHtml(price)+'</div><div class="mkt-row"><div class="mkt-cond">'+escapeHtml(cond)+'</div><div class="mkt-seller"><div class="mkt-av">'+escapeHtml(ME.initials)+'</div>'+escapeHtml(shortName(ME.name))+'</div></div></div>';
-  document.querySelector('.mkt-grid').prepend(div);
-  applyMktFilter();
-  addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
+  if(/^[\d\s,.]+$/.test(price)) price+=" so'm";
+  if(!await shareOr({do:'post',kind:'listing',doc:{title:title,price:price,condition:val('lstCond'),category:val('lstCat'),description:val('lstDesc')}})) return;
   closeModal();
+  addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
 }
 
 /* ── MEDIA ── */
 function openMedDetail(el){
-  const uploaderEl=el.querySelector('.med-uploader').cloneNode(true);
-  uploaderEl.querySelector('.med-uploader-av').remove();
-  const uploader=uploaderEl.textContent.trim();
-  const m=(DB.media_items||[]).find(function(x){return x.file&&x.id===el.dataset.id;});
-  if(m){
-    openModal(m.album||'Photo','<img class="med-photo" alt="'+escapeHtml(m.caption||'Photo')+'">'+
-      '<div class="td-bio">'+(m.caption?escapeHtml(m.caption)+' · ':'')+'Photo: '+escapeHtml(uploader)+'</div>');
-    showMediaFile(document.querySelector('#modalBody .med-photo'),m.file);
-    return;
-  }
-  const vid=el.querySelector('.vid-badge');
-  const isVideo=!!vid;
-  const dur=isVideo?vid.textContent.replace('▶ ',''):null;
-  openModal(isVideo?'Video':'Photo',
-    '<div style="height:180px;border-radius:var(--rl);background:linear-gradient(135deg,#0B2444,#16366A);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin-bottom:var(--sp-1h)">'+(isVideo?'▶':'🖼️')+'</div>'+
-    '<div class="td-bio">Uploaded by '+escapeHtml(uploader)+(dur?' · '+escapeHtml(dur):'')+'</div>'+
-    '<div class="post-acts" style="padding:var(--sp-1h) 0 0"><button class="act-btn" onclick="this.classList.toggle(\'liked\')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button></div>'
-  );
+  const m=mediaItems().find(function(x){return x.id===el.dataset.id;});
+  if(!m||!m.file) return;
+  openModal(m.album||'Photo','<img class="med-photo" alt="'+escapeHtml(m.caption||'Photo')+'">'+
+    '<div class="td-bio">'+(m.caption?escapeHtml(m.caption)+' · ':'')+'Photo: '+escapeHtml(m.uploader_name)+'</div>'+
+    (m.is_mine?'<div class="lf-foot">'+answerPill(m.answer,'Waiting for Media Club')+'<button class="msg-link danger" onclick="closeModal();removeMine('+jsArg(m.id)+')">Delete photo</button></div>':''));
+  showMediaFile(document.querySelector('#modalBody .med-photo'),m.file);
+}
+/* the archive the Media Club loaded, and what students uploaded */
+function mediaItems(){
+  return sharedPosts('media').filter(function(p){return p.status==='Approved'||(isMe(p.owner)&&p.status!=='Declined');}).map(function(p){
+    const by=personById(p.owner)||{};
+    return {id:p.id,file:p.id,media_type:'photo',album:p.doc.album,caption:p.doc.caption,width:+p.doc.width,height:+p.doc.height,
+      is_mine:isMe(p.owner),answer:p.status,uploader_name:sharedName(p.owner),uploader_initials:by.initials||'',uploader_color:'var(--navy)'};
+  }).concat(DB.media_items||[]);
 }
 function openMediaUploadModal(){
-  openModal('Upload photo/video',
-    '<div class="form-row"><label class="form-label">Caption</label><input class="form-input" id="medCaption" type="text" placeholder="Say something about this photo…"></div>'+
-    '<div class="pg-action" onclick="submitMediaUpload()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Post</div>'
-  );
+  const albums=mediaItems().map(function(m){return m.album;}).filter(function(n,i,all){return n&&all.indexOf(n)===i;});
+  openModal('Upload a photo',
+    '<div class="form-row"><label class="form-label">Photo</label><input class="form-input" id="medFile" type="file" accept="image/*"></div>'+
+    '<div class="form-row"><label class="form-label">Caption (optional)</label><input class="form-input" id="medCaption" type="text" maxlength="200" placeholder="Say something about this photo…"></div>'+
+    '<div class="form-row"><label class="form-label">Album (optional)</label><input class="form-input" id="medAlbum" type="text" maxlength="60" list="medAlbums" placeholder="Choose one, or name a new one"><datalist id="medAlbums">'+albums.map(function(a){return '<option value="'+escapeHtml(a)+'">';}).join('')+'</datalist></div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Media Club looks at each photo first. After that, everyone who is signed in can see it.</div>'+
+    '<button class="pg-action" id="medSend" onclick="submitMediaUpload()">Send to Media Club</button>');
 }
-function submitMediaUpload(){
-  const grid=document.querySelector('.media-grid');
-  const gid='mu'+Date.now();
-  const colors=[['#0B2444','#16366A'],['#7C3AED','#A855F7'],['#16A34A','#065F46'],['#DC2626','#F97316']];
-  const c=colors[Math.floor(Math.random()*colors.length)];
-  const div=document.createElement('div');
-  div.className='med-item';
-  div.dataset.media='photo'; div.dataset.mine='1';
-  div.setAttribute('onclick','openMedDetail(this)');
-  div.innerHTML='<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg><div class="med-over"><div class="med-uploader"><div class="med-uploader-av" style="background:#fff;color:#0B2444">'+escapeHtml(ME.initials)+'</div>You</div></div>';
-  grid.prepend(div);
-  applyMediaFilter();
-  addNotification('📸','Your photo was posted to Media',function(){showPage('media')});
+async function submitMediaUpload(){
+  const box=document.getElementById('medFile'), file=box.files[0], btn=document.getElementById('medSend');
+  if(missing('medFile')) return;
+  let pic=null;
+  btn.disabled=true;
+  try{ pic=await shrinkWhole(file,1600); }catch(e){}
+  if(!pic){ btn.disabled=false; return showProblem('This browser cannot open that picture. Try a JPG or PNG.'); }
+  const ok=await shareOr({do:'post',kind:'media',picture:pic.data,doc:{caption:document.getElementById('medCaption').value,album:document.getElementById('medAlbum').value,width:pic.w,height:pic.h}});
+  btn.disabled=false;
+  if(!ok) return;
   closeModal();
+  addNotification('📸','Your photo was sent to Media Club. It appears for everyone once they approve it.',function(){showPage('media')});
 }
-function openAlbumDetail(name,count){
-  openModal(name,'<div class="td-bio">'+escapeHtml(count)+' items in this album.</div>');
+/* in the open dialog, where the person is looking */
+function showProblem(text){
+  const body=document.getElementById('modalBody');
+  if(!document.getElementById('modalOverlay').classList.contains('open')) return;
+  let el=body.querySelector('.share-problem');
+  if(!el){ el=document.createElement('div'); el.className='login-error show share-problem'; el.setAttribute('role','alert'); body.appendChild(el); }
+  el.textContent=text;
 }
 /* The albums are the ones the photos name. Choosing one shows only its photos; choosing it again shows all. */
 let mediaAlbum=null;
 function renderMediaAlbums(){
   const box=document.getElementById('mediaAlbums');
   if(!box) return;
-  const items=(DB.media_items||[]).filter(function(m){return m.album;});
+  const items=mediaItems().filter(function(m){return m.album;});
   const names=items.map(function(m){return m.album;}).filter(function(n,i,all){return all.indexOf(n)===i;});
   box.innerHTML=names.map(function(n){
     const of=items.filter(function(m){return m.album===n;});
@@ -454,21 +468,6 @@ function filterMediaAlbum(btn){
   document.querySelectorAll('#mediaAlbums .med-album').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.album===mediaAlbum));});
   applyMediaFilter();
 }
-/* The photos are kept on the server, so each one is asked for with the person's own sign-in. */
-const mediaFiles=new Map();      /* file id -> promise of a blob: address */
-function mediaFileUrl(id){
-  if(!mediaFiles.has(id)){
-    const job=provenToken(readToken()).then(function(token){
-      return fetch(SERVER+'/api/file/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+token}});
-    }).then(function(res){
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      return res.arrayBuffer();
-    }).then(function(data){ return URL.createObjectURL(new Blob([data],{type:'image/jpeg'})); });
-    mediaFiles.set(id,job);
-    job.catch(function(){ mediaFiles.delete(id); });
-  }
-  return mediaFiles.get(id);
-}
 function showMediaFile(img,id){
   mediaFileUrl(id).then(function(u){ img.src=u; }).catch(function(){ img.alt='This photo is not available right now.'; });
 }
@@ -478,27 +477,8 @@ function loadMediaFiles(){
     if(img.dataset.file) showMediaFile(img,img.dataset.file);
   });
 }
-function openNewAlbumModal(){
-  openModal('New album','<div class="form-row"><label class="form-label">Album name</label><input class="form-input" id="albName" type="text" placeholder="e.g. Graduation Day"></div><div class="pg-action" onclick="submitNewAlbum()">Create album</div>');
-}
-function submitNewAlbum(){
-  const name=document.getElementById('albName').value.trim();
-  if(missing('albName')) return;
-  const wrap=document.getElementById('mediaAlbums');
-  const div=document.createElement('div');
-  div.style.cssText='display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s';
-  div.onmouseover=function(){this.style.background='var(--bg)'};
-  div.onmouseout=function(){this.style.background=''};
-  div.onclick=function(){openAlbumDetail(name,0)};
-  div.innerHTML='<div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#7C3AED,#A855F7);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">'+escapeHtml(name)+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">0 items</div></div>';
-  wrap.prepend(div);
-  closeModal();
-}
 
 /* ── JOURNAL ── */
-function readIssue(title,meta,summary){
-  openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(meta)+'</div><div class="td-bio">'+escapeHtml(summary)+'</div>');
-}
 /* ── Journal articles ──
    Issues, campus news, lifestyle and studies all render as the SAME card
    (.st-card, the house component used across Study & Revise) in one grid, so
@@ -530,14 +510,14 @@ function openArticle(id){
      card itself can stay identical to every other card */
   if(a.category==='studies'){
     body+='<div class="study-foot" style="margin-top:var(--sp-1h)">'+
-      '<div class="study-fb"><div class="star-row" data-rated="0">'+
+      '<div class="study-fb"><div class="star-row" data-item="'+escapeHtml(a.id)+'">'+
       [1,2,3,4,5].map(function(n){
-        return '<svg class="star" onclick="rateStudy(this,'+n+')" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>';
+        return '<svg class="star'+(n<=myMark('rating',a.id)?' on':'')+'" aria-label="'+n+' of 5" onclick="rateStudy(this,'+n+')" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>';
       }).join('')+
-      '</div><div class="fb-count">'+escapeHtml(a.stats||'')+'</div></div>'+
+      '</div><div class="fb-count" id="ratingCount">'+escapeHtml(ratingText(a.id))+'</div></div>'+
       '<div class="pg-action-outline" onclick="toggleFeedback(this)">Leave feedback</div></div>'+
       '<div class="fb-box"><textarea class="fb-input" placeholder="Share your thoughts on this study…"></textarea>'+
-      '<div class="pg-action fb-submit" onclick="submitFeedback(this)">Submit feedback</div></div>';
+      '<div class="pg-action fb-submit" onclick="submitFeedback(this,'+jsArg(a.id)+','+jsArg(a.title)+')">Submit feedback</div></div>';
   }
   openModal(a.title, body);
 }
@@ -565,29 +545,6 @@ function closeMagazineReader(){
   r.classList.remove('open');
   document.getElementById('magReaderFrame').src='about:blank';  /* release the ~27MB PDF when closed */
   document.body.style.overflow='';
-}
-function openPostMenu(){
-  openModal('Post options',
-    '<div class="on-item on-item-link" onclick="closeModal();addNotification(\'🔖\',\'Post saved\',function(){})">🔖&nbsp; Save post</div>'+
-    '<div class="on-item on-item-link" onclick="closeModal();sharePost()">🔗&nbsp; Copy link</div>'+
-    '<div class="on-item on-item-link" onclick="closeModal();addNotification(\'🚩\',\'Thanks — we\\\'ll review this post\',function(){})">🚩&nbsp; Report post</div>'
-  );
-}
-function sharePost(){
-  try{ navigator.clipboard.writeText(window.location.href); }catch(e){}
-  addNotification('🔗','Post link copied to clipboard',function(){});
-}
-function openCommentModal(btn){
-  const post=btn.closest('.post');
-  openModal('Add a comment','<textarea class="form-textarea" id="newComment" placeholder="Write a comment…"></textarea><div class="pg-action" style="margin-top:var(--sp-1h)" id="submitCommentBtn">Post comment</div>');
-  document.getElementById('submitCommentBtn').onclick=function(){
-    const text=document.getElementById('newComment').value.trim();
-    if(!text) return;
-    const psc=post.querySelector('.ps-c');
-    const n=parseInt(psc.textContent,10)+1;
-    psc.textContent=n+' comments';
-    closeModal();
-  };
 }
 
 function toggleLsb(){
@@ -659,18 +616,28 @@ function initChatSwipeBack(){
 
 /* ── NOTIFICATIONS (right sidebar) ── */
 /* account_id null means everyone; anything else is for that student alone */
+/* Two kinds stay after a reload: notes that came with the portal, and answers to what you sent.
+   Whether you have read them is saved, so another device agrees. */
 function renderNotifications(){
   const list=document.getElementById('notifList');
-  list.innerHTML='';
-  (DB.notifications||[]).filter(function(n){return !n.account_id||isMe(n.account_id);}).forEach(function(n){
-    const el=document.createElement('div');
-    el.className='notif-item'+(n.unread?' unread':'');
+  list.querySelectorAll('[data-seen]').forEach(function(el){ el.remove(); });
+  const answers=SHARED.posts.filter(function(p){return isMe(p.owner)&&p.status&&KIND_VIEW[p.kind];}).sort(function(a,b){return b.done-a.done;}).slice(0,20).map(function(p){
+    const v=KIND_VIEW[p.kind](p.doc);
+    return {id:p.id+':'+p.status,icon:v.icon,text:v.title+': '+p.status,time_label:sharedTime(p.done),link_page:KIND_PAGE[p.kind]||REQUEST_PAGE[p.doc.what],unread:true};
+  });
+  answers.concat((DB.notifications||[]).filter(function(n){return !n.account_id||isMe(n.account_id);})).forEach(function(n){
+    const el=document.createElement('div'), unread=n.unread&&!myMark('seen',n.id);
+    el.className='notif-item'+(unread?' unread':'');
+    el.dataset.seen=n.id;
     el.onclick=function(){showPage(n.link_page);};
     el.innerHTML='<div class="notif-ico">'+escapeHtml(n.icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(n.text)+'</div>'+
-      '<div class="notif-time">'+escapeHtml(n.time_label)+'</div></div>'+(n.unread?'<div class="notif-dot"></div>':'');
+      '<div class="notif-time">'+escapeHtml(n.time_label)+'</div></div>'+(unread?'<div class="notif-dot"></div>':'');
     list.appendChild(el);
   });
+  updateNotifBadge();
 }
+const KIND_PAGE={lost_found:'helpdesk',feedback:'su',study_feedback:'journal',proposal:'clubs',track:'radio',revision:'study',film:'movieclub',media:'media'};
+const REQUEST_PAGE={booking:'gym',plan:'gym',book:'lrc',ticket:'su',community:'volclub'};
 function updateNotifBadge(){
   const count=document.querySelectorAll('#notifList .notif-item.unread').length;
   const badge=document.getElementById('notifBadge');
@@ -679,12 +646,7 @@ function updateNotifBadge(){
   else{badge.style.display='none';}
 }
 function markAllRead(){
-  document.querySelectorAll('#notifList .notif-item').forEach(n=>{
-    n.classList.remove('unread');
-    const d=n.querySelector('.notif-dot');
-    if(d) d.remove();
-  });
-  updateNotifBadge();
+  document.querySelectorAll('#notifList .notif-item.unread').forEach(markNotifRead);
 }
 function addNotification(icon,text,onClickFn){
   const list=document.getElementById('notifList');
@@ -698,6 +660,7 @@ function addNotification(icon,text,onClickFn){
 function markNotifRead(item){
   if(!item.classList.contains('unread')) return;
   item.classList.remove('unread');
+  if(item.dataset.seen) share({do:'mark',kind:'seen',item:item.dataset.seen,value:1});
   const dot=item.querySelector('.notif-dot');
   if(dot) dot.remove();
   updateNotifBadge();
@@ -753,11 +716,6 @@ let chatMessages={};
 /* Shared by every join/apply/sign-up button (.jbtn.join <-> .jbtn.joined)
    across Clubs, Marketplace-adjacent CDC jobs, Calendar clubs mode, Club
    Detail and Volunteers Club — only the two labels differ per use. */
-function toggleJoinState(btn,onLabel,offLabel){
-  if(btn.classList.contains('join')){btn.classList.replace('join','joined');btn.textContent=onLabel;}
-  else{btn.classList.replace('joined','join');btn.textContent=offLabel;}
-}
-function toggleJoin(btn){toggleJoinState(btn,'✓ Joined','Join');}
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTH_ABBR=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function getMonthLayout(year,month){
@@ -783,13 +741,6 @@ function calRow(date,title,detail,color,cat){
   row.querySelector('.ev-det').textContent=detail||'';
   const box=document.getElementById('calEvents');
   box.insertBefore(row,Array.from(box.children).find(function(r){return r.dataset.date>row.dataset.date;})||null);
-  return row;
-}
-/* Anything a student books or adds goes through here. */
-function addToCalendar(date,title,detail,color,cat){
-  const row=calRow(date,title,detail,color,cat);
-  row.style.cursor='default';
-  renderMainCalendar();
   return row;
 }
 function navCalMonth(delta){
@@ -838,20 +789,33 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 
 /* ── MAP ── */
-function toggleLocationShare(btn){
-  const sharing=btn.classList.toggle('sharing');
-  btn.innerHTML=sharing
-    ?'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Sharing location'
-    :'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>Location hidden';
-  /* actually act on it: hide the "you are here" marker (and its pulsing ring) */
-  const mePin=document.querySelector('#mapCanvas .pin-me');
-  if(mePin) mePin.style.display=sharing?'':'none';
-  const meLegend=document.getElementById('mapLegendMe');
-  if(meLegend) meLegend.style.display=sharing?'':'none';
-  addNotification(sharing?'📍':'🙈',
-    sharing?'Your location is visible to BMU friends on the map':'Location sharing turned off',
-    function(){showPage('map');});
+const MAP_PLACES={'Library':[15,20],'Main Building':[41,44],'Student Union':[70,22],'Sports Complex':[78,59],'Innovation Hub':[16,66],'Dormitory':[66,79]};
+/* Saying which building you are in. Only friends see it, and it ends by itself after three hours. */
+function renderPlaces(){
+  const here=sharedPosts('place').filter(function(p){return MAP_PLACES[p.doc.place];}), mine=here.find(function(p){return isMe(p.owner);});
+  const seen={};
+  document.querySelectorAll('#mapCanvas .map-pin').forEach(function(el){ el.remove(); });
+  document.getElementById('mapCanvas').insertAdjacentHTML('beforeend',here.map(function(p){
+    const at=MAP_PLACES[p.doc.place], n=seen[p.doc.place]=(seen[p.doc.place]||0)+1, me=isMe(p.owner);
+    return '<div class="map-pin'+(me?' pin-me':'')+'" style="left:'+(at[0]+(n-1)*5)+'%;top:'+at[1]+'%"><div class="pin-dot"><span>'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</span></div>'+
+      '<div class="pin-label">'+escapeHtml(me?'You':shortName(sharedName(p.owner)))+'</div></div>';
+  }).join(''));
+  document.getElementById('mapLegendMe').style.display=mine?'':'none';
+  const btn=document.getElementById('locBtn');
+  btn.classList.toggle('sharing',!!mine);
+  btn.lastChild.textContent=mine?'You are at '+mine.doc.place:'Say where I am';
+  document.getElementById('mapFriends').innerHTML=here.filter(function(p){return !isMe(p.owner);}).map(function(p){
+    return '<div class="on-item on-item-link" onclick="openPerson('+jsArg(p.owner)+')"><div class="on-av" style="background:var(--navy)">'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</div>'+
+      '<div><div class="on-name">'+escapeHtml(sharedName(p.owner))+'</div><div class="on-st">'+escapeHtml(p.doc.place)+' · since '+escapeHtml(sharedTime(p.at).split(', ')[1])+'</div></div></div>';
+  }).join('')||'<div class="cv-pv-empty" style="padding:0 var(--sp-2)">None of your friends have said where they are right now.</div>';
 }
+function openPlaceModal(){
+  const mine=myPosts('place')[0];
+  openModal('Where are you?','<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Only your friends see this, on the map, for three hours. The app never reads your phone\'s location.</div>'+
+    Object.keys(MAP_PLACES).map(function(n){ return '<button class="on-item on-item-link" style="width:100%;text-align:left" onclick="setPlace('+jsArg(n)+')">📍&nbsp; '+escapeHtml(n)+(mine&&mine.doc.place===n?' ✓':'')+'</button>'; }).join('')+
+    (mine?'<button class="pg-action-outline" style="margin-top:var(--sp-1h)" onclick="closeModal();shareOr({do:\'remove\',id:'+jsArg(mine.id)+'})">Stop showing where I am</button>':''));
+}
+async function setPlace(name){ if(await shareOr({do:'post',kind:'place',doc:{place:name}})) closeModal(); }
 /* The next few campus-wide events, beside the map. */
 function renderMapEvents(){
   const today=isoDate(appToday());
@@ -1020,100 +984,74 @@ function initRadio(){
 function switchRadioTab(name){switchTab('#page-radio','svc-tab-content','radio','radio-',name);}
 
 /* ── Track requests — students ask the studio to play something, ranked by votes ── */
-let trackReqVoted={};
+/* an arrow with a count: one vote each, tap again to take it back */
+function voteBox(id){
+  const on=myMark('vote',id);
+  return '<div class="req-vote'+(on?' voted':'')+'" aria-pressed="'+!!on+'" aria-label="Vote" onclick="castVote('+jsArg(id)+')">'+
+    '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg><span class="req-votes">'+markCount('vote',id)+'</span></div>';
+}
+function castVote(id){ return shareOr({do:'mark',kind:'vote',item:id,value:myMark('vote',id)?0:1}); }
+function byVotes(kind){
+  return sharedPosts(kind).filter(function(p){return p.status!=='Declined'||isMe(p.owner);})
+    .sort(function(a,b){return markCount('vote',b.id)-markCount('vote',a.id)||b.at-a.at;});
+}
 function renderTrackRequests(){
-  const box=document.getElementById('trackRequestsList');
-  if(!box) return;
-  const rows=(DB.track_requests||[]).slice().sort(function(a,b){return b.votes-a.votes;});
-  if(!rows.length){ box.innerHTML='<div class="cv-pv-empty">No requests yet — be the first to ask for a track.</div>'; return; }
-  box.innerHTML=rows.map(function(r){
-    const played=r.status==='played';
-    return '<div class="req-item">'+
-      '<div class="req-vote'+(trackReqVoted[r.id]?' voted':'')+'" onclick="voteTrackRequest(this,'+jsArg(r.id)+')">'+
-        '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
-        '<span class="req-votes" id="tvotes-'+escapeHtml(r.id)+'">'+r.votes+'</span></div>'+
-      '<div class="req-body"><div class="req-target">'+escapeHtml(r.title)+' — '+escapeHtml(r.artist)+'</div>'+
-      '<div class="req-topic">'+escapeHtml(r.note||('Requested by '+r.requested_by))+'</div></div>'+
-      '<div style="text-align:right;flex-shrink:0">'+
-      (played?'<span class="st-tag" style="background:var(--green-lt);color:var(--green)">Played</span>'
-             :'<span class="st-tag">Queued</span>')+'</div></div>';
-  }).join('');
+  document.getElementById('trackRequestsList').innerHTML=byVotes('track').map(function(p){
+    return '<div class="req-item">'+voteBox(p.id)+
+      '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.title)+' — '+escapeHtml(p.doc.artist)+'</div>'+
+      '<div class="req-topic">'+escapeHtml(p.doc.note||('Requested by '+(isMe(p.owner)?'you':sharedName(p.owner))))+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0">'+answerPill(p.status,'Queued')+(isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+  }).join('')||'<div class="cv-pv-empty">No requests yet — be the first to ask for a track.</div>';
 }
-function voteTrackRequest(el,id){
-  const r=(DB.track_requests||[]).find(function(x){return x.id===id;});
-  if(!r) return;
-  if(trackReqVoted[id]){ r.votes--; trackReqVoted[id]=false; el.classList.remove('voted'); }
-  else{ r.votes++; trackReqVoted[id]=true; el.classList.add('voted'); }
-  document.getElementById('tvotes-'+id).textContent=r.votes;
-}
-function submitTrackRequest(){
-  const t=(document.getElementById('reqTrackTitle').value||'').trim();
-  const ar=(document.getElementById('reqTrackArtist').value||'').trim();
+async function submitTrackRequest(){
+  const ids=['reqTrackTitle','reqTrackArtist','reqTrackNote'], val=ids.map(function(id){return document.getElementById(id).value.trim();});
   if(missing('reqTrackTitle')||missing('reqTrackArtist')) return;
-  const note=(document.getElementById('reqTrackNote').value||'').trim();
-  const id='treq-new-'+((DB.track_requests||[]).length+1);
-  (DB.track_requests||[]).push({id:id,title:t,artist:ar,note:note,votes:1,requested_by:'You',status:'queued'});
-  trackReqVoted[id]=true;
-  renderTrackRequests();
-  document.getElementById('reqTrackTitle').value='';
-  document.getElementById('reqTrackArtist').value='';
-  document.getElementById('reqTrackNote').value='';
-  addNotification('🎶','Your request for "'+t+'" was sent to the studio',function(){showPage('radio');switchRadioTab('requests');});
+  if(!await shareOr({do:'post',kind:'track',doc:{title:val[0],artist:val[1],note:val[2]}})) return;
+  ids.forEach(function(id){ document.getElementById(id).value=''; });
+  addNotification('🎶','Your request for "'+val[0]+'" was sent to the studio',function(){showPage('radio');switchRadioTab('requests');});
 }
 
 /* ── Studio chat — direct line to whoever is on air ── */
 function renderRadioChat(){
-  const log=document.getElementById('radioChatLog');
-  if(!log) return;
-  log.innerHTML=(DB.radio_chat||[]).map(function(m){
-    return radioChatRow(isMe(m.account_id), m.author, m.text, m.time_label);
-  }).join('');
-  log.scrollTop=log.scrollHeight;
+  const log=document.getElementById('radioChatLog'), end=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+  log.innerHTML=sharedPosts('radio_chat').slice().reverse().map(function(p){
+    return radioChatRow(isMe(p.owner),sharedName(p.owner),p.doc.text,sharedTime(p.at));
+  }).join('')||'<div class="cv-pv-empty">Nobody has written yet. Everyone here can read what you send.</div>';
+  if(end) log.scrollTop=log.scrollHeight;
 }
 function radioChatRow(self,author,text,time){
   return '<div class="rc-msg'+(self?' me':'')+'">'+
     '<div class="rc-who">'+escapeHtml(self?'You':author)+' · '+escapeHtml(time)+'</div>'+
     '<div class="rc-bubble">'+escapeHtml(text)+'</div></div>';
 }
-function sendRadioChat(){
-  const inp=document.getElementById('radioChatInput');
-  const text=(inp.value||'').trim();
+async function sendRadioChat(){
+  const inp=document.getElementById('radioChatInput'), text=inp.value.trim();
   if(!text) return;
-  const log=document.getElementById('radioChatLog');
-  log.insertAdjacentHTML('beforeend', radioChatRow(true,'You',text,'now'));
   inp.value='';
+  if(!await shareOr({do:'post',kind:'radio_chat',doc:{text:text}})){ inp.value=text; return; }
+  const log=document.getElementById('radioChatLog');
   log.scrollTop=log.scrollHeight;
 }
-/* quiz runner lives in the Study section (startAcademicQuiz) */
-function toggleLike(btn){
-  const liked=btn.classList.toggle('liked');
-  const stats=btn.closest('.post') && btn.closest('.post').querySelector('.ps-l');
-  if(!stats) return;
-  /* the count is the trailing text node after the reaction bubbles */
-  const node=[...stats.childNodes].reverse().find(function(n){return n.nodeType===3&&/\d/.test(n.textContent);});
-  if(!node) return;
-  const n=parseInt(node.textContent.replace(/[^\d]/g,''),10);
-  if(isNaN(n)) return;
-  node.textContent=(liked?n+1:n-1)+' reactions';
+function ratingText(id){
+  const r=markCount('rating',id);
+  return r?(r.sum/r.n).toFixed(1)+' of 5 · '+r.n+(r.n===1?' rating':' ratings'):'No ratings yet';
 }
-function rateStudy(starEl,val){
-  const row=starEl.closest('.star-row');
-  row.dataset.rated=val;
-  row.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<val));
+async function rateStudy(starEl,val){
+  const row=starEl.closest('.star-row'), id=row.dataset.item;
+  if(!await shareOr({do:'mark',kind:'rating',item:id,value:val})) return;
+  row.querySelectorAll('.star').forEach(function(x,i){ x.classList.toggle('on',i<val); });
+  document.getElementById('ratingCount').textContent=ratingText(id);
 }
 function toggleFeedback(btn){
   btn.closest('.study-foot').nextElementSibling.classList.toggle('open');
 }
-function submitFeedback(btn){
-  const box=btn.closest('.fb-box');
-  const ta=box.querySelector('.fb-input');
-  if(!ta.value.trim()) return;
-  const countEl=box.previousElementSibling.querySelector('.fb-count');
-  const parts=countEl.textContent.split('·');
-  const commentsNum=parseInt(parts[1],10)+1;
-  countEl.textContent=parts[0].trim()+' · '+commentsNum+' comments';
+async function submitFeedback(btn,id,title){
+  const box=btn.closest('.fb-box'), ta=box.querySelector('.fb-input');
+  if(!ta.value.trim()){ ta.focus(); return; }
+  if(!await shareOr({do:'post',kind:'study_feedback',doc:{item:id,title:title,text:ta.value}})) return;
   ta.value='';
   box.classList.remove('open');
+  addNotification('💬','Your comment was sent to the Newspaper Club, who run the Journal',function(){});
 }
 
 /* ── HELPDESK ── */
@@ -1124,35 +1062,19 @@ function setLFType(btn,type){
   btn.classList.add('active');
   lfCurrentType=type;
 }
-function submitLostFound(){
-  const name=document.getElementById('lfItemName').value.trim();
-  const loc=document.getElementById('lfLocation').value.trim();
+async function submitLostFound(){
+  const val=function(id){ return document.getElementById(id).value.trim(); }, type=lfCurrentType, name=val('lfItemName');
   if(missing('lfItemName')||missing('lfLocation')) return;
-  const cat=document.getElementById('lfCategory').value;
-  const on=document.getElementById('lfDate').value, date=on?MONTH_ABBR[+on.slice(5,7)-1]+' '+(+on.slice(8)):'Today';
-  const desc=document.getElementById('lfDesc').value.trim();
-  const icons={'Electronics':'🎧','ID / Cards':'💳','Bag / Backpack':'🎒','Keys':'🔑','Clothing':'🧥','Other':'📦'};
-  const list=document.getElementById('lfList');
-  const div=document.createElement('div');
-  div.className='lf-item';
-  div.dataset.status=lfCurrentType;
-  div.innerHTML='<div class="lf-thumb">'+(icons[cat]||'📦')+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(name)+'</div><span class="pill '+(lfCurrentType==='Lost'?'p-red':'p-green')+'">'+lfCurrentType+'</span></div><div class="lf-meta">📍 '+escapeHtml(loc)+' · '+escapeHtml(date)+'</div>'+(desc?'<div class="lf-desc">'+escapeHtml(desc)+'</div>':'')+'<div class="lf-foot"><div class="lf-poster">Posted by you</div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')">'+(lfCurrentType==='Lost'?'I found this':'Claim')+'</button></div></div>';
-  list.prepend(div);
-  applyLFFilter();
-  addNotification('🔎','Your '+lfCurrentType.toLowerCase()+'-item report for "'+name+'" was submitted',function(){showPage('helpdesk');switchHDTab('lf');});
-  document.getElementById('lfItemName').value='';
-  document.getElementById('lfLocation').value='';
-  document.getElementById('lfDate').value='';
-  document.getElementById('lfDesc').value='';
+  if(!await shareOr({do:'post',kind:'lost_found',doc:{type:type,title:name,category:val('lfCategory'),location:val('lfLocation'),
+    date:val('lfDate')||isoDate(appToday()),description:val('lfDesc'),contact:val('lfContact')}})) return;
+  ['lfItemName','lfLocation','lfDate','lfDesc'].forEach(function(id){ document.getElementById(id).value=''; });
+  addNotification('🔎','Your '+type.toLowerCase()+'-item report for "'+name+'" was submitted',function(){showPage('helpdesk');switchHDTab('lf');});
   switchHDTab('lf');
 }
 
 /* ── CAREER DEVELOPMENT CENTRE ── */
 function switchCDCTab(name){switchTab('#page-career','svc-tab-content','cdc','cdc-',name);}
-function toggleSaveJob(el){
-  el.classList.toggle('saved');
-}
-function toggleApplyJob(btn){toggleJoinState(btn,'✓ Applied','Apply');}
+function toggleSaveJob(id){ return shareOr({do:'mark',kind:'job',item:id,value:myMark('job',id)?0:1}); }
 function addCVExperience(){
   const list=document.getElementById('cvExpList');
   const div=document.createElement('div');
@@ -1167,15 +1089,15 @@ function addCVExperience(){
 }
 function addCVSkill(){
   const inp=document.getElementById('cvSkillInput');
-  const val=inp.value.trim();
   if(missing('cvSkillInput')) return;
-  const list=document.getElementById('cvSkillsList');
-  const span=document.createElement('span');
-  span.className='cv-skill';
-  span.innerHTML='<span class="sk-label">'+escapeHtml(val)+'</span><span class="sk-x" onclick="this.parentElement.remove();renderCVPreview()">✕</span>';
-  list.appendChild(span);
+  addSkill(inp.value.trim());
   inp.value='';
   renderCVPreview();
+  keepCV();
+}
+function addSkill(text){
+  document.getElementById('cvSkillsList').insertAdjacentHTML('beforeend','<span class="cv-skill"><span class="sk-label">'+escapeHtml(text)+
+    '</span><span class="sk-x" aria-label="Remove" onclick="this.parentElement.remove();renderCVPreview();keepCV()">✕</span></span>');
 }
 function renderCVPreview(){
   const name=document.getElementById('cvName').value.trim()||'Your Name';
@@ -1203,6 +1125,46 @@ function renderCVPreview(){
 function downloadCV(){
   window.print();
 }
+/* The CV is saved a moment after you stop typing. Only you can read it. */
+let cvTimer=null, cvSaved='';
+function cvText(){
+  const val=function(id){ return document.getElementById(id).value; };
+  return JSON.stringify({name:val('cvName'),role:val('cvRole'),email:val('cvEmail'),phone:val('cvPhone'),
+    jobs:Array.from(document.querySelectorAll('#cvExpList .cv-exp-item')).map(function(b){
+      return ['title','company','dates','desc'].map(function(k){return b.querySelector('.cv-exp-'+k+'-input').value;}); }),
+    skills:Array.from(document.querySelectorAll('#cvSkillsList .sk-label')).map(function(x){return x.textContent;})});
+}
+function keepCV(){
+  clearTimeout(cvTimer);
+  cvTimer=setTimeout(async function(){
+    const text=cvText(), note=document.getElementById('cvKept');
+    if(text===cvSaved) return;
+    note.textContent='Saving…';
+    const problem=await share({do:'post',kind:'cv',doc:{text:text}});
+    if(!problem) cvSaved=text;
+    note.textContent=problem?'Not saved: '+problem:'Saved. Only you can see it.';
+  },1500);
+}
+function loadCV(){
+  const kept=myPosts('cv')[0];
+  if(kept){
+    const c=JSON.parse(kept.doc.text);
+    [['cvName',c.name],['cvRole',c.role],['cvEmail',c.email],['cvPhone',c.phone]].forEach(function(x){ document.getElementById(x[0]).value=x[1]; });
+    document.getElementById('cvExpList').innerHTML='';
+    c.jobs.forEach(function(j){
+      addCVExperience();
+      const b=document.getElementById('cvExpList').lastElementChild;
+      ['title','company','dates','desc'].forEach(function(k,i){ b.querySelector('.cv-exp-'+k+'-input').value=j[i]; });
+    });
+    c.skills.forEach(addSkill);
+  }
+  renderCVPreview();
+  cvSaved=cvText();
+  clearTimeout(cvTimer);
+  /* every field and button of the form ends in renderCVPreview() */
+  document.getElementById('cdc-cv').addEventListener('input',keepCV);
+  document.getElementById('cdc-cv').addEventListener('click',keepCV);
+}
 
 /* ── CLUB DETAIL ── */
 let clubsData={};
@@ -1211,6 +1173,12 @@ function openClub(key){
   const c=clubsData[key];
   if(!c) return;
   currentClubKey=key;
+  drawClub(key);
+  switchClubTab('about');
+  showPage('club');
+}
+function drawClub(key){
+  const c=clubsData[key];
   document.getElementById('clubCover').style.background=c.gradient;
   document.getElementById('clubEmoji').textContent=c.emoji;
   document.getElementById('clubName').textContent=c.name;
@@ -1239,8 +1207,6 @@ function openClub(key){
     '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No team listed yet.</div>';
   drawClubJoin(document.getElementById('clubJoinBtn'),key);
-  switchClubTab('about');
-  showPage('club');
 }
 function switchClubTab(name){switchTab('#page-club','svc-tab-content','clubdetail','club-',name);}
 /* ME.clubIds is the one list of your clubs: the cards, the club's own page and the Calendar follow it */
@@ -1249,12 +1215,12 @@ function drawClubJoin(btn,id){
   btn.className='jbtn '+(on?'joined':'join');
   btn.textContent=on?'✓ Joined':'Join';
 }
-function toggleClubJoin(btn,id){
+async function toggleClubJoin(btn,id){
   id=id||currentClubKey;
-  const at=ME.clubIds.indexOf(id);
-  if(at===-1) ME.clubIds.push(id); else ME.clubIds.splice(at,1);
-  drawClubJoin(btn,id);
-  renderClubsGrid(); renderMyClubMeetings(); renderProfile();
+  btn.disabled=true;
+  await shareOr({do:'mark',kind:'club',item:id,value:ME.clubIds.indexOf(id)===-1?1:0});
+  btn.disabled=false;
+  drawClubJoin(document.getElementById('clubJoinBtn'),currentClubKey);
 }
 
 /* ── GYM ── */
@@ -1264,25 +1230,17 @@ function selectGymPlan(key,name,price){
   gymCurrentPlan={key:key,name:name,price:price};
   document.querySelectorAll('.plan-card').forEach(p=>p.classList.remove('current'));
   document.getElementById('plan-'+key).classList.add('current');
-  document.getElementById('gymPlanName').textContent=name;
 }
-function renewGymSub(){
-  const today=appToday(), months={monthly:1,semester:5,annual:12}[gymCurrentPlan.key];
-  const ends=new Date(today.getFullYear(),today.getMonth()+months,today.getDate());
-  document.getElementById('gymPlanStatus').textContent='Preview · would run until '+ends.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  document.getElementById('gymDaysLeft').textContent=Math.round((ends-today)/864e5)+' days left';
-  document.getElementById('gymPlanName').textContent=gymCurrentPlan.name;
-  document.getElementById('gymStatusPill').style.display='';
-  document.getElementById('gymProgressFill').style.width='100%';
-  const list=document.getElementById('gymPaymentHistory');
-  const none=document.getElementById('gymNoPayments');
-  if(none) none.remove();
-  const row=document.createElement('div');
-  row.className='ev-row';
-  row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[today.getMonth()]+'</div><div class="ev-dy">'+today.getDate()+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(gymCurrentPlan.name)+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Preview · nothing was charged</div></div>';
-  list.prepend(row);
-  addNotification('🏋️','Gym membership preview started, nothing was charged — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
+async function askForPlan(){
+  const ok=await sendRequest('sports','plan',gymCurrentPlan.key,gymCurrentPlan.name,gymCurrentPlan.price.toLocaleString('en-US')+' so\'m. Nothing has been paid.');
+  if(ok) addNotification('🏋️','You asked the sports hall for '+gymCurrentPlan.name+'. Nothing is charged here.',function(){showPage('gym');switchGymTab('sub');});
+}
+function renderGymPlan(){
+  const all=myRequests('plan'), now=all.find(function(p){return p.status!=='Declined';});
+  document.getElementById('gymPlanName').textContent=now?now.doc.title:'No membership yet';
+  document.getElementById('gymPlanStatus').textContent=!now?'Choose a plan below':now.status?'Confirmed by the sports hall on '+sharedDay(now.done):'Waiting for the sports hall';
+  document.getElementById('gymAsk').style.display=now&&!now.status?'none':'';
+  document.getElementById('gymRequests').innerHTML=all.map(function(p){ return mineRow(p,'Membership'); }).join('')||'<div class="cv-pv-empty">Nothing yet.</div>';
 }
 
 /* ── Sports Centre · facility booking ── */
@@ -1317,7 +1275,6 @@ function filterFacilities(cat,btn){
   if(btn) btn.classList.add('active');
   applyFacFilter();
 }
-const facBooked={};                 /* key: id|dayIdx|time -> true (this session) */
 let fbId=null, fbDayIdx=0, fbSlot=null;
 function facSlotsFor(f){
   const from=parseInt(f.open_from,10), to=parseInt(f.open_to,10), out=[];
@@ -1351,10 +1308,12 @@ function renderFbSlots(){
   const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
   const grid=document.getElementById('fbSlotGrid');
   if(!f||!grid) return;
-  const busy=(fbDayIdx===0?(f.busy||[]):[]);
+  const day=isoDate(FAC_DAYS[fbDayIdx].date), key=function(t){ return fbId+'|'+day+'|'+t; };
+  const now=new Date(Date.now()+5*36e5).toISOString();
   grid.innerHTML=facSlotsFor(f).map(function(t){
-    if(facBooked[fbId+'|'+fbDayIdx+'|'+t]) return '<div class="slot booked">'+t+' ✓</div>';
-    if(busy.indexOf(t)!==-1) return '<div class="slot booked" title="Already booked">'+t+'<div class="slot-note">Taken</div></div>';
+    if(myRequests('booking').some(function(p){return p.doc.item===key(t)&&p.status!=='Declined';})) return '<div class="slot booked">'+t+' ✓</div>';
+    if(day+'T'+t<=now) return '<div class="slot booked">'+t+'<div class="slot-note">Over</div></div>';
+    if(SHARED.taken.indexOf(key(t))!==-1) return '<div class="slot booked" title="Already booked">'+t+'<div class="slot-note">Taken</div></div>';
     return '<div class="slot" onclick="pickFacilitySlot(this,'+jsArg(t)+')">'+t+'</div>';
   }).join('');
 }
@@ -1372,28 +1331,24 @@ function resetFbConfirm(){
   btn.textContent='Select a time to book';
   btn.style.opacity='.5'; btn.style.pointerEvents='none';
 }
-function confirmFacilityBooking(){
+async function confirmFacilityBooking(){
   if(!fbSlot||!fbId) return;
-  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
-  const day=FAC_DAYS[fbDayIdx];
-  facBooked[fbId+'|'+fbDayIdx+'|'+fbSlot]=true;
-  const list=document.getElementById('myBookingsList');
-  const ph=list.querySelector('.ev-row');
-  if(ph&&ph.textContent.indexOf('No bookings')!==-1) ph.remove();
-  const row=document.createElement('div');
-  row.className='ev-row'; row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+day.mo+'</div><div class="ev-dy">'+day.d+'</div></div>'+
-    '<div class="ev-clr" style="background:'+escapeHtml(f.color)+'"></div>'+
-    '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-  row.querySelector('.ev-tit').textContent=f.name;
-  row.querySelector('.ev-det').textContent=day.dow+' · '+fbSlot+' · Added to your Calendar';
-  list.prepend(row);
-  addToCalendar(day.date,f.name+' · '+fbSlot,f.venue,f.color,'social');
-  renderFbSlots();
-  resetFbConfirm();
-  addNotification('🏟️','Booked '+f.name+' · '+day.mo+' '+day.d+' · '+fbSlot,function(){showPage('gym');switchGymTab('book');});
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;}), day=FAC_DAYS[fbDayIdx], time=fbSlot;
+  const ok=await sendRequest('sports','booking',fbId+'|'+isoDate(day.date)+'|'+time,f.name,day.dow+' '+day.d+' '+day.mo+', '+time+' · '+f.venue);
+  if(!ok) return renderFbSlots();
   closeModal();
   fbSlot=null;
+  addNotification('🏟️','You asked for '+f.name+' · '+day.mo+' '+day.d+' · '+time,function(){showPage('gym');switchGymTab('book');});
+}
+/* what a booking request is about, from its item: facility|day|time */
+function bookingOf(p){
+  const x=(p.doc.item||'').split('|'), f=(DB.sport_facilities||[]).find(function(y){return y.id===x[0];});
+  return f&&x[2]?{name:f.name,venue:f.venue,color:f.color,date:x[1],time:x[2]}:null;
+}
+function renderBookings(){
+  const rows=myRequests('booking').filter(function(p){ const at=bookingOf(p); return at&&notPast(at.date); });
+  document.getElementById('myBookingsList').innerHTML=rows.map(function(p){ return mineRow(p,p.doc.detail||''); }).join('')||
+    '<div class="ev-row" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">No bookings yet</div><div class="ev-det">Ask for a time below. It appears here and on your Calendar.</div></div></div>';
 }
 
 /* ── LEARNING RESOURCE CENTRE ── */
@@ -1411,9 +1366,11 @@ function renderLibrary(){
   grid.innerHTML=list.map(function(b){
     const tagPills=b.tags.map(function(t){return '<span class="pill p-navy">'+escapeHtml(t)+'</span>'}).join('');
     let actionBtn;
-    if(b.mine||b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">'+(b.status==='On loan'?'On loan':'✓ Borrowed')+'</button>';
+    const asked=myRequests('book').find(function(p){return p.doc.item===b.id&&p.status!=='Declined';});
+    if(asked) actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">'+(asked.status?'✓ Ready for you':'✓ Requested')+'</button>';
+    else if(b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">'+(b.status==='On loan'?'On loan':'✓ Borrowed')+'</button>';
     else if(b.action==='read') actionBtn='<button class="pg-action-outline" onclick="goToJournal('+jsArg(b.journalTab)+')">Read in Journal</button>';
-    else actionBtn='<button class="jbtn join" onclick="borrowBook(this,'+jsArg(b.title)+')">Borrow</button>';
+    else actionBtn='<button class="jbtn join" onclick="borrowBook('+jsArg(b.id)+')">Request</button>';
     return '<div class="job-item"><div class="job-hd"><div class="job-logo" style="background:'+escapeHtml(b.color)+'">'+escapeHtml(b.emoji)+'</div><div class="job-info"><div class="job-title">'+escapeHtml(b.title)+'</div><div class="job-company">'+escapeHtml(b.author)+' · '+escapeHtml(b.format)+'</div><div class="job-tags">'+tagPills+'</div></div></div><div class="job-foot"><div class="job-deadline">'+escapeHtml(b.status)+'</div>'+actionBtn+'</div></div>';
   }).join('');
 }
@@ -1424,42 +1381,39 @@ function filterLibraryTag(el){
   lrcActiveTag=el.dataset.tag;
   renderLibrary();
 }
-function borrowBook(btn,title){
-  btn.className='jbtn joined';
-  btn.textContent='✓ Borrowed';
-  btn.disabled=true;
-  btn.onclick=null;
-  const book=libraryCatalog.find(function(b){return b.title===title;});
-  if(book) book.mine=true;            /* searching draws the list again */
-  const list=document.getElementById('lrcRentalsList');
-  const none=document.getElementById('lrcRentalsEmpty');
-  if(none) none.remove();
-  const row=document.createElement('div');
-  row.className='ev-row';
-  row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jul</div><div class="ev-dy">10</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">Due Jul 10 · <span style="color:var(--t2)">28 days left</span></div></div>';
-  list.prepend(row);
-  addNotification('📚','You borrowed "'+title+'" — due in 28 days',function(){showPage('lrc');switchLRCTab('rentals');});
+async function borrowBook(id){
+  const b=libraryCatalog.find(function(x){return x.id===id;});
+  if(await sendRequest('lrc','book',id,b.title,b.author)) addNotification('📚','You asked the library for "'+b.title+'"',function(){showPage('lrc');switchLRCTab('rentals');});
+}
+function renderLoans(){
+  document.getElementById('lrcRentalsList').innerHTML=myRequests('book').map(function(p){ return mineRow(p,'Book request'); }).join('')+
+    (DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
+      return '<div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">'+escapeHtml(l.due_month)+'</div><div class="ev-dy">'+l.due_day+'</div></div>'+
+        '<div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(l.title)+'</div>'+
+        '<div class="ev-det">Due '+escapeHtml(l.due_month)+' '+l.due_day+' · <span style="color:var(--t2)">'+escapeHtml(l.left_label)+'</span></div></div></div>';
+    }).join('')||'<div class="ev-row" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">Nothing requested</div><div class="ev-det">Books you ask for in the Library tab appear here.</div></div></div>';
 }
 function switchLRCTab(name){switchTab('#page-lrc','svc-tab-content','lrc','lrc-',name);}
 
 /* ── MOVIE CLUB ──
-   A real ballot, not an upvote list: movieVote holds ONE film id, so voting for
-   another film moves your vote rather than adding a second one. That single
-   scalar (vs. the {id:true} maps used by the revision/track request widgets)
-   is the whole one-vote-per-student rule. */
-let movieVote=null;
-function movieNominees(){ return DB.movie_nominees||[]; }
-function movieTotalVotes(){ return movieNominees().reduce(function(t,m){return t+(m.votes||0);},0); }
+   A real ballot, not an upvote list: the server keeps one film per student, so voting for
+   another one moves the vote. The list is the club's own, then what students put forward. */
+function movieVote(){ return Object.keys(SHARED.mine.film||{})[0]||null; }
+function movieNominees(){
+  return (DB.movie_nominees||[]).concat(sharedPosts('film').filter(function(p){return !p.status;}).map(function(p){
+    return {id:p.id,title:p.doc.title,year:p.doc.year||'',director:'Suggested by '+(isMe(p.owner)?'you':sharedName(p.owner)),genre:'Student pick',
+      synopsis:p.doc.why||'',emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
+  })).map(function(m){ return Object.assign({},m,{votes:markCount('film',m.id)}); });
+}
 function renderMovieVote(){
   const box=document.getElementById('movieBallot');
   if(!box) return;
-  const rows=movieNominees().slice().sort(function(a,b){return b.votes-a.votes;});
-  const total=movieTotalVotes();
+  const rows=movieNominees().sort(function(a,b){return b.votes-a.votes;});
+  const total=rows.reduce(function(t,m){return t+m.votes;},0), myVote=movieVote();
   const lead=rows.length?rows[0].votes:0;
   box.innerHTML=rows.map(function(m){
     const pct=total?Math.round(m.votes/total*100):0;
-    const mine=movieVote===m.id;
+    const mine=myVote===m.id;
     const leading=m.votes===lead&&lead>0;
     return '<div class="mv-row'+(mine?' voted':'')+'" onclick="castMovieVote('+jsArg(m.id)+')">'+
       '<div class="mv-poster" style="background:'+escapeHtml(m.color)+'">'+escapeHtml(m.emoji)+'</div>'+
@@ -1478,67 +1432,40 @@ function renderMovieVote(){
   const note=document.getElementById('movieVoteNote');
   if(note){
     const club=(DB.clubs||[]).find(function(c){return c.id==='movie';})||{};
-    note.textContent='One vote each — tap another film to move it. Voting closes at the screening: '+
-      (club.schedule||'')+' · '+(club.location||'')+'.';
+    note.textContent='One vote each — tap another film to move it. Next screening: '+
+      ([club.schedule,club.location].filter(Boolean).join(' · ')||'not announced yet')+'.';
   }
   const tot=document.getElementById('movieVoteTotal');
-  if(tot) tot.textContent=total+' vote'+(total===1?'':'s')+' cast'+(movieVote?' · you have voted':' · you have not voted yet');
+  if(tot) tot.textContent=total+' vote'+(total===1?'':'s')+' cast'+(myVote?' · you have voted':' · you have not voted yet');
 }
-function castMovieVote(id){
-  const list=movieNominees();
-  const pick=list.find(function(m){return m.id===id;});
-  if(!pick) return;
-  if(movieVote===id){                       /* tapping your own choice withdraws it */
-    pick.votes--; movieVote=null;
-    renderMovieVote();
-    return;
-  }
-  if(movieVote){                            /* moving a vote must release the old one */
-    const prev=list.find(function(m){return m.id===movieVote;});
-    if(prev) prev.votes--;
-  }
-  pick.votes++; movieVote=id;
-  renderMovieVote();
+async function castMovieVote(id){
+  const pick=movieNominees().find(function(m){return m.id===id;}), again=movieVote()===id;   /* tapping your own choice withdraws it */
+  if(!pick||!await shareOr({do:'mark',kind:'film',item:id,value:again?0:1})||again) return;
   addNotification('🎬','You voted for "'+pick.title+'" as the next screening',function(){showPage('movieclub');});
 }
-function submitFilmSuggestion(){
-  const t=(document.getElementById('filmTitle').value||'').trim();
-  if(missing('filmTitle')) return;
-  const y=(document.getElementById('filmYear').value||'').trim();
-  if(missing('filmYear')) return;
-  const why=(document.getElementById('filmWhy').value||'').trim();
-  const id='mv-new-'+(movieNominees().length+1);
-  movieNominees().push({id:id,title:t,year:y,director:'Suggested by a student',
-    genre:'Student pick',synopsis:why||'Put forward by a club member.',
-    emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)',votes:0,suggested_by:'You'});
-  castMovieVote(id);                        /* your suggestion carries your vote */
-  document.getElementById('filmTitle').value='';
-  document.getElementById('filmYear').value='';
-  document.getElementById('filmWhy').value='';
-  addNotification('🎞️','"'+t+'" was added to the ballot',function(){showPage('movieclub');});
+async function submitFilmSuggestion(){
+  const ids=['filmTitle','filmYear','filmWhy'], val=ids.map(function(id){return document.getElementById(id).value.trim();});
+  if(missing('filmTitle')||missing('filmYear')) return;
+  if(!await shareOr({do:'post',kind:'film',doc:{title:val[0],year:val[1],why:val[2]}})) return;
+  await share({do:'mark',kind:'film',item:myPosts('film')[0].id,value:1});     /* your suggestion carries your vote */
+  ids.forEach(function(id){ document.getElementById(id).value=''; });
+  addNotification('🎞️','"'+val[0]+'" was added to the ballot',function(){showPage('movieclub');});
 }
 
 /* ── VOLUNTEERS CLUB ── */
 function switchVolTab(name){switchTab('#page-volclub','svc-tab-content','vol','vol-',name);}
-function pickDonateAmt(el){
-  el.parentElement.querySelectorAll('.donate-amt').forEach(function(a){a.classList.remove('sel')});
-  el.classList.add('sel');
-}
-function donateToFund(btn){
-  const wrap=btn.parentElement;
-  const sel=wrap.querySelector('.donate-amt.sel');
-  const amt=sel?parseInt(sel.textContent.replace(/,/g,''),10):10000;
-  const card=btn.closest('.fund-card');
-  const fill=card.querySelector('.progress-fill');
-  const amountsEl=card.querySelector('.fund-amounts span:first-child b');
-  const raised=parseInt(amountsEl.textContent.replace(/,/g,''),10)+amt;
-  amountsEl.textContent=raised.toLocaleString();
-  const goal=parseInt(card.querySelector('.fund-amounts span:last-child').textContent.replace(/[^\d]/g,''),10);
-  const pct=Math.min(100,Math.round(raised/goal*100));
-  fill.style.width=pct+'%';
-  const title=card.querySelector('.fund-title').textContent;
-  addNotification('💛','Thanks for donating '+amt.toLocaleString()+' so\'m to "'+title+'"!',function(){showPage('volclub');switchVolTab('fund');});
-  if(sel) sel.classList.remove('sel');
+/* Joining a community is a request to the Volunteers Club, who see it in their console. */
+function renderCommunities(){
+  document.querySelectorAll('#vol-communities .lf-item').forEach(function(el){
+    const name=el.querySelector('.lf-title').textContent, btn=el.querySelector('.jbtn');
+    const mine=myRequests('community').find(function(p){return p.doc.title===name&&p.status!=='Declined';});
+    btn.className='jbtn '+(mine?'joined':'join');
+    btn.textContent=!mine?'Ask to join':mine.status?'✓ Member':'✓ Asked';
+    btn.onclick=function(){
+      if(mine) return removeMine(mine.id);
+      sendRequest('volunteers','community','',name,'Wants to join');
+    };
+  });
 }
 
 
@@ -1553,13 +1480,15 @@ function renderSUContacts(){
     return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="background:'+escapeHtml(lead.grad)+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
   }).join('')||'<div class="cv-pv-empty">No club leaders have been added yet.</div>';
 }
-function submitSUFeedback(){
+async function submitSUFeedback(){
   if(missing('fbMessage')) return;
-  const cat=document.getElementById('fbCategory').value;
-  const anon=document.getElementById('fbAnon').checked;
-  addNotification('🗳️','Your '+cat.toLowerCase()+' feedback was sent to the SU'+(anon?' anonymously':''),function(){showPage('su');switchSUTab('feedback');});
-  document.getElementById('fbMessage').value='';
-  document.getElementById('fbAnon').checked=false;
+  const box=document.getElementById('fbMessage'), anon=document.getElementById('fbAnon'), cat=document.getElementById('fbCategory').value;
+  if(!await shareOr({do:'post',kind:'feedback',anonymous:anon.checked,doc:{category:cat,text:box.value}})) return;
+  addNotification('🗳️','Your '+cat.toLowerCase()+' feedback was sent to the SU'+(anon.checked?' without your name':''),function(){showPage('su');switchSUTab('feedback');});
+  box.value=''; anon.checked=false;
+}
+function renderMyFeedback(){
+  document.getElementById('myFeedback').innerHTML=myPosts('feedback').map(function(p){ return mineRow(p,p.doc.text); }).join('');
 }
 function changeTicketQty(btn,delta){
   const span=btn.parentElement.querySelector('.ticket-qty-val');
@@ -1568,27 +1497,15 @@ function changeTicketQty(btn,delta){
   if(v>10) v=10;
   span.textContent=v;
 }
-function buySUTicket(btn,title,unitPrice,iso){
-  const wrap=btn.parentElement;
-  const qty=parseInt(wrap.querySelector('.ticket-qty-val').textContent,10);
-  const total=qty*unitPrice;
-  const card=btn.closest('.fund-card');
-  const remainEl=card.querySelector('.fund-days');
-  const remain=parseInt(remainEl.textContent.replace(/[^\d]/g,''),10)-qty;
-  remainEl.textContent=Math.max(0,remain)+' tickets remaining';
-  const totalText=total===0?'Free':total.toLocaleString()+" so'm";
-  /* the UI promises this lands in the Calendar — make that true */
-  addToCalendar(dateOf(iso),title,card.querySelector('.fund-org').textContent,'#25356F','social');
-  const list=document.getElementById('myTicketsList');
-  const placeholder=list.querySelector('.ev-row');
-  if(placeholder&&placeholder.textContent.includes('No tickets')) placeholder.remove();
-  const row=document.createElement('div');
-  row.className='ev-row';
-  row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">×</div><div class="ev-dy">'+qty+'</div></div><div class="ev-clr" style="background:var(--navy)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">'+totalText+' · Added to your Calendar</div></div>';
-  list.prepend(row);
-  addNotification('🎟️','You bought '+qty+' ticket'+(qty>1?'s':'')+' for "'+title+'"',function(){showPage('su');switchSUTab('tickets');});
-  wrap.querySelector('.ticket-qty-val').textContent='1';
+async function reserveTicket(btn,t){
+  const box=btn.parentElement.querySelector('.ticket-qty-val'), n=parseInt(box.textContent,10), total=n*t.price_value;
+  const cost=total?total.toLocaleString('en-US')+" so'm to pay the SU":'Free';
+  if(!await sendRequest('su','ticket',t.id,n+' × '+t.title,cost)) return;
+  addNotification('🎟️','You reserved '+n+(n>1?' tickets':' ticket')+' for "'+t.title+'". '+(total?'Pay the SU to get '+(n>1?'them':'it')+'.':''),function(){showPage('su');switchSUTab('tickets');});
+}
+function renderMyTickets(){
+  document.getElementById('myTicketsList').innerHTML=myRequests('ticket').map(function(p){ return mineRow(p,p.doc.detail||''); }).join('')||
+    '<div class="ev-row" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3);font-weight:500">No tickets reserved yet</div></div></div>';
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -1648,16 +1565,16 @@ function filterClubs(cat,btn){
 
 /* ── Marketplace ── */
 let mktFilter='all';
+const MKT_ICONS={textbooks:'📘',electronics:'⌨️',clothing:'👕',housing:'🏠',services:'🛠️'};
 function renderMarketplace(){
-  const grid=document.getElementById('mktGrid');
-  if(!grid) return;
-  grid.innerHTML=(DB.marketplace_items||[]).map(function(m){
-    return '<div class="mkt-card" data-cat="'+escapeHtml(m.category)+'" data-seller="'+escapeHtml(m.seller_id)+'" onclick="openMktDetail(this)">'+
-      '<div class="mkt-img" style="background:'+escapeHtml(m.bg_color)+'">'+escapeHtml(m.emoji)+'</div>'+
-      '<div class="mkt-body"><div class="mkt-title">'+escapeHtml(m.title)+'</div>'+
-      '<div class="mkt-price">'+escapeHtml(m.price_label)+'</div>'+
-      '<div class="mkt-row"><div class="mkt-cond">'+escapeHtml(m.condition)+'</div>'+
-      '<div class="mkt-seller"><div class="mkt-av">'+escapeHtml(m.seller_initials)+'</div>'+escapeHtml(m.seller_name)+'</div>'+
+  document.getElementById('mktGrid').innerHTML=sharedPosts('listing').map(function(p){
+    const seller=personById(p.owner)||{};
+    return '<div class="mkt-card" data-cat="'+escapeHtml(p.doc.category||'other')+'" onclick="openMktDetail('+jsArg(p.id)+')">'+
+      '<div class="mkt-img" style="background:var(--accent-lt)">'+(MKT_ICONS[p.doc.category]||'📦')+'</div>'+
+      '<div class="mkt-body"><div class="mkt-title">'+escapeHtml(p.doc.title)+'</div>'+
+      '<div class="mkt-price">'+escapeHtml(p.doc.price)+'</div>'+
+      '<div class="mkt-row"><div class="mkt-cond">'+escapeHtml(p.doc.condition||'')+'</div>'+
+      '<div class="mkt-seller"><div class="mkt-av">'+escapeHtml(seller.initials||'')+'</div>'+escapeHtml(shortName(sharedName(p.owner)))+'</div>'+
       '</div></div></div>';
   }).join('');
   applyMktFilter();
@@ -1679,7 +1596,7 @@ let mediaFilter='all';
 function renderMediaGrid(){
   const grid=document.getElementById('mediaGrid');
   if(!grid) return;
-  grid.innerHTML=(DB.media_items||[]).map(function(m,i){
+  grid.innerHTML=mediaItems().map(function(m,i){
     const gid='mg'+(i+1);
     const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+escapeHtml(m.duration)+'</div>':'';
     const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
@@ -1811,6 +1728,7 @@ function renderCalendarEvents(){
     row.onclick=function(){openCalendarEvent(e.id);};
   });
   renderWeekAhead();
+  renderMyCalendar();
   renderMainCalendar();
   renderMapEvents();
 }
@@ -1819,29 +1737,16 @@ function renderCalendarEvents(){
 
 /* ── Lost & Found ── */
 function renderLostFound(){
-  const list=document.getElementById('lfList');
-  if(!list) return;
-  list.innerHTML='';
-  (DB.lost_found||[]).forEach(function(i){
-    /* set by the HelpDesk console; a resolved item keeps its Lost/Found tab */
-    const done=inboxAction('lost_found',i.id);
-    const el=document.createElement('div');
-    el.className='lf-item'; el.dataset.status=i.status;
-    el.innerHTML='<div class="lf-thumb"></div><div class="lf-body">'+
-      '<div class="lf-hd"><div class="lf-title"></div><span class="pill '+(done||i.status==='Found'?'p-green':'p-red')+'"></span></div>'+
-      '<div class="lf-meta"></div><div class="lf-desc"></div>'+
-      '<div class="lf-foot"><div class="lf-poster"></div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')"></button></div></div>';
-    el.querySelector('.lf-thumb').textContent=i.icon_emoji;
-    el.querySelector('.lf-title').textContent=i.title;
-    el.querySelector('.pill').textContent=done?done.status:i.status;
-    el.querySelector('.lf-meta').textContent='📍 '+i.location+' · '+i.date_label;
-    el.querySelector('.lf-desc').textContent=i.description||'';
-    el.querySelector('.lf-poster').textContent='Posted by '+i.posted_by+(done?' · Handled by '+done.handled_by:'');
-    /* nothing left to claim or hand in once the desk has closed it */
-    const act=el.querySelector('.pg-action-outline');
-    if(done) act.remove(); else act.textContent=i.action_label;
-    list.appendChild(el);
-  });
+  document.getElementById('lfList').innerHTML=sharedPosts('lost_found').map(function(p){
+    const d=p.doc, mine=isMe(p.owner);
+    return '<div class="lf-item" data-status="'+escapeHtml(d.type)+'"><div class="lf-thumb">'+(LF_ICONS[d.category]||'📦')+'</div><div class="lf-body">'+
+      '<div class="lf-hd"><div class="lf-title">'+escapeHtml(d.title)+'</div><span class="pill '+(p.status||d.type==='Found'?'p-green':'p-red')+'">'+escapeHtml(p.status||d.type)+'</span></div>'+
+      '<div class="lf-meta">📍 '+escapeHtml(d.location+' · '+sharedDay((d.date||'')+'T12:00'))+'</div><div class="lf-desc">'+escapeHtml(d.description||'')+'</div>'+
+      '<div class="lf-foot"><div class="lf-poster">Posted by '+escapeHtml(mine?'you':sharedName(p.owner))+(p.status?' · Handled by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
+      /* the person who posted it is the one who knows; nothing is left to do once the desk has closed it */
+      (p.status?'':mine?takeBack(p.id):'<button class="pg-action-outline" onclick="openDirectChat('+jsArg(p.owner)+')">'+(d.type==='Lost'?'I found this':'This is mine')+'</button>')+
+      '</div></div></div>';
+  }).join('');
   applyLFFilter();
 }
 
@@ -1855,9 +1760,9 @@ function renderJobs(){
     el.className='job-item'; el.dataset.job=j.job_type;
     el.innerHTML='<div class="job-hd"><div class="job-logo"></div>'+
       '<div class="job-info"><div class="job-title"></div><div class="job-company"></div><div class="job-tags"></div></div>'+
-      '<div class="job-save" onclick="toggleSaveJob(this)"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div>'+
+      '<div class="job-save'+(myMark('job',j.id)?' saved':'')+'" aria-label="Save this vacancy" aria-pressed="'+!!myMark('job',j.id)+'" onclick="toggleSaveJob('+jsArg(j.id)+')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div>'+
       '<div class="job-desc"></div>'+
-      '<div class="job-foot"><div class="job-deadline"></div><button class="jbtn join" onclick="toggleApplyJob(this)">Apply</button></div>';
+      '<div class="job-foot"><div class="job-deadline"></div><button class="jbtn join" onclick="switchCDCTab(\'chat\')">Ask the Career Centre</button></div>';
     const logo=el.querySelector('.job-logo');
     logo.style.background=j.logo_gradient; logo.textContent=j.logo_letter;
     el.querySelector('.job-title').textContent=j.title;
@@ -1917,7 +1822,7 @@ function renderSUTickets(){
     const card=document.createElement('div');
     card.className='fund-card';
     card.innerHTML='<div class="fund-hd"><div class="fund-emoji"></div><div><div class="fund-title"></div><div class="fund-org"></div></div></div>'+
-      '<div class="fund-desc"></div><div class="fund-days" style="margin-top:var(--sp-1h)"></div>'+
+      '<div class="fund-desc"></div>'+
       '<div class="fund-foot"><div class="ticket-price"></div><div class="ticket-qty">'+
       '<button class="ticket-qty-btn" onclick="changeTicketQty(this,-1)">−</button>'+
       '<span class="ticket-qty-val">1</span>'+
@@ -1927,11 +1832,10 @@ function renderSUTickets(){
     card.querySelector('.fund-title').textContent=t.title;
     card.querySelector('.fund-org').textContent=t.when_label;
     card.querySelector('.fund-desc').textContent=t.description;
-    card.querySelector('.fund-days').textContent=t.remaining+' tickets remaining';
     card.querySelector('.ticket-price').textContent=t.price_label;
     const buy=card.querySelector('.jbtn');
-    buy.textContent=t.action_label;
-    buy.onclick=function(){ buySUTicket(buy,t.title,t.price_value,t.date); };
+    buy.textContent='Reserve';
+    buy.onclick=function(){ reserveTicket(buy,t); };
     host.appendChild(card);
   });
 }
@@ -1996,7 +1900,7 @@ function openMaterial(btn){
   const meta=card.querySelector('.st-meta').textContent;
   openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+escapeHtml(meta)+'</div>'+
     '<div class="td-bio">'+escapeHtml(desc)+'</div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="addNotification(\'📚\',\'Opened study material — this is a demo, no file is attached\',function(){});closeModal();">Download / open material</div>');
+    '<div class="pg-sub" style="margin:var(--sp-1h) 0 0">The file has not been added to the portal yet. Look for it in Moodle.</div>');
 }
 
 /* ── Flashcards ── */
@@ -2061,7 +1965,7 @@ function renderFeaturedQuiz(){
     '<div class="quiz-meta-row">'+
       '<div class="quiz-meta"><b>'+n+'</b>Questions</div>'+
       '<div class="quiz-meta"><b>'+escapeHtml(q.duration_label||'—')+'</b>Duration</div>'+
-      '<div class="quiz-meta"><b>'+(q.played||0)+'</b>Played</div>'+
+      '<div class="quiz-meta"><b>'+markCount('quiz',q.id)+'</b>Played</div>'+
       '<div class="quiz-meta"><b>'+escapeHtml(q.prize_label||'—')+'</b>Top prize</div>'+
     '</div></div>';
 }
@@ -2071,7 +1975,7 @@ function renderQuizLeaderboard(){
   if(!box) return;
   const people={};
   (DB.people||[]).forEach(function(p){people[p.id]=p;});
-  const rows=(DB.quiz_leaderboard||[]).slice().sort(function(a,b){return b.points-a.points;});
+  const rows=SHARED.scores;
   box.innerHTML=rows.map(function(r,i){
     const p=people[r.account_id]||accountFor(r.account_id)||{name:r.account_id,initials:'?'};
     const me=isMe(r.account_id);
@@ -2081,15 +1985,7 @@ function renderQuizLeaderboard(){
       '<div class="on-av"'+faceAttr(r.account_id)+' style="'+escapeHtml(av)+'">'+facePhoto(r.account_id)+escapeHtml(p.initials||'')+'</div>'+
       '<div class="lb-name">'+escapeHtml(p.name)+(me?'<span class="lb-you">You</span>':'')+'</div>'+
       '<div class="lb-score">'+r.points+' pts</div></div>';
-  }).join('');
-}
-/* Every quiz awards points — course practice included. */
-function awardQuizPoints(points){
-  if(!points) return;
-  let row=(DB.quiz_leaderboard||[]).find(function(r){return isMe(r.account_id);});
-  if(!row){ row={id:'ql-me',account_id:ME.id,points:0}; (DB.quiz_leaderboard||[]).push(row); }
-  row.points+=points*10;                 /* 10 pts a correct answer */
-  renderQuizLeaderboard();
+  }).join('')||'<div class="cv-pv-empty">Nobody has scored yet. Play a quiz to be the first.</div>';
 }
 function renderQuizzes(){
   const grid=document.getElementById('quizzesList');
@@ -2115,36 +2011,37 @@ function renderExams(){
       '<div class="st-title">'+escapeHtml(e.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(e.description)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(e.duration_label)+' · '+e.question_count+' Q</span>'+
-      '<button class="pg-action-outline" onclick="startExam(this)">'+(e.kind==='demo_exam'?'Start exam':'Start test')+'</button></div>'+
+      '<button class="pg-action-outline" data-exam="'+escapeHtml(e.id)+'" onclick="startExam(this)">Open</button></div>'+
       '<span class="st-tag" style="align-self:flex-start;background:'+(e.kind==='demo_exam'?'var(--red-lt);color:var(--red)':'var(--blue-lt);color:var(--blue)')+'">'+(e.kind==='demo_exam'?'Demo exam':'Practice test')+'</span></div>';
   }).join('');
 }
 function startExam(btn){
-  const card=btn.closest('.st-card');
-  const title=card.querySelector('.st-title').textContent;
-  openModal(title,'<div class="td-bio" style="margin-bottom:var(--sp-1h)">This is a demo — a full paper would open here in exam mode, timed, one question at a time.</div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'📝\','+jsArg('Started: '+title)+',function(){showPage(\'study\');switchStudyTab(\'practice\')});closeModal();">Begin in exam mode</div>');
+  const e=(DB.practice_exams||[]).find(function(x){return x.id===btn.dataset.exam;});
+  const quiz=(DB.academic_quizzes||[]).find(function(q){return q.kind!=='general'&&q.course===e.course;});
+  openModal(e.title,'<div class="td-bio">The questions of this paper have not been added to the portal yet.'+(quiz?' You can practise the same course with a short quiz.':'')+'</div>'+
+    (quiz?'<button class="pg-action" style="margin-top:var(--sp-1h)" onclick="startAcademicQuiz('+jsArg(quiz.id)+')">Start the '+escapeHtml(quiz.title)+' quiz</button>':''));
 }
 
 /* quiz runner (shared by Journal quiz too) */
-let quizItems=[], quizIndex=0, quizScore=0, quizTitle='';
+let quizItems=[], quizIndex=0, quizScore=0, quizTitle='', quizPlayed='';
 function startAcademicQuiz(quizId){
   const quiz=(DB.academic_quizzes||[]).find(function(q){return q.id===quizId;});
   quizItems=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===quizId;})
     .map(function(x){return {q:x.question,a:x.options,correct:x.correct_index};});
   quizTitle=quiz?quiz.title:'Quiz';
-  quizIndex=0; quizScore=0;
+  quizIndex=0; quizScore=0; quizPlayed=quizId;
   renderQuizItem();
 }
 function renderQuizItem(){
   if(quizIndex>=quizItems.length){
-    const earned=quizScore*10;
-    awardQuizPoints(quizScore);
+    /* ten points a correct answer; only the best result of each quiz counts, so playing again cannot pile them up */
+    const earned=quizScore*10, better=earned>myMark('quiz',quizPlayed);
+    if(better) shareOr({do:'mark',kind:'quiz',item:quizPlayed,value:earned});
     openModal(quizTitle+' — complete',
       '<div class="td-bio">You scored <b>'+quizScore+' / '+quizItems.length+'</b>'+
-      (earned?' — <b>+'+earned+' pts</b> on the campus leaderboard.':'.')+'</div>'+
+      (better?' — <b>'+earned+' pts</b> on the campus leaderboard.':earned?'. Your best result is '+myMark('quiz',quizPlayed)+' pts, and that is the one that counts.':'.')+'</div>'+
       '<div class="pg-action" style="width:100%;justify-content:center;margin-top:var(--sp-1h)" onclick="closeModal();showPage(\'quiz\')">View leaderboard</div>');
-    addNotification('🧠','You scored '+quizScore+'/'+quizItems.length+' on '+quizTitle+(earned?' (+'+earned+' pts)':''),function(){showPage('quiz');});
+    addNotification('🧠','You scored '+quizScore+'/'+quizItems.length+' on '+quizTitle+(better?' ('+earned+' pts)':''),function(){showPage('quiz');});
     return;
   }
   const it=quizItems[quizIndex];
@@ -2164,21 +2061,11 @@ function renderPodcasts(){
   if(!box) return;
   box.innerHTML=(DB.study_podcasts||[]).map(function(p){
     return '<div class="pod-item" data-id="'+escapeHtml(p.id)+'">'+
-      '<div class="pod-play" style="background:'+escapeHtml(p.color)+'" onclick="togglePodcast(this)">'+
-        '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>'+
+      '<div class="pod-play" style="background:'+escapeHtml(p.color)+';cursor:default">'+escapeHtml(p.emoji||'🎧')+'</div>'+
       '<div class="pod-body"><div class="pod-title">'+escapeHtml(p.title)+'</div>'+
       '<div class="pod-meta">'+escapeHtml(COURSE_SHORT[p.course]||p.course)+' · '+escapeHtml(p.episode_label)+' · '+escapeHtml(p.duration_label)+' · '+escapeHtml(p.host)+'</div>'+
-      '<div class="pod-bar"><span></span></div></div></div>';
+      (p.audio_url?'<audio controls preload="none" style="width:100%" src="'+escapeHtml(p.audio_url)+'"></audio>':'<div class="pod-meta">The recording has not been added yet.</div>')+'</div></div>';
   }).join('');
-}
-function togglePodcast(btn){
-  const item=btn.closest('.pod-item');
-  const on=item.classList.toggle('playing');
-  btn.innerHTML=on?'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
-                 :'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-  document.querySelectorAll('.pod-item.playing').forEach(function(other){
-    if(other!==item){ other.classList.remove('playing'); other.querySelector('.pod-play').innerHTML='<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>'; }
-  });
 }
 
 /* ── Revision sessions + requests ── */
@@ -2193,7 +2080,7 @@ function renderRevisionSessions(){
   if(!box) return;
   box.innerHTML=(DB.revision_sessions||[]).filter(function(s){return notPast(s.date);}).map(function(s){
     const dow=(s.date_label.split(',')[0]||'').trim();
-    const full=s.registered>=s.capacity;
+    const mine=!!myMark('seat',s.id), left=s.capacity-markCount('seat',s.id), full=left<=0&&!mine;
     const rk=REV_KIND[s.kind]||REV_KIND.revision;
     return '<div class="rev-item" data-kind="'+escapeHtml(s.kind)+'">'+
       '<div class="rev-date"><div class="rev-dow">'+escapeHtml(dow)+'</div><div class="rev-day" style="color:'+escapeHtml(s.color)+'">'+s.day+'</div></div>'+
@@ -2202,8 +2089,8 @@ function renderRevisionSessions(){
       '<div class="rev-sub">'+escapeHtml(s.host_name)+' · '+escapeHtml(COURSE_SHORT[s.course]||s.course)+'</div>'+
       '<div class="rev-foot">'+
         '<span class="rev-kind '+rk.cls+'">'+rk.label+'</span>'+
-        '<span class="rev-seats" id="seats-'+escapeHtml(s.id)+'">'+(full?'Full':(s.capacity-s.registered)+' seats left')+'</span>'+
-        '<button class="jbtn '+(full?'joined':'join')+'" onclick="registerRevision(this,'+jsArg(s.id)+')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':'Register')+'</button>'+
+        '<span class="rev-seats">'+(left<=0?'Full':left+' seats left')+'</span>'+
+        '<button class="jbtn '+(full||mine?'joined':'join')+'" onclick="registerRevision('+jsArg(s.id)+')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':mine?'✓ Registered':'Register')+'</button>'+
       '</div></div></div>';
   }).join('');
   applyRevFilter();
@@ -2219,54 +2106,25 @@ function filterRevisions(kind,btn){
   if(btn) btn.classList.add('active');
   applyRevFilter();
 }
-const revRegistered={};
-function registerRevision(btn,id){
-  if(revRegistered[id]) return;
-  const s=(DB.revision_sessions||[]).find(function(x){return x.id===id;});
-  if(!s||s.registered>=s.capacity) return;
-  s.registered++; revRegistered[id]=true;
-  const left=s.capacity-s.registered;
-  document.getElementById('seats-'+id).textContent=left>0?left+' seats left':'Full';
-  toggleJoinState(btn,'✓ Registered','Register');
-  addToCalendar(dateOf(s.date),s.title,s.time_label+' · '+s.location,s.color,'academic');
-  addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
+async function registerRevision(id){
+  const s=(DB.revision_sessions||[]).find(function(x){return x.id===id;}), on=!myMark('seat',id);
+  if(await shareOr({do:'mark',kind:'seat',item:id,value:on?1:0})&&on) addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
 }
-const SCOPE_LABEL={course:'Course',module:'Module',semester:'Semester',component:'Component'};
-let reqVoted={};
 function renderRevisionRequests(){
-  const box=document.getElementById('revRequestsList');
-  if(!box) return;
-  const rows=(DB.revision_requests||[]).slice().sort(function(a,b){return b.votes-a.votes;});
-  box.innerHTML=rows.map(function(r){
-    return '<div class="req-item">'+
-      '<div class="req-vote'+(reqVoted[r.id]?' voted':'')+'" onclick="voteRequest(this,'+jsArg(r.id)+')">'+
-        '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
-        '<span class="req-votes" id="votes-'+escapeHtml(r.id)+'">'+r.votes+'</span></div>'+
-      '<div class="req-body"><div class="req-target">'+escapeHtml(r.target)+'</div>'+
-      '<div class="req-topic">'+escapeHtml(r.topic||'')+'</div></div>'+
-      '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[r.scope]||r.scope)+'</div>'+
-      (r.status==='scheduled'?'<span class="st-tag" style="background:var(--green-lt);color:var(--green)">Scheduled</span>':'<span class="st-tag">Open</span>')+'</div></div>';
-  }).join('');
+  document.getElementById('revRequestsList').innerHTML=byVotes('revision').map(function(p){
+    return '<div class="req-item">'+voteBox(p.id)+
+      '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.target)+'</div><div class="req-topic">'+escapeHtml(p.doc.topic||'')+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[p.doc.scope]||'')+'</div>'+answerPill(p.status,'Open')+
+      (isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+  }).join('')||'<div class="cv-pv-empty">No requests yet.</div>';
 }
-function voteRequest(el,id){
-  const r=(DB.revision_requests||[]).find(function(x){return x.id===id;});
-  if(!r) return;
-  if(reqVoted[id]){ r.votes--; reqVoted[id]=false; el.classList.remove('voted'); }
-  else{ r.votes++; reqVoted[id]=true; el.classList.add('voted'); }
-  document.getElementById('votes-'+id).textContent=r.votes;
-}
-function submitRevisionRequest(){
-  const target=(document.getElementById('reqTarget').value||'').trim();
+async function submitRevisionRequest(){
+  const val=function(id){ return document.getElementById(id).value.trim(); }, target=val('reqTarget');
   if(missing('reqTarget')) return;
-  const scope=document.getElementById('reqScope').value;
-  const topic=(document.getElementById('reqTopic').value||'').trim();
-  const id='req-new-'+((DB.revision_requests||[]).length+1);
-  (DB.revision_requests||[]).push({id:id,scope:scope,target:target,topic:topic,votes:1,requested_by:'You',status:'open'});
-  reqVoted[id]=true;
-  renderRevisionRequests();
+  if(!await shareOr({do:'post',kind:'revision',doc:{scope:val('reqScope'),target:target,topic:val('reqTopic')}})) return;
   document.getElementById('reqTarget').value='';
   document.getElementById('reqTopic').value='';
-  addNotification('📨','Your revision request for "'+target+'" was submitted',function(){showPage('study');switchStudyTab('revisions');});
+  addNotification('📨','Your revision request for "'+target+'" was sent to the Students\' Union',function(){showPage('study');switchStudyTab('revisions');});
 }
 
 /* ── Lecturers ── */
@@ -2279,39 +2137,35 @@ function renderLecturers(){
       '<div><div class="st-title">'+escapeHtml(l.name)+'</div><div class="st-course">'+escapeHtml(l.title)+'</div></div></div>'+
       '<div class="st-desc">📧 '+escapeHtml(l.email)+'<br>📍 '+escapeHtml(l.office)+'<br>🕑 '+escapeHtml(l.office_hours)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(l.course)+'</span>'+
-      '<button class="pg-action-outline" onclick="contactLecturer('+jsArg(l.name)+','+jsArg(l.email)+')">Message</button></div></div>';
+      '<a class="pg-action-outline" href="mailto:'+escapeHtml(String(l.email).split('@').map(encodeURIComponent).join('@'))+'">Email</a></div></div>';
   }).join('')||'<div class="cv-pv-empty">No lecturers have been added yet.</div>';
-}
-function contactLecturer(name,email){
-  openModal('Contact '+name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(email)+'</div>'+
-    '<div class="form-row"><label class="form-label">Subject</label><input class="form-input" id="lecSubj" type="text" placeholder="e.g. Question about Lecture 8"></div>'+
-    '<div class="form-row"><label class="form-label">Message</label><textarea class="form-textarea" id="lecMsg" placeholder="Write your message…"></textarea></div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'✉️\','+jsArg('Message sent to '+name)+',function(){});closeModal();">Send</div>');
 }
 
 /* ── Jeopardy ── */
+let jeoRoom=null;      /* the room this board plays for */
 function renderJeopardyRooms(){
-  const grid=document.getElementById('jeoRoomsList');
-  if(!grid) return;
-  grid.innerHTML=(DB.jeopardy_rooms||[]).map(function(r){
-    const live=r.status==='in_progress';
+  const color={Strategy:'#0B2444','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9'};
+  const rooms=sharedPosts('room');
+  if(jeoRoom&&!rooms.some(function(r){return r.id===jeoRoom;})) jeoRoom=null;
+  document.getElementById('jeoRoomsList').innerHTML=rooms.map(function(r){
+    const players=SHARED.rooms[r.id]||[], inside=players.some(function(x){return isMe(x.user);}), mine=isMe(r.owner);
     return '<div class="st-card">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(r.color)+'">🎯</div>'+
-      '<div><div class="st-title">'+escapeHtml(r.name)+'</div><div class="st-course">'+escapeHtml(r.theme)+' · host '+escapeHtml(r.host)+'</div></div></div>'+
-      '<div class="st-foot"><span class="jeo-room-players">'+
-        (live?'<span class="jeo-live">Live</span>':'')+' 👥 '+r.players+'/'+r.max_players+'</span>'+
-        (r.mine?'<span class="st-tag">'+(r.code?'Code '+escapeHtml(r.code):'Your room')+'</span>'
-          :'<button class="jbtn '+(r.joined?'joined':'join')+'" onclick="joinRoom('+jsArg(r.id)+')">'+(r.joined?'✓ Joined':live?'Spectate':'Join')+'</button>')+'</div></div>';
+      '<div class="st-top"><div class="st-ico" style="background:'+(color[r.doc.theme]||'#1E293B')+'">🎯</div>'+
+      '<div><div class="st-title">'+escapeHtml(r.doc.name)+'</div><div class="st-course">'+escapeHtml((r.doc.theme||'Mixed')+' · host '+(mine?'you':sharedName(r.owner)))+'</div></div></div>'+
+      '<div class="st-desc">'+players.slice(0,8).map(function(x){ return escapeHtml((isMe(x.user)?'You':shortName(sharedName(x.user)))+' '+x.points); }).join(' · ')+'</div>'+
+      '<div class="st-foot"><span class="jeo-room-players">'+(r.doc.open==='yes'?'':'<span class="st-tag">Code '+roomCode(r)+'</span>')+' 👥 '+players.length+'</span>'+
+      (mine?'<button class="msg-link danger" onclick="removeMine('+jsArg(r.id)+')">Close room</button>':inside?'<button class="msg-link" onclick="shareOr({do:\'leaveRoom\',id:'+jsArg(r.id)+'})">Leave</button>':'')+
+      (jeoRoom===r.id?'<span class="st-tag">Playing</span>':'<button class="jbtn join" onclick="joinRoom('+jsArg(r.id)+')">'+(inside?'Play':'Join')+'</button>')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No open rooms right now. Create one to start a game.</div>';
+  document.getElementById('jeoBoardName').textContent=jeoRoom?'Board for '+sharedPost(jeoRoom).doc.name:'Solo board';
 }
-function joinRoom(id){
-  const r=(DB.jeopardy_rooms||[]).find(function(x){return x.id===id;});
-  if(!r) return;
-  if(!r.joined&&r.status!=='in_progress'&&r.players>=r.max_players) return;
-  r.joined=!r.joined;
-  if(r.status!=='in_progress') r.players+=r.joined?1:-1;
-  if(r.joined) addNotification('🎯','You joined the Jeopardy room "'+r.name+'"',function(){showPage('study');switchStudyTab('jeopardy');});
-  renderJeopardyRooms();
+/* the first six characters of a private room's id; the server opens the room for them */
+function roomCode(r){ return r.id.slice(0,6).toUpperCase(); }
+/* A new board, and the points on it are shown to everyone in the room. */
+async function joinRoom(id){
+  if(!await shareOr({do:'mark',kind:'room',item:id,value:0})) return;
+  jeoRoom=id; jeoScore=0; jeoDone={};
+  renderJeopardyRooms(); renderJeopardyBoard();
 }
 function openCreateRoom(){
   openModal('Create a Jeopardy room',
@@ -2320,30 +2174,17 @@ function openCreateRoom(){
     '<div class="form-row"><label class="form-label">Visibility</label><select class="form-select" id="roomVis"><option value="public">Public — anyone can join</option><option value="private">Private — join by code</option></select></div>'+
     '<div class="pg-action" style="width:100%;justify-content:center" onclick="createRoom()">Create room</div>');
 }
-function createRoom(){
-  const name=(document.getElementById('roomName').value||'').trim();
+async function createRoom(){
+  const val=function(id){ return document.getElementById(id).value.trim(); }, name=val('roomName'), open=val('roomVis')==='public';
   if(missing('roomName')) return;
-  const theme=document.getElementById('roomTheme').value;
-  const vis=document.getElementById('roomVis').value;
-  const themeColor={Strategy:'#0B2444','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9',Mixed:'#1E293B'}[theme]||'#0B2444';
-  const code=vis==='private'?jeopardyCode():null;
-  const id='jr-new-'+((DB.jeopardy_rooms||[]).length+1);
-  (DB.jeopardy_rooms||[]).unshift({id:id,mine:true,name:name,host:'You',theme:theme,visibility:vis,players:1,max_players:8,status:'waiting',code:code,color:themeColor});
-  renderJeopardyRooms();
+  if(!await shareOr({do:'post',kind:'room',doc:{name:name,theme:val('roomTheme'),open:open?'yes':''}})) return;
+  const r=myPosts('room')[0];
+  await joinRoom(r.id);
   closeModal();
-  if(vis==='private'){
-    openModal('Private room created',
-      '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Share this code so friends can join "'+escapeHtml(name)+'":</div>'+
-      '<div class="login-help-creds"><div><span>Room code</span><b id="newRoomCode">'+code+'</b><button type="button" class="dcc-copy" onclick="copyRoomCode(this)">Copy</button></div></div>');
-  } else {
-    addNotification('🎯','Your public room "'+name+'" is live',function(){showPage('study');switchStudyTab('jeopardy');});
-  }
-}
-function jeopardyCode(){
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let n=Math.floor((Date.now()%1000)+(performance.now()%1000)), out='';
-  for(let i=0;i<6;i++){ out+=A[n%A.length]; n=Math.floor(n/2)+i*7+13; }
-  return out;
+  if(open) return addNotification('🎯','Your public room "'+name+'" is open for two days',function(){showPage('study');switchStudyTab('jeopardy');});
+  openModal('Private room created',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Share this code so friends can join "'+escapeHtml(name)+'". The room is open for two days.</div>'+
+    '<div class="login-help-creds"><div><span>Room code</span><b id="newRoomCode">'+roomCode(r)+'</b><button type="button" class="dcc-copy" onclick="copyRoomCode(this)">Copy</button></div></div>');
 }
 function copyRoomCode(btn){
   const text=document.getElementById('newRoomCode').textContent;
@@ -2357,13 +2198,14 @@ function openJoinPrivateRoom(){
     '<div class="form-row"><input class="form-input" id="joinCode" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-family:\'Space Grotesk\',sans-serif;font-weight:700"></div>'+
     '<div class="pg-action" style="width:100%;justify-content:center" onclick="joinPrivateRoom()">Join room</div><div class="login-error" id="joinErr">No open room has that code.</div>');
 }
-function joinPrivateRoom(){
-  const code=(document.getElementById('joinCode').value||'').trim().toUpperCase();
+async function joinPrivateRoom(){
+  const code=document.getElementById('joinCode').value.trim(), err=document.getElementById('joinErr');
   if(missing('joinCode')) return;
-  const r=(DB.jeopardy_rooms||[]).find(function(x){return x.code===code;});
-  if(!r){ document.getElementById('joinErr').classList.add('show'); return; }
+  const problem=await share({do:'enterRoom',code:code});
+  if(problem){ err.textContent=problem; err.classList.add('show'); return; }
   closeModal();
-  if(!r.mine&&!r.joined) joinRoom(r.id);
+  const r=sharedPosts('room').find(function(x){return roomCode(x)===code.toUpperCase();});
+  if(r) joinRoom(r.id);
 }
 
 let jeoScore=0, jeoDone={};
@@ -2408,6 +2250,7 @@ function scoreClue(id,got){
   const c=(DB.jeopardy_clues||[]).find(function(x){return x.id===id;});
   if(got) jeoScore+=c.points;
   jeoDone[id]=true;
+  if(got&&jeoRoom) shareOr({do:'mark',kind:'room',item:jeoRoom,value:jeoScore});
   closeModal();
   renderJeopardyBoard();
 }
@@ -2437,8 +2280,7 @@ async function loadData(){
     fetchBrandSvg('crest-white.svg')
   ]);
   DATA_TABLES.forEach(function(t,i){DB[t]=both[0][i];});
-  /* the clubs coordinator's changes, and without the clubs they have hidden */
-  DB.clubs=clubsWithEdits().filter(function(c){return !c.hidden;});
+  DB.all_clubs=DB.clubs;
   BMU_CREST_NAVY=both[1];
   BMU_CREST_WHITE=both[2];
   assembleViews();
@@ -2482,19 +2324,7 @@ function assembleViews(){
   BANNER_PRESETS=cfg.banner_presets||[];
   CUST_COLORS=cfg.avatar_gradients||[];
 
-  clubsData={};
-  (DB.clubs||[]).forEach(function(c){
-    clubsData[c.id]={
-      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
-      desc:c.description,schedule:c.schedule,location:c.location,
-      moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
-      posts:(DB.club_posts||[]).filter(function(p){return p.club_id===c.id;})
-        .map(function(p){return {name:p.author_name,init:p.author_initials,grad:p.author_gradient,time:p.time_label,text:p.text};}),
-      team:(DB.club_team||[]).filter(function(t){return t.club_id===c.id;})
-        .map(function(t){return {name:t.name,role:t.role,init:t.initials,grad:t.gradient};})
-    };
-  });
-
+  assembleClubs();
   ME=buildMe();
   if(!ME) return;   /* bootstrap() sends an unknown session back to sign-in */
 
@@ -2518,13 +2348,31 @@ function assembleViews(){
   });
 
   libraryCatalog=(DB.library_items||[]).map(function(b){
-    const row={emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
+    const row={id:b.id,emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
                tags:b.tags,status:b.status,action:b.action};
     if(b.action==='borrowed'&&!(DB.library_loans||[]).some(function(l){return isMe(l.account_id)&&l.title===b.title;})) row.status='On loan';
     if(b.journal_tab) row.journalTab=b.journal_tab;
     return row;
   });
-
+}
+/* also after somebody changed a club or joined one */
+function assembleClubs(){
+  /* the clubs coordinator's changes, and without the clubs they have hidden */
+  DB.clubs=clubsWithEdits().filter(function(c){return !c.hidden;});
+  clubsData={};
+  DB.clubs.forEach(function(c){
+    clubsData[c.id]={
+      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
+      desc:c.description,schedule:c.schedule,location:c.location,
+      moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
+      posts:sharedPosts('club_post').filter(function(p){return p.desk===c.id;}).map(function(p){
+        const by=personById(p.owner)||{};
+        return {name:sharedName(p.owner),init:by.initials||'',grad:by.avatar_gradient||'var(--navy)',time:sharedTime(p.at),text:p.doc.text};
+      }).concat((DB.club_posts||[]).filter(function(p){return p.club_id===c.id;}).map(function(p){return {name:p.author_name,init:p.author_initials,grad:p.author_gradient,time:p.time_label,text:p.text};})),
+      team:(DB.club_team||[]).filter(function(t){return t.club_id===c.id;})
+        .map(function(t){return {name:t.name,role:t.role,init:t.initials,grad:t.gradient};})
+    };
+  });
 }
 
 /* ── BOOTSTRAP ──
@@ -2763,31 +2611,51 @@ function refreshModerationControls(){
   });
 }
 
-/* These pages have no office or payment behind them yet. Say so where the button is, so that nobody
-   waits for an answer or thinks they paid. Take a line out once the page really works. */
-const PREVIEW_NOTES={
-  'gym-book':'Booking here is a preview. No court or room is reserved.',
+/* Lists that hold examples until the office gives the real ones. */
+const EXAMPLE_NOTES={
   'gym-schedule':'These classes are examples. Ask at the sports hall for the real times.',
-  'gym-sub':'Membership here is a preview. No card is stored and nothing is charged.',
-  'vol-fund':'Fundraising here is a preview. No money is taken.',
-  'su-tickets':'Tickets here are a preview. Nothing is charged and no ticket is issued.',
-  'su-feedback':'Feedback here is a preview and does not reach the Students\' Union yet.',
-  'hd-report':'Reports here are a preview and do not reach the HelpDesk yet.',
-  'cdc-vac':'These vacancies are examples. Applying here sends nothing to an employer.',
-  'lrc-library':'Borrowing here is a preview. No book is reserved.',
-  'radio-requests':'Requests here are a preview and do not reach the studio yet.',
-  'radio-chat':'This chat is a preview. Only you can see what you write.',
-  'study-revisions':'Registering and requesting here are a preview and are not sent to anyone yet.',
-  'study-jeopardy':'Rooms are a preview: other students cannot see or join them yet.',
-  'mktGrid':'Listings you post here are a preview. Only you can see them, until you reload.'
+  'gym-sub':'These prices are examples. Asking for a plan here charges nothing.',
+  'cdc-vac':'These vacancies are examples, so there is nothing to apply for yet.',
+  'lrc-library':'These books are examples of the catalogue.',
+  'vol-communities':'These communities are examples. Volunteers Club decides which ones really run.'
 };
-function renderPreviewNotes(){
-  Object.keys(PREVIEW_NOTES).forEach(function(id){
-    const note=document.createElement('div'), at=document.getElementById(id);
+/* Who answers what is sent from a page. Until somebody from that office can sign in, the page says so. */
+const DESK_NOTES={'hd-chat':'helpdesk','hd-lf':'helpdesk','hd-report':'helpdesk','cdc-chat':'career','gym-book':'sports','gym-sub':'sports',
+  'lrc-library':'lrc','lrc-rentals':'lrc','vol-communities':'volunteers','radio-requests':'podcast','radio-chat':'podcast','su-feedback':'su','su-tickets':'su'};
+function renderNotes(){
+  const add=function(id,text){
+    const note=document.createElement('div');
     note.className='confid-note info';
-    note.textContent='ℹ️ '+PREVIEW_NOTES[id];
-    if(id==='mktGrid') at.before(note); else at.prepend(note);
+    note.textContent='ℹ️ '+text;
+    document.getElementById(id).prepend(note);
+  };
+  Object.keys(DESK_NOTES).forEach(function(id){
+    const org=(DB.orgs||[]).find(function(o){return o.id===DESK_NOTES[id];});
+    if(org&&SHARED.staffed.indexOf(org.id)===-1) add(id,'Nobody from '+org.name+' has an account here yet. What you send is saved, and they will see it when they join.');
   });
+  Object.keys(EXAMPLE_NOTES).forEach(function(id){ add(id,EXAMPLE_NOTES[id]); });
+}
+
+/* Draws everything that people share. Runs at the start and after every change, so it only
+   touches lists: never a form somebody may be typing in. */
+let drawn=false;
+function drawShared(){
+  if(!drawn) return;
+  assembleClubs();
+  ME.clubIds=buildMe().clubIds;
+  renderProfile(); renderMyClubMeetings(); renderClubsGrid(); renderSUContacts();
+  if(currentClubKey&&clubsData[currentClubKey]) drawClub(currentClubKey);
+  renderNotifications();
+  renderMarketplace(); renderMediaGrid(); renderPlaces(); renderLostFound(); renderJobs();
+  renderCalendarEvents();
+  renderBookings(); renderGymPlan(); renderLibrary(); renderLoans(); renderMovieVote(); renderCommunities();
+  renderMyFeedback(); renderMyTickets();
+  renderTrackRequests(); renderRadioChat(); renderRevisionSessions(); renderRevisionRequests();
+  renderFeaturedQuiz(); renderQuizLeaderboard(); renderJeopardyRooms(); renderFood();
+}
+function inboxNews(e){
+  const org=(DB.orgs||[]).find(function(o){return o.id===e.desk;});
+  if(org) addNotification('📥','Something new is waiting for '+org.name,function(){ chooseConsole(org.id); });
 }
 
 async function bootstrap(){
@@ -2803,50 +2671,34 @@ async function bootstrap(){
   if(!ME){ logout(); return; }
   /* staff have a console and no student portal */
   if(!hasStudentAccount(ME.id)){ location.replace('org.html'); return; }
-  renderPreviewNotes();
+  renderNotes();
   renderIdentity();
   renderProfile();
   renderPersonalBlocks();
-  renderNotifications();
-  renderClubsGrid();
-  renderMovieVote();
-  renderMarketplace();
-  renderMediaGrid();
   initMessenger(ME.id);
   initPeople();
   initBirthdays();
-  renderCalendarEvents();
-  renderLostFound();
-  renderJobs();
   renderSUTeam();
   renderSUElections();
   renderSUTickets();
   applyThemeMode(themeMode);
-  renderCVPreview();
-  renderLibrary();
-  renderSUContacts();
+  loadCV();
   renderMaterials();
   renderFlashDecks();
   renderQuizzes();
   renderArticles();
-  renderFeaturedQuiz();
-  renderQuizLeaderboard();
   initSudoku();
   renderExams();
   renderPodcasts();
-  renderRevisionSessions();
-  renderRevisionRequests();
   renderLecturers();
-  renderJeopardyRooms();
   renderJeopardyBoard();
   renderSportFacilities();
   renderRadioPlaylist();
   initRadio();
-  renderTrackRequests();
-  renderRadioChat();
-  updateNotifBadge();
+  drawn=true;
+  drawShared();
+  moveOldChanges(false);
   initChatSwipeBack();
-  renderFood();
   renderAccountMenu('app');
   refreshModerationControls();
   let asked=location.hash.slice(1);
