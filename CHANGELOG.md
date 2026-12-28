@@ -11,6 +11,15 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.3.0 — 2026-12-28
+
+**The real date and real contacts.** The site uses today's date in Tashkent instead of a fixed 12 June 2026. Tickets,
+vacancies, revision sessions and menus whose date has passed no longer show as current. The calendar has the
+Students' Union's announced events, and club meetings show the announced times.
+
+Office pages show the rooms, phones, hours and channels that BMU publishes. Invented ratings, member counts and figures
+are gone. Counselling is booked on PickTime, the page the office uses, instead of a pretend calendar.
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and
