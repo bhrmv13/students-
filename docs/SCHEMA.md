@@ -233,14 +233,19 @@ create table media_items (
   uploader_name      text,
   uploader_initials  text,
   uploader_color     text,
-  is_mine            boolean not null default false
+  is_mine            boolean not null default false,
+  album              text,                   -- albums are the names used here
+  caption            text,
+  file               text references media_files(id),
+  width              integer,                -- the photo's own size, so the grid can keep its shape
+  height             integer
 );
 
-create table media_albums (
-  id         text primary key,
-  name       text not null,
-  item_count integer not null default 0,
-  gradient   text
+-- On the server only, never in data/ and never in the private data a page loads.
+-- Sent one at a time by GET /api/file/<id> to anyone signed in.
+create table media_files (
+  id    text primary key,                    -- 32 hex digits
+  data  text not null                        -- a JPEG in base64
 );
 ```
 
@@ -824,7 +829,7 @@ held in memory and vanish on reload); each maps to a bucket of the same name.
 |---------------|------------------------------------------|-----------------------------------|
 | `avatars`     | profile pictures                         | `people.avatar_url` *(to add)*    |
 | `banners`     | profile cover images                     | `people.banner_url` *(to add)*    |
-| `media`       | uploaded photos and video                | `media_items.file_url` *(to add)* |
+| `media`       | uploaded photos and video                | `media_items.file` → `media_files` on the server |
 | `club-logos`  | club artwork beyond the emoji fallback   | `clubs.logo_url` *(to add)*       |
 | `uploads`     | attachments and anything uncategorised   | —                                 |
 

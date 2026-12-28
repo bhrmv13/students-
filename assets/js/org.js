@@ -43,31 +43,16 @@ function renderOrgIdentity(){
       : (ORG.kind==='club'
         ? 'Club console — your roster and the access each position carries'
         : 'Organisation console — your roster and the access each position carries'));
-  const who=document.getElementById('orgWho');
-  who.innerHTML='<div class="org-who-av">'+escapeHtml(ME.initials||'')+'</div>'+
-    '<div><div class="org-who-name">'+escapeHtml(ME.name)+'</div>'+
-    '<div class="org-who-role">'+escapeHtml(ME.position)+' · '+levelName(ME.level)+'</div></div>';
-  who.onclick=openPasswordChanger; who.style.cursor='pointer'; who.title='Change password';
+  renderAccountMenu(ORG.id);
   /* the mirror: jump straight to the student-facing side of this same org */
-  /* Staff have no student account, so only offer the way back to people who do —
+  /* Staff have no student account, so only offer the mirror to people who do —
      otherwise it is a door onto someone else's portal. */
-  const back=document.getElementById('orgBack');
-  if(back){
-    if(hasStudentAccount(SESSION.account_id)){
-      back.style.display='';
-      back.onclick=function(){
-        setSession({org:'student',orgName:'BMU Students',portal:'app',
-                    account_id:SESSION.account_id,name:SESSION.name,initials:SESSION.initials,
-                    position:'Student',level:1});
-        location.href='app.html';
-      };
-    } else back.style.display='none';
-  }
+  const student=hasStudentAccount(SESSION.account_id);
   const mirror=document.getElementById('orgMirror');
-  if(ORG.student_page){
-    mirror.textContent='🪞 Student-facing view: '+ORG.name+' →';
-    mirror.onclick=function(){ location.href='app.html#'+ORG.student_page; };
-  } else { mirror.style.display='none'; }
+  mirror.style.display=student&&ORG.student_page?'':'none';
+  mirror.textContent='🪞 Student-facing view: '+ORG.name+' →';
+  /* a club without a page of its own opens on its entry in Clubs */
+  mirror.onclick=function(){ openStudentAccount(ORG.kind==='club'&&ORG.student_page==='clubs'?'club/'+ORG.id:ORG.student_page); };
 }
 
 /* ── overview ── */

@@ -30,7 +30,7 @@ Sign-in is a real page, not an overlay. `index.html` contains no portal markup a
 ```
 index.html ── BMU ID + password ─────> app.html   (your own portal)
   aBBCCCC, students only                    │
-                                            └─ Switch account / Moderate
+                                            └─ account menu / Moderate
                                                   └─ authenticator ─> org.html
 staff.html ─ staff ID + password ──────────────────────────────────> org.html
   no imposed shape, staff only                         (straight in, no code)
@@ -52,8 +52,10 @@ students have; `staffAccountFor()` matches staff by their internal `id` — so n
 to discover whether an account exists on the other side.
 
 **Consoles are never a destination a student types their way to.** They open from inside the portal —
-by *Switch account* above Log out, or by the *Moderate* control that appears on a page when you hold
-the tag of the organisation running it — and both ask for the authenticator code. An organisation has
+by the account menu in the header, which is also in every console, or by the *Moderate* control that
+appears on a page when you hold the tag of the organisation running it. Both ask for the password (the
+authenticator code in demo mode) only when 30 minutes have passed since it was typed or a console was
+opened. That guards a screen left unattended; what a person may do is decided by the server. An organisation has
 no login of its own: a club is not something you sign in *as*, it is something a signed-in person
 opens.
 
@@ -68,7 +70,10 @@ row, parked with an empty id, from being inherited by anything.
 
 ```html
 <script>
-  if(!sessionStorage.getItem('bmuSession')) location.replace('index.html');
+  if(!sessionStorage.getItem('bmuSession')){
+    if(location.hash) sessionStorage.setItem('bmuGoTo',location.hash.slice(1));
+    location.replace('index.html');
+  }
 </script>
 ```
 
@@ -79,7 +84,7 @@ Real enforcement is the server's: without a valid token it returns no private da
 forged flag opens an empty page and is sent back to sign-in.
 
 The session is `sessionStorage`, so each tab has its own and closing it signs you out. With the server on, *Keep me
-signed in* (ticked for students, not for staff) also puts a copy in `localStorage`; `keep.js` brings it into a new tab
+signed in* (never ticked beforehand, so a device is remembered only when its owner asks) also puts a copy in `localStorage`; `keep.js` brings it into a new tab
 before the guard runs. Signing out removes it, and the server ends every sign-in after 7 days.
 
 ## The server
@@ -250,6 +255,12 @@ instead of showing a blank panel. Anything created at runtime (a new listing, up
 event) sets the same attribute and re-runs its `apply*Filter()`, so new items never get orphaned
 behind an active filter.
 
+## Addresses
+
+Each portal page has an address: `app.html#clubs`, `app.html#club/media`. `showPage()` writes it, so Back, Forward,
+reload and bookmarks work, and `openRoute()` reads it. A link opened while signed out is kept in `bmuGoTo` and followed
+after sign-in. Consoles use the same addresses for their student-facing link.
+
 ## State and persistence
 
 Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
@@ -259,8 +270,11 @@ the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`)
 consoles change on the student side (`bmuCatering`, `bmuInbox`, `bmuClubs`), whose notifications this device
 gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
 
-`CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
+`ME.clubIds`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.
+
+Pages with no office or payment behind them say so with a line from `PREVIEW_NOTES` in `app.js`. Remove a line once
+that page really works.
 
 ## Fixed "today"
 

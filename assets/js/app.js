@@ -56,6 +56,15 @@ function buildMe(){
     headline:profile.headline||person.role||null,bio:profile.bio||null,birthday:birthday,
     profile:profile,hats:hats,clubIds:clubIds,friendIds:friendIdsOf(a.id)};
 }
+/* A button pressed with something required still empty: point at the field, never do nothing. */
+function missing(id){
+  const el=document.getElementById(id);
+  if(el.value.trim()) return false;
+  el.setAttribute('aria-invalid','true');
+  el.addEventListener('input',function(){el.removeAttribute('aria-invalid');},{once:true});
+  el.focus();
+  return true;
+}
 /* ── CLUBS & SOCIETIES ── */
 function openProposeClubModal(){
   openModal('Propose a new club',
@@ -67,7 +76,7 @@ function openProposeClubModal(){
 }
 function submitClubProposal(){
   const name=document.getElementById('propName').value.trim();
-  if(!name){document.getElementById('propName').focus();return;}
+  if(missing('propName')) return;
   const sent=addClubProposal({id:'prop-'+Date.now(),name:name,category:document.getElementById('propCategory').value,
     reason:document.getElementById('propDesc').value.trim(),by:ME.id,by_name:ME.name,at:Date.now(),status:'Waiting'});
   closeModal();
@@ -170,6 +179,16 @@ function renderProfile(){
       '<div><div class="friend-name">'+escapeHtml(f.name)+'</div><div class="friend-meta">'+escapeHtml(f.role||'')+'</div></div></div>';
   }).join('')+'</div>':profileEmpty('No connections yet. Add a chat by BMU ID to get started.');
 }
+function keepOnly(selector,mine,emptyId){
+  let shown=0;
+  document.querySelectorAll(selector).forEach(function(el){
+    const on=mine(el); el.style.display=on?'':'none'; if(on) shown++;
+  });
+  if(emptyId) document.getElementById(emptyId).style.display=shown?'none':'';
+}
+function renderMyClubMeetings(){
+  keepOnly('#calmode-clubs [data-club]',function(el){return ME.clubIds.indexOf(el.dataset.club)!==-1;},'calClubsEmpty');
+}
 /* The personal corners of other pages: forms that know you, and blocks that belong to
    one group, club or circle of friends and mean nothing to anyone outside it. */
 function renderPersonalBlocks(){
@@ -185,16 +204,9 @@ function renderPersonalBlocks(){
   document.getElementById('cvPvEdu').innerHTML='<div class="cv-pv-exp"><div class="cv-pv-exp-title">'+escapeHtml(p.programme||'British Management University')+'</div>'+
     (p.programme?'<div class="cv-pv-exp-meta">British Management University'+(p.study_years?' · '+escapeHtml(p.study_years):'')+'</div>':'')+'</div>';
 
-  const keep=function(selector,mine,emptyId){
-    let shown=0;
-    document.querySelectorAll(selector).forEach(function(el){
-      const on=mine(el); el.style.display=on?'':'none'; if(on) shown++;
-    });
-    if(emptyId) document.getElementById(emptyId).style.display=shown?'none':'';
-  };
-  keep('[data-group]',function(el){return el.dataset.group===ME.group;});
-  keep('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
-  keep('#calmode-clubs [data-club]',function(el){return ME.clubIds.indexOf(el.dataset.club)!==-1;},'calClubsEmpty');
+  keepOnly('[data-group]',function(el){return el.dataset.group===ME.group;});
+  keepOnly('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
+  renderMyClubMeetings();
 
   document.getElementById('lrcRentalsList').innerHTML=(DB.library_loans||[]).filter(function(l){return l.account_id===ME.id;}).map(function(l){
     return '<div class="ev-row" style="cursor:default"><div class="ev-db"><div class="ev-mo">'+escapeHtml(l.due_month)+'</div><div class="ev-dy">'+l.due_day+'</div></div>'+
@@ -262,31 +274,19 @@ function handleBannerUpload(e){
 function openAddEventModal(){
   openModal('Add an event',
     '<div class="form-row"><label class="form-label">Event title</label><input class="form-input" id="evTitle" type="text" placeholder="e.g. Study group meetup"></div>'+
-    '<div class="form-2col"><div class="form-row"><label class="form-label">Date</label><input class="form-input" id="evDate" type="date" value="2026-06-12"></div><div class="form-row"><label class="form-label">Time</label><input class="form-input" id="evTime" type="time" value="12:00"></div></div>'+
+    '<div class="form-2col"><div class="form-row"><label class="form-label">Date</label><input class="form-input" id="evDate" type="date" value="'+isoDate(appToday())+'"></div><div class="form-row"><label class="form-label">Time</label><input class="form-input" id="evTime" type="time" value="12:00"></div></div>'+
     '<div class="form-row"><label class="form-label">Location</label><input class="form-input" id="evLoc" type="text" placeholder="e.g. Library 3rd floor"></div>'+
     '<div class="pg-action" onclick="submitNewEvent()">Add to calendar</div>'
   );
 }
 function submitNewEvent(){
   const title=document.getElementById('evTitle').value.trim();
-  if(!title){document.getElementById('evTitle').focus();return;}
+  if(missing('evTitle')) return;
   const dateVal=document.getElementById('evDate').value;
   const timeVal=document.getElementById('evTime').value;
   const loc=document.getElementById('evLoc').value.trim();
-  let mo='Jun', dy='12';
-  if(dateVal){
-    const d=new Date(dateVal+'T00:00:00');
-    mo=MONTH_ABBR[d.getMonth()]; dy=d.getDate();
-    if(d.getFullYear()===2026&&d.getMonth()===5){ CAL_EVENT_DAYS[d.getDate()]=1; renderMainCalendar(); }
-  }
-  const row=document.createElement('div');
-  row.className='ev-row';
-  row.dataset.cat='academic'; /* user-added events land in Academic */
-  row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+mo+'</div><div class="ev-dy">'+dy+'</div></div><div class="ev-clr" style="background:#7C3AED"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">'+escapeHtml(timeVal||'All day')+(loc?' · '+escapeHtml(loc):'')+'</div></div>';
-  document.getElementById('calEventsExtra').prepend(row);
-  applyCalFilter();
-  document.getElementById('calEventsEmpty').style.display='none';
+  const d=dateVal?new Date(dateVal+'T00:00:00'):appToday();
+  addToCalendar(d,title,(timeVal?timeVal+(loc?' · ':''):'')+loc,'#7C3AED','academic');
   addNotification('🗓️','Your event "'+title+'" was added to the Calendar',function(){showPage('calendar')});
   closeModal();
 }
@@ -320,7 +320,7 @@ function openPostListingModal(){
 function submitListing(){
   const title=document.getElementById('lstTitle').value.trim();
   let price=document.getElementById('lstPrice').value.trim();
-  if(!title||!price){return;}
+  if(missing('lstTitle')||missing('lstPrice')) return;
   if(!/so.?m/i.test(price)) price+=" so'm";
   const cond=document.getElementById('lstCond').value;
   const emojis=['📦','📘','🎒','⌨️','🖱️','📐'];
@@ -342,6 +342,13 @@ function openMedDetail(el){
   const uploaderEl=el.querySelector('.med-uploader').cloneNode(true);
   uploaderEl.querySelector('.med-uploader-av').remove();
   const uploader=uploaderEl.textContent.trim();
+  const m=(DB.media_items||[]).find(function(x){return x.file&&x.id===el.dataset.id;});
+  if(m){
+    openModal(m.album||'Photo','<img class="med-photo" alt="'+escapeHtml(m.caption||'Photo')+'">'+
+      '<div class="td-bio">'+(m.caption?escapeHtml(m.caption)+' · ':'')+'Photo: '+escapeHtml(uploader)+'</div>');
+    showMediaFile(document.querySelector('#modalBody .med-photo'),m.file);
+    return;
+  }
   const vid=el.querySelector('.vid-badge');
   const isVideo=!!vid;
   const dur=isVideo?vid.textContent.replace('▶ ',''):null;
@@ -375,13 +382,53 @@ function submitMediaUpload(){
 function openAlbumDetail(name,count){
   openModal(name,'<div class="td-bio">'+escapeHtml(count)+' items in this album.</div>');
 }
+/* The albums are the ones the photos name. Choosing one shows only its photos; choosing it again shows all. */
+let mediaAlbum=null;
+function renderMediaAlbums(){
+  const box=document.getElementById('mediaAlbums');
+  if(!box) return;
+  const items=(DB.media_items||[]).filter(function(m){return m.album;});
+  const names=items.map(function(m){return m.album;}).filter(function(n,i,all){return all.indexOf(n)===i;});
+  box.innerHTML=names.map(function(n){
+    const of=items.filter(function(m){return m.album===n;});
+    return '<button type="button" class="med-album" data-album="'+escapeHtml(n)+'" aria-pressed="false" onclick="filterMediaAlbum(this)">'+
+      '<img alt="" data-file="'+escapeHtml(of[0].file||'')+'"><span><b>'+escapeHtml(n)+'</b><small>'+of.length+(of.length===1?' photo':' photos')+'</small></span></button>';
+  }).join('')||'<div class="td-bio">No albums yet.</div>';
+}
+function filterMediaAlbum(btn){
+  mediaAlbum=mediaAlbum===btn.dataset.album?null:btn.dataset.album;
+  document.querySelectorAll('#mediaAlbums .med-album').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.album===mediaAlbum));});
+  applyMediaFilter();
+}
+/* The photos are kept on the server, so each one is asked for with the person's own sign-in. */
+const mediaFiles=new Map();      /* file id -> promise of a blob: address */
+function mediaFileUrl(id){
+  if(!mediaFiles.has(id)){
+    const job=fetch(SERVER+'/api/file/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+readToken()}}).then(function(res){
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      return res.arrayBuffer();
+    }).then(function(data){ return URL.createObjectURL(new Blob([data],{type:'image/jpeg'})); });
+    mediaFiles.set(id,job);
+    job.catch(function(){ mediaFiles.delete(id); });
+  }
+  return mediaFiles.get(id);
+}
+function showMediaFile(img,id){
+  mediaFileUrl(id).then(function(u){ img.src=u; }).catch(function(){ img.alt='This photo is not available right now.'; });
+}
+/* only when the page is opened: most visits never look at it */
+function loadMediaFiles(){
+  document.querySelectorAll('#page-media img[data-file]:not([src])').forEach(function(img){
+    if(img.dataset.file) showMediaFile(img,img.dataset.file);
+  });
+}
 function openNewAlbumModal(){
   openModal('New album','<div class="form-row"><label class="form-label">Album name</label><input class="form-input" id="albName" type="text" placeholder="e.g. Graduation Day"></div><div class="pg-action" onclick="submitNewAlbum()">Create album</div>');
 }
 function submitNewAlbum(){
   const name=document.getElementById('albName').value.trim();
-  if(!name) return;
-  const wrap=document.querySelector('.media-sidebar .card > div:last-child');
+  if(missing('albName')) return;
+  const wrap=document.getElementById('mediaAlbums');
   const div=document.createElement('div');
   div.style.cssText='display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s';
   div.onmouseover=function(){this.style.background='var(--bg)'};
@@ -603,20 +650,44 @@ document.getElementById('notifList').addEventListener('click',function(e){
   const item=e.target.closest('.notif-item');
   if(item) markNotifRead(item);
 });
+/* The address says which page is open (app.html#clubs, app.html#club/media), so Back, reload,
+   bookmarks and links from the consoles all work. */
+function currentRoute(){
+  const el=document.querySelector('.page.active,.page-groups-wrap.active'), id=el?el.id.replace('page-',''):'';
+  return id==='club'?'club/'+currentClubKey:id;
+}
+const NAV_PARENT={club:'clubs',movieclub:'clubs',volclub:'clubs'};
 function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.page-groups-wrap').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('active'));
-  const navEl=document.querySelector('[data-page="'+id+'"]');
+  const page=document.getElementById('page-'+id);
+  if(!page) return;
+  const before=currentRoute();
+  document.querySelectorAll('.page,.page-groups-wrap').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nl[data-page]').forEach(n=>n.classList.remove('active'));
+  const navEl=document.querySelector('.nl[data-page="'+(NAV_PARENT[id]||id)+'"]');
   if(navEl) navEl.classList.add('active');
-  if(id==='groups'){
-    document.getElementById('page-groups').classList.add('active');
-  } else {
-    document.getElementById('page-'+id).classList.add('active');
-  }
+  page.classList.add('active');
+  const now=currentRoute();
+  if(now!==before) document.querySelector('.main-area').scrollTop=0;
+  if(location.hash!=='#'+now) history[before?'pushState':'replaceState'](null,'','#'+now);
+  const name=id==='club'?document.getElementById('clubName'):page.querySelector('.pg-title');
+  document.title=(name?name.textContent:'My Profile')+" · Students' BMU";
   markActiveChatRead();
+  if(id==='media') loadMediaFiles();
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
+/* Opens what the address names; false when it names nothing. */
+function openRoute(route){
+  const club=/^club\/(.+)$/.exec(route);
+  if(club){ if(!clubsData[club[1]]) return false; openClub(club[1]); return true; }
+  if(route==='club'||!/^[a-z]+$/.test(route)||!document.getElementById('page-'+route)) return false;
+  showPage(route);
+  return true;
+}
+window.addEventListener('popstate',function(){
+  if(!ME) return;
+  closeModal(); closeMagazineReader();
+  if(!openRoute(location.hash.slice(1))) showAnnouncements();
+});
 /* The example threads from data/messages.json, keyed by conversation. messenger.js shows
    them above whatever has really been sent. */
 let chatMessages={};
@@ -637,44 +708,52 @@ function getMonthLayout(year,month){
   const prevNumDays=new Date(year,month,0).getDate();
   return {startWd:startWd,numDays:numDays,prevNumDays:prevNumDays};
 }
-const CAL_EVENT_DAYS={5:1,11:1,12:1,13:1,15:1,18:1,20:1,21:1,25:1,28:1};
-let calYear=2026, calMonth=5;
+/* The calendar opens on the app's "today". Every event is a row in #calEvents that carries its
+   own date, so the dots, the month and the chosen day all read the same rows. */
+let calYear=2026, calMonth=5, calSelectedDay=null;
+function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function calRow(date,title,detail,color,cat){
+  const row=document.createElement('div');
+  row.className='ev-row'; row.dataset.date=isoDate(date); row.dataset.cat=cat||'academic';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[date.getMonth()]+'</div><div class="ev-dy">'+date.getDate()+'</div></div>'+
+    '<div class="ev-clr"></div><div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
+  row.querySelector('.ev-clr').style.background=color||'var(--navy-ink)';
+  row.querySelector('.ev-tit').textContent=title;
+  row.querySelector('.ev-det').textContent=detail||'';
+  const box=document.getElementById('calEvents');
+  box.insertBefore(row,Array.from(box.children).find(function(r){return r.dataset.date>row.dataset.date;})||null);
+  return row;
+}
+/* Anything a student books or adds goes through here. */
+function addToCalendar(date,title,detail,color,cat){
+  const row=calRow(date,title,detail,color,cat);
+  row.style.cursor='default';
+  renderMainCalendar();
+  return row;
+}
 function navCalMonth(delta){
-  calMonth+=delta;
-  if(calMonth<0){calMonth=11;calYear--;}
-  else if(calMonth>11){calMonth=0;calYear++;}
+  const d=new Date(calYear,calMonth+delta,1);
+  calYear=d.getFullYear(); calMonth=d.getMonth(); calSelectedDay=null;
   renderMainCalendar();
 }
 function renderMainCalendar(){
-  const L=getMonthLayout(calYear,calMonth);
-  const june=(calYear===2026&&calMonth===5);
+  const L=getMonthLayout(calYear,calMonth), today=isoDate(appToday()), busy={};
+  document.querySelectorAll('#calEvents .ev-row').forEach(function(r){busy[r.dataset.date]=1;});
   let html='';
   for(let i=L.startWd;i>0;i--) html+='<div class="cd other">'+(L.prevNumDays-i+1)+'</div>';
   for(let d=1;d<=L.numDays;d++){
-    let cls='cd';
-    if(june&&d===12) cls+=' today';
-    if(june&&CAL_EVENT_DAYS[d]) cls+=' has-ev';
-    html+='<div class="'+cls+'" onclick="selDay(this)">'+d+'</div>';
+    const iso=isoDate(new Date(calYear,calMonth,d));
+    html+='<div class="cd'+(iso===today?' today':'')+(busy[iso]?' has-ev':'')+(d===calSelectedDay?' sel':'')+'" onclick="selDay('+d+')">'+d+'</div>';
   }
   const trailing=(7-((L.startWd+L.numDays)%7))%7;
   for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
   document.getElementById('calDays').innerHTML=html;
   document.getElementById('calMonthLabel').textContent=MONTH_NAMES[calMonth]+' '+calYear;
-  document.getElementById('calEventsHd').textContent='Upcoming — '+MONTH_NAMES[calMonth]+' '+calYear;
-  document.getElementById('calEventsJune').style.display=june?'':'none';
-  const extraCount=document.getElementById('calEventsExtra').children.length;
-  document.getElementById('calEventsEmpty').style.display=(!june&&extraCount===0)?'':'none';
+  applyCalFilter();
 }
-let calSelectedDay=null;
-function selDay(el){
-  document.querySelectorAll('.cd').forEach(d=>d.classList.remove('sel'));
-  const day=parseInt(el.textContent,10);
-  if(calSelectedDay===day){        /* click the same day again to clear */
-    calSelectedDay=null;
-  } else {
-    el.classList.add('sel');
-    calSelectedDay=day;
-  }
+function selDay(day){
+  calSelectedDay=calSelectedDay===day?null:day;   /* the same day again clears it */
+  document.querySelectorAll('#calDays .cd:not(.other)').forEach(function(c,i){c.classList.toggle('sel',i+1===calSelectedDay);});
   applyCalFilter();
 }
 function switchCalMode(mode){
@@ -690,24 +769,13 @@ function toggleClubCal(btn){
   if(!title||!day) return;
   const rowId='clubcal-'+day+'-'+title.replace(/\W+/g,'');
   if(adding){
-    if(document.getElementById(rowId)) return;
-    const row=document.createElement('div');
-    row.id=rowId; row.className='ev-row'; row.dataset.cat='social'; row.style.cursor='default';
-    row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day+'</div></div>'+
-      '<div class="ev-clr" style="background:'+escapeHtml(btn.dataset.evColor||'#0B2444')+'"></div>'+
-      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-    row.querySelector('.ev-tit').textContent=title;
-    row.querySelector('.ev-det').textContent=btn.dataset.evDet||'';
-    document.getElementById('calEventsExtra').prepend(row);
-    CAL_EVENT_DAYS[day]=1;
+    addToCalendar(new Date(2026,5,day),title,btn.dataset.evDet,btn.dataset.evColor,'social').id=rowId;
     addNotification('🗓️','"'+title+'" was added to your Calendar',function(){showPage('calendar')});
   } else {
     const row=document.getElementById(rowId);
     if(row) row.remove();
-    if(!document.querySelector('#calEventsExtra .ev-row[data-day="'+day+'"]')) delete CAL_EVENT_DAYS[day];
+    renderMainCalendar();
   }
-  renderMainCalendar();
-  applyCalFilter();
 }
 function switchPTab(name){
   document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
@@ -755,7 +823,12 @@ function switchTab(scopeSel,contentClass,group,idPrefix,name){
   document.getElementById(idPrefix+name).classList.add('active');
   root.querySelectorAll('.tab[data-g="'+group+'"]').forEach(t=>t.classList.remove('active'));
   const tabBtn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
-  if(tabBtn) tabBtn.classList.add('active');
+  if(tabBtn){
+    tabBtn.classList.add('active');
+    /* on a phone the bar scrolls sideways, and the tab may be past its edge */
+    const bar=tabBtn.parentElement;
+    bar.scrollLeft=tabBtn.offsetLeft-bar.offsetLeft-(bar.clientWidth-tabBtn.offsetWidth)/2;
+  }
 }
 /* The Journal is one fused feed — the magazine hero, then issues + articles
    behind a single category filter. Older callers pass legacy tab names
@@ -796,7 +869,7 @@ let therapistSlots={};
 const WELLBEING='Student Wellbeing Office';
 let currentDay='12', selectedSlot=null;
 let therYear=2026, therMonth=5;
-let therBookedDays={};
+let therBookedDays={}, therBookedSlots={};
 function isTherJune2026(){return therYear===2026&&therMonth===5;}
 function navTherMonth(delta){
   therMonth+=delta;
@@ -839,6 +912,7 @@ function renderSlots(){
     return;
   }
   grid.innerHTML=slots.map(s=>{
+    if(therBookedSlots[currentDay+'|'+s.t]) return '<div class="slot booked">'+escapeHtml(s.t)+' ✓</div>';
     if(s.conflict) return '<div class="slot conflict" title="'+escapeHtml(s.conflict)+'">'+escapeHtml(s.t)+'<div class="slot-note">⚠ Conflicts with your Calendar</div></div>';
     return '<div class="slot" onclick="pickSlot(this,'+jsArg(s.t)+')">'+escapeHtml(s.t)+'</div>';
   }).join('');
@@ -852,26 +926,8 @@ function pickSlot(el,time){
   document.getElementById('confirmCard').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function setFormat(btn){
-  document.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
+  btn.parentElement.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-}
-/* Single implementation of "this commitment lands on the Calendar", so every
-   booking path stays in sync with the June grid instead of each re-deriving it. */
-function addToCalendar(day,title,detail,color,cat){
-  const cx=document.getElementById('calEventsExtra');
-  const dy=parseInt(day,10);
-  if(!cx||!dy) return;
-  const row=document.createElement('div');
-  row.className='ev-row'; row.dataset.cat=cat||'academic'; row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
-    '<div class="ev-clr" style="background:'+escapeHtml(color||'var(--navy-ink)')+'"></div>'+
-    '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-  row.querySelector('.ev-tit').textContent=title;
-  row.querySelector('.ev-det').textContent=detail;
-  cx.prepend(row);
-  CAL_EVENT_DAYS[dy]=1;
-  renderMainCalendar();
-  if(typeof applyCalFilter==='function') applyCalFilter();
 }
 function confirmBooking(){
   if(!selectedSlot) return;
@@ -884,12 +940,10 @@ function confirmBooking(){
   row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+escapeHtml(currentDay)+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(WELLBEING)+'</div><div class="ev-det">'+escapeHtml(selectedSlot)+' · Added to your Calendar</div></div>';
   list.prepend(row);
   therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
+  therBookedSlots[currentDay+'|'+selectedSlot]=true;
   renderTherCalendar();
-  if(isTherJune2026()) addToCalendar(currentDay,WELLBEING,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
-  document.querySelectorAll('.slot.sel').forEach(s=>{
-    s.classList.remove('sel');s.classList.add('booked');
-    s.onclick=null;s.textContent=s.textContent+' ✓';
-  });
+  addToCalendar(new Date(therYear,therMonth,currentDay),WELLBEING,selectedSlot+' · Wellbeing appointment','var(--green)','academic');
+  renderSlots();
   addNotification('🩺','Preview only, not sent to the office: '+WELLBEING+', '+MONTH_NAMES[therMonth]+' '+currentDay+', '+therYear+' · '+selectedSlot,function(){showPage('therapist')});
   document.getElementById('confirmCard').style.display='none';
   selectedSlot=null;
@@ -1016,8 +1070,7 @@ function voteTrackRequest(el,id){
 function submitTrackRequest(){
   const t=(document.getElementById('reqTrackTitle').value||'').trim();
   const ar=(document.getElementById('reqTrackArtist').value||'').trim();
-  if(!t){ document.getElementById('reqTrackTitle').focus(); return; }
-  if(!ar){ document.getElementById('reqTrackArtist').focus(); return; }
+  if(missing('reqTrackTitle')||missing('reqTrackArtist')) return;
   const note=(document.getElementById('reqTrackNote').value||'').trim();
   const id='treq-new-'+((DB.track_requests||[]).length+1);
   (DB.track_requests||[]).push({id:id,title:t,artist:ar,note:note,votes:1,requested_by:'You',status:'queued'});
@@ -1095,9 +1148,9 @@ function setLFType(btn,type){
 function submitLostFound(){
   const name=document.getElementById('lfItemName').value.trim();
   const loc=document.getElementById('lfLocation').value.trim();
-  if(!name||!loc){alert('Please add at least an item name and location.');return;}
+  if(missing('lfItemName')||missing('lfLocation')) return;
   const cat=document.getElementById('lfCategory').value;
-  const date=document.getElementById('lfDate').value||'Today';
+  const on=document.getElementById('lfDate').value, date=on?MONTH_ABBR[+on.slice(5,7)-1]+' '+(+on.slice(8)):'Today';
   const desc=document.getElementById('lfDesc').value.trim();
   const icons={'Electronics':'🎧','ID / Cards':'💳','Bag / Backpack':'🎒','Keys':'🔑','Clothing':'🧥','Other':'📦'};
   const list=document.getElementById('lfList');
@@ -1136,7 +1189,7 @@ function addCVExperience(){
 function addCVSkill(){
   const inp=document.getElementById('cvSkillInput');
   const val=inp.value.trim();
-  if(!val) return;
+  if(missing('cvSkillInput')) return;
   const list=document.getElementById('cvSkillsList');
   const span=document.createElement('span');
   span.className='cv-skill';
@@ -1206,13 +1259,24 @@ function openClub(key){
   document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
     '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No team listed yet.</div>';
-  document.getElementById('clubJoinBtn').className='jbtn joined';
-  document.getElementById('clubJoinBtn').textContent='✓ Joined';
+  drawClubJoin(document.getElementById('clubJoinBtn'),key);
   switchClubTab('about');
   showPage('club');
 }
 function switchClubTab(name){switchTab('#page-club','svc-tab-content','clubdetail','club-',name);}
-function toggleClubJoin(btn){toggleJoinState(btn,'✓ Joined','Join');}
+/* ME.clubIds is the one list of your clubs: the cards, the club's own page and the Calendar follow it */
+function drawClubJoin(btn,id){
+  const on=ME.clubIds.indexOf(id)!==-1;
+  btn.className='jbtn '+(on?'joined':'join');
+  btn.textContent=on?'✓ Joined':'Join';
+}
+function toggleClubJoin(btn,id){
+  id=id||currentClubKey;
+  const at=ME.clubIds.indexOf(id);
+  if(at===-1) ME.clubIds.push(id); else ME.clubIds.splice(at,1);
+  drawClubJoin(btn,id);
+  renderClubsGrid(); renderMyClubMeetings(); renderProfile();
+}
 
 /* ── GYM ── */
 function switchGymTab(name){switchTab('#page-gym','svc-tab-content','gym','gym-',name);}
@@ -1339,18 +1403,7 @@ function confirmFacilityBooking(){
   row.querySelector('.ev-tit').textContent=f.name;
   row.querySelector('.ev-det').textContent=day.dow+' · '+fbSlot+' · Added to your Calendar';
   list.prepend(row);
-  const cx=document.getElementById('calEventsExtra');
-  if(cx){
-    const crow=document.createElement('div');
-    crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
-    crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
-      '<div class="ev-clr" style="background:'+escapeHtml(f.color)+'"></div>'+
-      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-    crow.querySelector('.ev-tit').textContent=f.name+' · '+fbSlot;
-    crow.querySelector('.ev-det').textContent=f.venue;
-    cx.prepend(crow); CAL_EVENT_DAYS[day.d]=1; renderMainCalendar();
-    if(typeof applyCalFilter==='function') applyCalFilter();
-  }
+  addToCalendar(new Date(2026,5,day.d),f.name+' · '+fbSlot,f.venue,f.color,'social');
   renderFbSlots();
   resetFbConfirm();
   addNotification('🏟️','Booked '+f.name+' · Jun '+day.d+' · '+fbSlot,function(){showPage('gym');switchGymTab('book');});
@@ -1373,7 +1426,7 @@ function renderLibrary(){
   grid.innerHTML=list.map(function(b){
     const tagPills=b.tags.map(function(t){return '<span class="pill p-navy">'+escapeHtml(t)+'</span>'}).join('');
     let actionBtn;
-    if(b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">✓ Borrowed</button>';
+    if(b.mine||b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">'+(b.status==='On loan'?'On loan':'✓ Borrowed')+'</button>';
     else if(b.action==='read') actionBtn='<button class="pg-action-outline" onclick="goToJournal('+jsArg(b.journalTab)+')">Read in Journal</button>';
     else actionBtn='<button class="jbtn join" onclick="borrowBook(this,'+jsArg(b.title)+')">Borrow</button>';
     return '<div class="job-item"><div class="job-hd"><div class="job-logo" style="background:'+escapeHtml(b.color)+'">'+escapeHtml(b.emoji)+'</div><div class="job-info"><div class="job-title">'+escapeHtml(b.title)+'</div><div class="job-company">'+escapeHtml(b.author)+' · '+escapeHtml(b.format)+'</div><div class="job-tags">'+tagPills+'</div></div></div><div class="job-foot"><div class="job-deadline">'+escapeHtml(b.status)+'</div>'+actionBtn+'</div></div>';
@@ -1391,6 +1444,8 @@ function borrowBook(btn,title){
   btn.textContent='✓ Borrowed';
   btn.disabled=true;
   btn.onclick=null;
+  const book=libraryCatalog.find(function(b){return b.title===title;});
+  if(book) book.mine=true;            /* searching draws the list again */
   const list=document.getElementById('lrcRentalsList');
   const none=document.getElementById('lrcRentalsEmpty');
   if(none) none.remove();
@@ -1463,9 +1518,9 @@ function castMovieVote(id){
 }
 function submitFilmSuggestion(){
   const t=(document.getElementById('filmTitle').value||'').trim();
-  if(!t){ document.getElementById('filmTitle').focus(); return; }
+  if(missing('filmTitle')) return;
   const y=(document.getElementById('filmYear').value||'').trim();
-  if(!y){ document.getElementById('filmYear').focus(); return; }
+  if(missing('filmYear')) return;
   const why=(document.getElementById('filmWhy').value||'').trim();
   const id='mv-new-'+(movieNominees().length+1);
   movieNominees().push({id:id,title:t,year:y,director:'Suggested by a student',
@@ -1514,8 +1569,7 @@ function renderSUContacts(){
   }).join('')||'<div class="cv-pv-empty">No club leaders have been added yet.</div>';
 }
 function submitSUFeedback(){
-  const msg=document.getElementById('fbMessage').value.trim();
-  if(!msg) return;
+  if(missing('fbMessage')) return;
   const cat=document.getElementById('fbCategory').value;
   const anon=document.getElementById('fbAnon').checked;
   addNotification('🗳️','Your '+cat.toLowerCase()+' feedback was sent to the SU'+(anon?' anonymously':''),function(){showPage('su');switchSUTab('feedback');});
@@ -1541,20 +1595,7 @@ function buySUTicket(btn,title,unitPrice){
   /* the UI promises this lands in the Calendar — make that true */
   const org=card.querySelector('.fund-org');
   const m=org?org.textContent.match(/([A-Za-z]{3})\s+(\d+),\s*2026/):null;
-  if(m&&MONTH_ABBR.indexOf(m[1])===5){
-    const dy=parseInt(m[2],10);
-    const crow=document.createElement('div');
-    crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
-    crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
-      '<div class="ev-clr" style="background:#25356F"></div>'+
-      '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-    crow.querySelector('.ev-tit').textContent=title;
-    crow.querySelector('.ev-det').textContent=org.textContent;
-    document.getElementById('calEventsExtra').prepend(crow);
-    CAL_EVENT_DAYS[dy]=1;
-    renderMainCalendar();
-    applyCalFilter();
-  }
+  if(m&&MONTH_ABBR.indexOf(m[1])!==-1) addToCalendar(new Date(2026,MONTH_ABBR.indexOf(m[1]),+m[2]),title,org.textContent,'#25356F','social');
   const list=document.getElementById('myTicketsList');
   const placeholder=list.querySelector('.ev-row');
   if(placeholder&&placeholder.textContent.includes('No tickets')) placeholder.remove();
@@ -1605,7 +1646,7 @@ function renderClubsGrid(){
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+mod+
       '<div class="club-desc">'+escapeHtml(c.description)+'</div>'+
       '<div class="club-foot"><div class="club-mems">'+escapeHtml(memberLabel(c.members))+'</div>'+
-      '<button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button>'+
+      '<button class="jbtn '+(ME.clubIds.indexOf(c.id)!==-1?'joined':'join')+'" onclick="event.stopPropagation();toggleClubJoin(this,'+jsArg(c.id)+')">'+(ME.clubIds.indexOf(c.id)!==-1?'✓ Joined':'Join')+'</button>'+
       '</div></div></div>';
   }).join('');
   applyClubsFilter();
@@ -1659,23 +1700,58 @@ function renderMediaGrid(){
     const gid='mg'+(i+1);
     const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+escapeHtml(m.duration)+'</div>':'';
     const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
-    return '<div class="med-item" data-media="'+escapeHtml(m.media_type)+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+    const picture=m.file?'<img data-file="'+escapeHtml(m.file)+'" alt="'+escapeHtml(m.caption||'')+'">':
       '<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
       '<stop offset="0%" stop-color="'+escapeHtml(m.gradient_from)+'"/><stop offset="100%" stop-color="'+escapeHtml(m.gradient_to)+'"/>'+
-      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>'+badge+
+      '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>';
+    return '<div class="med-item" data-ratio="'+(m.width/m.height||1)+'" data-id="'+escapeHtml(m.id)+'" data-album="'+escapeHtml(m.album||'')+'" data-media="'+escapeHtml(m.media_type)+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+      picture+badge+
       '<div class="med-over">'+play+'<div class="med-uploader">'+
       '<div class="med-uploader-av" style="background:'+escapeHtml(m.uploader_color)+'">'+escapeHtml(m.uploader_initials)+'</div>'+escapeHtml(m.uploader_name)+
       '</div></div></div>';
   }).join('');
+  renderMediaAlbums();
   applyMediaFilter();
+  if(document.getElementById('page-media').classList.contains('active')) loadMediaFiles();
 }
 function applyMediaFilter(){
   applyCollectionFilter(document.getElementById('mediaGrid'),'.med-item',function(el){
+    if(mediaAlbum&&el.dataset.album!==mediaAlbum) return false;
     if(mediaFilter==='all') return true;
     if(mediaFilter==='mine') return el.dataset.mine==='1';
     return el.dataset.media===mediaFilter;
   },mediaFilter==='mine'?'You have not uploaded anything yet.':'Nothing here yet.');
+  layoutMedia();
 }
+/* Rows of whole photos: every row fills the width, and each photo keeps its own shape.
+   Of all the ways to break the list into rows, this takes the one whose heights are closest to the target. */
+function layoutMedia(){
+  const grid=document.getElementById('mediaGrid'), width=grid.clientWidth;
+  if(!width) return;
+  const items=Array.from(grid.querySelectorAll('.med-item')).filter(function(el){return el.style.display!=='none';});
+  const ratio=items.map(function(el){return Number(el.dataset.ratio)||1;});
+  const gap=4, target=width<600?150:270;
+  const best=[{cost:0}];
+  for(let end=1;end<=items.length;end++){
+    let sum=0;
+    for(let start=end-1;start>=0;start--){
+      sum+=ratio[start];
+      const height=(width-gap*(end-start-1))/sum, cost=best[start].cost+Math.pow(Math.log(height/target),2);
+      if(!best[end]||cost<best[end].cost) best[end]={cost:cost,start:start,height:height};
+      if(height<target/3) break;
+    }
+  }
+  for(let end=items.length;end>0;end=best[end].start){
+    /* one or two photos alone would otherwise be blown up to fill the page */
+    const height=Math.min(best[end].height,target*2);
+    for(let i=best[end].start;i<end;i++){
+      items[i].style.width=Math.floor(ratio[i]*height*100)/100-.01+'px';
+      items[i].style.height=height+'px';
+    }
+  }
+}
+/* also runs when the page is opened, since a hidden page has no width */
+new ResizeObserver(layoutMedia).observe(document.getElementById('mediaGrid'));
 function filterMedia(kind,btn){
   mediaFilter=kind;
   document.querySelectorAll('#page-media .tab[data-g="med"]').forEach(function(t){t.classList.remove('active');});
@@ -1692,27 +1768,19 @@ function filterCalEvents(cat,btn){
   applyCalFilter();
 }
 function applyCalFilter(){
-  const june=document.getElementById('calEventsJune');
-  const extra=document.getElementById('calEventsExtra');
+  const month=isoDate(new Date(calYear,calMonth,1)).slice(0,7);
+  const day=calSelectedDay?month+'-'+String(calSelectedDay).padStart(2,'0'):null;
   let shown=0;
-  [june,extra].forEach(function(box){
-    if(!box) return;
-    box.querySelectorAll('.ev-row').forEach(function(r){
-      const catOk=calFilter==='all'||r.dataset.cat===calFilter;
-      const dyEl=r.querySelector('.ev-dy');
-      const dayOk=!calSelectedDay||(dyEl&&parseInt(dyEl.textContent,10)===calSelectedDay);
-      const ok=catOk&&dayOk;
-      r.style.display=ok?'':'none';
-      if(ok&&box.style.display!=='none') shown++;
-    });
+  document.querySelectorAll('#calEvents .ev-row').forEach(function(r){
+    const ok=(calFilter==='all'||r.dataset.cat===calFilter)&&(day?r.dataset.date===day:r.dataset.date.slice(0,7)===month);
+    r.style.display=ok?'':'none';
+    if(ok) shown++;
   });
-  const hd=document.getElementById('calEventsHd');
-  if(hd) hd.textContent=calSelectedDay?('Events — Jun '+calSelectedDay):'Upcoming — June 2026';
-  /* only speak for the empty state while the month with events is on screen */
+  document.getElementById('calEventsHd').textContent=(day?MONTH_NAMES[calMonth]+' '+calSelectedDay+', ':MONTH_NAMES[calMonth]+' ')+calYear;
   const empty=document.getElementById('calEventsEmpty');
-  if(empty&&june&&june.style.display!=='none') empty.style.display=shown?'none':'block';
+  empty.textContent=day?'No events on this day.':calFilter==='all'?'No events this month.':'No events of this kind this month.';
+  empty.style.display=shown?'none':'';
 }
-
 
 /* ── HelpDesk Lost & Found ── */
 let lfFilter='all';
@@ -1744,28 +1812,17 @@ function applyJobFilter(){
 
 /* ── Calendar events ── */
 function renderCalendarEvents(){
-  const box=document.getElementById('calEventsJune');
-  if(!box) return;
-  box.innerHTML='';
+  document.getElementById('calEvents').innerHTML='';
   (DB.calendar_events||[]).forEach(function(e){
     /* a class belongs to one group; everything else is campus-wide */
-    if(e.group_code&&e.group_code!==ME.group){ delete CAL_EVENT_DAYS[e.day]; return; }
-    const row=document.createElement('div');
-    row.className='ev-row'; row.dataset.cat=e.category;
-    row.innerHTML='<div class="ev-db"><div class="ev-mo"></div><div class="ev-dy"></div></div>'+
-      '<div class="ev-clr"></div><div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
-    row.querySelector('.ev-mo').textContent=e.month_abbr;
-    row.querySelector('.ev-dy').textContent=e.day;
-    row.querySelector('.ev-clr').style.background=e.accent_color;
-    row.querySelector('.ev-tit').textContent=e.title;
-    row.querySelector('.ev-det').textContent=e.time_label;
+    if(e.group_code&&e.group_code!==ME.group) return;
+    const row=calRow(new Date(e.year,MONTH_ABBR.indexOf(e.month_abbr),e.day),e.title,e.time_label,e.accent_color,e.category);
     row.onclick=function(){
       if(e.link_page){ showPage(e.link_page); if(e.link_tab) goToJournal(e.link_tab); return; }
       openModal(e.title,'<div class="td-bio">'+escapeHtml(e.time_label)+(e.detail?'<br>'+escapeHtml(e.detail):'')+'</div>');
     };
-    box.appendChild(row);
   });
-  applyCalFilter();
+  renderMainCalendar();
 }
 
 /* ── Journal announcements ── */
@@ -2180,7 +2237,7 @@ function registerRevision(btn,id){
   const left=s.capacity-s.registered;
   document.getElementById('seats-'+id).textContent=left>0?left+' seats left':'Full';
   toggleJoinState(btn,'✓ Registered','Register');
-  addToCalendar(s.day,s.title,s.time_label+' · '+s.location,s.color,'academic');
+  addToCalendar(new Date(2026,5,s.day),s.title,s.time_label+' · '+s.location,s.color,'academic');
   addNotification('🗓️','You registered for "'+s.title+'"',function(){showPage('study');switchStudyTab('revisions');});
 }
 const SCOPE_LABEL={course:'Course',module:'Module',semester:'Semester',component:'Component'};
@@ -2209,7 +2266,7 @@ function voteRequest(el,id){
 }
 function submitRevisionRequest(){
   const target=(document.getElementById('reqTarget').value||'').trim();
-  if(!target){ document.getElementById('reqTarget').focus(); return; }
+  if(missing('reqTarget')) return;
   const scope=document.getElementById('reqScope').value;
   const topic=(document.getElementById('reqTopic').value||'').trim();
   const id='req-new-'+((DB.revision_requests||[]).length+1);
@@ -2252,15 +2309,17 @@ function renderJeopardyRooms(){
       '<div><div class="st-title">'+escapeHtml(r.name)+'</div><div class="st-course">'+escapeHtml(r.theme)+' · host '+escapeHtml(r.host)+'</div></div></div>'+
       '<div class="st-foot"><span class="jeo-room-players">'+
         (live?'<span class="jeo-live">Live</span>':'')+' 👥 '+r.players+'/'+r.max_players+'</span>'+
-        '<button class="jbtn join" onclick="joinRoom(this,'+jsArg(r.id)+')">'+(live?'Spectate':'Join')+'</button></div></div>';
+        (r.mine?'<span class="st-tag">'+(r.code?'Code '+escapeHtml(r.code):'Your room')+'</span>'
+          :'<button class="jbtn '+(r.joined?'joined':'join')+'" onclick="joinRoom('+jsArg(r.id)+')">'+(r.joined?'✓ Joined':live?'Spectate':'Join')+'</button>')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No open rooms right now. Create one to start a game.</div>';
 }
-function joinRoom(btn,id){
+function joinRoom(id){
   const r=(DB.jeopardy_rooms||[]).find(function(x){return x.id===id;});
   if(!r) return;
-  if(r.players<r.max_players && r.status!=='in_progress'){ r.players++; }
-  toggleJoinState(btn,'✓ Joined','Join');
-  addNotification('🎯','You joined the Jeopardy room "'+r.name+'"',function(){showPage('study');switchStudyTab('jeopardy');});
+  if(!r.joined&&r.status!=='in_progress'&&r.players>=r.max_players) return;
+  r.joined=!r.joined;
+  if(r.status!=='in_progress') r.players+=r.joined?1:-1;
+  if(r.joined) addNotification('🎯','You joined the Jeopardy room "'+r.name+'"',function(){showPage('study');switchStudyTab('jeopardy');});
   renderJeopardyRooms();
 }
 function openCreateRoom(){
@@ -2272,13 +2331,13 @@ function openCreateRoom(){
 }
 function createRoom(){
   const name=(document.getElementById('roomName').value||'').trim();
-  if(!name){ document.getElementById('roomName').focus(); return; }
+  if(missing('roomName')) return;
   const theme=document.getElementById('roomTheme').value;
   const vis=document.getElementById('roomVis').value;
   const themeColor={Strategy:'#0B2444','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9',Mixed:'#1E293B'}[theme]||'#0B2444';
   const code=vis==='private'?jeopardyCode():null;
   const id='jr-new-'+((DB.jeopardy_rooms||[]).length+1);
-  (DB.jeopardy_rooms||[]).unshift({id:id,name:name,host:'You',theme:theme,visibility:vis,players:1,max_players:8,status:'waiting',code:code,color:themeColor});
+  (DB.jeopardy_rooms||[]).unshift({id:id,mine:true,name:name,host:'You',theme:theme,visibility:vis,players:1,max_players:8,status:'waiting',code:code,color:themeColor});
   renderJeopardyRooms();
   closeModal();
   if(vis==='private'){
@@ -2305,13 +2364,15 @@ function openJoinPrivateRoom(){
   openModal('Join a private room',
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Enter the 6-character code a friend shared with you.</div>'+
     '<div class="form-row"><input class="form-input" id="joinCode" type="text" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-family:\'Space Grotesk\',sans-serif;font-weight:700"></div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center" onclick="joinPrivateRoom()">Join room</div>');
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="joinPrivateRoom()">Join room</div><div class="login-error" id="joinErr">No open room has that code.</div>');
 }
 function joinPrivateRoom(){
   const code=(document.getElementById('joinCode').value||'').trim().toUpperCase();
-  if(code.length<4){ document.getElementById('joinCode').focus(); return; }
+  if(missing('joinCode')) return;
+  const r=(DB.jeopardy_rooms||[]).find(function(x){return x.code===code;});
+  if(!r){ document.getElementById('joinErr').classList.add('show'); return; }
   closeModal();
-  addNotification('🎯','Joined private room · code '+code,function(){showPage('study');switchStudyTab('jeopardy');});
+  if(!r.mine&&!r.joined) joinRoom(r.id);
 }
 
 let jeoScore=0, jeoDone={};
@@ -2370,7 +2431,7 @@ function scoreClue(id,got){
    ════════════════════════════════════════════════════════════ */
 /* DB lives in core.js — shared by both pages */
 const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversations','messages',
-  'therapist_slots','library_items','marketplace_items','media_items','media_albums',
+  'therapist_slots','library_items','marketplace_items','media_items',
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
@@ -2468,15 +2529,18 @@ function assembleViews(){
   libraryCatalog=(DB.library_items||[]).map(function(b){
     const row={emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
                tags:b.tags,status:b.status,action:b.action};
+    if(b.action==='borrowed'&&!(DB.library_loans||[]).some(function(l){return isMe(l.account_id)&&l.title===b.title;})) row.status='On loan';
     if(b.journal_tab) row.journalTab=b.journal_tab;
     return row;
   });
 
   therapistSlots={};
+  /* a clash with a class counts only for the group that has that class */
+  const others=(DB.calendar_events||[]).filter(function(e){return e.group_code&&e.group_code!==ME.group;});
   (DB.therapist_slots||[]).forEach(function(s){
     const day=String(s.day);
     if(!therapistSlots[day]) therapistSlots[day]=[];
-    therapistSlots[day].push(s.conflict?{t:s.time,conflict:s.conflict}:{t:s.time});
+    therapistSlots[day].push(s.conflict&&!others.some(function(e){return s.conflict.indexOf(e.title)!==-1;})?{t:s.time,conflict:s.conflict}:{t:s.time});
   });
 }
 
@@ -2690,88 +2754,6 @@ function renderFood(){
   renderFoodServices();
 }
 
-/* ── switching to a console ──────────────────────────────────────────────────
-   Consoles are no longer chosen at the door. You sign in as yourself with your
-   BMU ID, land in your own portal, and switch from here — which is the only way
-   a person holding several positions can reach more than one of them. The
-   authenticator still stands in front of every console: the switch proves which
-   hat you are putting on, the code proves it is still you. */
-function myConsoles(){
-  const ss=getSession();
-  return ss?consolesFor(ss.account_id):[];
-}
-function initConsoleSwitcher(){
-  const nav=document.getElementById('consoleSwitchNav');
-  if(!nav) return;
-  /* nothing to switch to → no dead control */
-  nav.style.display=myConsoles().length?'':'none';
-}
-function openConsoleSwitcher(){
-  const ss=getSession(), hats=myConsoles();
-  if(!hats.length) return;
-  const rows=hats.map(function(h){
-    const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
-    return '<button class="console-opt" onclick="chooseConsole('+jsArg(h.org_id)+')">'+
-      '<span class="console-opt-ico" style="background:'+escapeHtml(o.gradient||'var(--navy)')+'">'+
-        escapeHtml(o.emoji||'\u{1F3E2}')+'</span>'+
-      '<span><span class="console-opt-n">'+escapeHtml(o.name||h.org_id)+'</span>'+
-      '<span class="console-opt-r">'+escapeHtml(h.position)+' · '+levelLabel(h.level)+'</span></span></button>';
-  }).join('');
-  openModal('Switch account',
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(ss.name)+
-      '</b> · ID '+escapeHtml(ss.account_id)+'. These are the positions your ID carries.</div>'+
-    '<div class="console-list">'+
-      '<button class="console-opt active" onclick="closeModal()">'+
-        '<span class="console-opt-ico" style="background:var(--navy)">\u{1F393}</span>'+
-        '<span><span class="console-opt-n">My student account</span>'+
-        '<span class="console-opt-r">Where you are now</span></span></button>'+
-      rows+
-    '</div>'+
-    '<div class="login-hint" style="text-align:left;margin-bottom:0">Opening a console asks for your '+(SERVER?'password again':'authenticator code')+'.</div>');
-}
-function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member'; }
-
-let PENDING_CONSOLE=null;
-function chooseConsole(orgId){
-  const ss=getSession();
-  const hat=consolesFor(ss.account_id).find(function(h){return h.org_id===orgId;});
-  const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
-  if(!hat||!org) return;
-  PENDING_CONSOLE={org:org,hat:hat,session:ss};
-  const intro='<div class="org-step-badge">'+escapeHtml(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+'</b> — '+escapeHtml(hat.position)+'. ';
-  if(SERVER) openModal('Confirm it is you',intro+'Enter your password again.</div>'+
-    '<input class="form-input" id="switchCode" type="password" autocomplete="current-password" aria-label="Password" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
-    '<div class="login-error" id="switchErr"></div>'+
-    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
-  else openModal('Authenticator',intro+
-    'Enter the 6-digit code from your authenticator app.</div>'+
-    '<input class="form-input code-input" id="switchCode" type="text" inputmode="numeric" maxlength="7" '+
-      'autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
-    '<div class="login-error" id="switchErr">That code isn\'t right. Try again.</div>'+
-    '<div class="login-hint" style="text-align:left">Demo build — the code is always <b>123 456</b>.</div>'+
-    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
-  const f=document.getElementById('switchCode'); if(f) f.focus();
-}
-async function confirmConsoleSwitch(){
-  const err=document.getElementById('switchErr');
-  if(SERVER){
-    let r;
-    try{ r=await serverPost('check',{token:readToken(),password:document.getElementById('switchCode').value}); }
-    catch(e){ r={error:'Could not reach the server. Please try again.'}; }
-    if(!r.ok){ err.textContent=r.error; err.classList.add('show'); return; }
-  } else if(!verifyAuthCode((document.getElementById('switchCode')||{}).value)){
-    if(err) err.classList.add('show');
-    const f=document.getElementById('switchCode'); if(f) f.select();
-    return;
-  }
-  const c=PENDING_CONSOLE;
-  setSession({org:c.org.id,orgName:c.org.name,portal:'org',
-              account_id:c.session.account_id,name:c.session.name,initials:c.session.initials,
-              position:c.hat.position,level:c.hat.level});
-  location.href='org.html';
-}
-
 /* ── moderate this page ──────────────────────────────────────────────────────
    The tag does the talking. Every org declares the student page it runs
    (orgs.student_page), so a page knows which console sits behind it; if the
@@ -2797,6 +2779,32 @@ function refreshModerationControls(){
   });
 }
 
+/* These pages have no office or payment behind them yet. Say so where the button is, so that nobody
+   waits for an answer or thinks they paid. Take a line out once the page really works. */
+const PREVIEW_NOTES={
+  'gym-book':'Booking here is a preview. No court or room is reserved.',
+  'gym-sub':'Membership here is a preview. No card is stored and nothing is charged.',
+  'vol-fund':'Fundraising here is a preview. No money is taken.',
+  'su-tickets':'Tickets here are a preview. Nothing is charged and no ticket is issued.',
+  'su-feedback':'Feedback here is a preview and does not reach the Students\' Union yet.',
+  'hd-report':'Reports here are a preview and do not reach the HelpDesk yet.',
+  'cdc-vac':'These vacancies are examples. Applying here sends nothing to an employer.',
+  'lrc-library':'Borrowing here is a preview. No book is reserved.',
+  'radio-requests':'Requests here are a preview and do not reach the studio yet.',
+  'radio-chat':'This chat is a preview. Only you can see what you write.',
+  'study-revisions':'Registering and requesting here are a preview and are not sent to anyone yet.',
+  'study-jeopardy':'Rooms are a preview: other students cannot see or join them yet.',
+  'mktGrid':'Listings you post here are a preview. Only you can see them, until you reload.'
+};
+function renderPreviewNotes(){
+  Object.keys(PREVIEW_NOTES).forEach(function(id){
+    const note=document.createElement('div'), at=document.getElementById(id);
+    note.className='confid-note info';
+    note.textContent='ℹ️ '+PREVIEW_NOTES[id];
+    if(id==='mktGrid') at.before(note); else at.prepend(note);
+  });
+}
+
 async function bootstrap(){
   try{
     await loadData();
@@ -2808,6 +2816,9 @@ async function bootstrap(){
     return;
   }
   if(!ME){ logout(); return; }
+  /* staff have a console and no student portal */
+  if(!hasStudentAccount(ME.id)){ location.replace('org.html'); return; }
+  renderPreviewNotes();
   renderIdentity();
   renderProfile();
   renderPersonalBlocks();
@@ -2825,7 +2836,6 @@ async function bootstrap(){
   renderSUElections();
   renderSUTickets();
   applyThemeMode(themeMode);
-  renderMainCalendar();
   renderTherCalendar();
   renderSlots();
   renderCVPreview();
@@ -2853,8 +2863,10 @@ async function bootstrap(){
   updateNotifBadge();
   initChatSwipeBack();
   renderFood();
-  initConsoleSwitcher();
+  renderAccountMenu('app');
   refreshModerationControls();
-  showAnnouncements();   /* land on the main page */
+  let asked=location.hash.slice(1);
+  try{ asked=asked||sessionStorage.getItem('bmuGoTo')||''; sessionStorage.removeItem('bmuGoTo'); }catch(e){}
+  if(!openRoute(asked)) showAnnouncements();   /* land on the main page */
 }
 bootstrap();

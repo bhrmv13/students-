@@ -4,7 +4,10 @@
 <script src="assets/js/keep.js"></script>
 <script>
   /* Guard: bounce to sign-in before any of the portal renders. */
-  if(!sessionStorage.getItem('bmuSession')) location.replace('index.html');
+  if(!sessionStorage.getItem('bmuSession')){
+    if(location.hash) sessionStorage.setItem('bmuGoTo',location.hash.slice(1));   /* go on to it after sign-in */
+    location.replace('index.html');
+  }
 </script>
 <title>Students' BMU</title>
 <meta charset="UTF-8">
@@ -27,6 +30,7 @@
     <div class="hdr-name">Students'<small>British Management University</small></div>
   </div>
   <div class="hdr-sp"></div>
+  <div class="acct" id="acctMenu"></div>
   <button class="sb-toggle" id="lsbToggle" onclick="toggleLsb()" aria-label="Toggle navigation">
     <svg id="lsbIcon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
   </button>
@@ -128,9 +132,6 @@
     <div class="nl" onclick="openSettingsModal()">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
     </div>
-    <div class="nl" id="consoleSwitchNav" style="display:none" onclick="openConsoleSwitcher()">
-      <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Switch account
-    </div>
     <div class="nl" onclick="logout()">
       <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log out
     </div>
@@ -226,7 +227,7 @@
         <div class="cal-card">
           <div class="cal-nav-row">
             <div class="cal-month" id="calMonthLabel">June 2026</div>
-            <div class="cal-arrs"><div class="cal-arr" onclick="navCalMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" onclick="navCalMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+            <div class="cal-arrs"><div class="cal-arr" aria-label="Previous month" onclick="navCalMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" aria-label="Next month" onclick="navCalMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           </div>
           <div class="cal-grid-wrap">
             <div class="cal-dow"><div class="cal-dow-c">Mo</div><div class="cal-dow-c">Tu</div><div class="cal-dow-c">We</div><div class="cal-dow-c">Th</div><div class="cal-dow-c">Fr</div><div class="cal-dow-c">Sa</div><div class="cal-dow-c">Su</div></div>
@@ -241,9 +242,8 @@
         </div>
       </div>
       <div class="ev-list-card">
-        <div class="ev-list-hd" id="calEventsHd">Upcoming — June 2026</div>
-        <div id="calEventsJune"></div>
-        <div id="calEventsExtra"></div>
+        <div class="ev-list-hd" id="calEventsHd">June 2026</div>
+        <div id="calEvents"></div>
         <div id="calEventsEmpty" style="display:none;padding:var(--sp-2h) var(--sp-2);text-align:center;color:var(--t3);font-size:var(--fs-sm)">No events scheduled this month.</div>
       </div>
     </div>
@@ -355,11 +355,7 @@
     <div class="media-sidebar">
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">Albums</div><div class="card-link" onclick="openNewAlbumModal()">New album</div></div>
-        <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Campus Life',48)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#0B2444,#16366A);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Campus Life</div><div style="font-size:var(--fs-xs);color:var(--t3)">48 items</div></div></div>
-          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Events 2026',24)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#0B2444,#16366A);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Events 2026</div><div style="font-size:var(--fs-xs);color:var(--t3)">24 items</div></div></div>
-          <div style="display:flex;align-items:center;gap:var(--sp-1);cursor:pointer;padding:var(--sp-h);border-radius:var(--r);transition:background .12s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" onclick="openAlbumDetail('Newspaper Archive',67)"><div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#374151,#0B2444);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">Newspaper Archive</div><div style="font-size:var(--fs-xs);color:var(--t3)">67 items</div></div></div>
-        </div>
+        <div class="med-albums" id="mediaAlbums"></div>
       </div>
     </div>
   </div>
@@ -405,14 +401,14 @@
             <div class="pin-dot"><span>💻</span></div>
             <div class="pin-label">Hackathon 2026</div>
           </div>
-          <div class="map-pin pin-evt" style="left:69%;top:17%" onclick="focusMapEvent('social')">
+          <div class="map-pin pin-evt pin-high" style="left:69%;top:17%" onclick="focusMapEvent('social')">
             <div class="pin-dot"><span>🎉</span></div>
             <div class="pin-label">End-of-Year Social</div>
           </div>
         </div>
         <div class="map-legend">
           <div class="map-legend-item" id="mapLegendMe"><div class="map-legend-dot" style="background:var(--green)"></div>You</div>
-          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy)"></div>Planned events</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy-ink)"></div>Planned events</div>
         </div>
       </div>
     </div>
@@ -614,7 +610,7 @@
       <div class="cal-card">
         <div class="cal-nav-row">
           <div class="cal-month" id="therMonthLabel">June 2026</div>
-          <div class="cal-arrs"><div class="cal-arr" onclick="navTherMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" onclick="navTherMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="cal-arrs"><div class="cal-arr" aria-label="Previous month" onclick="navTherMonth(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="cal-arr" aria-label="Next month" onclick="navTherMonth(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div></div>
         </div>
         <div class="cal-grid-wrap">
           <div class="cal-dow"><div class="cal-dow-c">Mo</div><div class="cal-dow-c">Tu</div><div class="cal-dow-c">We</div><div class="cal-dow-c">Th</div><div class="cal-dow-c">Fr</div><div class="cal-dow-c">Sa</div><div class="cal-dow-c">Su</div></div>
@@ -622,7 +618,7 @@
         </div>
         <div class="map-legend">
           <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--green)"></div>Times available</div>
-          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy)"></div>Your preview booking</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--navy-ink)"></div>Your preview booking</div>
         </div>
       </div>
       <div class="card">
@@ -648,8 +644,8 @@
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">From the Journal</div></div>
         <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-          <div class="news-item" onclick="goToArticles('studies')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--green-lt)">🧠</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Mental Health Stigma Among First-Year Students</div><div class="news-meta">Published study · Journal</div></div></div>
-          <div class="news-item" onclick="goToArticles('lifestyle')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:var(--purple-lt)">🧘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Beating Exam Season Burnout</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+          <div class="news-item" onclick="openArticle('art-study-2')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--green-lt)">🧠</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Mental Health Stigma Among First-Year Students</div><div class="news-meta">Published study · Journal</div></div></div>
+          <div class="news-item" onclick="openArticle('art-life-3')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:var(--purple-lt)">🧘</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Beating Exam Season Burnout</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
         </div>
       </div>
     </div>
@@ -684,7 +680,7 @@
       <div class="chat-msgs" id="hdMsgs"></div>
       <div class="chat-inp">
         <input class="chat-inp-box" id="hdInput" type="text" placeholder="Message HelpDesk…" onkeydown="if(event.key==='Enter')sendHelpDeskMsg()">
-        <div class="chat-send" onclick="sendHelpDeskMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+        <div class="chat-send" aria-label="Send" onclick="sendHelpDeskMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
       </div>
     </div>
   </div>
@@ -781,8 +777,8 @@
         <div class="card" style="margin-bottom:0">
           <div class="card-hd"><div class="card-title">From the Journal</div></div>
           <div style="padding:0 var(--sp-2) var(--sp-1h);display:flex;flex-direction:column;gap:var(--sp-1)">
-            <div class="news-item" onclick="goToArticles('lifestyle')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--accent-lt)">💼</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Cracking Your First Internship Interview</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
-            <div class="news-item" onclick="goToArticles('news')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:var(--green-lt)">🎯</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Annual Career Fair returns this October</div><div class="news-meta">Campus News · Journal</div></div></div>
+            <div class="news-item" onclick="openArticle('art-life-1')" style="border-bottom:1px solid var(--border);padding-bottom:var(--sp-1)"><div class="news-thumb" style="background:var(--accent-lt)">💼</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Cracking Your First Internship Interview</div><div class="news-meta">Lifestyle rubric · Journal</div></div></div>
+            <div class="news-item" onclick="openArticle('art-news-1')" style="border-bottom:none;padding-bottom:0"><div class="news-thumb" style="background:var(--green-lt)">🎯</div><div class="news-body"><div class="news-title" style="font-size:var(--fs-md)">Annual Career Fair returns this October</div><div class="news-meta">Campus News · Journal</div></div></div>
           </div>
         </div>
       </div>
@@ -850,7 +846,7 @@
       <div class="chat-msgs" id="cdcMsgs"></div>
       <div class="chat-inp">
         <input class="chat-inp-box" id="cdcInput" type="text" placeholder="Message the Career Centre…" onkeydown="if(event.key==='Enter')sendCDCMsg()">
-        <div class="chat-send" onclick="sendCDCMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+        <div class="chat-send" aria-label="Send" onclick="sendCDCMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
       </div>
     </div>
   </div>
@@ -1535,7 +1531,7 @@
       <div class="td-section">
         <div class="td-label">Official channels</div>
         <div class="on-item on-item-link" onclick="goToChat('suofficial')"><div class="on-av" style="background:linear-gradient(135deg,#25356F,#0B2444)">SU</div><div><div class="on-name">Chat with us on this app</div><div class="on-st">BMU Students' Union · 5,100 members</div></div></div>
-        <div class="on-item"><div class="on-av" style="background:#26A5E4">TG</div><div><div class="on-name">Telegram</div><div class="on-st">@bmustudentsunion</div></div></div>
+        <a class="on-item on-item-link" href="https://t.me/bmustudentsunion" target="_blank" rel="noopener"><div class="on-av" style="background:#26A5E4">TG</div><div><div class="on-name">Telegram</div><div class="on-st">@bmustudentsunion</div></div></a>
         <div class="on-item"><div class="on-av" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</div><div><div class="on-name">Instagram</div><div class="on-st">@bmu.su</div></div></div>
       </div>
       <div class="td-section">
@@ -1629,7 +1625,7 @@
   <div class="modal-box">
     <div class="modal-hd">
       <div class="modal-title" id="modalTitle">Title</div>
-      <div class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="modal-close" aria-label="Close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>

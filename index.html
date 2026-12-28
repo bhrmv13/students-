@@ -49,7 +49,7 @@
       </div>
       <div class="login-error" id="loginError">Those details didn't match. Please try again.</div>
       <div class="login-help-link" id="loginHelpLink" onclick="showLoginHelp()">Trouble signing in?</div>
-      <label class="keep-in"><input type="checkbox" id="keepIn" checked> Keep me signed in on this device</label>
+      <label class="keep-in"><input type="checkbox" id="keepIn"> Keep me signed in on this device</label>
       <button type="submit" class="pg-action login-btn">Log in</button>
       <div class="join-first" id="joinLink"><span>First time here?</span><button type="button" class="pg-action-outline" onclick="openJoin('student',enterPortal)">Set up your account with a join code</button></div>
     </form>
@@ -95,7 +95,7 @@
   <div class="modal-box">
     <div class="modal-hd">
       <div class="modal-title" id="modalTitle">Title</div>
-      <div class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+      <div class="modal-close" aria-label="Close" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
     </div>
     <div class="modal-body" id="modalBody"></div>
   </div>
