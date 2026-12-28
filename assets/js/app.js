@@ -2071,7 +2071,7 @@ function renderLecturers(){
       '<div><div class="st-title">'+escapeHtml(l.name)+'</div><div class="st-course">'+escapeHtml(l.title)+'</div></div></div>'+
       '<div class="st-desc">📧 '+escapeHtml(l.email)+'<br>📍 '+escapeHtml(l.office)+'<br>🕑 '+escapeHtml(l.office_hours)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(l.course)+'</span>'+
-      '<a class="pg-action-outline" href="mailto:'+escapeHtml(encodeURIComponent(l.email).replace('%40','@'))+'">Email</a></div></div>';
+      '<a class="pg-action-outline" href="mailto:'+escapeHtml(String(l.email).split('@').map(encodeURIComponent).join('@'))+'">Email</a></div></div>';
   }).join('')||'<div class="cv-pv-empty">No lecturers have been added yet.</div>';
 }
 
