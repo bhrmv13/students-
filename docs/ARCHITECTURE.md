@@ -225,6 +225,10 @@ handles the answers in one function, `receive()`:
 - **the server** in `server/`, over a WebSocket, when `config.app.messenger_url` is set;
 - **this browser** (`localStorage.bmuMessages`, with files in IndexedDB `bmuFiles`) when it is not.
 
+On a phone (768px and below) an open chat is `position:fixed` over the whole page and is one step in the browser's
+history (`history.state.chat`), so Back closes it. `fitPhoneChat()` follows `visualViewport`, because the keyboard covers
+the page without resizing it.
+
 The same screen runs in two pages. `initMessenger(who)` draws a student's chats in `app.html`;
 `initMessenger(who, desk)` draws a desk's student chats in `org.html`, for any organisation that a support
 conversation names in `desk_org`.

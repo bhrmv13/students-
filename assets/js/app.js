@@ -661,6 +661,8 @@ function showPage(id){
   const now=currentRoute();
   if(now!==before) document.querySelector('.main-area').scrollTop=0;
   if(location.hash!=='#'+now) history[before?'pushState':'replaceState'](null,'','#'+now);
+  /* Messages opens on its list, unless Back has returned to an open chat */
+  if(id==='groups'&&before!=='groups'&&!(history.state&&history.state.chat)) chatPane().classList.remove('chat-open');
   const name=id==='club'?document.getElementById('clubName'):page.querySelector('.pg-title');
   document.title=(name?name.textContent:'My Profile')+" · Students' BMU";
   markActiveChatRead();
