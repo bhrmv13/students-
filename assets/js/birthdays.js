@@ -56,7 +56,7 @@ function initBirthdays(){
     (own&&others.length?'<div class="form-label">Also today</div>':'')+
     others.map(function(p){
       const who=personById(p.id)||{};
-      return '<div class="on-item bday-row"><div class="friend-av" style="'+escapeHtml(avatarStyle(who.avatar_gradient))+'">'+escapeHtml(p.initials)+'</div>'+
+      return '<div class="on-item bday-row"><div class="friend-av"'+faceAttr(p.id)+' style="'+escapeHtml(avatarStyle(who.avatar_gradient))+'">'+facePhoto(p.id)+escapeHtml(p.initials)+'</div>'+
         '<div class="bday-name">'+escapeHtml(p.name)+'</div><button class="pg-action" data-id="'+escapeHtml(p.id)+'">Send a message</button></div>';
     }).join(''));
   document.querySelectorAll('#modalBody .bday-row button').forEach(function(b){
