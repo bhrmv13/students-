@@ -9,6 +9,7 @@ app.html              student portal (markup only)
 org.html              organisation console — the mirror side, one page for every org
 assets/css/app.css    every style, shared by both pages
 assets/js/core.js     shared runtime: data access, theme, modal, session
+assets/js/devices.js  signed-in devices, and the proof that goes with the sign-in token
 assets/js/login.js    student sign-in behaviour
 assets/js/staff.js    staff sign-in behaviour
 assets/js/app.js      student portal behaviour
@@ -105,6 +106,16 @@ everything runs in demo mode as described above.
   demo's fixed code.
 - **The token** in `sessionStorage` is the proof. `bmuSession` only says which page to draw; if it names anyone but
   the token's owner, the page signs out.
+- **The device key.** At sign-in the browser makes a key pair whose private half cannot be read out, not even by the
+  portal's own code (`devices.js`, in IndexedDB). The server ties the session to it. Every request then sends
+  `token.nonce.signature`, where the nonce is a time sealed by the server and good for 20 minutes, so a token copied to
+  another device opens nothing. Harmful code can still act while it runs in the open page. A browser that cannot keep
+  such a key, and sessions from before v1.1.5.0, use the plain token.
+- **Signed-in devices** (Settings, and the account menu in the consoles) lists the sessions, one row per browser, and
+  ends one or all of them.
+- **Content security policy.** A `<meta>` tag at the top of each page names the only addresses it may talk to. A new
+  outside address, or a new server address in `config.json`, must be added there on every page. Inline scripts are
+  still allowed, because the pages use `onclick` throughout.
 - **The clubs office's spreadsheet** is kept on the server, readable by that office only.
 
 Still in the browser even with a server: food changes, resolved HelpDesk items, club page edits and club proposals.

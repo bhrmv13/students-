@@ -389,6 +389,8 @@ function findServer(){
   });
 }
 async function serverPost(path,body,keepalive){
+  /* signing out goes at once, because the page is closing; the server lets it through without a proof */
+  if(body.token&&path!=='logout') body=Object.assign({},body,{token:await provenToken(body.token)});
   const res=await fetch(SERVER+'/api/'+path,{method:'POST',keepalive:!!keepalive,
     headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await res.json();
@@ -431,7 +433,7 @@ function privateData(){
 async function serverSignIn(door,id,password,code){
   let r;
   try{
-    r=await serverPost(code?'join':'login',{id:normalizeId(id),password:password,code:code||undefined,door:door});
+    r=await serverPost(code?'join':'login',{id:normalizeId(id),password:password,code:code||undefined,door:door,pub:await devicePublicKey()});
     if(!r.token) return {error:r.error||'Something went wrong. Please try again.',
       join:!code&&(r.join||looksLikeJoinCode(password))};
     clearSession(); saveToken(r.token); markConfirmed(); privateAsked=null;
@@ -589,7 +591,8 @@ function renderAccountMenu(here){
           '<span class="acct-txt"><span class="console-opt-n">'+escapeHtml(p.name)+'</span><span class="console-opt-r">'+escapeHtml(p.role)+'</span></span>'+
           (on?'<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>':'')+'</button>';
       }).join('')+
-      (here==='app'?'':'<button type="button" class="acct-opt acct-pass">Change password</button>')+
+      (here==='app'?'':'<button type="button" class="acct-opt acct-pass">Change password</button>'+
+        (SERVER?'<button type="button" class="acct-opt acct-devices">Signed-in devices</button>':''))+
     '</div>';
   const btn=document.getElementById('acctBtn'), list=document.getElementById('acctList');
   const show=function(open){ list.hidden=!open; btn.setAttribute('aria-expanded',String(open)); };
@@ -598,6 +601,7 @@ function renderAccountMenu(here){
     const b=e.target.closest('button'); if(!b) return;
     show(false);
     if(b.classList.contains('acct-pass')) openPasswordChanger();
+    else if(b.classList.contains('acct-devices')) openDevices();
     else if(b.dataset.place===here) return;
     else if(b.dataset.place==='app') openStudentAccount();
     else chooseConsole(b.dataset.place);

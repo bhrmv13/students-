@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { b64url, encrypt, goodSubscription, unb64url } from '../src/push.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from '../src/birthdays.js';
+import { deviceName, makeNonce, newNonceKey, proven } from '../src/devices.js';
 import { PRIVATE_TABLES } from '../src/private.js';
 import { TABLES } from './fixture.js';
 
@@ -333,6 +334,98 @@ test('changing the password needs the old one and signs out other devices', asyn
   assert.equal((await data(id)).me, id);
   assert.match((await post('login', { id, password: 'password-' + id })).error, /do not match/);
   assert.equal((await post('check', { token: tok[id], password: 'new-password-1' })).ok, true);
+});
+/* a browser with a key of its own, as assets/js/devices.js does it */
+class Browser {
+  constructor(ua) { this.ua = ua; }
+  async call(path, body) {
+    const r = await fetch(BASE + '/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN, 'User-Agent': this.ua }, body: JSON.stringify(body) });
+    return { status: r.status, ...(await r.json()) };
+  }
+  async signIn(id, password) {
+    this.keys ||= await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+    const pub = b64url(await crypto.subtle.exportKey('raw', this.keys.publicKey));
+    return (this.token = (await this.call('login', { id, password, pub })).token);
+  }
+  async proof(token = this.token, nonce) {
+    nonce ||= (await this.call('nonce', {})).nonce;
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, this.keys.privateKey, new TextEncoder().encode('bmu:' + nonce + ':' + token));
+    return token + '.' + nonce + '.' + b64url(sig);
+  }
+}
+const PHONE = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+const LAPTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0';
+test('a copied sign-in key does not work without the browser it belongs to', async () => {
+  const phone = new Browser(PHONE), thief = new Browser(LAPTOP);
+  assert.match(await phone.signIn(A, 'password-' + A), /^k/);
+  assert.equal((await phone.call('data', { token: await phone.proof() })).me, A);
+  await thief.signIn(D, 'password-' + D);
+  assert.equal((await thief.call('data', { token: phone.token })).status, 401, 'the token alone');
+  assert.equal((await thief.call('data', { token: await thief.proof(phone.token) })).status, 401, 'signed by another key');
+  assert.equal((await thief.call('devices', { token: phone.token, all: true })).status, 401);
+  const old = b64url(new Uint8Array(32));
+  for (const nonce of ['x', Date.now() + '-' + old, Date.now() + 9e8 + '-' + old]) {
+    assert.equal((await phone.call('data', { token: await phone.proof(phone.token, nonce) })).status, 401, 'a time the server did not seal');
+  }
+  assert.equal(await new Client(phone.token).closed, 4001, 'nor for messages');
+  const c = new Client(await phone.proof());
+  assert.equal((await c.next('hello')).me, A);
+  const file = await fetch(BASE + '/api/file/' + '0'.repeat(32), { headers: { Origin: ORIGIN, Authorization: 'Bearer ' + phone.token } });
+  assert.equal(file.status, 401, 'nor for files');
+  assert.match((await phone.call('login', { id: A, password: 'password-' + A, pub: 'A'.repeat(87) })).error, /could not sign in/);
+  await phone.call('logout', { token: phone.token });
+  assert.equal(await c.closed, 4001);
+  await thief.call('logout', { token: thief.token });
+});
+test('a sealed time is good for 20 minutes', async () => {
+  const secret = newNonceKey(), b = new Browser('');
+  b.keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+  const pub = b64url(await crypto.subtle.exportKey('raw', b.keys.publicKey));
+  const now = Date.now(), [token, nonce, sig] = (await b.proof('k1', await makeNonce(secret, now))).split('.');
+  const ok = (at, s = secret) => proven(s, pub, token, nonce, sig, at);
+  assert.equal(await ok(now + 19 * 60000), true);
+  assert.equal(await ok(now + 21 * 60000), false);
+  assert.equal(await ok(now - 1), false);
+  assert.equal(await ok(now, newNonceKey()), false);
+});
+test('devices are listed, and signed out one by one or all at once', async () => {
+  const id = 'u040033', password = 'new-password-1';
+  const laptop = new Browser(LAPTOP), phone = new Browser(PHONE);
+  const list = async (b) => (await b.call('devices', { token: await b.proof() })).devices;
+  await laptop.signIn(id, password);
+  await laptop.signIn(id, password); /* a second tab is the same device */
+  await phone.signIn(id, password);
+  let seen = await list(laptop);
+  assert.deepEqual(seen.map((x) => x.name).slice(0, 2), ['Edge on Windows', 'Chrome on Android phone']);
+  assert.deepEqual(seen.map((x) => x.here), seen.map((_, i) => i === 0));
+  assert.equal(seen.length, 3, 'and the plain session of an earlier test');
+  assert.ok(!JSON.stringify(seen).includes(phone.token) && seen[1].started && seen[1].seen);
+  const c = new Client(await phone.proof());
+  await c.next('hello');
+  seen = await list(laptop);
+  assert.equal(seen[1].active, true);
+  /* somebody else cannot sign it out */
+  const other = new Browser(PHONE);
+  await other.signIn(D, 'password-' + D);
+  await other.call('devices', { token: await other.proof(), out: seen[1].id });
+  assert.equal((await list(laptop)).length, 3);
+  await laptop.call('devices', { token: await laptop.proof(), out: seen[1].id });
+  assert.equal(await c.closed, 4001);
+  assert.equal((await phone.call('data', { token: await phone.proof() })).status, 401);
+  assert.equal((await list(laptop)).length, 2);
+  assert.equal((await laptop.call('devices', { token: await laptop.proof(), all: true })).ok, true);
+  assert.equal((await laptop.call('data', { token: await laptop.proof() })).status, 401);
+  assert.equal((await data(id)).status, 401, 'the plain one too');
+  assert.equal((await list(other)).filter((x) => x.here).length, 1, 'other people stay signed in');
+  await other.call('logout', { token: other.token });
+});
+test('devices get plain names', () => {
+  const names = [[PHONE, 'Chrome on Android phone'], [LAPTOP, 'Edge on Windows'], ['', 'Unknown device'],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', 'Safari on iPhone'],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', 'iPhone'],
+    ['Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Telegram-Android/12.1', 'Telegram on Android phone'],
+    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0', 'Firefox on Mac']];
+  for (const [ua, name] of names) assert.equal(deviceName(ua), name);
 });
 test('taking someone off the list signs them out and closes their rooms', async () => {
   const load = (tables) => post('admin/load', { key: KEY, tables });

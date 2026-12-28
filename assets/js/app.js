@@ -9,7 +9,8 @@ document.addEventListener('keydown',function(e){
 function openSettingsModal(){
   openModal('Settings',
     '<div class="form-row"><label class="form-label">Account</label>'+
-      '<div class="on-item on-item-link" onclick="closeModal();openPasswordChanger()">🔐&nbsp; Change password</div></div>'+
+      '<div class="on-item on-item-link" onclick="closeModal();openPasswordChanger()">🔐&nbsp; Change password</div>'+
+      (SERVER?'<div class="on-item on-item-link" role="button" tabindex="0" onclick="openDevices()">📱&nbsp; Signed-in devices</div>':'')+'</div>'+
     '<div class="form-row get-link"><label class="form-label">App</label>'+
       '<a class="on-item on-item-link" href="get.html">📲&nbsp; Get the app for your phone</a></div>'+
     '<div class="form-row"><label class="form-label">Theme</label><div class="theme-opt-list">'+
@@ -425,7 +426,9 @@ function filterMediaAlbum(btn){
 const mediaFiles=new Map();      /* file id -> promise of a blob: address */
 function mediaFileUrl(id){
   if(!mediaFiles.has(id)){
-    const job=fetch(SERVER+'/api/file/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+readToken()}}).then(function(res){
+    const job=provenToken(readToken()).then(function(token){
+      return fetch(SERVER+'/api/file/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+token}});
+    }).then(function(res){
       if(!res.ok) throw new Error('HTTP '+res.status);
       return res.arrayBuffer();
     }).then(function(data){ return URL.createObjectURL(new Blob([data],{type:'image/jpeg'})); });

@@ -27,6 +27,12 @@ installers only from paid developer accounts, so the Xcode project in `apps/ios`
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
 
+## v1.1.5.0 — 2026-12-28
+
+**Signed-in devices.** Settings, and the account menu in the consoles, now list where you are signed in and when each device was last used.
+You can sign out one device, or every device at once. A sign-in is also tied to a key that never leaves the browser, so
+a copied sign-in does not work on another device, and the pages may send data only to the portal's own server.
+
 ## v1.1.4.0 — 2026-12-28
 
 **What testers asked for.** Log out, Settings and a light/dark switch stay at the bottom of the sidebar; on phones the

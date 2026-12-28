@@ -24,7 +24,8 @@ Durable Object that holds the database and every open connection.
    `people.json`, or one file holding `{"people": [...], ...}`. `src/private.js` lists the tables and who may
    read each row. Keep your own copy of these files off GitHub, such as on your computer.
 4. Cloudflare shows the server's address, like `https://bmu-messenger.<your-name>.workers.dev`. Put it in
-   `data/config.json` as `app.messenger_url`. While that is empty the portal stays in demo mode. In the same
+   `data/config.json` as `app.messenger_url`. Name it in the Content-Security-Policy tag of each page too.
+   While that is empty the portal stays in demo mode. In the same
    change, delete the private tables from `data/`, because everything there is public.
 5. On `<address>/admin`, show the join codes and give each one to that person only.
    They use it once, on the sign-in page, and choose a password.
@@ -48,6 +49,8 @@ Source: https://developers.cloudflare.com/durable-objects/platform/pricing/
   and only the directory card of others. Staff get their own desk and roster.
 - Issued passwords in a loaded file are thrown away. Nobody can sign in with one.
 - A wrong password, an unknown ID and an ID that has not joined all get the same answer.
+- A sign-in is tied to a key inside the browser that made it, so a copied token does not work elsewhere.
+  Each person can see where they are signed in and sign out one device or all of them.
 - Every read and write checks that the student is a member of that chat.
 - Passwords are stored as salted PBKDF2 hashes, sessions as hashes that end after 7 days, and guessing is limited.
 - Nothing is end-to-end encrypted: whoever controls the Cloudflare account can read it. Turn on two-step sign-in there.

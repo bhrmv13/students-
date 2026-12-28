@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { cleanUpload, holds, visibleTo } from './private.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from './birthdays.js';
+import { deviceName, goodPublicKey, makeNonce, newNonceKey, proven } from './devices.js';
 import { goodSubscription, newPushKey, sendPush } from './push.js';
 
 const ID_RE = /^[a-z][0-9]{6}$/;
@@ -17,6 +18,7 @@ const HASH_ROUNDS = 100000; /* the most Workers' PBKDF2 allows */
 const CHUNK = 500000; /* characters of JSON in one stored row, which can hold 2 MB */
 const MAX_DOC = 1000000;
 const MAX_DEVICES = 10; /* per person, for notifications */
+const SEEN_MS = 10 * 60000; /* how often a device's last use is written down */
 const PUSH_BATCH = 40; /* one run may call 50 outside addresses on the free plan */
 const PUSH_TRIES = 3;
 const enc = new TextEncoder();
@@ -24,6 +26,7 @@ const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const random = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+const tokenHash = (sent) => sha256(String(sent || '').split('.')[0]);
 
 function same(a, b) {
   if (a.length !== b.length) return false;
@@ -87,6 +90,10 @@ export class Campus extends DurableObject {
     if (!this.all('PRAGMA table_info(messages)').some((c) => c.name === 'file')) {
       this.sql.exec('ALTER TABLE messages ADD COLUMN file TEXT');
     }
+    const has = this.all('PRAGMA table_info(sessions)').map((c) => c.name);
+    for (const [name, type] of [['device', 'TEXT'], ['started', 'INTEGER'], ['seen', 'INTEGER'], ['pub', 'TEXT']]) {
+      if (!has.includes(name)) this.sql.exec(`ALTER TABLE sessions ADD COLUMN ${name} ${type}`);
+    }
   }
 
   one(q, ...args) { return this.sql.exec(q, ...args).toArray()[0] || null; }
@@ -114,9 +121,11 @@ export class Campus extends DurableObject {
     const user = await this.session(token || '');
     return user && this.account(user) ? user : null;
   }
-  async data(body) {
+  async data(body, ua) {
     const user = await this.signedIn(body.token);
     if (!user) return SIGNED_OUT;
+    /* a session from before devices had names */
+    this.sql.exec('UPDATE sessions SET device=? WHERE token=? AND device IS NULL', deviceName(ua), await tokenHash(body.token));
     return { status: 200, data: { ...visibleTo(user, (t) => this.table(t)),
       birthday: this.birthdayOf(user), birthdays: { day: campusDay(), people: this.celebrating(user) } } };
   }
@@ -160,7 +169,7 @@ export class Campus extends DurableObject {
     if (body.sub) {
       const sub = goodSubscription(body.sub, this.env.PUSH_TEST_ORIGIN);
       if (!sub) throw new Refusal('This browser cannot get notifications from here.');
-      const session = await sha256(String(body.token));
+      const session = await tokenHash(body.token);
       this.sql.exec('INSERT OR REPLACE INTO devices(endpoint,user,session,p256dh,auth,at) VALUES(?,?,?,?,?,?)',
         sub.endpoint, user, session, sub.p256dh, sub.auth, Date.now());
       this.sql.exec('DELETE FROM devices WHERE user=? AND endpoint NOT IN (SELECT endpoint FROM devices WHERE user=? ORDER BY at DESC LIMIT ?)', user, user, MAX_DEVICES);
@@ -234,12 +243,14 @@ export class Campus extends DurableObject {
 
   /* ── accounts ── */
 
-  async api(path, body, ip) {
+  async api(path, body, ip, ua) {
     try {
-      if (path === 'join') return await this.join(body, ip);
-      if (path === 'login') return await this.login(body, ip);
+      if (path === 'join') return await this.join(body, ip, ua);
+      if (path === 'login') return await this.login(body, ip, ua);
       if (path === 'logout') return await this.logout(body);
-      if (path === 'data') return await this.data(body);
+      if (path === 'data') return await this.data(body, ua);
+      if (path === 'nonce') return { status: 200, data: { nonce: await makeNonce(this.nonceSecret()) } };
+      if (path === 'devices') return await this.signedInDevices(body);
       if (path === 'check') return await this.check(body, ip);
       if (path === 'password') return await this.changePassword(body, ip);
       if (path === 'desk') return await this.desk(body);
@@ -323,12 +334,13 @@ export class Campus extends DurableObject {
 
   joined(id) { return !!this.one('SELECT 1 AS x FROM users WHERE id=?', id); }
 
-  async join(body, ip) {
+  async join(body, ip, ua) {
     const id = String(body.id || '').toLowerCase();
     const password = String(body.password || '');
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
     this.goodPassword(password);
     this.guard('join', id, ip);
+    const pub = await this.deviceKey(body);
     const given = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!same(given, (await this.joinCode(id)).replace(/-/g, ''))) throw new Refusal('That join code is not right for this ID.');
     if (!this.account(id)) throw new Refusal('That join code is not right for this ID.');
@@ -337,13 +349,14 @@ export class Campus extends DurableObject {
     /* checked after the last await: nothing can run between this and the insert */
     if (this.joined(id)) throw new Refusal('This ID has already joined. Sign in with your password.');
     this.sql.exec('INSERT INTO users(id,salt,hash,created) VALUES(?,?,?,?)', id, salt, hash, Date.now());
-    return { status: 200, data: { token: await this.newSession(id) } };
+    return { status: 200, data: { token: await this.newSession(id, ua, pub) } };
   }
 
-  async login(body, ip) {
+  async login(body, ip, ua) {
     const id = String(body.id || '').toLowerCase();
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
     this.guard('login', id, ip);
+    const pub = await this.deviceKey(body);
     /* the same answer, after the same work, whether the ID is unknown, new or behind the other door */
     const known = await this.rightPassword(id, body.password);
     const kind = this.account(id)?.kind;
@@ -353,7 +366,7 @@ export class Campus extends DurableObject {
       return { status: 400, data: isNew ? { error, join: true } : { error } };
     }
     this.sql.exec('DELETE FROM attempts WHERE key IN (?,?)', 'login:' + id + ':' + ip, 'login:' + id);
-    return { status: 200, data: { token: await this.newSession(id) } };
+    return { status: 200, data: { token: await this.newSession(id, ua, pub) } };
   }
   goodPassword(p) {
     if (p.length < 8 || p.length > 200) throw new Refusal('Use a password of at least 8 characters.');
@@ -378,7 +391,7 @@ export class Campus extends DurableObject {
     if (status !== 200) return { status, data };
     const next = String(body.next || '');
     this.goodPassword(next);
-    const keep = await sha256(String(body.token));
+    const keep = await tokenHash(body.token);
     const user = await this.session(body.token);
     if (!user) return SIGNED_OUT;
     const salt = random(16);
@@ -388,20 +401,68 @@ export class Campus extends DurableObject {
     return { status: 200, data: { ok: true } };
   }
 
-  async newSession(id) {
-    const token = random(32);
+  /* An up-to-date portal sends the public half of a key its browser made and will not hand out.
+     An older copy sends none, and its sign-in works as before. */
+  async deviceKey(body) {
+    if (body.pub === undefined) return null;
+    if (!(await goodPublicKey(body.pub))) throw new Refusal('This browser could not sign in. Reload the page and try again.');
+    return body.pub;
+  }
+  nonceSecret() {
+    if (!this.nonceKey) {
+      this.nonceKey = this.readDoc('nonce:key');
+      if (!this.nonceKey) this.writeDoc('nonce:key', this.nonceKey = newNonceKey());
+    }
+    return this.nonceKey;
+  }
+  async newSession(id, ua, pub) {
+    /* the k tells the portal that this token needs a proof with it */
+    const token = (pub ? 'k' : '') + random(32);
     const hash = await sha256(token);
     this.sql.exec('DELETE FROM sessions WHERE expires<?', Date.now());
-    this.sql.exec('INSERT INTO sessions(token,user,expires) VALUES(?,?,?)', hash, id, Date.now() + SESSION_MS);
+    const now = Date.now();
+    this.sql.exec('INSERT INTO sessions(token,user,expires,device,started,seen,pub) VALUES(?,?,?,?,?,?,?)',
+      hash, id, now + SESSION_MS, deviceName(ua), now, now, pub);
     this.enterRooms(id);
     return token;
   }
+  /* works without the proof: the most a copied token can do is end itself */
   async logout(body) {
-    const hash = await sha256(String(body.token || ''));
+    this.endSession(await tokenHash(body.token));
+    return { status: 200, data: { ok: true } };
+  }
+  endSession(hash) {
     this.sql.exec('DELETE FROM sessions WHERE token=?', hash);
     this.sql.exec('DELETE FROM devices WHERE session=?', hash); /* a session that only ran out keeps its notifications */
     for (const [ws, a] of this.sockets()) if (a.session === hash) ws.close(4001, 'signed out');
-    return { status: 200, data: { ok: true } };
+  }
+  /* {} lists the devices this person is signed in on, {out: id} signs one out, {all: true} every one.
+     Tabs of one browser share its key, so they are one device. */
+  async signedInDevices(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    if (body.all === true) { this.dropSessions(user); return { status: 200, data: { ok: true } }; }
+    const mine = await tokenHash(body.token);
+    const rows = [];
+    for (const s of this.all('SELECT * FROM sessions WHERE user=? AND expires>? ORDER BY seen DESC', user, Date.now())) {
+      rows.push({ ...s, id: (await sha256('device:' + (s.pub || s.token))).slice(0, 24) });
+    }
+    if (body.out !== undefined) {
+      const gone = rows.filter((s) => s.id === body.out);
+      gone.forEach((s) => this.endSession(s.token));
+      return { status: 200, data: { ok: true } };
+    }
+    const open = new Set(this.sockets().map(([, a]) => a.session));
+    const devices = new Map();
+    for (const s of rows) {
+      const d = devices.get(s.id) || { id: s.id, name: s.device || 'Unknown device', started: null, seen: null, here: false, active: false };
+      d.started = d.started && s.started ? Math.min(d.started, s.started) : d.started || s.started;
+      d.seen = Math.max(d.seen || 0, s.seen || 0) || null;
+      d.here ||= s.token === mine;
+      d.active ||= open.has(s.token);
+      devices.set(s.id, d);
+    }
+    return { status: 200, data: { devices: [...devices.values()].sort((a, b) => b.here - a.here || b.active - a.active || b.seen - a.seen) } };
   }
   /* sign-ins whose account is no longer in the accounts table */
   leftovers() {
@@ -527,11 +588,10 @@ export class Campus extends DurableObject {
 
   async auth(ws, a, m) {
     if (a.user) return;
-    const hash = await sha256(String(m.token || ''));
-    const s = this.one('SELECT user, expires FROM sessions WHERE token=? AND expires>?', hash, Date.now());
+    const s = await this.sessionRow(m.token);
     if (!s) return ws.close(4001, 'session ended');
     const wasOnline = this.online(ws).has(s.user);
-    ws.serializeAttachment({ user: s.user, session: hash, expires: s.expires, opened: a.opened });
+    ws.serializeAttachment({ user: s.user, session: s.token, expires: s.expires, opened: a.opened });
     this.enterRooms(s.user);
     const online = this.online();
     const peers = this.peers(s.user);
@@ -643,8 +703,19 @@ export class Campus extends DurableObject {
   /* ── files ── */
 
   async session(token) {
-    const s = this.one('SELECT user FROM sessions WHERE token=? AND expires>?', await sha256(String(token)), Date.now());
+    const s = await this.sessionRow(token);
     return s && s.user;
+  }
+  /* What the portal sends as its token is "token" or "token.nonce.signature". A session that began with
+     a device key needs the second form, so a copied token opens nothing on another device. */
+  async sessionRow(sent) {
+    const [token, nonce, sig] = String(sent || '').split('.');
+    const hash = await sha256(token);
+    const find = () => this.one('SELECT token, user, expires, seen, pub FROM sessions WHERE token=? AND expires>?', hash, Date.now());
+    let s = find();
+    if (s && s.pub) s = (await proven(this.nonceSecret(), s.pub, token, nonce, sig)) ? find() : null; /* it may have ended meanwhile */
+    if (s && Date.now() - (s.seen || 0) > SEEN_MS) this.sql.exec('UPDATE sessions SET seen=? WHERE token=?', Date.now(), hash);
+    return s;
   }
   dropFile(id) {
     this.sql.exec('DELETE FROM file_parts WHERE file=?', id);
