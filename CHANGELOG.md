@@ -30,6 +30,13 @@ people it should, and is there after a reload and on your other devices.
   starting exams with no questions, and applying for example vacancies. Those pages now say what is missing. A page also
   says so while nobody from its office can sign in yet.
 
+## v1.1.9.0 — 2026-12-28
+
+**Messages in BMU's own style.** The chats use the blue of the BMU crest, with its lion faint in the background and
+groups in the shape of its shield. The time and "Read" stand once under a run of messages instead of in every bubble,
+and the bars above and below a chat are see-through. On a phone, a held message rises out of the chat, with the
+reactions above it and the actions below. An event that changes nothing on the screen no longer redraws the chat.
+
 ## v1.1.8.0 — 2026-12-28
 
 **Profiles others can see, and friends.** Your photo, cover, role and bio are saved on the server, and everyone who can
