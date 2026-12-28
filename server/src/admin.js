@@ -30,6 +30,11 @@ output{display:block;margin-top:1.25rem;min-height:3rem;overflow-wrap:anywhere}
 <label for="i">BMU ID or staff ID</label><input id="i" placeholder="u050001" autocomplete="off" maxlength="7">
 <button id="c">Show join code</button><button id="r" class="alt">Reset this person's password</button>
 <output id="o" aria-live="polite"></output>
+
+<h2>Sign-ins with no account</h2>
+<p>People who once joined but are no longer in the accounts table. They can't sign in. Deleting one also deletes its messages and files, and can't be undone.</p>
+<button id="w" class="alt" style="margin-top:0">Show them</button><button id="x" hidden>Delete these</button>
+<output id="lv" aria-live="polite"></output>
 <script>
 const $=function(i){return document.getElementById(i)};
 async function call(path,body){
@@ -67,6 +72,17 @@ $('a').onclick=async function(){
     [p.id,p.name,p.code].forEach(function(v){row.insertCell().textContent=v;});
   });
   box.append(table);
+};
+let LEFT=[];
+$('w').onclick=async function(){
+  const d=await call('leftovers',{});
+  LEFT=d.ids||[]; $('x').hidden=!LEFT.length;
+  $('lv').textContent=d.error||(LEFT.length?LEFT.join(', '):'There are none.');
+};
+$('x').onclick=async function(){
+  $('x').hidden=true;
+  const d=await call('leftovers',{ids:LEFT});
+  $('lv').textContent=d.error||'Deleted: '+d.deleted.join(', ')+'.';
 };
 $('c').onclick=function(){go('code')};
 $('r').onclick=function(){go('reset')};
