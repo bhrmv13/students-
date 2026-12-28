@@ -87,6 +87,11 @@ The session is `sessionStorage`, so each tab has its own and closing it signs yo
 signed in* (never ticked beforehand, so a device is remembered only when its owner asks) also puts a copy in `localStorage`; `keep.js` brings it into a new tab
 before the guard runs. Signing out removes it, and the server ends every sign-in after 7 days.
 
+With an *app lock* (`lock.js`, optional) that copy is encrypted instead, and `keep.js` sends the person to `unlock.html`
+when there is no session or they were away for 2 minutes. The PIN, or the device's own lock through a passkey, decrypts
+it. Locking also removes the token from the tab. A short PIN protects against somebody holding the phone, not against an
+expert with a copy of its storage.
+
 ## The server
 
 `server/` is one Cloudflare Worker with one database. `config.app.messenger_url` names it; while that is empty,

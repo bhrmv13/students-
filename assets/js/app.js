@@ -16,7 +16,7 @@ function openSettingsModal(){
       THEME_MODES.map(function(m){
         return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode('+jsArg(m.key)+')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';
       }).join('')+
-    '</div></div>'+notifySettingsRow()
+    '</div></div>'+lockSettingsRow()+notifySettingsRow()
   );
 }
 /* ── WHO IS SIGNED IN ──

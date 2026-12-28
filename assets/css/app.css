@@ -1110,6 +1110,13 @@ input{font-family:inherit}
 @media (display-mode:standalone){.login-card>.get-link,.form-row.get-link{display:none}}
 .in-app .login-card>.get-link,.in-app .form-row.get-link{display:none}
 
+/* ── app lock ── */
+.lock-acts{display:flex;gap:var(--sp-1)}
+.lock-note{margin:0 0 var(--sp-1h);font-size:var(--fs-md);color:var(--t2);line-height:1.5}
+.login-btn[hidden]{display:none}
+#unlockName{font-size:var(--fs-sm);line-height:1.5}
+.unlock-pass{margin-top:var(--sp-2);padding:var(--sp-1);background:none;border:none;font:inherit;font-size:max(12px,var(--fs-sm));font-weight:600;color:var(--accent-dk);cursor:pointer}
+
 /* ── get the app ── */
 .get-screen{justify-content:flex-start}
 .get-card{max-width:460px;margin:auto}
@@ -1120,7 +1127,6 @@ input{font-family:inherit}
 .get-way p{margin:0}
 .get-way b{color:var(--text)}
 .get-way .login-btn{text-decoration:none;min-height:44px;margin:0 0 var(--sp-1h)}
-.get-way .login-btn[hidden]{display:none}
 .get-back{display:block;padding-top:var(--sp-1h);font-size:max(13px,var(--fs-sm));font-weight:600;color:var(--accent-dk);text-decoration:none;border-top:1px solid var(--border)}
 .login-help-creds{background:var(--bg);border:1px solid var(--border);border-radius:var(--rm);padding:var(--sp-1h) var(--sp-2);margin:var(--sp-1h) 0;display:flex;flex-direction:column;gap:var(--sp-h)}
 .login-help-creds div{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-md)}

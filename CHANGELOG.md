@@ -23,6 +23,10 @@ the app; `apps/README.md` has the steps.
 **iPhone and iPad** use Safari's Add to Home Screen, which is free and also has notifications. Apple allows
 installers only from paid developer accounts, so the Xcode project in `apps/ios` is ready for one but not published.
 
+**App lock.** In Settings, a person can choose a PIN for their device, off by default. They stay signed in, and the app asks
+for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
+stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and
