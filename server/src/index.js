@@ -32,7 +32,7 @@ export default {
     }
 
     const isSocket = url.pathname === '/ws';
-    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|admin\/(code|codes|reset|load|leftovers))$/.test(url.pathname);
+    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|nonce|devices|admin\/(code|codes|reset|load|leftovers))$/.test(url.pathname);
     const isFile = /^\/api\/file(\/[0-9a-f]{32})?$/.test(url.pathname);
     if (!isSocket && !isApi && !isFile) return new Response('Not found', { status: 404 });
     if (!originOk) return new Response('This site may not use the messenger.', { status: 403 });
@@ -82,7 +82,7 @@ export default {
     if (!body || typeof body !== 'object') return Response.json({ error: 'Bad request.' }, { status: 400, headers: cors });
 
     const ip = request.headers.get('CF-Connecting-IP') || 'local';
-    const { status, data } = await campus.api(path, body, ip);
+    const { status, data } = await campus.api(path, body, ip, (request.headers.get('User-Agent') || '').slice(0, 500));
     return Response.json(data, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
   },
 };
