@@ -11,12 +11,20 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
-## v1.1.8.0 — 2026-12-28
+## v1.1.9.0 — 2026-12-28
 
 **BMU's class timetable in the calendar.** The Classes tab shows your own group's week from the timetable BMU publishes
 on EduPage, and any other group's week can be chosen. The server reads it again when its copy is more than 15 minutes
 old, so changes at BMU appear here too. Your classes for the next seven days are also among the events in the
 Overview. The invented BBA-2501 week is gone.
+
+## v1.1.8.0 — 2026-12-28
+
+**Profiles others can see, and friends.** Your photo, cover, role and bio are saved on the server, and everyone who can
+sign in sees them: in Messages, on the quiz leaderboard, and on your profile, which opens from your photo. *Add
+friends* on the Friends tab finds people by name or BMU ID. They get a request and accept or decline it. Friends see
+each other's birthday, and blocking someone ends the friendship. Names come from the university list, so *Edit profile*
+no longer pretends to change them.
 
 ## v1.1.7.0 — 2026-12-28
 

@@ -41,7 +41,21 @@ async function hashPassword(password, salt) {
     { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: HASH_ROUNDS }, key, 256));
 }
 
+const MAX_PICTURE = 400 * 1024;
+const MAX_ASKED = 100;
 const SIGNED_OUT = { status: 401, data: { error: 'Please sign in again.' } };
+
+/* A cover chosen from the portal's colours. The page only shows one it knows. */
+const COLOUR = /^linear-gradient\([\w#%(),.\s-]{1,200}\)$/;
+const cardOut = (c) => ({ id: c.user, headline: c.headline, bio: c.bio, photo: c.photo, cover: c.cover });
+/* the bytes of a base64 jpeg of up to 400 KB, or null */
+function jpegBytes(text) {
+  if (typeof text !== 'string' || text.length > MAX_PICTURE * 4 / 3 + 4) return null;
+  try {
+    const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null;
+  } catch { return null; }
+}
 
 /* A refusal the person should read, as opposed to a bug. */
 class Refusal extends Error {}
@@ -85,6 +99,13 @@ export class Campus extends DurableObject {
       CREATE TABLE IF NOT EXISTS devices(
         endpoint TEXT PRIMARY KEY, user TEXT NOT NULL, session TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL, text TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS cards(
+        user TEXT PRIMARY KEY, headline TEXT NOT NULL DEFAULT '', bio TEXT NOT NULL DEFAULT '',
+        photo TEXT, cover TEXT);  -- photo and cover name a picture; a cover can also be a colour
+      CREATE TABLE IF NOT EXISTS pictures(id TEXT PRIMARY KEY, user TEXT NOT NULL, data BLOB NOT NULL);
+      CREATE TABLE IF NOT EXISTS friends(  -- one row per pair: who asked, and whether the other agreed
+        user TEXT NOT NULL, other TEXT NOT NULL, agreed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user, other)) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS friends_other ON friends(other);
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
     /* added after the first release, so an existing database needs it too */
@@ -127,9 +148,95 @@ export class Campus extends DurableObject {
     if (!user) return SIGNED_OUT;
     /* a session from before devices had names */
     this.sql.exec('UPDATE sessions SET device=? WHERE token=? AND device IS NULL', deviceName(ua), await tokenHash(body.token));
-    return { status: 200, data: { ...visibleTo(user, (t) => this.table(t)),
+    const friendship = this.friendship(user);
+    return { status: 200, data: { ...visibleTo(user, (t) => this.table(t), friendship.friends, (id) => this.birthdayOf(id).md),
+      friendship, cards: this.all('SELECT * FROM cards').filter((c) => this.account(c.user)).map(cardOut),
       birthday: this.birthdayOf(user), birthdays: { day: campusDay(), people: this.celebrating(user) } } };
   }
+
+  /* ── profiles and friends ── */
+
+  /* What a person says about themselves, for everyone who can sign in. A field left out stays as it is. */
+  async profile(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    this.throttle(user);
+    const old = this.one('SELECT * FROM cards WHERE user=?', user) || { headline: '', bio: '', photo: null, cover: null };
+    const line = (v, max) => {
+      const s = String(v ?? '').trim();
+      if (s.length > max) throw new Refusal('That is too long. The limit is ' + max + ' characters.');
+      return s;
+    };
+    const card = { ...old, user };
+    if (body.headline !== undefined) card.headline = line(body.headline, 100);
+    if (body.bio !== undefined) card.bio = line(body.bio, 500);
+    const added = [];
+    for (const slot of ['photo', 'cover']) {
+      const v = body[slot];
+      if (v === undefined) continue;
+      if (!v) card[slot] = null;
+      else if (slot === 'cover' && COLOUR.test(v)) card.cover = v;
+      else {
+        const bytes = jpegBytes(v);
+        if (!bytes) throw new Refusal('That picture cannot be used. Try another one.');
+        if (this.sql.databaseSize + bytes.byteLength > ALL_STORAGE) throw new Refusal('The server has no room for more pictures.');
+        card[slot] = random(16);
+        added.push([card[slot], bytes]);
+      }
+    }
+    this.ctx.storage.transactionSync(() => {
+      for (const [id, bytes] of added) this.sql.exec('INSERT INTO pictures(id,user,data) VALUES(?,?,?)', id, user, bytes);
+      this.sql.exec('INSERT OR REPLACE INTO cards(user,headline,bio,photo,cover) VALUES(?,?,?,?,?)', user, card.headline, card.bio, card.photo, card.cover);
+      this.sql.exec('DELETE FROM pictures WHERE user=? AND id<>? AND id<>?', user, card.photo || '', card.cover || '');
+    });
+    this.push(this.online(), { t: 'card', card: cardOut(card) });
+    return { status: 200, data: { card: cardOut(card) } };
+  }
+  /* friends: both agreed. asked: you are waiting for them. waiting: they are waiting for you. */
+  friendship(user) {
+    const known = (ids) => [...new Set(ids)].filter((id) => id !== user && this.account(id));
+    const rows = this.all('SELECT user, other, agreed FROM friends WHERE user=? OR other=?', user, user);
+    const loaded = this.table('profiles').flatMap((p) => (p.account_id === user ? p.friend_ids || []
+      : (p.friend_ids || []).includes(user) ? [p.account_id] : []));
+    const friends = known([...loaded, ...rows.filter((r) => r.agreed).map((r) => (r.user === user ? r.other : r.user))]);
+    const open = (ids) => known(ids).filter((id) => !friends.includes(id));
+    return { friends, asked: open(rows.filter((r) => r.user === user).map((r) => r.other)),
+      waiting: open(rows.filter((r) => r.other === user).map((r) => r.user)) };
+  }
+  /* on: ask, or agree when they asked first. off: take back, decline or end. */
+  async friend(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    this.throttle(user);
+    const other = String(body.id || '');
+    if (other === user || !this.account(other)) throw new Refusal('There is no such person.');
+    if (!body.on) this.unfriend(user, other);
+    else {
+      if ([user, other].some((id) => this.account(id).kind !== 'student')) throw new Refusal('Only students can be friends here.');
+      if (this.blocked(user, other)) throw new Refusal('You cannot add this person.');
+      const now = this.friendship(user);
+      if (now.waiting.includes(other)) this.sql.exec('UPDATE friends SET agreed=1 WHERE user=? AND other=?', other, user);
+      else if (!now.friends.includes(other)) {
+        if (now.asked.length >= MAX_ASKED) throw new Refusal('Too many people have not answered you yet. Take back some requests first.');
+        this.sql.exec('INSERT OR IGNORE INTO friends(user,other) VALUES(?,?)', user, other);
+      }
+    }
+    this.tellFriends(user, other);
+    return { status: 200, data: this.friendship(user) };
+  }
+  isLinked(user, other) { return Object.values(this.friendship(user)).some((ids) => ids.includes(other)); }
+  unfriend(user, other) {
+    this.sql.exec('DELETE FROM friends WHERE (user=? AND other=?) OR (user=? AND other=?)', user, other, other, user);
+    /* a friendship that came with the loaded profiles */
+    const has = (p, a, b) => p.account_id === a && (p.friend_ids || []).includes(b);
+    const profiles = this.table('profiles');
+    if (!profiles.some((p) => has(p, user, other) || has(p, other, user))) return;
+    const rows = profiles.map((p) => (has(p, user, other) || has(p, other, user)
+      ? { ...p, friend_ids: p.friend_ids.filter((id) => id !== user && id !== other) } : p));
+    this.ctx.storage.transactionSync(() => this.writeDoc('table:profiles', rows));
+    this.tables.set('profiles', rows);
+  }
+  tellFriends(...users) { for (const u of users) this.push([u], { t: 'friends', ...this.friendship(u) }); }
 
   /* ── birthdays and phone notifications ── */
 
@@ -285,6 +392,8 @@ export class Campus extends DurableObject {
       if (path === 'desk') return await this.desk(body);
       if (path === 'birthday') return await this.birthday(body);
       if (path === 'timetable') return await this.timetable(body);
+      if (path === 'profile') return await this.profile(body);
+      if (path === 'friend') return await this.friend(body);
       if (path === 'push') return await this.notify(body);
       return await this.admin(path, body, ip);
     } catch (e) {
@@ -512,8 +621,8 @@ export class Campus extends DurableObject {
       if (!rest.length && c.kind !== 'room') this.dropConv(c.id);
       else if (c.kind === 'group' && c.owner === id) this.sql.exec('UPDATE convs SET owner=? WHERE id=?', rest[0], c.id);
     }
-    this.sql.exec('DELETE FROM blocks WHERE user=? OR other=?', id, id);
-    for (const [t, col] of [['birthdays', 'user'], ['resets', 'id'], ['users', 'id']]) this.sql.exec(`DELETE FROM ${t} WHERE ${col}=?`, id);
+    for (const t of ['blocks', 'friends']) this.sql.exec(`DELETE FROM ${t} WHERE user=? OR other=?`, id, id);
+    for (const [t, col] of [['birthdays', 'user'], ['cards', 'user'], ['pictures', 'user'], ['resets', 'id'], ['users', 'id']]) this.sql.exec(`DELETE FROM ${t} WHERE ${col}=?`, id);
   }
   dropConv(conv) {
     this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
@@ -785,6 +894,9 @@ export class Campus extends DurableObject {
     /* pictures on the Media page: for everyone who can sign in */
     const shared = this.account(user) && this.table('media_files').find((x) => x.id === id);
     if (shared) return { status: 200, bytes: Uint8Array.from(atob(shared.data), (c) => c.charCodeAt(0)).buffer };
+    /* profile pictures: the same */
+    const pic = this.account(user) && this.one('SELECT data FROM pictures WHERE id=?', id);
+    if (pic) return { status: 200, bytes: pic.data };
     /* only someone who can see the message can have its file */
     const f = this.one(`SELECT f.size FROM files f JOIN members m ON m.conv=f.conv AND m.user=? WHERE f.id=? AND f.seq>m.from_seq`, user, id);
     if (!f) return { status: 404, data: { error: 'This file is not available.' } };
@@ -934,6 +1046,7 @@ const OPS = {
     if (m.on) this.sql.exec('INSERT OR IGNORE INTO blocks(user,other) VALUES(?,?)', user, other);
     else this.sql.exec('DELETE FROM blocks WHERE user=? AND other=?', user, other);
     this.push([user], { t: 'blocked', user: other, on: !!m.on });
+    if (m.on && this.isLinked(user, other)) { this.unfriend(user, other); this.tellFriends(user, other); }
     const online = this.online(), on = this.peers(user).includes(other);
     this.push([user], { t: 'presence', user: other, on: on && online.has(other) });
     this.push([other], { t: 'presence', user, on });

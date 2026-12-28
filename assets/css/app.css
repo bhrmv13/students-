@@ -695,6 +695,20 @@ input{font-family:inherit}
 .friend-av{width:var(--av-md);height:var(--av-md);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-lg);color:#fff;flex-shrink:0}
 .friend-name{font-weight:600;font-size:var(--fs-md)}
 .friend-meta{font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
+.friends-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1h);margin-bottom:var(--sp-1h)}
+.friend-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);padding:var(--sp-1) 0}
+.friend-acts{display:flex;align-items:center;gap:var(--sp-h);margin-left:auto}
+.friends-hd .pg-action,.friend-acts .pg-action{margin:0}
+#ptab-friends .form-label,.friends-grid{margin-top:var(--sp-1)}
+/* a photo over the initials of an avatar */
+[data-face]{position:relative;cursor:pointer}
+.face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.person-cover{height:96px;border-radius:var(--rm);background:linear-gradient(130deg,var(--navy-dk) 0%,var(--navy-md) 55%,var(--accent) 100%) center/cover}
+.person-av{width:72px;height:72px;margin:-36px 0 0 var(--sp-2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-2xl);color:#fff;outline:4px solid var(--surface)}
+.person-av[data-face]{cursor:default}
+.person-acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1);margin-top:var(--sp-2)}
+.person-acts .friend-acts{margin-left:0}
+.person-acts .pg-action{margin:0}
 
 /* ════════════════════════
    CALENDAR
