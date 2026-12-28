@@ -32,7 +32,7 @@ export default {
     }
 
     const isSocket = url.pathname === '/ws';
-    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|admin\/(code|codes|reset|load))$/.test(url.pathname);
+    const isApi = /^\/api\/(join|login|logout|data|check|password|desk|birthday|push|admin\/(code|codes|reset|load|leftovers))$/.test(url.pathname);
     const isFile = /^\/api\/file(\/[0-9a-f]{32})?$/.test(url.pathname);
     if (!isSocket && !isApi && !isFile) return new Response('Not found', { status: 404 });
     if (!originOk) return new Response('This site may not use the messenger.', { status: 403 });
