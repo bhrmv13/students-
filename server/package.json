@@ -1,9 +1,9 @@
 {
   "name": "bmu-messenger",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Realtime messenger server for Students' BMU (Cloudflare Workers + one SQLite Durable Object).",
+  "description": "Sign-in, private data and messages for Students' BMU (Cloudflare Workers + one SQLite Durable Object).",
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",

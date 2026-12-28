@@ -1,5 +1,5 @@
-/* Login page. Loads just what the sign-in screen needs — the demo
-   credential and the crest — rather than the whole dataset. */
+/* Login page. Loads just what the sign-in screen needs, rather than the whole dataset.
+   With a server, the server checks the password; without one this is a demo and the page does. */
 function togglePasswordVisibility(){
   const input=document.getElementById('loginPassword');
   const icon=document.getElementById('pwToggleIcon');
@@ -51,6 +51,7 @@ function attemptLogin(){
   if(!rawId) return failLogin(errEl,'Enter your BMU ID.');
   if(!isValidBmuId(rawId))
     return failLogin(errEl,'A BMU ID is one letter then six digits — like u050001.');
+  if(SERVER) return attemptServerLogin(rawId,pass,errEl);
   const acct=findAccount(rawId);
   if(!acct) return failLogin(errEl,'No BMU ID matches that.');
   /* An account can exist in the database without being able to sign in. The admin
@@ -75,6 +76,20 @@ function attemptLogin(){
   completeLogin();
 }
 
+async function attemptServerLogin(id,pass,errEl){
+  if(!pass) return failLogin(errEl,'Enter your password.');
+  const btn=document.querySelector('.login-btn');
+  btn.disabled=true;
+  const a=await serverSignIn('student',id,pass);
+  btn.disabled=false;
+  if(!a||a.error) return failLogin(errEl,(a&&a.error)||'This account is not ready yet.');
+  enterPortal(a,pass);
+}
+function enterPortal(acct,pass){
+  PENDING={account:acct,password:pass};
+  completeLogin();
+}
+
 function failLogin(errEl,msg){
   errEl.textContent=msg;
   errEl.classList.add('show');
@@ -82,6 +97,7 @@ function failLogin(errEl,msg){
   document.getElementById('loginPassword').value='';
   document.getElementById(idBad?'loginIdentifier':'loginPassword').focus();
   const link=document.getElementById('loginHelpLink');
+  if(SERVER) return;
   if(link) link.classList.add('show');
   if(!loginHelpShown) showLoginHelp();
 }
@@ -172,7 +188,11 @@ function submitNewPassword(){
    for them the console IS the destination, and the authenticator still guards it. */
 function completeLogin(){
   const acct=PENDING.account;
-  rememberCredential(acct.id,currentPassword(acct));
+  rememberCredential(acct.id,PENDING.password||currentPassword(acct));
+  if(SERVER&&!hasStudentAccount(acct.id)){
+    serverSignOut();
+    return failLogin(document.getElementById('loginError'),'This account has no student portal yet.');
+  }
   if(!hasStudentAccount(acct.id)){
     const hats=consolesFor(acct.id);
     if(!hats.length) return failLogin(document.getElementById('loginError'),
@@ -205,7 +225,7 @@ function rememberCredential(identifier,password){
          too — a bare try/catch here never sees it and it lands as an unhandled
          rejection in the console. */
       const stored=navigator.credentials.store(new window.PasswordCredential({
-        id:identifier,password:password,name:"Students' BMU (demo)"
+        id:identifier,password:password,name:"Students' BMU"
       }));
       if(stored&&stored.catch) stored.catch(function(){});
     }
@@ -296,7 +316,10 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal
 
 async function bootstrapLogin(){
   try{
-    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg'),fetchTable('orgs'),fetchTable('org_members'),fetchTable('accounts')]);
+    await findServer();
+    /* before sign-in the server has nothing to say about anybody */
+    const people=function(t){ return SERVER?[]:fetchTable(t); };
+    const both=await Promise.all([fetchTable('config'),fetchBrandSvg('crest-navy.svg'),fetchBrandSvg('crest-white.svg'),fetchTable('orgs'),people('org_members'),people('accounts')]);
     DB.config=both[0];
     DB.orgs=both[3];
     DB.org_members=both[4];
@@ -315,8 +338,9 @@ async function bootstrapLogin(){
     return;
   }
   applyThemeMode(themeMode);
+  document.getElementById('joinLink').classList.toggle('show',!!SERVER);
   const sess=getSession();
-  if(sess){ location.replace(sess.portal==='org'?'org.html':'app.html'); return; }  /* already signed in */
-  showDemoNotice();
+  if(sess&&(!SERVER||readToken())){ location.replace(sess.portal==='org'?'org.html':'app.html'); return; }  /* already signed in */
+  if(!SERVER) showDemoNotice();
 }
 bootstrapLogin();

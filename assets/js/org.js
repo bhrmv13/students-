@@ -25,7 +25,7 @@ function switchTab(scopeSel,contentClass,group,idPrefix,name){
   const btn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
   if(btn) btn.classList.add('active');
 }
-function logout(){ messengerSignOut(); clearSession(); location.replace('index.html'); }
+function logout(){ serverSignOut(); clearSession(); location.replace('index.html'); }
 
 /* ── header + identity ── */
 function renderOrgIdentity(){
@@ -365,10 +365,11 @@ async function bootstrapOrg(){
     DB.canteen_services=res[9]; DB.cafeteria_items=res[10]; DB.catering_stock=res[11];
     /* only the clubs desk needs these; with DB.clubs set, the messenger would list every club channel */
     if(SESSION.org==='clubs') await Promise.all(['clubs','club_tracker','club_sessions'].map(async function(t){DB[t]=await fetchTable(t);}));
+    if(SESSION.org==='clubs') await loadClubImport(hatsFor(SESSION.account_id).some(function(m){return m.org_id==='clubs'&&m.level>=2;}));
   }catch(err){
     console.error('[BMU console] could not load org data:',err);
     document.getElementById('orgTitle').textContent='Could not load the console';
-    document.getElementById('orgSub').textContent='Open this over http(s) — a copy opened from disk cannot fetch its data files.';
+    document.getElementById('orgSub').textContent=SERVER?'The server did not answer. Check your connection and reload the page.':'Open this over http(s) — a copy opened from disk cannot fetch its data files.';
     return;
   }
   ORG=(DB.orgs||[]).find(function(o){return o.id===SESSION.org;});

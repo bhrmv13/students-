@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { DESKS, ROOMS } from './rooms.js';
+import { cleanUpload, holds, visibleTo } from './private.js';
 
 const ID_RE = /^[a-z][0-9]{6}$/;
 const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
@@ -12,6 +12,8 @@ const USER_FILES = 50 * 1024 * 1024;
 const ALL_STORAGE = 900 * 1024 * 1024; /* the free plan allows 1 GB in one object */
 const SESSION_MS = 7 * 24 * 3600 * 1000;
 const HASH_ROUNDS = 100000; /* the most Workers' PBKDF2 allows */
+const CHUNK = 500000; /* characters of JSON in one stored row, which can hold 2 MB */
+const MAX_DOC = 1000000;
 const enc = new TextEncoder();
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -30,6 +32,8 @@ async function hashPassword(password, salt) {
     { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: HASH_ROUNDS }, key, 256));
 }
 
+const SIGNED_OUT = { status: 401, data: { error: 'Please sign in again.' } };
+
 /* A refusal the person should read, as opposed to a bug. */
 class Refusal extends Error {}
 
@@ -37,6 +41,7 @@ export class Campus extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.tables = new Map(); /* private tables, parsed; the database has the real copy */
     this.rate = new Map(); /* sends per user; losing it on hibernation is harmless */
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     this.sql.exec(`
@@ -66,6 +71,7 @@ export class Campus extends DurableObject {
       CREATE INDEX IF NOT EXISTS files_owner ON files(owner);
       CREATE INDEX IF NOT EXISTS files_conv ON files(conv);
       CREATE TABLE IF NOT EXISTS file_parts(file TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(file, n));
+      CREATE TABLE IF NOT EXISTS docs(name TEXT NOT NULL, n INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(name, n)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
     /* added after the first release, so an existing database needs it too */
@@ -77,6 +83,58 @@ export class Campus extends DurableObject {
   one(q, ...args) { return this.sql.exec(q, ...args).toArray()[0] || null; }
   all(q, ...args) { return this.sql.exec(q, ...args).toArray(); }
 
+  /* ── private data ── */
+
+  readDoc(name) {
+    const parts = this.all('SELECT data FROM docs WHERE name=? ORDER BY n', name);
+    return parts.length ? JSON.parse(parts.map((p) => p.data).join('')) : null;
+  }
+  writeDoc(name, value) {
+    this.sql.exec('DELETE FROM docs WHERE name=?', name);
+    if (value === null) return;
+    const text = JSON.stringify(value);
+    for (let n = 0; n * CHUNK < text.length; n++) this.sql.exec('INSERT INTO docs(name,n,data) VALUES(?,?,?)', name, n, text.slice(n * CHUNK, (n + 1) * CHUNK));
+  }
+  table(name) {
+    if (!this.tables.has(name)) this.tables.set(name, this.readDoc('table:' + name) || []);
+    return this.tables.get(name);
+  }
+  account(id) { return this.table('accounts').find((a) => a.id === id && a.login_enabled !== false) || null; }
+
+  async signedIn(token) {
+    const user = await this.session(token || '');
+    return user && this.account(user) ? user : null;
+  }
+  async data(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    return { status: 200, data: visibleTo(user, (t) => this.table(t)) };
+  }
+  /* One working document per organisation, such as the clubs coordinator's spreadsheet. */
+  async desk(body) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    const org = String(body.org || '');
+    const table = (t) => this.table(t);
+    if (org === 'student' || !holds(table, user, org)) throw new Refusal('You do not hold a position there.');
+    const name = 'desk:' + org;
+    if (body.doc !== undefined) {
+      if (!holds(table, user, org, 2)) throw new Refusal('Your level is view-only.');
+      if (body.doc !== null && (typeof body.doc !== 'object' || JSON.stringify(body.doc).length > MAX_DOC)) throw new Refusal('That is too large to keep.');
+      this.ctx.storage.transactionSync(() => this.writeDoc(name, body.doc));
+    }
+    return { status: 200, data: { doc: this.readDoc(name) } };
+  }
+  load(tables) {
+    const { error, tables: clean } = cleanUpload(tables, (id) => ID_RE.test(id));
+    if (error) throw new Refusal(error);
+    this.ctx.storage.transactionSync(() => { for (const [t, rows] of Object.entries(clean)) this.writeDoc('table:' + t, rows); });
+    this.tables.clear();
+    /* somebody taken off the list is signed out now, not when their session ends */
+    for (const s of this.all('SELECT DISTINCT user FROM sessions')) if (!this.account(s.user)) this.dropSessions(s.user);
+    return Object.fromEntries(Object.entries(clean).map(([t, rows]) => [t, rows.length]));
+  }
+
   /* ── accounts ── */
 
   async api(path, body, ip) {
@@ -84,6 +142,10 @@ export class Campus extends DurableObject {
       if (path === 'join') return await this.join(body, ip);
       if (path === 'login') return await this.login(body, ip);
       if (path === 'logout') return await this.logout(body);
+      if (path === 'data') return await this.data(body);
+      if (path === 'check') return await this.check(body, ip);
+      if (path === 'password') return await this.changePassword(body, ip);
+      if (path === 'desk') return await this.desk(body);
       return await this.admin(path, body, ip);
     } catch (e) {
       if (e instanceof Refusal) return { status: 400, data: { error: e.message } };
@@ -104,6 +166,7 @@ export class Campus extends DurableObject {
     this.sql.exec('DELETE FROM attempts WHERE until<?', Date.now());
     this.attempt('ip:' + kind + ':' + ip, 300); /* a campus can share one address */
     this.attempt(kind + ':' + id + ':' + ip, 8);
+    if (id) this.attempt(kind + ':' + id, 100); /* guesses spread over many addresses */
   }
 
   adminKey() {
@@ -126,8 +189,16 @@ export class Campus extends DurableObject {
     this.guard('admin', '', ip);
     if (!same(await sha256(String(body.key || '')), await sha256(this.adminKey()))) throw new Refusal('That admin key is not right.');
     this.sql.exec('DELETE FROM attempts WHERE key=?', 'admin::' + ip);
+    if (path === 'admin/load') return { status: 200, data: { loaded: this.load(body.tables) } };
+    if (path === 'admin/codes') {
+      const waiting = this.table('accounts').filter((a) => a.login_enabled !== false && !this.joined(a.id));
+      const people = [];
+      for (const a of waiting) people.push({ id: a.id, name: a.name, kind: a.kind, code: await this.joinCode(a.id) });
+      return { status: 200, data: { people, joined: this.one('SELECT count(*) AS n FROM users').n } };
+    }
     const id = String(body.id || '').toLowerCase();
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
+    if (!this.account(id)) throw new Refusal('No account has that ID. Load the accounts first.');
     if (path === 'admin/reset') {
       this.sql.exec('INSERT INTO resets(id,epoch) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET epoch=epoch+1', id);
       this.sql.exec('DELETE FROM users WHERE id=?', id);
@@ -142,14 +213,15 @@ export class Campus extends DurableObject {
     const id = String(body.id || '').toLowerCase();
     const password = String(body.password || '');
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
-    if (password.length < 8 || password.length > 200) throw new Refusal('Use a password of at least 8 characters.');
+    this.goodPassword(password);
     this.guard('join', id, ip);
     const given = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!same(given, (await this.joinCode(id)).replace(/-/g, ''))) throw new Refusal('That join code is not right for this BMU ID.');
+    if (!same(given, (await this.joinCode(id)).replace(/-/g, ''))) throw new Refusal('That join code is not right for this ID.');
+    if (!this.account(id)) throw new Refusal('That join code is not right for this ID.');
     const salt = random(16);
     const hash = await hashPassword(password, salt);
     /* checked after the last await: nothing can run between this and the insert */
-    if (this.joined(id)) throw new Refusal('This BMU ID has already joined. Sign in with your messenger password.');
+    if (this.joined(id)) throw new Refusal('This ID has already joined. Sign in with your password.');
     this.sql.exec('INSERT INTO users(id,salt,hash,created) VALUES(?,?,?,?)', id, salt, hash, Date.now());
     return { status: 200, data: { token: await this.newSession(id) } };
   }
@@ -158,12 +230,44 @@ export class Campus extends DurableObject {
     const id = String(body.id || '').toLowerCase();
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
     this.guard('login', id, ip);
-    const u = this.one('SELECT salt, hash FROM users WHERE id=?', id);
-    if (!u) return { status: 404, data: { error: 'This BMU ID has not joined the messenger yet.', join: true } };
-    const hash = await hashPassword(String(body.password || '').slice(0, 200), u.salt);
-    if (!same(hash, u.hash)) throw new Refusal('That messenger password is not right.');
-    this.sql.exec('DELETE FROM attempts WHERE key=?', 'login:' + id + ':' + ip);
+    /* the same answer, after the same work, whether the ID is unknown, new or behind the other door */
+    const known = await this.rightPassword(id, body.password);
+    const kind = this.account(id)?.kind;
+    if (!known || !kind || (body.door && body.door !== kind)) throw new Refusal('That ID and password do not match. First time here? Use your join code.');
+    this.sql.exec('DELETE FROM attempts WHERE key IN (?,?)', 'login:' + id + ':' + ip, 'login:' + id);
     return { status: 200, data: { token: await this.newSession(id) } };
+  }
+  goodPassword(p) {
+    if (p.length < 8 || p.length > 200) throw new Refusal('Use a password of at least 8 characters.');
+    if (!/\p{L}/u.test(p) || !/[0-9]/.test(p)) throw new Refusal('Include at least one letter and one number.');
+  }
+  async rightPassword(id, password) {
+    const u = this.one('SELECT salt, hash FROM users WHERE id=?', id);
+    const hash = await hashPassword(String(password || '').slice(0, 200), u ? u.salt : 'nobody');
+    return !!u && same(hash, u.hash);
+  }
+  /* asked again before a console opens, in case the screen was left unlocked */
+  async check(body, ip) {
+    const user = await this.signedIn(body.token);
+    if (!user) return SIGNED_OUT;
+    this.guard('check', user, ip);
+    if (!(await this.rightPassword(user, body.password))) throw new Refusal('That password is not right.');
+    this.sql.exec('DELETE FROM attempts WHERE key IN (?,?)', 'check:' + user + ':' + ip, 'check:' + user);
+    return { status: 200, data: { ok: true } };
+  }
+  async changePassword(body, ip) {
+    const { status, data } = await this.check(body, ip);
+    if (status !== 200) return { status, data };
+    const next = String(body.next || '');
+    this.goodPassword(next);
+    const keep = await sha256(String(body.token));
+    const user = await this.session(body.token);
+    if (!user) return SIGNED_OUT;
+    const salt = random(16);
+    const hash = await hashPassword(next, salt);
+    this.sql.exec('UPDATE users SET salt=?, hash=? WHERE id=?', salt, hash, user);
+    this.dropSessions(user, keep); /* anyone else signed in as them is out */
+    return { status: 200, data: { ok: true } };
   }
 
   async newSession(id) {
@@ -180,13 +284,23 @@ export class Campus extends DurableObject {
     for (const [ws, a] of this.sockets()) if (a.session === hash) ws.close(4001, 'signed out');
     return { status: 200, data: { ok: true } };
   }
-  dropSessions(id) {
-    this.sql.exec('DELETE FROM sessions WHERE user=?', id);
-    for (const [ws, a] of this.sockets()) if (a.user === id) ws.close(4001, 'signed out');
+  dropSessions(id, keep = '') {
+    this.sql.exec('DELETE FROM sessions WHERE user=? AND token<>?', id, keep);
+    for (const [ws, a] of this.sockets()) if (a.user === id && a.session !== keep) ws.close(4001, 'signed out');
   }
 
+  /* A desk answers students: each gets a private chat with it, shared by the staff who hold level 2 there. */
+  desks() { return this.table('conversations').filter((c) => c.audience === 'support' && c.desk_org); }
+  deskStaff(d) { return this.table('org_members').filter((m) => m.org_id === d.desk_org && m.level >= 2).map((m) => m.account_id); }
+  /* the shared chats: a class, by its member rows, or the whole campus */
+  roomsOf(id) {
+    if (this.account(id)?.kind !== 'student') return [];
+    const mine = new Set(this.table('conversation_members').filter((m) => m.account_id === id).map((m) => m.conversation_id));
+    return this.table('conversations').filter((c) => c.category !== 'personal' &&
+      (c.audience === 'everyone' || (c.audience === 'members' && mine.has(c.id)))).map((c) => c.id);
+  }
   enterRooms(id) {
-    const desks = Object.keys(DESKS).filter((d) => DESKS[d].staff.includes(id));
+    const desks = this.desks().filter((d) => this.deskStaff(d).includes(id)).map((d) => d.id);
     /* support chats follow the staff list both ways: new staff see them, former staff do not */
     for (const r of this.all("SELECT m.conv FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND c.kind='support' AND c.owner<>?", id, id)) {
       if (!desks.includes(r.conv.split(':')[1])) this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', id, r.conv);
@@ -194,9 +308,11 @@ export class Campus extends DurableObject {
     for (const d of desks) {
       this.sql.exec("INSERT OR IGNORE INTO members(user,conv) SELECT ?, id FROM convs WHERE kind='support' AND id>=? AND id<?", id, `support:${d}:`, `support:${d};`);
     }
-    if (desks.length) return; /* the other rooms are the students' own */
-    for (const [conv, room] of Object.entries(ROOMS)) {
-      if (room.members && !room.members.includes(id)) continue;
+    const rooms = this.roomsOf(id);
+    for (const r of this.all("SELECT m.conv FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND c.kind='room'", id)) {
+      if (!rooms.includes(r.conv)) this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', id, r.conv);
+    }
+    for (const conv of rooms) {
       if (this.one('SELECT 1 AS x FROM members WHERE user=? AND conv=?', id, conv)) continue;
       this.sql.exec('INSERT OR IGNORE INTO convs(id,kind,created) VALUES(?,?,?)', conv, 'room', Date.now());
       this.sql.exec('INSERT INTO members(user,conv,last_read) VALUES(?,?,?)', id, conv, this.lastSeq(conv));
@@ -363,9 +479,10 @@ export class Campus extends DurableObject {
   openSupport(user, conv) {
     const [, desk, student] = conv.split(':');
     if (this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return false;
-    if (conv !== `support:${desk}:${user}` || student !== user || !Object.hasOwn(DESKS, desk)) throw new Refusal('You are not in this chat.');
+    const d = this.desks().find((x) => x.id === desk);
+    if (conv !== `support:${desk}:${user}` || student !== user || !d) throw new Refusal('You are not in this chat.');
     this.sql.exec('INSERT INTO convs(id,kind,owner,created) VALUES(?,?,?,?)', conv, 'support', user, Date.now());
-    for (const id of new Set([user, ...DESKS[desk].staff])) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
+    for (const id of new Set([user, ...this.deskStaff(d)])) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
     return true;
   }
   blocked(a, b) { return !!this.one('SELECT 1 AS x FROM blocks WHERE (user=? AND other=?) OR (user=? AND other=?)', a, b, b, a); }
@@ -389,7 +506,7 @@ export class Campus extends DurableObject {
   /* Stored first and attached by the message that names it; what is never attached goes after a day. */
   async putFile(token, meta, bytes) {
     const user = await this.session(token);
-    if (!user) return { status: 401, data: { error: 'Please sign in to the messenger again.' } };
+    if (!user) return { status: 401, data: { error: 'Please sign in again.' } };
     try {
       this.throttle(user);
       if (!bytes.byteLength || bytes.byteLength > MAX_FILE) throw new Refusal('A file can be up to 5 MB.');
@@ -416,7 +533,7 @@ export class Campus extends DurableObject {
   }
   async getFile(token, id) {
     const user = await this.session(token);
-    if (!user) return { status: 401, data: { error: 'Please sign in to the messenger again.' } };
+    if (!user) return { status: 401, data: { error: 'Please sign in again.' } };
     /* only someone who can see the message can have its file */
     const f = this.one(`SELECT f.size FROM files f JOIN members m ON m.conv=f.conv AND m.user=? WHERE f.id=? AND f.seq>m.from_seq`, user, id);
     if (!f) return { status: 404, data: { error: 'This file is not available.' } };

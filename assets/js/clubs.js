@@ -6,8 +6,9 @@
 
    The activity log is the coordinator's own spreadsheet, one tab per club. A copy of the
    numbers ships in data/club_tracker.json and data/club_sessions.json, without names or
-   notes, because data/ is public. Importing the .xlsx here reads it in this browser and
-   keeps it in this browser: leader names and notes show up, and nothing is uploaded. */
+   notes, because data/ is public. Importing the .xlsx here reads it in this browser and shows
+   leader names and notes. The result is kept on the server for this office, or in this browser
+   when the portal has no server. */
 
 function isClubsDesk(){ return !!ORG&&ORG.id==='clubs'; }
 
@@ -50,7 +51,7 @@ function clubActivity(track,sessions,now){
           last:dated.length?dated[dated.length-1]:null};
 }
 function trackerData(){
-  const imp=clubsStore().import;
+  const imp=clubImport();
   return imp?{tracker:imp.tracker,sessions:imp.sessions,at:imp.at,by:imp.by}
             :{tracker:DB.club_tracker||[],sessions:DB.club_sessions||[]};
 }
@@ -77,7 +78,7 @@ function clubsDeskStats(){
 function renderClubActivity(){
   const t=trackerData();
   document.getElementById('clubsActNote').innerHTML=(t.at
-      ? 'Imported on <b>'+escapeHtml(new Date(t.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+'</b> by '+escapeHtml(t.by)+'. Names and notes from the file stay in this browser.'
+      ? 'Imported on <b>'+escapeHtml(new Date(t.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+'</b> by '+escapeHtml(t.by)+'. Names and notes from the file '+(SERVER?'are kept on the server, for the clubs office only.':'stay in this browser.')
       : 'The copy that came with the site, without names or notes. Import the spreadsheet to refresh it.')+
     ' Active means 4 or more sessions in the last 30 days, low is 1 to 3.'+(can('act')?'':' <b>Your level is view-only.</b>');
   document.getElementById('clubsActTools').innerHTML=can('act')
@@ -211,18 +212,16 @@ async function importClubFile(input){
     openModal('No clubs found','<div class="td-bio">None of the tabs in that file has the session log, with a Date and a Held? column. Nothing was changed.</div>');
     return;
   }
-  const s=clubsStore();
-  s.import={at:Date.now(),by:ME.name,tracker:got.tracker,sessions:got.sessions};
-  if(!saveClubsStore(s)){
-    openModal('Could not keep the import','<div class="td-bio">This browser would not save the data. Nothing was changed.</div>');
+  if(!await saveClubImport({at:Date.now(),by:ME.name,tracker:got.tracker,sessions:got.sessions})){
+    openModal('Could not keep the import','<div class="td-bio">'+(SERVER?'The server':'This browser')+' would not save the data. Nothing was changed.</div>');
     return;
   }
   renderClubActivity(); renderOrgOverview();
   openModal('Spreadsheet imported','<div class="td-bio"><b>'+got.tracker.length+' clubs</b> and <b>'+got.sessions.length+' sessions</b> read.'+
     (got.skipped.length?' These rows were left out because Held? is empty: '+escapeHtml(got.skipped.join(', '))+'.':'')+'</div>');
 }
-function clearClubImport(){
-  const s=clubsStore(); delete s.import; saveClubsStore(s);
+async function clearClubImport(){
+  if(!await saveClubImport(null)) return openModal('Could not remove the copy','<div class="td-bio">Please try again in a moment.</div>');
   renderClubActivity(); renderOrgOverview();
 }
 

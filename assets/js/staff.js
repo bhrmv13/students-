@@ -28,6 +28,7 @@ function attemptStaffLogin(){
   const pass=(document.getElementById('staffPassword').value||'');
   const err=document.getElementById('staffError');
   if(!rawId) return failStaff(err,'Enter your staff ID.');
+  if(SERVER) return attemptServerStaffLogin(rawId,pass,err);
   const acct=staffAccountFor(rawId);
   if(!acct) return failStaff(err,'We do not recognise that staff ID.');
   if(acct.login_enabled===false||!currentPassword(acct))
@@ -35,9 +36,22 @@ function attemptStaffLogin(){
   if(!pass) return failStaff(err,'Enter your password.');
   if(currentPassword(acct)!==pass) return failStaff(err,'Incorrect password. Please try again.');
 
+  openStaffDoor(acct);
+}
+async function attemptServerStaffLogin(id,pass,err){
+  if(!pass) return failStaff(err,'Enter your password.');
+  const btn=document.querySelector('.login-btn');
+  btn.disabled=true;
+  const a=await serverSignIn('staff',id,pass);
+  btn.disabled=false;
+  if(!a||a.error) return failStaff(err,(a&&a.error)||'This account is not ready yet.');
+  openStaffDoor(a);
+}
+function openStaffDoor(acct){
+  const err=document.getElementById('staffError');
   err.classList.remove('show');
   const hats=consolesFor(acct.id);
-  if(!hats.length) return failStaff(err,'This account holds no console.');
+  if(!hats.length){ serverSignOut(); return failStaff(err,'This account holds no console.'); }
   STAFF_PENDING={account:acct};
   /* Straight through on the common case; only ask when there is a real choice. */
   if(hats.length===1) return enterStaffConsole(hats[0]);
@@ -70,6 +84,7 @@ function pickStaffConsole(orgId){
   if(hat) enterStaffConsole(hat);
 }
 function cancelStaffLogin(){
+  serverSignOut();
   STAFF_PENDING=null;
   document.getElementById('staffOrgStep').classList.remove('show');
   document.getElementById('staffForm').style.display='';
@@ -88,9 +103,11 @@ function enterStaffConsole(hat){
 
 async function bootstrapStaff(){
   try{
+    await findServer();
+    const people=function(t){ return SERVER?[]:fetchTable(t); };
     const res=await Promise.all([
-      fetchTable('config'), fetchTable('accounts'), fetchTable('orgs'),
-      fetchTable('org_members'),
+      fetchTable('config'), people('accounts'), fetchTable('orgs'),
+      people('org_members'),
       fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg')
     ]);
     DB.config=res[0]; DB.accounts=res[1]; DB.orgs=res[2]; DB.org_members=res[3];
@@ -105,8 +122,9 @@ async function bootstrapStaff(){
     return;
   }
   applyThemeMode(themeMode);
+  document.getElementById('joinLink').classList.toggle('show',!!SERVER);
   const sess=getSession();
-  if(sess){ location.replace(sess.portal==='org'?'org.html':'app.html'); return; }
+  if(sess&&(!SERVER||readToken())){ location.replace(sess.portal==='org'?'org.html':'app.html'); return; }
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 bootstrapStaff();

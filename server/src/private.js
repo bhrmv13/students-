@@ -1,0 +1,84 @@
+/* What the portal keeps on this server and not in data/, and who may read each row.
+   The portal's page is only a view: whatever is not returned here never reaches the browser. */
+
+/* rows chosen for each person by visibleTo() */
+const PERSONAL = ['accounts', 'people', 'profiles', 'org_members', 'conversations', 'conversation_members',
+  'messages', 'notifications', 'library_loans'];
+/* the same for everyone, but only after signing in: these name real people */
+const CAMPUS = ['profile_posts', 'quiz_leaderboard', 'lost_found', 'marketplace_items', 'radio_chat',
+  'club_team', 'club_posts', 'revision_requests', 'track_requests', 'media_items'];
+export const PRIVATE_TABLES = [...PERSONAL, ...CAMPUS];
+
+const pick = (row, keys) => Object.fromEntries(keys.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]));
+/* the campus directory: how people find each other */
+const ACCOUNT_CARD = ['id', 'bmu_id', 'name', 'initials', 'kind'];
+const PERSON_CARD = ['id', 'name', 'email', 'initials', 'avatar_gradient', 'chat_key', 'role', 'group_code'];
+
+/* level 2 and above answer for an organisation; level 1 only looks */
+export const holds = (table, user, org, level = 1) =>
+  table('org_members').some((m) => m.account_id === user && m.org_id === org && m.level >= level);
+
+export function visibleTo(user, table) {
+  const me = table('accounts').find((a) => a.id === user);
+  if (!me) return null;
+  const student = me.kind === 'student';
+  const mine = (r) => r.account_id === user;
+
+  const friends = new Set();
+  for (const p of table('profiles')) {
+    if (mine(p)) (p.friend_ids || []).forEach((f) => friends.add(f));
+    else if ((p.friend_ids || []).includes(user)) friends.add(p.account_id);
+  }
+  const orgs = new Set(table('org_members').filter((m) => mine(m) && m.org_id !== 'student').map((m) => m.org_id));
+
+  const inChat = new Set(table('conversation_members').filter(mine).map((m) => m.conversation_id));
+  const desks = new Set(table('conversations').filter((c) => c.desk_org && holds(table, user, c.desk_org, 2)).map((c) => c.id));
+  const chats = table('conversations').filter((c) => desks.has(c.id) ||
+    (student && (c.audience === 'everyone' || c.audience === 'support' || inChat.has(c.id))));
+  const seen = new Map(chats.map((c) => [c.id, c]));
+  const messages = table('messages').filter((m) => {
+    const c = seen.get(m.conversation_id);
+    if (!c) return false;
+    /* a desk is one conversation, but a private thread for each student */
+    return desks.has(c.id) || (c.audience === 'support' ? m.thread_account_id === user : !m.thread_account_id);
+  });
+
+  const out = {
+    accounts: table('accounts').map((a) => (a.id === user ? a : pick(a, ACCOUNT_CARD))),
+    people: table('people').map((p) => (p.id === user || friends.has(p.id) ? pick(p, [...PERSON_CARD, 'birthday']) : pick(p, PERSON_CARD))),
+    profiles: table('profiles').filter((p) => mine(p) || (p.friend_ids || []).includes(user))
+      .map((p) => (mine(p) ? p : { account_id: p.account_id, friend_ids: [user] })),
+    org_members: table('org_members').filter((m) => mine(m) || orgs.has(m.org_id)),
+    /* the preview of a desk is somebody's message, so it goes only to those who can read one */
+    conversations: chats.map((c) => (c.audience === 'support' && !messages.some((m) => m.conversation_id === c.id)
+      ? { ...c, preview: '', preview_account_id: null } : c)),
+    conversation_members: table('conversation_members').filter((m) => seen.has(m.conversation_id))
+      .map((m) => (mine(m) ? m : { ...m, unread: 0 })),
+    messages,
+    notifications: table('notifications').filter((n) => !n.account_id || mine(n)),
+    library_loans: table('library_loans').filter(mine),
+  };
+  for (const t of CAMPUS) out[t] = table(t);
+  /* the kitchen needs to know how many to cook for, not who lives in the dormitory */
+  const counts = orgs.has('canteen') ? { residents: table('accounts').filter((a) => a.residence === 'dorm').length } : {};
+  return { me: user, tables: out, counts };
+}
+
+/* An upload replaces whole tables. Passwords are never taken from it: each person sets
+   their own with a join code, so a list of issued passwords has nothing to open. */
+export function cleanUpload(tables, idOk) {
+  if (!tables || typeof tables !== 'object' || Array.isArray(tables)) return { error: 'That file does not hold any tables.' };
+  const out = {};
+  for (const [name, rows] of Object.entries(tables)) {
+    if (!PRIVATE_TABLES.includes(name)) return { error: 'The portal has no private table called "' + name.slice(0, 40) + '".' };
+    if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) return { error: name + ' is not a list of rows.' };
+    out[name] = rows;
+  }
+  if (!Object.keys(out).length) return { error: 'That file does not hold any tables.' };
+  if (out.accounts) {
+    out.accounts = out.accounts.filter((a) => a.id).map(({ password, ...a }) => ({ ...a, id: String(a.id).toLowerCase() }));
+    const bad = out.accounts.find((a) => !idOk(a.id));
+    if (bad) return { error: 'The account ID "' + bad.id.slice(0, 20) + '" is not one letter then six digits.' };
+  }
+  return { tables: out };
+}
