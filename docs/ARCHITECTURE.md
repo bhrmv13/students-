@@ -83,7 +83,9 @@ demo credential is printed on the sign-in page — and a static site cannot enfo
 Real enforcement is the server's: without a valid token it returns no private data at all, so a
 forged flag opens an empty page and is sent back to sign-in.
 
-Because the session is `sessionStorage` rather than `localStorage`, closing the tab signs you out.
+The session is `sessionStorage`, so each tab has its own and closing it signs you out. With the server on, *Keep me
+signed in* (never ticked beforehand, so a device is remembered only when its owner asks) also puts a copy in `localStorage`; `keep.js` brings it into a new tab
+before the guard runs. Signing out removes it, and the server ends every sign-in after 7 days.
 
 ## The server
 
