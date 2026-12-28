@@ -342,7 +342,7 @@ const DB={};
    in and nobody else, and there is no copy in data/. Must match server/src/private.js. */
 const PRIVATE_TABLES=['accounts','people','profiles','org_members','conversations','conversation_members',
   'messages','notifications','library_loans','profile_posts','quiz_leaderboard','lost_found',
-  'marketplace_items','radio_chat','club_team','club_posts','revision_requests','track_requests','media_items'];
+  'marketplace_items','radio_chat','club_team','club_posts','revision_requests','track_requests','media_items','su_team'];
 async function fetchTable(name){
   if(PRIVATE_TABLES.indexOf(name)!==-1&&await findServer()) return (await privateData()).tables[name]||[];
   const res=await fetch('data/'+name+'.json',{cache:'no-cache'});

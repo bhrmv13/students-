@@ -216,7 +216,7 @@
     "color": "var(--green-lt)",
     "meta": "Published research",
     "label": "Study",
-    "authors": "By Sabina Akhmetova & Roman Tsoi · Faculty of Management · Published May 2026",
+    "authors": "Faculty of Management · Published May 2026",
     "link_page": null,
     "stats": "86 ratings · 14 comments"
   },
@@ -229,7 +229,7 @@
     "color": "var(--green-lt)",
     "meta": "Published research",
     "label": "Study",
-    "authors": "By Maria Nurgali · Faculty of Social Sciences · Published April 2026",
+    "authors": "Faculty of Social Sciences · Published April 2026",
     "link_page": null,
     "stats": "54 ratings · 9 comments"
   }

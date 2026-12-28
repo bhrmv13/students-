@@ -190,23 +190,8 @@ create table messages (
   time_label      text
 );
 
-create table therapists (
-  id              text primary key,
-  name            text not null,
-  initials        text,
-  avatar_gradient text,
-  credentials     text,
-  rating          text,
-  stats           jsonb,                     -- [{n,l}]
-  education       jsonb,                     -- [text]
-  certifications  jsonb,                     -- [text]
-  specialties     jsonb,                     -- [text]
-  bio             text
-);
-
 create table therapist_slots (
   id           text primary key,
-  therapist_id text not null references therapists(id) on delete cascade,
   day          integer not null,             -- day of month (June 2026 in the prototype)
   time         text not null,
   conflict     text                          -- set when it clashes with the student's timetable
@@ -327,14 +312,7 @@ create table jobs (
   deadline_label text
 );
 
-create table su_team (
-  id       text primary key,
-  name     text not null,
-  role     text not null,
-  initials text,
-  gradient text,
-  chat_key text references conversations(id)   -- null when the member has no 1:1 chat
-);
+-- su_team has no table: the server builds it from org_members (org_id = 'su') for signed-in people
 
 create table su_elections (
   id              text primary key,
