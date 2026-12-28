@@ -2188,19 +2188,23 @@ function renderLostFound(){
   if(!list) return;
   list.innerHTML='';
   (DB.lost_found||[]).forEach(function(i){
+    /* set by the HelpDesk console; a resolved item keeps its Lost/Found tab */
+    const done=inboxAction('lost_found',i.id);
     const el=document.createElement('div');
     el.className='lf-item'; el.dataset.status=i.status;
     el.innerHTML='<div class="lf-thumb"></div><div class="lf-body">'+
-      '<div class="lf-hd"><div class="lf-title"></div><span class="pill '+(i.status==='Found'?'p-green':'p-red')+'"></span></div>'+
+      '<div class="lf-hd"><div class="lf-title"></div><span class="pill '+(done||i.status==='Found'?'p-green':'p-red')+'"></span></div>'+
       '<div class="lf-meta"></div><div class="lf-desc"></div>'+
       '<div class="lf-foot"><div class="lf-poster"></div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')"></button></div></div>';
     el.querySelector('.lf-thumb').textContent=i.icon_emoji;
     el.querySelector('.lf-title').textContent=i.title;
-    el.querySelector('.pill').textContent=i.status;
+    el.querySelector('.pill').textContent=done?done.status:i.status;
     el.querySelector('.lf-meta').textContent='📍 '+i.location+' · '+i.date_label;
     el.querySelector('.lf-desc').textContent=i.description||'';
-    el.querySelector('.lf-poster').textContent='Posted by '+i.posted_by;
-    el.querySelector('.pg-action-outline').textContent=i.action_label;
+    el.querySelector('.lf-poster').textContent='Posted by '+i.posted_by+(done?' · Handled by '+done.handled_by:'');
+    /* nothing left to claim or hand in once the desk has closed it */
+    const act=el.querySelector('.pg-action-outline');
+    if(done) act.remove(); else act.textContent=i.action_label;
     list.appendChild(el);
   });
   applyLFFilter();
