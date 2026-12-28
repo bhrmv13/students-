@@ -1,5 +1,5 @@
 function logout(){
-  messengerSignOut();
+  serverSignOut();
   clearSession();
   location.replace('index.html');
 }
@@ -2773,7 +2773,7 @@ function openConsoleSwitcher(){
         '<span class="console-opt-r">Where you are now</span></span></button>'+
       rows+
     '</div>'+
-    '<div class="login-hint" style="text-align:left;margin-bottom:0">Opening a console asks for your authenticator code.</div>');
+    '<div class="login-hint" style="text-align:left;margin-bottom:0">Opening a console asks for your '+(SERVER?'password again':'authenticator code')+'.</div>');
 }
 function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member'; }
 
@@ -2784,10 +2784,14 @@ function chooseConsole(orgId){
   const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
   if(!hat||!org) return;
   PENDING_CONSOLE={org:org,hat:hat,session:ss};
-  openModal('Authenticator',
-    '<div class="org-step-badge">'+escapeHtml(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+
-      '</b> — '+escapeHtml(hat.position)+'. Enter the 6-digit code from your authenticator app.</div>'+
+  const intro='<div class="org-step-badge">'+escapeHtml(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+'</b> — '+escapeHtml(hat.position)+'. ';
+  if(SERVER) openModal('Confirm it is you',intro+'Enter your password again.</div>'+
+    '<input class="form-input" id="switchCode" type="password" autocomplete="current-password" aria-label="Password" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
+    '<div class="login-error" id="switchErr"></div>'+
+    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
+  else openModal('Authenticator',intro+
+    'Enter the 6-digit code from your authenticator app.</div>'+
     '<input class="form-input code-input" id="switchCode" type="text" inputmode="numeric" maxlength="7" '+
       'autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
     '<div class="login-error" id="switchErr">That code isn\'t right. Try again.</div>'+
@@ -2795,9 +2799,14 @@ function chooseConsole(orgId){
     '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
   const f=document.getElementById('switchCode'); if(f) f.focus();
 }
-function confirmConsoleSwitch(){
+async function confirmConsoleSwitch(){
   const err=document.getElementById('switchErr');
-  if(!verifyAuthCode((document.getElementById('switchCode')||{}).value)){
+  if(SERVER){
+    let r;
+    try{ r=await serverPost('check',{token:readToken(),password:document.getElementById('switchCode').value}); }
+    catch(e){ r={error:'Could not reach the server. Please try again.'}; }
+    if(!r.ok){ err.textContent=r.error; err.classList.add('show'); return; }
+  } else if(!verifyAuthCode((document.getElementById('switchCode')||{}).value)){
     if(err) err.classList.add('show');
     const f=document.getElementById('switchCode'); if(f) f.select();
     return;
@@ -2841,7 +2850,7 @@ async function bootstrap(){
     console.error('[Students BMU] data load failed:',err);
     document.body.innerHTML='<div style="padding:2rem;font-family:Inter,system-ui,sans-serif;text-align:center">'+
       '<h1 style="font-size:1.1rem">Could not load app data</h1>'+
-      '<p style="color:#58617A;font-size:.9rem">Open this over http(s) — a copy opened straight from disk cannot fetch its data files.</p></div>';
+      '<p style="color:#58617A;font-size:.9rem">'+(SERVER?'The server did not answer. Check your connection and reload the page.':'Open this over http(s) — a copy opened straight from disk cannot fetch its data files.')+'</p></div>';
     return;
   }
   if(!ME){ logout(); return; }

@@ -72,14 +72,30 @@ row, parked with an empty id, from being inherited by anything.
 </script>
 ```
 
-**This is a page boundary, not a security boundary.** The session flag lives in `sessionStorage`, so
+**In demo mode this is a page boundary, not a security boundary** (for the real one, see *The server* below). The session flag lives in `sessionStorage`, so
 anyone who wants to can set it by hand and open `app.html` directly. Nothing here is secret — the
 demo credential is printed on the sign-in page — and a static site cannot enforce more than this.
-Real enforcement arrives with Supabase Auth: the guard becomes a session check against the server,
-and Row Level Security decides what data comes back at all. The page split is what makes that swap
-small.
+Real enforcement is the server's: without a valid token it returns no private data at all, so a
+forged flag opens an empty page and is sent back to sign-in.
 
 Because the session is `sessionStorage` rather than `localStorage`, closing the tab signs you out.
+
+## The server
+
+`server/` is one Cloudflare Worker with one database. `config.app.messenger_url` names it; while that is empty,
+everything runs in demo mode as described above.
+
+- **Private tables** (`PRIVATE_TABLES` in `core.js`, the same list as `server/src/private.js`) are fetched from the
+  server by `fetchTable()`, never from `data/`. `visibleTo()` picks the rows for each person. A new table that names
+  people belongs in both lists; the tests check that they match.
+- **Signing in** happens on the server, with one password for the portal, the consoles and the messenger. The first
+  time, a person uses a join code and chooses that password. Opening a console asks for it again, in place of the
+  demo's fixed code.
+- **The token** in `sessionStorage` is the proof. `bmuSession` only says which page to draw; if it names anyone but
+  the token's owner, the page signs out.
+- **The clubs office's spreadsheet** is kept on the server, readable by that office only.
+
+Still in the browser even with a server: food changes, resolved HelpDesk items, club page edits and club proposals.
 
 ## How a page renders
 
@@ -199,7 +215,7 @@ shown as a picture if its type is one of four photo types; anything else is a do
 
 The server is one Durable Object with a SQLite database, so messages have a single order. It checks
 membership on every request and knows students only by BMU ID; names and avatars come from `data/`.
-It has its own passwords, because the portal's are public. The example threads in `data/messages.json`
+The example threads in `data/messages.json`
 are drawn above real messages and never sent.
 
 ## Who the portal is showing

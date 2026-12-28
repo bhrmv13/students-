@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { DESKS, ROOMS } from '../src/rooms.js';
+import { PRIVATE_TABLES } from '../src/private.js';
+import { TABLES } from './fixture.js';
 
 const PORT = 8799, BASE = 'http://127.0.0.1:' + PORT, ORIGIN = 'https://bhrmv13.github.io';
 const KEY = 'test-admin-key-not-a-real-one';
@@ -49,22 +50,34 @@ const DM = 'dm:' + A + ':' + T;
 const tok = {};
 let a, t, d;
 
-test('shared rooms match the portal data', () => {
-  const read = (n) => JSON.parse(readFileSync(new URL('../../data/' + n + '.json', import.meta.url)));
-  const members = read('conversation_members');
-  const expected = Object.fromEntries(read('conversations').filter((c) => c.category !== 'personal' && c.audience !== 'support')
-    .map((c) => [c.id, { members: c.audience === 'everyone' ? null : members.filter((m) => m.conversation_id === c.id).map((m) => m.account_id).sort() }]));
-  const actual = Object.fromEntries(Object.entries(ROOMS).map(([k, r]) => [k, { members: r.members && [...r.members].sort() }]));
-  assert.deepEqual(actual, expected);
-  const staff = read('org_members');
-  assert.deepEqual(DESKS, Object.fromEntries(read('conversations').filter((c) => c.audience === 'support')
-    .map((c) => [c.id, { staff: staff.filter((m) => m.org_id === c.desk_org && m.level >= 2).map((m) => m.account_id) }])));
+const data = (id) => post('data', { token: tok[id] });
+const joinAs = async (id) => {
+  const { code } = await post('admin/code', { key: KEY, id });
+  tok[id] = (await post('join', { id, code, password: 'password-' + id })).token;
+  assert.ok(tok[id], id + ' joined');
+};
+
+test('the portal and the server agree on what is private', () => {
+  const core = readFileSync(new URL('../../assets/js/core.js', import.meta.url), 'utf8');
+  const list = core.match(/const PRIVATE_TABLES=\[([\s\S]*?)\]/)[1].match(/\w+/g);
+  assert.deepEqual(list.sort(), [...PRIVATE_TABLES].sort());
 });
 test('only the portal may call it', async () => {
   assert.equal((await post('login', { id: A, password: 'x' }, 'https://evil.example')).status, 403);
 });
 test('admin key is required for join codes', async () => {
   assert.match((await post('admin/code', { key: 'nope', id: A })).error, /not right/);
+  assert.match((await post('admin/codes', { key: 'nope' })).error, /not right/);
+  assert.match((await post('admin/load', { key: 'nope', tables: TABLES })).error, /not right/);
+});
+test('private data is loaded by the owner, without passwords', async () => {
+  assert.match((await post('admin/code', { key: KEY, id: A })).error, /No account/);
+  assert.match((await post('admin/load', { key: KEY, tables: { secrets: [] } })).error, /no private table/);
+  assert.match((await post('admin/load', { key: KEY, tables: { accounts: [{ id: 'bad' }] } })).error, /six digits/);
+  const r = await post('admin/load', { key: KEY, tables: TABLES });
+  assert.equal(r.loaded.accounts, TABLES.accounts.length - 1, 'the row with no ID is dropped');
+  const { people } = await post('admin/codes', { key: KEY });
+  assert.deepEqual(people.map((p) => p.id), TABLES.accounts.filter((x) => x.id && x.login_enabled !== false).map((x) => x.id));
 });
 test('joining needs the code made for that ID', async () => {
   const code = (await post('admin/code', { key: KEY, id: A })).code;
@@ -73,13 +86,18 @@ test('joining needs the code made for that ID', async () => {
     const c = (await post('admin/code', { key: KEY, id })).code;
     tok[id] = (await post('join', { id, code: c.toLowerCase(), password: 'password-' + id })).token;
     assert.ok(tok[id]);
-    assert.match((await post('join', { id, code: c, password: 'another-one' })).error, /already joined/);
+    assert.match((await post('join', { id, code: c, password: 'another-one-1' })).error, /already joined/);
   }
 });
 test('sign in checks the password', async () => {
-  assert.match((await post('login', { id: A, password: 'wrong' })).error, /not right/);
+  assert.match((await post('login', { id: A, password: 'wrong' })).error, /do not match/);
   assert.ok((await post('login', { id: A, password: 'password-' + A })).token);
-  assert.equal((await post('login', { id: 'u040033', password: 'x' })).join, true);
+  const says = async (body) => (await post('login', body)).error;
+  const wrong = await says({ id: A, password: 'wrong' });
+  assert.equal(await says({ id: 'u040033', password: 'x' }), wrong, 'not joined yet');
+  assert.equal(await says({ id: 'z999999', password: 'x' }), wrong, 'no such person');
+  assert.equal(await says({ id: A, password: 'password-' + A, door: 'staff' }), wrong, 'the other door');
+  assert.equal(await says({ id: A, password: 'the-issued-one' }), wrong, 'a password from the loaded file');
 });
 test('a bad token is refused', async () => {
   assert.equal(await new Client('nope').closed, 4001);
@@ -87,7 +105,7 @@ test('a bad token is refused', async () => {
 test('messages arrive live, once, with read receipts', async () => {
   a = new Client(tok[A]); t = new Client(tok[T]); d = new Client(tok[D]);
   const h = await a.next('hello'); await t.next('hello'); await d.next('hello');
-  assert.deepEqual(h.convs.map((c) => c.id).sort(), Object.keys(ROOMS).sort());
+  assert.deepEqual(h.convs.map((c) => c.id).sort(), ['bmufamily', 'g2301']);
   a.send({ t: 'send', conv: DM, cid: 'c1', text: 'hi <b>Timur</b>' });
   a.send({ t: 'send', conv: DM, cid: 'c1', text: 'hi <b>Timur</b>' });
   const one = await a.next('ack'), two = await a.next('ack');
@@ -198,7 +216,8 @@ test('blocking closes the chat both ways until it is lifted', async () => {
 test('a desk answers its own students only', async () => {
   const staff = async (id) => {
     const c = (await post('admin/code', { key: KEY, id })).code;
-    const s = new Client((await post('join', { id, code: c, password: 'password-' + id })).token);
+    tok[id] = (await post('join', { id, code: c, password: 'password-' + id })).token;
+    const s = new Client(tok[id]);
     return [s, await s.next('hello')];
   };
   const [help] = await staff('s010001');
@@ -221,14 +240,88 @@ test('a desk answers its own students only', async () => {
 });
 test('older messages load in pages', async () => {
   /* from two people, to stay under the flood limit */
-  for (let i = 0; i < 55; i++) (i % 2 ? d : t).send({ t: 'send', conv: 'mktchat', cid: 'p' + i, text: 'item ' + i });
+  for (let i = 0; i < 55; i++) (i % 2 ? d : t).send({ t: 'send', conv: 'bmufamily', cid: 'p' + i, text: 'item ' + i });
   await d.next('ack', (m) => m.cid === 'p53'); await t.next('ack', (m) => m.cid === 'p54');
-  a.send({ t: 'history', conv: 'mktchat' });
+  a.send({ t: 'history', conv: 'bmufamily' });
   const p1 = await a.next('history');
   assert.equal(p1.msgs.length, 50); assert.equal(p1.more, true);
-  a.send({ t: 'history', conv: 'mktchat', before: p1.msgs[0].seq });
+  a.send({ t: 'history', conv: 'bmufamily', before: p1.msgs[0].seq });
   const p2 = await a.next('history');
   assert.equal(p2.msgs.length, 5); assert.equal(p2.more, false);
+});
+test('nobody reads private data without signing in', async () => {
+  for (const token of [undefined, '', 'nope', { a: 1 }]) assert.equal((await post('data', { token })).status, 401);
+});
+test('a student gets their own data and only the directory of others', async () => {
+  const r = await data(A), text = JSON.stringify(r);
+  assert.equal(r.me, A);
+  assert.ok(!/password|the-issued-one/.test(text), 'no password anywhere');
+  assert.ok(r.tables.accounts.find((x) => x.id === A).residence);
+  assert.deepEqual(Object.keys(r.tables.accounts.find((x) => x.id === D)).sort(), ['bmu_id', 'id', 'initials', 'kind', 'name']);
+  const person = (id) => r.tables.people.find((x) => x.id === id);
+  assert.equal(person(T).birthday, '09-02', 'a friend');
+  assert.equal(person(D).birthday, undefined, 'not a friend');
+  assert.equal(person(D).phone, undefined, 'a column nobody listed stays on the server');
+  assert.deepEqual(r.tables.profiles, [TABLES.profiles[0]]);
+  assert.deepEqual(r.counts, {});
+  const u = await data(T), other = JSON.stringify(u);
+  assert.deepEqual(u.tables.profiles, [{ account_id: A, friend_ids: [T] }]);
+  for (const secret of ['+998 90', 'loan of A', 'note to A', 'my card is lost', 'between A and D']) {
+    assert.ok(text.includes(secret), 'A sees: ' + secret);
+    assert.ok(!other.includes(secret), 'T must not see: ' + secret);
+  }
+  assert.ok(other.includes('for everyone') && other.includes('hello class'));
+});
+test('staff see their desk and their roster, not student chats', async () => {
+  const h = await data('s010001'), text = JSON.stringify(h);
+  assert.ok(text.includes('my card is lost'));
+  for (const no of ['hello class', 'between A and D', '+998 90', 'loan of A']) assert.ok(!text.includes(no), no);
+  assert.deepEqual([...new Set(h.tables.org_members.map((m) => m.org_id))], ['helpdesk']);
+  const c = await data('s040001');
+  assert.ok(!JSON.stringify(c).includes('my card is lost'), 'another desk');
+  await joinAs('s060001');
+  const k = await data('s060001');
+  assert.deepEqual(k.counts, { residents: 2 });
+  assert.equal(k.tables.accounts.filter((x) => x.residence).length, 0, 'how many, not who');
+});
+test('a console document stays with its organisation', async () => {
+  const desk = (id, org, doc) => post('desk', { token: tok[id], org, doc });
+  await joinAs('s070001'); await joinAs('s070002');
+  assert.deepEqual((await desk('s070001', 'clubs', { leader: 'Real Name' })).doc, { leader: 'Real Name' });
+  assert.deepEqual((await desk('s070002', 'clubs')).doc, { leader: 'Real Name' });
+  assert.match((await desk('s070002', 'clubs', null)).error, /view-only/);
+  for (const [id, org] of [[A, 'clubs'], ['s010001', 'clubs'], [A, 'student'], [A, 'table:accounts']]) assert.match((await desk(id, org)).error, /do not hold/);
+  assert.equal((await post('desk', { org: 'clubs' })).status, 401);
+  assert.equal((await desk('s070001', 'clubs', null)).doc, null);
+});
+test('changing the password needs the old one and signs out other devices', async () => {
+  const id = 'u040033';
+  await joinAs(id);
+  const second = (await post('login', { id, password: 'password-' + id })).token;
+  assert.match((await post('password', { token: tok[id], password: 'wrong', next: 'new-password-1' })).error, /not right/);
+  assert.match((await post('password', { token: tok[id], password: 'password-' + id, next: 'short1' })).error, /at least 8/);
+  assert.match((await post('password', { token: tok[id], password: 'password-' + id, next: 'onlyletters' })).error, /one number/);
+  assert.equal((await post('password', { token: tok[id], password: 'password-' + id, next: 'new-password-1' })).ok, true);
+  assert.equal((await post('data', { token: second })).status, 401);
+  assert.equal((await data(id)).me, id);
+  assert.match((await post('login', { id, password: 'password-' + id })).error, /do not match/);
+  assert.equal((await post('check', { token: tok[id], password: 'new-password-1' })).ok, true);
+});
+test('taking someone off the list signs them out and closes their rooms', async () => {
+  const load = (tables) => post('admin/load', { key: KEY, tables });
+  await load({ accounts: TABLES.accounts.filter((x) => x.id !== 'u040033') });
+  assert.equal((await data('u040033')).status, 401);
+  assert.match((await post('login', { id: 'u040033', password: 'new-password-1' })).error, /do not match/);
+  await load({ accounts: TABLES.accounts, conversation_members: TABLES.conversation_members.filter((m) => m.account_id !== T) });
+  const c = new Client((await post('login', { id: T, password: 'password-' + T })).token);
+  assert.ok(!(await c.next('hello')).convs.some((x) => x.id === 'g2301'));
+  c.ws.close();
+  await load({ conversation_members: TABLES.conversation_members });
+});
+test('a large table survives being stored in parts', async () => {
+  const lost_found = Array.from({ length: 9000 }, (_, i) => ({ id: 'l' + i, title: 'Зонт '.repeat(20) }));
+  assert.equal((await post('admin/load', { key: KEY, tables: { lost_found } })).loaded.lost_found, 9000);
+  assert.deepEqual((await data(A)).tables.lost_found, lost_found);
 });
 test('flooding is refused', async () => {
   for (let i = 0; i < 70; i++) d.send({ t: 'react', seq: 1, emoji: 'x' });

@@ -237,25 +237,6 @@ function localRefresh(){
 }
 
 /* ── the messenger server ── */
-const TOKEN_KEY='bmuChatToken';
-function readToken(){
-  try{
-    const t=JSON.parse(sessionStorage.getItem(TOKEN_KEY)||'null');
-    return t&&t.id===MY_ID?t.token:null;
-  }catch(e){ return null; }
-}
-function saveToken(token){
-  net.token=token;
-  try{
-    if(token) sessionStorage.setItem(TOKEN_KEY,JSON.stringify({id:MY_ID,token:token}));
-    else sessionStorage.removeItem(TOKEN_KEY);
-  }catch(e){}
-}
-async function netPost(path,body,keepalive){
-  const res=await fetch(net.url+'/api/'+path,{method:'POST',keepalive:!!keepalive,
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  return res.json();
-}
 function netConnect(){
   clearTimeout(net.timer);
   if(net.ws||!net.token) return;
@@ -276,7 +257,7 @@ function netLost(code){
   if(old){ old.onclose=old.onmessage=null; old.close(); }
   onlineIds.clear(); typingIn.clear();
   Array.from(CHATS.values()).forEach(function(c){ c.asked=false; });
-  if(code===4001){ saveToken(null); net.state='signedout'; redraw(); return; }
+  if(code===4001){ signInAgain(); return; }
   net.state='offline';
   const wait=Math.min(30000,1000*Math.pow(2,net.tries++))*(0.7+Math.random()*0.6);
   net.timer=setTimeout(netConnect,wait);
@@ -288,12 +269,6 @@ function netBeat(){
   net.alive=false;
   net.ws.send('ping');
 }
-function messengerSignOut(){
-  if(!net.url||!net.token) return;
-  netPost('logout',{token:net.token},true).catch(function(){});
-  saveToken(null);
-}
-
 /* ════════ what comes back ════════ */
 
 function upsertGroup(id,title,owner){
@@ -652,7 +627,7 @@ function liveHtml(c){
 function threadHtml(c){
   /* the example messages belong above the very first real one */
   const top=c.more?'<div class="date-sep"><button class="msg-link" data-act="older">Load older messages</button></div>':seedHtml(c);
-  const live=!c.loaded&&c.last&&!isLocal()&&net.state!=='signedout'?'<div class="date-sep">Loading messages…</div>':liveHtml(c);
+  const live=!c.loaded&&c.last&&!isLocal()?'<div class="date-sep">Loading messages…</div>':liveHtml(c);
   return (top+live)||'<div class="chat-none"><div class="date-sep">No messages yet</div><div class="cv-pv-empty" style="text-align:center;padding:var(--sp-2)">Say hello 👋 to start the conversation</div></div>';
 }
 function drawThread(toEnd){
@@ -691,19 +666,18 @@ function redraw(){
 function renderNetBar(){
   const bar=document.getElementById('chatNet');
   if(!bar) return;
-  const say={local:'Demo mode: messages stay in this browser.',connecting:'Connecting…',offline:'No connection. Trying again…',
-    signedout:'Sign in to send and receive messages. <button class="msg-link" onclick="openChatSignIn()">Sign in</button>'}[net.state];
+  const say={local:'Demo mode: messages stay in this browser.',connecting:'Connecting…',offline:'No connection. Trying again…'}[net.state];
   bar.innerHTML=say||''; bar.style.display=say?'':'none';
 }
 function drawComposer(){
   const c=CHATS.get(activeChat), box=document.getElementById('chatInput');
   if(!c) return;
   const blocked=c.kind==='dm'&&BLOCKED.has(dmOther(c));
-  const closed=c.kind==='club'?'Only the club posts here.':(blocked?'blocked':(net.state==='signedout'?'signin':''));
+  const closed=c.kind==='club'?'Only the club posts here.':(blocked?'blocked':'');
   document.getElementById('chatComposer').style.display=closed?'none':'';
   const note=document.getElementById('chatClosed');
   note.style.display=closed?'':'none';
-  note.innerHTML=closed==='signin'?'<button class="pg-action" onclick="openChatSignIn()">Sign in to the messenger</button>':(closed==='blocked'?'You blocked this person. <button class="msg-link" onclick="setBlocked(false)">Unblock</button>':escapeHtml(closed));
+  note.innerHTML=closed==='blocked'?'You blocked this person. <button class="msg-link" onclick="setBlocked(false)">Unblock</button>':escapeHtml(closed);
   box.placeholder='Message '+chatTitle(c)+'…';
   const ctx=document.getElementById('chatContext'), on=c.edit||c.reply;
   ctx.style.display=on||c.attach?'':'none';
@@ -913,7 +887,6 @@ function sendSupport(key){
   const box=document.getElementById(SUPPORT_WINDOWS.find(function(w){return w[0]===key;})[2]);
   const text=box.value.trim();
   if(!text||tooLong(text)) return;
-  if(net.state==='signedout'){ openChatSignIn(); return; }
   sendTo(findChat(key),text);
   box.value='';
 }
@@ -1081,7 +1054,6 @@ function pickPeople(title,label,skip,withName,done){
   (withName?document.getElementById('grpName'):find).focus();
 }
 function createNewGroup(){
-  if(net.state==='signedout'){ openChatSignIn(); return; }
   pickPeople('New group','Create group',[],true,function(name,ids){ return chatSend({t:'group',title:name,members:ids}); });
 }
 function showChatParticipants(){
@@ -1156,35 +1128,6 @@ function saveChatCustomization(id){
   redraw();
 }
 
-/* ── signing in to the server ──
-   A separate password on purpose: the portal's own are public demo data, checked in the
-   browser, so they cannot protect real messages. The token lives as long as the tab does. */
-function openChatSignIn(join){
-  openModal(join?'Join the messenger':'Messenger sign-in',
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+(join
-      ?'Use the join code you were given for '+escapeHtml(MY_ID)+', and choose a password just for messages.'
-      :'Enter your messenger password for '+escapeHtml(MY_ID)+'. It is not the one you sign in to this site with.')+'</div>'+
-    (join?'<div class="form-row"><label class="form-label" for="csCode">Join code</label><input class="form-input" id="csCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>':'')+
-    '<div class="form-row"><label class="form-label" for="csPass">Messenger password</label><input class="form-input" id="csPass" type="password" autocomplete="'+(join?'new-password':'current-password')+'"'+(join?' placeholder="At least 8 characters"':'')+'></div>'+
-    '<div class="login-error" id="csErr"></div>'+
-    '<div style="display:flex;align-items:center;gap:var(--sp-1h)"><button class="pg-action" id="csGo">'+(join?'Join':'Sign in')+'</button>'+
-    '<button class="msg-link" onclick="openChatSignIn('+(!join)+')">'+(join?'I already have a password':'First time? Use a join code')+'</button></div>');
-  const go=document.getElementById('csGo'), pass=document.getElementById('csPass'), err=document.getElementById('csErr'), code=document.getElementById('csCode');
-  go.onclick=async function(){
-    go.disabled=true;
-    let r;
-    try{ r=await netPost(join?'join':'login',{id:MY_ID,password:pass.value,code:code?code.value:undefined}); }
-    catch(e){ r={error:'Could not reach the messenger. Check your connection.'}; }
-    go.disabled=false;
-    if(!r.token){ err.textContent=r.error||'Something went wrong.'; err.classList.add('show'); return; }
-    saveToken(r.token);
-    if(err.isConnected) closeModal();
-    netConnect();
-  };
-  pass.onkeydown=function(e){ if(e.key==='Enter') go.click(); };
-  (code||pass).focus();
-}
-
 /* ════════ start ════════ */
 
 function chatLayoutHtml(desk){
@@ -1229,8 +1172,7 @@ function chatLayoutHtml(desk){
 function initMessenger(who,desk){
   MY_ID=who; DESK=desk||null;
   document.getElementById('chatLayout').innerHTML=chatLayoutHtml(DESK);
-  const url=String((DB.config.app||{}).messenger_url||'').replace(/\/+$/,'');
-  net.url=/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(url)?url:'';
+  net.url=SERVER;
   buildChats();
   const list=document.getElementById('chatList');
   list.onclick=function(e){ const r=e.target.closest('.gr'); if(r) selectChat(r.dataset.chat); };
@@ -1251,7 +1193,7 @@ function initMessenger(who,desk){
   window.addEventListener('storage',function(e){ if(e.key===LOCAL_CHAT_KEY) localRefresh(); });
   if(net.url){
     net.token=readToken();
-    net.state=net.token?'connecting':'signedout';
+    net.state='connecting';
     setInterval(netBeat,30000);
   }
   localRefresh();

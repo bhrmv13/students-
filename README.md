@@ -40,7 +40,7 @@ app.html        the student portal
 org.html        organisation console (one page, renders whichever org you signed in as)
 assets/css/     app.css — every style, shared by both pages
 assets/js/      core.js (shared) · login.js · staff.js · app.js · messenger.js · org.js
-server/         the messenger server, for Cloudflare's free plan (see server/README.md)
+server/         sign-in, private data and messages, for Cloudflare's free plan (see server/README.md)
 data/           content as JSON tables (see docs/SCHEMA.md)
 assets/brand/   crest and lion artwork
 storage/        buckets for user uploads (empty; mirrors Supabase Storage)
@@ -62,8 +62,8 @@ Note the guard is a page boundary, not a security boundary; see ARCHITECTURE.md.
 
 ## Status
 
-Front-end only, apart from the messenger, which has a small server in [`server/`](server/README.md) that is
-off until `messenger_url` is set in `data/config.json`. Most other changes are in-memory and reset on reload. `data/` and `docs/SCHEMA.md` are shaped so a Supabase backend can be dropped in by
+A static site with a small server in [`server/`](server/README.md) for sign-in, personal data and messages. The
+server is off until `messenger_url` is set in `data/config.json`; until then this is a demo with invented people. Most other changes are in-memory and reset on reload. `data/` and `docs/SCHEMA.md` are shaped so a Supabase backend can be dropped in by
 changing one function — see ARCHITECTURE.md.
 
 ## Versioning

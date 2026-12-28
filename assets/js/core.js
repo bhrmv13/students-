@@ -4,8 +4,9 @@
 let LOGIN_CREDENTIALS={};
 
 /* ── session ──
-   NOTE: a client-side flag is a real page boundary, not a security boundary.
-   Until Supabase Auth lands, anyone can set this by hand — see docs/ARCHITECTURE.md. */
+   NOTE: this only says which page to draw. Anyone can set it by hand. What protects data is
+   the server's token (below): without one, the server returns nothing. In demo mode there is
+   no server and nothing to protect — see docs/ARCHITECTURE.md. */
 const SESSION_KEY='bmuSession';
 /* The session carries BOTH axes: which org you are acting for (horizontal) and
    who you are within it (vertical) — so every portal can gate on level and
@@ -260,6 +261,30 @@ function setClubEdit(id,patch){
   s.edits[id]=Object.assign({},s.edits[id],patch);
   saveClubsStore(s);
 }
+/* The spreadsheet has leaders' names and notes, so with a server it is kept there and only
+   the clubs office can read it. Without one it stays in this browser. */
+let deskDoc=null;
+function clubImport(){ return SERVER?deskDoc:clubsStore().import; }
+async function saveClubImport(doc){
+  if(SERVER){
+    let r;
+    try{ r=await serverPost('desk',{token:readToken(),org:'clubs',doc:doc}); }catch(e){ r={}; }
+    if(r.doc===undefined) return false;
+    deskDoc=r.doc;
+    return true;
+  }
+  const s=clubsStore();
+  if(doc) s.import=doc; else delete s.import;
+  return saveClubsStore(s);
+}
+/* also moves a copy imported before there was a server out of this browser */
+async function loadClubImport(mayWrite){
+  if(!SERVER) return;
+  deskDoc=(await serverPost('desk',{token:readToken(),org:'clubs'})).doc||null;
+  const s=clubsStore();
+  if(!s.import||(!deskDoc&&!(mayWrite&&await saveClubImport(s.import)))) return;
+  delete s.import; saveClubsStore(s);
+}
 /* a club with no number says nothing, rather than claiming nobody is in it */
 function memberLabel(n){ return n==null?'':n+(n===1?' member':' members'); }
 const PROPOSAL_PILL={Waiting:'p-amber',Approved:'p-green',Declined:'p-red'};
@@ -278,7 +303,8 @@ function updateClubProposal(id,patch){
 function residentAccounts(){
   return (DB.accounts||[]).filter(function(a){return a.residence==='dorm';});
 }
-function residentCount(){ return residentAccounts().length; }
+/* the server tells the kitchen how many, not who */
+function residentCount(){ return SERVER?((DB.counts||{}).residents||0):residentAccounts().length; }
 const SETS_PER_RESIDENT=1;
 
 /* ── the prototype's fixed "today" ──
@@ -305,11 +331,100 @@ function verifyAuthCode(input){
 
 /* ── data access ── */
 const DB={};
+/* Tables about people. When the portal has a server they come from there, for the person signed
+   in and nobody else, and there is no copy in data/. Must match server/src/private.js. */
+const PRIVATE_TABLES=['accounts','people','profiles','org_members','conversations','conversation_members',
+  'messages','notifications','library_loans','profile_posts','quiz_leaderboard','lost_found',
+  'marketplace_items','radio_chat','club_team','club_posts','revision_requests','track_requests','media_items'];
 async function fetchTable(name){
+  if(PRIVATE_TABLES.indexOf(name)!==-1&&await findServer()) return (await privateData()).tables[name]||[];
   const res=await fetch('data/'+name+'.json',{cache:'no-cache'});
   if(!res.ok) throw new Error('data/'+name+'.json -> HTTP '+res.status);
   return res.json();
 }
+
+/* ── the server ──
+   config.app.messenger_url names it. Empty means demo mode: invented people, in this browser. */
+let SERVER='';
+let serverAsked=null, privateAsked=null;
+function findServer(){
+  return serverAsked=serverAsked||fetchTable('config').then(function(c){
+    const url=String((c.app||{}).messenger_url||'').replace(/\/+$/,'');
+    SERVER=/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(url)?url:'';
+    /* passwords that demo mode kept in this browser */
+    if(SERVER) try{ localStorage.removeItem(CRED_KEY); }catch(e){}
+    return SERVER;
+  });
+}
+async function serverPost(path,body,keepalive){
+  const res=await fetch(SERVER+'/api/'+path,{method:'POST',keepalive:!!keepalive,
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(res.status===401) signInAgain();
+  return data;
+}
+/* The token is the proof of who you are. It lives as long as the tab does. */
+const TOKEN_KEY='bmuToken';
+function readToken(){
+  try{ return sessionStorage.getItem(TOKEN_KEY)||null; }catch(e){ return null; }
+}
+function saveToken(token){
+  try{ if(token) sessionStorage.setItem(TOKEN_KEY,token); else sessionStorage.removeItem(TOKEN_KEY); }catch(e){}
+}
+function serverSignOut(){
+  const token=readToken();
+  if(SERVER&&token) serverPost('logout',{token:token},true).catch(function(){});
+  saveToken(null);
+}
+/* the server no longer knows this session: it ended, or the password was changed elsewhere */
+function signInAgain(){
+  const s=getSession(), a=s&&accountFor(s.account_id);
+  saveToken(null); clearSession();
+  location.replace((a?a.kind==='staff':(s&&s.portal==='org'))?'staff.html':'index.html');
+}
+function privateData(){
+  return privateAsked=privateAsked||serverPost('data',{token:readToken()}).then(function(d){
+    if(!d.tables) throw new Error(d.error||'no data');
+    const s=getSession();
+    DB.counts=d.counts;
+    /* a session edited by hand to name somebody else */
+    if(s&&s.account_id!==d.me){ signInAgain(); throw new Error('session does not match'); }
+    return d;
+  });
+}
+/* Signs in, or joins when there is a code, and loads what the next step needs.
+   Returns the account, or {error}. */
+async function serverSignIn(door,id,password,code){
+  let r;
+  try{
+    r=await serverPost(code?'join':'login',{id:normalizeId(id),password:password,code:code||undefined,door:door});
+    if(!r.token) return {error:r.error||'Something went wrong. Please try again.'};
+    clearSession(); saveToken(r.token); privateAsked=null;
+    await Promise.all(['accounts','org_members'].map(async function(t){ DB[t]=await fetchTable(t); }));
+  }catch(e){ saveToken(null); return {error:'Could not reach the server. Check your connection and try again.'}; }
+  return accountFor(id);
+}
+function openJoin(door,done){
+  openModal('First time here',
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Use the join code you were given, and choose your own password. The code works once.</div>'+
+    '<div class="form-row"><label class="form-label" for="jnId">'+(door==='staff'?'Staff ID':'BMU ID')+'</label><input class="form-input" id="jnId" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="7"></div>'+
+    '<div class="form-row"><label class="form-label" for="jnCode">Join code</label><input class="form-input" id="jnCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>'+
+    '<div class="form-row"><label class="form-label" for="jnPass">New password</label><input class="form-input" id="jnPass" type="password" autocomplete="new-password" placeholder="At least 8 characters, a letter and a number"></div>'+
+    '<div class="form-row"><label class="form-label" for="jnPass2">Repeat new password</label><input class="form-input" id="jnPass2" type="password" autocomplete="new-password"></div>'+
+    '<div class="login-error" id="jnErr"></div><button class="pg-action" id="jnGo" style="width:100%;justify-content:center">Join</button>');
+  const el=function(i){ return document.getElementById(i); }, go=el('jnGo');
+  el('modalBody').onkeydown=function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT') go.click(); };
+  go.onclick=async function(){
+    const pass=el('jnPass').value, code=el('jnCode').value.trim(), err=el('jnErr');
+    let a={error:!code?'Enter your join code.':(passwordProblem(null,pass)||(pass!==el('jnPass2').value?'Those two do not match.':null))};
+    if(!a.error){ go.disabled=true; a=await serverSignIn(door,el('jnId').value,pass,code); go.disabled=false; }
+    if(!a||a.error){ err.textContent=(a&&a.error)||'This account is not ready yet.'; err.classList.add('show'); return; }
+    if(a.kind!==door){ serverSignOut(); err.textContent='Please join on the '+(a.kind==='staff'?'staff':'student')+' sign-in page. Your password is saved.'; err.classList.add('show'); return; }
+    closeModal(); done(a,pass);
+  };
+  el('jnId').focus();
+}
+
 /* Returns the crest twice over, because the two uses need opposite things:
    .inline — width/height stripped so CSS sizes it, and the <defs>/clipPath removed.
              Those clipPaths are full-canvas rects (no-ops), but their ids are fixed
@@ -343,7 +458,7 @@ function openPasswordChanger(){
   openModal('Change password',
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Signed in as <b>'+escapeHtml(a.name)+
       '</b> · ID '+escapeHtml(a.bmu_id||a.id)+'. This is your one password — it works wherever you sign in.</div>'+
-    (passwordIsOptional(a)
+    (!SERVER&&passwordIsOptional(a)
       ? '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You hold no organisation position, so sign-in currently accepts <b>any</b> password for your ID. Set one here and it will be required from then on.</div>'
       : '')+
     '<div class="form-row"><label class="form-label">Current password</label>'+
@@ -355,18 +470,23 @@ function openPasswordChanger(){
     '<div class="login-error" id="pcError">—</div>'+
     '<button class="pg-action" style="width:100%;justify-content:center" onclick="savePasswordChange()">Save new password</button>');
 }
-function savePasswordChange(){
+async function savePasswordChange(){
   const a=findSessionAccount();
   const err=document.getElementById('pcError');
   const cur=document.getElementById('pcCur').value;
   const n1=document.getElementById('pcNew').value;
   const n2=document.getElementById('pcNew2').value;
   function fail(m){ err.textContent=m; err.classList.add('show'); }
-  if(cur!==currentPassword(a)) return fail('That is not your current password.');
+  if(!SERVER&&cur!==currentPassword(a)) return fail('That is not your current password.');
   const problem=passwordProblem(a,n1)||(n1!==n2?'Those two do not match.':null);
   if(problem) return fail(problem);
   if(n1===cur) return fail('That is the password you are already using.');
-  setPassword(a,n1);
+  if(SERVER){
+    let r;
+    try{ r=await serverPost('password',{token:readToken(),password:cur,next:n1}); }
+    catch(e){ r={error:'Could not reach the server. Your password was not changed.'}; }
+    if(!r.ok) return fail(r.error);
+  } else setPassword(a,n1);
   closeModal();
   if(typeof addNotification==='function') addNotification('🔐','Your password was changed',function(){});
 }

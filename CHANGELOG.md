@@ -11,6 +11,27 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.0.0.0 — 2026-12-28
+
+**A real sign-in and a private database.** Until now every file about people was public and passwords were
+compared inside the visitor's browser. The portal can now keep that data on its own server, on Cloudflare's free
+plan, and the server decides what each person receives. It stays off until `messenger_url` is set.
+
+**What moves to the server.** Nineteen tables that name people: accounts, contact details, profiles, positions,
+chats, notifications, library loans, and what students post. A student receives their own records and only a
+directory card for others: no phone, dormitory status or, unless they are friends, birthday. Staff receive their
+own desk and roster. The Canteen is told how many residents to cook for, not who they are.
+
+**One password everywhere.** Each person joins once with a code from the owner and chooses a password, used for the
+portal, the consoles and the messenger. Issued passwords such as `StudentA` stop working. Opening a console asks
+for the password again in place of the fixed `123 456`. Changing a password signs out every other device.
+
+**The clubs coordinator's spreadsheet**, with leaders' names and notes, is kept on the server for that office
+and removed from the browser.
+
+**For the owner.** The admin page loads the private tables and lists join codes. Shared chats and desks now follow
+the loaded tables, so a change of class or staff no longer needs a new deployment.
+
 ## v0.2.11.0 — 2026-12-28
 
 **A clubs coordinator, with a console.** The new BMU Clubs Office looks across every club: who is

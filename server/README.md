@@ -1,6 +1,7 @@
-# Messenger server
+# Portal server
 
-Carries messages between students' devices. It runs on Cloudflare's free plan: one Worker, and one
+Holds what must not be public: accounts, personal data and messages. It checks every sign-in, sends each
+person only what they may read, and carries messages between devices. It runs on Cloudflare's free plan: one Worker, and one
 Durable Object that holds the database and every open connection.
 
 ## Turn it on
@@ -19,10 +20,14 @@ Durable Object that holds the database and every open connection.
    npx wrangler deploy
    npx wrangler secret put ADMIN_KEY
    ```
-3. Cloudflare shows the server's address, like `https://bmu-messenger.<your-name>.workers.dev`. Put it in
-   `data/config.json` as `app.messenger_url`. While that is empty the portal stays in demo mode.
-4. Open `<address>/admin`, enter the admin key and a BMU ID or staff ID, and give the join code to that person only.
-   They use it once and choose a messenger password.
+3. Open `<address>/admin`, enter the admin key and load the private tables: one file per table, such as
+   `people.json`, or one file holding `{"people": [...], ...}`. `src/private.js` lists the tables and who may
+   read each row. Keep your own copy of these files off GitHub, such as on your computer.
+4. Cloudflare shows the server's address, like `https://bmu-messenger.<your-name>.workers.dev`. Put it in
+   `data/config.json` as `app.messenger_url`. While that is empty the portal stays in demo mode. In the same
+   change, delete the private tables from `data/`, because everything there is public.
+5. On `<address>/admin`, show the join codes and give each one to that person only.
+   They use it once, on the sign-in page, and choose a password.
 
 If a student forgets the password, or someone else got their code, press **Reset** on the same page.
 Changing `ADMIN_KEY` changes every code that has not been used yet.
@@ -39,9 +44,13 @@ Source: https://developers.cloudflare.com/durable-objects/platform/pricing/
 
 ## What protects messages
 
+- Private tables are sent only to a signed-in person, row by row. A student gets their own profile, loans and chats,
+  and only the directory card of others. Staff get their own desk and roster.
+- Issued passwords in a loaded file are thrown away. Nobody can sign in with one.
+- A wrong password, an unknown ID and an ID that has not joined all get the same answer.
 - Every read and write checks that the student is a member of that chat.
 - Passwords are stored as salted PBKDF2 hashes, sessions as hashes that end after 7 days, and guessing is limited.
-- Messages are **not** end-to-end encrypted: whoever controls the Cloudflare account can read them.
+- Nothing is end-to-end encrypted: whoever controls the Cloudflare account can read it. Turn on two-step sign-in there.
 
 ## Working on it
 
@@ -51,5 +60,5 @@ npm test        # starts a local copy with an empty database and checks it
 npm run dev     # needs a .dev.vars file; copy .dev.vars.example
 ```
 
-`src/rooms.js` lists the shared chats and the staff who answer for each desk. When someone joins or leaves a desk,
-change it there and deploy again. It must match `data/`; the tests check that.
+Shared chats and desks come from the loaded tables. When someone joins or leaves a class or a desk, load
+`conversation_members` or `org_members` again. Someone removed from `accounts` is signed out at once.

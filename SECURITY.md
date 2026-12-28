@@ -18,7 +18,9 @@ This is a small prototype, so there is no fixed response time.
 
 ## What is already known
 
-The portal is a static site. Its one server, the messenger in `server/`, has its own passwords and is not covered by this list. There is no need to report these points:
+The portal has two modes. With `messenger_url` set in `data/config.json`, the server in `server/` checks every sign-in and
+holds the private data; please do report anything that gets around it. While it is empty the portal is a demo with
+invented people, and there is no need to report these points:
 
 - Signing in is a page boundary, not a security boundary. Passwords are compared in the browser.
 - The demo accounts and their passwords are public.
