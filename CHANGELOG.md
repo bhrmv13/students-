@@ -20,6 +20,13 @@ Students' Union's announced events, and club meetings show the announced times.
 Office pages show the rooms, phones, hours and channels that BMU publishes. Invented ratings, member counts and figures
 are gone. Counselling is booked on PickTime, the page the office uses, instead of a pretend calendar.
 
+## v1.1.2.0 — 2026-12-28
+
+**One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and
+lists your student account and all your consoles, so any of them opens from any other. It replaces *Switch account* at
+the bottom of the sidebar and the back arrow in the consoles. The password is asked for again only after 30 minutes
+without switching, and going back to the student account returns to the page you left.
+
 ## v1.1.1.0 — 2026-12-28
 
 **Real photos on the Media page.** Photos are kept on the server and only signed-in people can open them; none are in

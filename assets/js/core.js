@@ -7,7 +7,7 @@ let LOGIN_CREDENTIALS={};
    NOTE: this only says which page to draw. Anyone can set it by hand. What protects data is
    the server's token (below): without one, the server returns nothing. In demo mode there is
    no server and nothing to protect — see docs/ARCHITECTURE.md. */
-const SESSION_KEY='bmuSession';
+const SESSION_KEY='bmuSession', CONFIRMED_KEY='bmuConfirmed', LAST_PAGE_KEY='bmuLastPage';
 /* The session carries BOTH axes: which org you are acting for (horizontal) and
    who you are within it (vertical) — so every portal can gate on level and
    attribute published work to a real person. */
@@ -26,7 +26,7 @@ function getSession(){
     return s;
   }catch(e){ return null; }
 }
-function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function clearSession(){ try{ [SESSION_KEY,CONFIRMED_KEY,LAST_PAGE_KEY].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){} }
 
 
 /* ── credentials ──
@@ -411,7 +411,7 @@ async function serverSignIn(door,id,password,code){
     r=await serverPost(code?'join':'login',{id:normalizeId(id),password:password,code:code||undefined,door:door});
     if(!r.token) return {error:r.error||'Something went wrong. Please try again.',
       join:!code&&(r.join||looksLikeJoinCode(password))};
-    clearSession(); saveToken(r.token); privateAsked=null;
+    clearSession(); saveToken(r.token); markConfirmed(); privateAsked=null;
     await Promise.all(['accounts','org_members'].map(async function(t){ DB[t]=await fetchTable(t); }));
   }catch(e){ saveToken(null); return {error:'Could not reach the server. Check your connection and try again.'}; }
   return accountFor(id);
@@ -524,6 +524,132 @@ function closeModal(){
   overlay.classList.remove('open');
   if(modalOpener&&modalOpener.isConnected) modalOpener.focus({preventScroll:true});
   modalOpener=null;
+}
+
+/* ── account menu ────────────────────────────────────────────────────────────
+   One button in the header of the portal and of every console. It lists the student account and
+   each console this ID holds, so any of them opens from any other. The Moderate buttons on student
+   pages use the same chooseConsole().
+   The password is asked for only when it was last typed, or a console last opened, more than
+   CONFIRM_FOR ago. That is for a screen left unattended. What a person may read or change is
+   decided by the server, from their token. */
+const CONFIRM_FOR=30*60*1000;
+function markConfirmed(){ try{ sessionStorage.setItem(CONFIRMED_KEY,String(Date.now())); }catch(e){} }
+function recentlyConfirmed(){
+  try{ const age=Date.now()-Number(sessionStorage.getItem(CONFIRMED_KEY)); return age>=0&&age<CONFIRM_FOR; }catch(e){ return false; }
+}
+function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member'; }
+
+/* here: 'app', or the id of the console being shown */
+function renderAccountMenu(here){
+  const box=document.getElementById('acctMenu'), ss=getSession();
+  if(!box||!ss) return;
+  const hats=consolesFor(ss.account_id);
+  /* a student with no console has nowhere to switch to */
+  if(here==='app'&&!hats.length){ box.innerHTML=''; return; }
+  const tile=function(bg,icon){ return '<span class="console-opt-ico" style="background:'+escapeHtml(bg||'var(--navy)')+'">'+escapeHtml(icon)+'</span>'; };
+  const places=hats.map(function(h){
+    const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
+    return {id:h.org_id,tile:tile(o.gradient,o.emoji||'\u{1F3E2}'),name:o.name||h.org_id,role:h.position+' · '+levelLabel(h.level)};
+  });
+  if(hasStudentAccount(ss.account_id)) places.unshift({id:'app',tile:tile('','\u{1F393}'),name:'My student account',role:'Student'});
+  const now=places.find(function(p){return p.id===here;})||{tile:tile('','\u{1F3E2}'),role:ss.position||''};
+  box.innerHTML=
+    '<button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctList" title="Switch console">'+
+      now.tile+'<span class="acct-txt"><span class="acct-n">'+escapeHtml(ss.name)+'</span><span class="acct-r">'+escapeHtml(here==='app'?'Switch console':now.role)+'</span></span>'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="7 9 12 4 17 9"/><polyline points="7 15 12 20 17 15"/></svg></button>'+
+    '<div class="acct-list" id="acctList" hidden>'+
+      '<div class="acct-hd"><b>'+escapeHtml(ss.name)+'</b> · '+escapeHtml(ss.account_id)+'</div>'+
+      places.map(function(p){
+        const on=p.id===here;
+        return '<button type="button" class="acct-opt'+(on?' on':'')+'"'+(on?' aria-current="true"':'')+' data-place="'+escapeHtml(p.id)+'">'+p.tile+
+          '<span class="acct-txt"><span class="console-opt-n">'+escapeHtml(p.name)+'</span><span class="console-opt-r">'+escapeHtml(p.role)+'</span></span>'+
+          (on?'<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>':'')+'</button>';
+      }).join('')+
+      (here==='app'?'':'<button type="button" class="acct-opt acct-pass">Change password</button>')+
+    '</div>';
+  const btn=document.getElementById('acctBtn'), list=document.getElementById('acctList');
+  const show=function(open){ list.hidden=!open; btn.setAttribute('aria-expanded',String(open)); };
+  btn.onclick=function(){ show(list.hidden); };
+  list.onclick=function(e){
+    const b=e.target.closest('button'); if(!b) return;
+    show(false);
+    if(b.classList.contains('acct-pass')) openPasswordChanger();
+    else if(b.dataset.place===here) return;
+    else if(b.dataset.place==='app') openStudentAccount();
+    else chooseConsole(b.dataset.place);
+  };
+  box.onkeydown=function(e){
+    if(e.key==='Escape'&&!list.hidden){ e.stopPropagation(); show(false); btn.focus(); return; }
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
+    e.preventDefault(); show(true);
+    const all=Array.from(list.querySelectorAll('button')), i=all.indexOf(document.activeElement);
+    all[e.key==='ArrowDown'?(i+1)%all.length:(i<=0?all.length:i)-1].focus();
+  };
+  if(!box.dataset.ready){
+    box.dataset.ready='1';
+    document.addEventListener('click',function(e){
+      const l=document.getElementById('acctList');
+      if(l&&!l.hidden&&!box.contains(e.target)){ l.hidden=true; document.getElementById('acctBtn').setAttribute('aria-expanded','false'); }
+    });
+  }
+}
+
+/* page: a page to open there; without one, the page they left */
+function openStudentAccount(page){
+  const ss=getSession(); if(!ss||!hasStudentAccount(ss.account_id)) return;
+  let hash=page?'#'+page:'';
+  if(!page) try{ hash=sessionStorage.getItem(LAST_PAGE_KEY)||''; }catch(e){}
+  setSession({org:'student',orgName:'BMU Students',portal:'app',
+              account_id:ss.account_id,name:ss.name,initials:ss.initials,position:'Student',level:1});
+  location.href='app.html'+hash;
+}
+
+let PENDING_CONSOLE=null;
+function chooseConsole(orgId){
+  const ss=getSession();
+  const hat=consolesFor(ss.account_id).find(function(h){return h.org_id===orgId;});
+  const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
+  if(!hat||!org) return;
+  PENDING_CONSOLE={org:org,hat:hat,session:ss};
+  if(recentlyConfirmed()) return enterConsole();
+  const intro='<div class="org-step-badge">'+escapeHtml(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+'</b> — '+escapeHtml(hat.position)+'. ';
+  if(SERVER) openModal('Confirm it is you',intro+'It has been a while, so enter your password again.</div>'+
+    '<input class="form-input" id="switchCode" type="password" autocomplete="current-password" aria-label="Password" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
+    '<div class="login-error" id="switchErr"></div>'+
+    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
+  else openModal('Authenticator',intro+
+    'Enter the 6-digit code from your authenticator app.</div>'+
+    '<input class="form-input code-input" id="switchCode" type="text" inputmode="numeric" maxlength="7" '+
+      'autocomplete="one-time-code" placeholder="123 456" onkeydown="if(event.key===\'Enter\')confirmConsoleSwitch()">'+
+    '<div class="login-error" id="switchErr">That code isn\'t right. Try again.</div>'+
+    '<div class="login-hint" style="text-align:left">Demo build — the code is always <b>123 456</b>.</div>'+
+    '<button class="pg-action" style="width:100%;justify-content:center" onclick="confirmConsoleSwitch()">Enter console</button>');
+  const f=document.getElementById('switchCode'); if(f) f.focus();
+}
+async function confirmConsoleSwitch(){
+  const err=document.getElementById('switchErr');
+  if(SERVER){
+    let r;
+    try{ r=await serverPost('check',{token:readToken(),password:document.getElementById('switchCode').value}); }
+    catch(e){ r={error:'Could not reach the server. Please try again.'}; }
+    if(!r.ok){ err.textContent=r.error; err.classList.add('show'); return; }
+  } else if(!verifyAuthCode((document.getElementById('switchCode')||{}).value)){
+    if(err) err.classList.add('show');
+    const f=document.getElementById('switchCode'); if(f) f.select();
+    return;
+  }
+  enterConsole();
+}
+function enterConsole(){
+  const c=PENDING_CONSOLE;
+  markConfirmed();
+  if(c.session.portal==='app') try{ sessionStorage.setItem(LAST_PAGE_KEY,location.hash); }catch(e){}
+  setSession({org:c.org.id,orgName:c.org.name,portal:'org',
+              account_id:c.session.account_id,name:c.session.name,initials:c.session.initials,
+              position:c.hat.position,level:c.hat.level});
+  location.href='org.html';
 }
 
 /* ── helpers ── */

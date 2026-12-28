@@ -844,7 +844,7 @@ app rather than being user content.
    threads", and `messages.thread_account_id` does the same for support desks. Today that filter
    runs in the browser (`conversationForMe()`), so it is display only: every row still ships to
    every visitor until RLS exists.
-3. **`time_label` / `date_label` are display strings, not timestamps.** They exist because the
-   prototype pins "today" to 2026-06-12. Real tables should carry `timestamptz` and format at render.
+3. **`time_label` / `date_label` are display strings, not timestamps.** They are typed by
+   hand. Real tables should carry `timestamptz` and format at render.
 4. **Counters are denormalized** (`clubs.members`, `journal_posts.reactions`). In Postgres these
    become views or triggers over the real membership/reaction tables.
