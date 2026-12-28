@@ -3,11 +3,7 @@
     "name": "Students' BMU",
     "institution": "British Management University",
     "today": "2026-06-12",
-    "messenger_url": ""
-  },
-  "auth_demo": {
-    "student_id": "u050001",
-    "password": "StudentA"
+    "messenger_url": "https://bmu-messenger.bmu-platform.workers.dev"
   },
   "avatar_gradients": [
     "linear-gradient(135deg,#0B2444,#16366A)",
