@@ -2831,6 +2831,7 @@ async function bootstrap(){
   renderArticles();
   renderFeaturedQuiz();
   renderQuizLeaderboard();
+  initSudoku();
   renderExams();
   renderPodcasts();
   renderRevisionSessions();
