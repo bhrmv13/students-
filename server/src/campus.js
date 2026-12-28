@@ -1,11 +1,15 @@
 import { DurableObject } from 'cloudflare:workers';
-import { ROOMS } from './rooms.js';
+import { DESKS, ROOMS } from './rooms.js';
 
 const ID_RE = /^[a-z][0-9]{6}$/;
 const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];
 const MAX_TEXT = 4000;
 const PAGE = 50;
 const MAX_GROUP = 200;
+const MAX_FILE = 5 * 1024 * 1024;
+const PART = 1024 * 1024; /* one stored row can hold 2 MB */
+const USER_FILES = 50 * 1024 * 1024;
+const ALL_STORAGE = 900 * 1024 * 1024; /* the free plan allows 1 GB in one object */
 const SESSION_MS = 7 * 24 * 3600 * 1000;
 const HASH_ROUNDS = 100000; /* the most Workers' PBKDF2 allows */
 const enc = new TextEncoder();
@@ -55,8 +59,19 @@ export class Campus extends DurableObject {
       CREATE UNIQUE INDEX IF NOT EXISTS messages_cid ON messages(sender, cid);
       CREATE TABLE IF NOT EXISTS reactions(
         seq INTEGER NOT NULL, user TEXT NOT NULL, emoji TEXT NOT NULL, PRIMARY KEY(seq, user, emoji)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS blocks(user TEXT NOT NULL, other TEXT NOT NULL, PRIMARY KEY(user, other)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS files(
+        id TEXT PRIMARY KEY, conv TEXT NOT NULL, owner TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
+        size INTEGER NOT NULL, w INTEGER, h INTEGER, at INTEGER NOT NULL, seq INTEGER);
+      CREATE INDEX IF NOT EXISTS files_owner ON files(owner);
+      CREATE INDEX IF NOT EXISTS files_conv ON files(conv);
+      CREATE TABLE IF NOT EXISTS file_parts(file TEXT NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(file, n));
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
+    /* added after the first release, so an existing database needs it too */
+    if (!this.all('PRAGMA table_info(messages)').some((c) => c.name === 'file')) {
+      this.sql.exec('ALTER TABLE messages ADD COLUMN file TEXT');
+    }
   }
 
   one(q, ...args) { return this.sql.exec(q, ...args).toArray()[0] || null; }
@@ -171,6 +186,15 @@ export class Campus extends DurableObject {
   }
 
   enterRooms(id) {
+    const desks = Object.keys(DESKS).filter((d) => DESKS[d].staff.includes(id));
+    /* support chats follow the staff list both ways: new staff see them, former staff do not */
+    for (const r of this.all("SELECT m.conv FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND c.kind='support' AND c.owner<>?", id, id)) {
+      if (!desks.includes(r.conv.split(':')[1])) this.sql.exec('DELETE FROM members WHERE user=? AND conv=?', id, r.conv);
+    }
+    for (const d of desks) {
+      this.sql.exec("INSERT OR IGNORE INTO members(user,conv) SELECT ?, id FROM convs WHERE kind='support' AND id>=? AND id<?", id, `support:${d}:`, `support:${d};`);
+    }
+    if (desks.length) return; /* the other rooms are the students' own */
     for (const [conv, room] of Object.entries(ROOMS)) {
       if (room.members && !room.members.includes(id)) continue;
       if (this.one('SELECT 1 AS x FROM members WHERE user=? AND conv=?', id, conv)) continue;
@@ -252,6 +276,7 @@ export class Campus extends DurableObject {
       t: 'hello', me: s.user,
       convs: this.all('SELECT conv FROM members WHERE user=?', s.user).map((r) => this.view(s.user, r.conv)),
       online: peers.filter((p) => online.has(p)),
+      blocked: this.all('SELECT other FROM blocks WHERE user=?', s.user).map((r) => r.other),
     }));
     if (!wasOnline) this.push(peers, { t: 'presence', user: s.user, on: true });
   }
@@ -265,7 +290,8 @@ export class Campus extends DurableObject {
   /* the people whose presence you may see: anyone you share a 1:1 or a group with */
   peers(user) {
     return this.all(`SELECT DISTINCT b.user FROM members a JOIN convs c ON c.id=a.conv JOIN members b ON b.conv=a.conv
-      WHERE a.user=? AND c.kind<>'room' AND b.user<>?`, user, user).map((r) => r.user);
+      WHERE a.user=? AND c.kind<>'room' AND b.user<>?
+        AND NOT EXISTS(SELECT 1 FROM blocks WHERE (user=a.user AND other=b.user) OR (user=b.user AND other=a.user))`, user, user).map((r) => r.user);
   }
   members(conv) { return this.all('SELECT user FROM members WHERE conv=?', conv).map((r) => r.user); }
   lastSeq(conv) { return this.one('SELECT max(seq) AS s FROM messages WHERE conv=?', conv).s || 0; }
@@ -280,12 +306,13 @@ export class Campus extends DurableObject {
     if (row.deleted) { out.deleted = true; return out; }
     out.text = row.text;
     if (row.edited) out.edited = true;
+    if (row.file) out.file = this.one('SELECT id, name, type, size, w, h FROM files WHERE id=?', row.file);
     const re = {};
     for (const r of this.all('SELECT emoji, user FROM reactions WHERE seq=?', row.seq)) (re[r.emoji] ||= []).push(r.user);
     if (Object.keys(re).length) out.re = re;
     if (row.reply) {
-      const q = this.one('SELECT sender, text, deleted FROM messages WHERE seq=?', row.reply);
-      if (q) out.reply = { seq: row.reply, from: q.sender, text: q.deleted ? '' : q.text.slice(0, 160) };
+      const q = this.one('SELECT m.sender, m.text, m.deleted, f.name FROM messages m LEFT JOIN files f ON f.id=m.file WHERE m.seq=?', row.reply);
+      if (q) out.reply = { seq: row.reply, from: q.sender, text: q.deleted ? '' : (q.text || '📎 ' + q.name).slice(0, 160) };
     }
     return out;
   }
@@ -332,6 +359,73 @@ export class Campus extends DurableObject {
     for (const id of ids) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
     return true;
   }
+  /* 'support:<desk>:<student>': the student opens it, and the desk's staff are in it */
+  openSupport(user, conv) {
+    const [, desk, student] = conv.split(':');
+    if (this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return false;
+    if (conv !== `support:${desk}:${user}` || student !== user || !Object.hasOwn(DESKS, desk)) throw new Refusal('You are not in this chat.');
+    this.sql.exec('INSERT INTO convs(id,kind,owner,created) VALUES(?,?,?,?)', conv, 'support', user, Date.now());
+    for (const id of new Set([user, ...DESKS[desk].staff])) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
+    return true;
+  }
+  blocked(a, b) { return !!this.one('SELECT 1 AS x FROM blocks WHERE (user=? AND other=?) OR (user=? AND other=?)', a, b, b, a); }
+  /* A block closes the 1:1 chat both ways. It says the same to either side. */
+  dmOpen(user, conv) {
+    if (!conv.startsWith('dm:')) return true;
+    return !this.blocked(user, conv.split(':').slice(1).find((x) => x !== user) || '');
+  }
+  needOpen(user, conv) { if (!this.dmOpen(user, conv)) throw new Refusal('You cannot message this person.'); }
+
+  /* ── files ── */
+
+  async session(token) {
+    const s = this.one('SELECT user FROM sessions WHERE token=? AND expires>?', await sha256(String(token)), Date.now());
+    return s && s.user;
+  }
+  dropFile(id) {
+    this.sql.exec('DELETE FROM file_parts WHERE file=?', id);
+    this.sql.exec('DELETE FROM files WHERE id=?', id);
+  }
+  /* Stored first and attached by the message that names it; what is never attached goes after a day. */
+  async putFile(token, meta, bytes) {
+    const user = await this.session(token);
+    if (!user) return { status: 401, data: { error: 'Please sign in to the messenger again.' } };
+    try {
+      this.throttle(user);
+      if (!bytes.byteLength || bytes.byteLength > MAX_FILE) throw new Refusal('A file can be up to 5 MB.');
+      for (const f of this.all('SELECT id FROM files WHERE owner=? AND seq IS NULL AND at<?', user, Date.now() - 864e5)) this.dropFile(f.id);
+      const used = this.one('SELECT coalesce(sum(size),0) AS n FROM files WHERE owner=?', user).n;
+      if (used + bytes.byteLength > USER_FILES) throw new Refusal('You have used your 50 MB for files. Delete some messages with files first.');
+      if (this.sql.databaseSize + bytes.byteLength > ALL_STORAGE) throw new Refusal('The messenger has no room for more files.');
+      const id = random(16);
+      const name = String(meta.name).replace(/[\u0000-\u001f\u007f/\\\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 100) || 'file';
+      const type = /^[\w.+-]{1,60}\/[\w.+-]{1,80}$/.test(meta.type) ? meta.type : 'application/octet-stream';
+      const side = (v) => { const n = Math.floor(Number(v)); return n > 0 && n < 20000 ? n : null; };
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec('INSERT INTO files(id,conv,owner,name,type,size,w,h,at) VALUES(?,?,?,?,?,?,?,?,?)',
+          id, String(meta.conv).slice(0, 80), user, name, type, bytes.byteLength, side(meta.w), side(meta.h), Date.now());
+        for (let n = 0; n * PART < bytes.byteLength; n++) {
+          this.sql.exec('INSERT INTO file_parts(file,n,data) VALUES(?,?,?)', id, n, bytes.slice(n * PART, (n + 1) * PART));
+        }
+      });
+      return { status: 200, data: { id } };
+    } catch (e) {
+      if (e instanceof Refusal) return { status: 400, data: { error: e.message } };
+      throw e;
+    }
+  }
+  async getFile(token, id) {
+    const user = await this.session(token);
+    if (!user) return { status: 401, data: { error: 'Please sign in to the messenger again.' } };
+    /* only someone who can see the message can have its file */
+    const f = this.one(`SELECT f.size FROM files f JOIN members m ON m.conv=f.conv AND m.user=? WHERE f.id=? AND f.seq>m.from_seq`, user, id);
+    if (!f) return { status: 404, data: { error: 'This file is not available.' } };
+    const out = new Uint8Array(f.size);
+    let at = 0;
+    for (const p of this.sql.exec('SELECT data FROM file_parts WHERE file=? ORDER BY n', id)) { out.set(new Uint8Array(p.data), at); at += p.data.byteLength; }
+    return { status: 200, bytes: out.buffer };
+  }
+
   own(user, seq) {
     const row = this.one('SELECT * FROM messages WHERE seq=?', Number(seq) || 0);
     if (!row || row.sender !== user || row.deleted) throw new Refusal('You can only change your own messages.');
@@ -380,16 +474,20 @@ const OPS = {
     /* a resend after a dropped connection must not post twice */
     const dup = this.one('SELECT * FROM messages WHERE sender=? AND cid=?', user, cid);
     if (dup) return ws.send(JSON.stringify({ t: 'ack', cid, msg: this.msg(dup) }));
-    const text = this.text(m.text);
-    const fresh = conv.startsWith('dm:') && this.openDm(user, conv);
+    const file = m.file ? this.one('SELECT id FROM files WHERE id=? AND owner=? AND conv=? AND seq IS NULL', String(m.file), user, conv) : null;
+    if (m.file && !file) throw new Refusal('That file did not arrive. Please attach it again.');
+    const text = file && !String(m.text ?? '').trim() ? '' : this.text(m.text);
+    this.needOpen(user, conv);
+    const fresh = (conv.startsWith('dm:') && this.openDm(user, conv)) || (conv.startsWith('support:') && this.openSupport(user, conv));
     const me = this.member(user, conv);
     let reply = null;
     if (m.reply) {
       const q = this.one('SELECT conv FROM messages WHERE seq=?', Number(m.reply) || 0);
       if (q && q.conv === conv && m.reply > me.from_seq) reply = Number(m.reply);
     }
-    const row = this.one('INSERT INTO messages(conv,sender,cid,text,reply,at) VALUES(?,?,?,?,?,?) RETURNING *',
-      conv, user, cid, text, reply, Date.now());
+    const row = this.one('INSERT INTO messages(conv,sender,cid,text,reply,at,file) VALUES(?,?,?,?,?,?,?) RETURNING *',
+      conv, user, cid, text, reply, Date.now(), file ? file.id : null);
+    if (file) this.sql.exec('UPDATE files SET seq=? WHERE id=?', row.seq, file.id);
     this.sql.exec('UPDATE members SET last_read=? WHERE user=? AND conv=?', row.seq, user, conv);
     const msg = this.msg(row);
     if (fresh) {
@@ -416,8 +514,8 @@ const OPS = {
     const hits = [];
     if (q) {
       /* filtered here because SQLite's LIKE ignores case for Latin letters only */
-      for (const r of this.sql.exec('SELECT * FROM messages WHERE conv=? AND seq>? AND deleted=0 ORDER BY seq DESC LIMIT 5000', conv, me.from_seq)) {
-        if (r.text.toLowerCase().includes(q)) hits.push(r);
+      for (const r of this.sql.exec('SELECT m.*, f.name FROM messages m LEFT JOIN files f ON f.id=m.file WHERE m.conv=? AND m.seq>? AND m.deleted=0 ORDER BY m.seq DESC LIMIT 5000', conv, me.from_seq)) {
+        if ((r.text + '\n' + (r.name || '')).toLowerCase().includes(q)) hits.push(r);
         if (hits.length === 30) break;
       }
     }
@@ -425,6 +523,7 @@ const OPS = {
   },
   edit(user, m) {
     const row = this.own(user, m.seq);
+    this.needOpen(user, row.conv);
     const text = this.text(m.text);
     if (text === row.text) return;
     this.sql.exec('UPDATE messages SET text=?, edited=1 WHERE seq=?', text, row.seq);
@@ -432,7 +531,8 @@ const OPS = {
   },
   del(user, m) {
     const row = this.own(user, m.seq);
-    this.sql.exec("UPDATE messages SET text='', deleted=1 WHERE seq=?", row.seq);
+    this.sql.exec("UPDATE messages SET text='', file=NULL, deleted=1 WHERE seq=?", row.seq);
+    if (row.file) this.dropFile(row.file);
     this.sql.exec('DELETE FROM reactions WHERE seq=?', row.seq);
     this.update(row.seq);
   },
@@ -440,6 +540,7 @@ const OPS = {
     const row = this.one('SELECT conv, deleted FROM messages WHERE seq=?', Number(m.seq) || 0);
     if (!row || row.deleted || !EMOJI.includes(m.emoji)) return;
     if (this.member(user, row.conv).from_seq >= m.seq) return;
+    this.needOpen(user, row.conv);
     if (m.on) this.sql.exec('INSERT OR IGNORE INTO reactions(seq,user,emoji) VALUES(?,?,?)', m.seq, user, m.emoji);
     else this.sql.exec('DELETE FROM reactions WHERE seq=? AND user=? AND emoji=?', m.seq, user, m.emoji);
     this.update(m.seq);
@@ -450,17 +551,29 @@ const OPS = {
     const seq = Math.min(Number(m.seq) || 0, this.lastSeq(conv));
     if (seq <= me.last_read) return;
     this.sql.exec('UPDATE members SET last_read=? WHERE user=? AND conv=?', seq, user, conv);
-    this.push(me.kind === 'room' ? [user] : this.members(conv), { t: 'read', conv, user, seq });
+    this.push(me.kind === 'room' || !this.dmOpen(user, conv) ? [user] : this.members(conv), { t: 'read', conv, user, seq });
   },
   typing(user, m) {
     const conv = String(m.conv || '');
     if (conv.startsWith('dm:') && !this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return;
     this.member(user, conv);
+    if (!this.dmOpen(user, conv)) return;
     this.push(this.members(conv).filter((u) => u !== user), { t: 'typing', conv, user });
+  },
+  block(user, m) {
+    const other = String(m.user || '');
+    if (!ID_RE.test(other) || other === user) return;
+    if (m.on) this.sql.exec('INSERT OR IGNORE INTO blocks(user,other) VALUES(?,?)', user, other);
+    else this.sql.exec('DELETE FROM blocks WHERE user=? AND other=?', user, other);
+    this.push([user], { t: 'blocked', user: other, on: !!m.on });
+    const online = this.online(), on = this.peers(user).includes(other);
+    this.push([user], { t: 'presence', user: other, on: on && online.has(other) });
+    this.push([other], { t: 'presence', user, on });
   },
   group(user, m, ws) {
     const title = this.title(m.title);
     const ids = this.ids(m.members).filter((x) => x !== user);
+    if (ids.some((x) => this.blocked(user, x))) throw new Refusal('Someone you picked cannot be added.');
     if (!ids.length) throw new Refusal('Pick at least one person for the group.');
     if (ids.length >= MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
     const conv = 'g:' + random(12);
@@ -474,6 +587,7 @@ const OPS = {
     this.group(user, conv, true);
     const now = this.members(conv);
     const ids = this.ids(m.members).filter((x) => !now.includes(x));
+    if (ids.some((x) => this.blocked(user, x))) throw new Refusal('Someone you picked cannot be added.');
     if (now.length + ids.length > MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
     const from = this.lastSeq(conv);
     for (const id of ids) this.sql.exec('INSERT INTO members(user,conv,from_seq,last_read) VALUES(?,?,?,?)', id, conv, from, from);
@@ -501,6 +615,7 @@ const OPS = {
     const rest = this.members(conv);
     if (!rest.length) {
       this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
+      for (const f of this.all('SELECT id FROM files WHERE conv=?', conv)) this.dropFile(f.id);
       this.sql.exec('DELETE FROM messages WHERE conv=?', conv);
       this.sql.exec('DELETE FROM convs WHERE id=?', conv);
     } else if (g.owner === user) {

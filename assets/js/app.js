@@ -596,10 +596,10 @@ function showPage(id){
   if(navEl) navEl.classList.add('active');
   if(id==='groups'){
     document.getElementById('page-groups').classList.add('active');
-    markActiveChatRead();
   } else {
     document.getElementById('page-'+id).classList.add('active');
   }
+  markActiveChatRead();
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
 /* The example threads from data/messages.json, keyed by conversation. messenger.js shows
@@ -2840,7 +2840,7 @@ async function bootstrap(){
   renderMarketplace();
   renderMediaGrid();
   checkFriendBirthdays();   /* posts into a chat, so before the messenger draws it */
-  initMessenger();
+  initMessenger(ME.id);
   renderCalendarEvents();
   renderLostFound();
   renderJobs();

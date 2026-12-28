@@ -1,6 +1,6 @@
 {
   "name": "bmu-messenger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Realtime messenger server for Students' BMU (Cloudflare Workers + one SQLite Durable Object).",

@@ -25,7 +25,7 @@ function switchTab(scopeSel,contentClass,group,idPrefix,name){
   const btn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
   if(btn) btn.classList.add('active');
 }
-function logout(){ clearSession(); location.replace('index.html'); }
+function logout(){ messengerSignOut(); clearSession(); location.replace('index.html'); }
 
 /* ── header + identity ── */
 function renderOrgIdentity(){
@@ -311,6 +311,39 @@ function stepStock(id,delta){
   renderOrgOverview();
 }
 
+/* ── student chats ───────────────────────────────────────────────────────────
+   The desks a student can write to (conversations.desk_org) answer here, with the same
+   messenger the portal uses. These few names are what messenger.js expects of its page. */
+let chatMessages={};             /* student id -> the example thread, in the shape messenger.js draws */
+const MONTH_ABBR=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function isMe(id){ return id===ME.account_id; }
+function personById(id){ return (DB.people||[]).find(function(p){return p.id===id;})||null; }
+function showPage(){ showOrgTab('chats'); }
+function addNotification(icon,text,onClickFn){
+  const old=document.getElementById('orgToast'); if(old) old.remove();
+  const t=document.createElement('button');
+  t.id='orgToast'; t.className='org-toast'; t.setAttribute('role','status');
+  t.textContent=icon+' '+text;
+  t.onclick=function(){ t.remove(); onClickFn(); };
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); },8000);
+}
+async function initOrgChats(){
+  if(!can('act')) return;
+  let tables;
+  try{ tables=await Promise.all(['conversations','messages','people'].map(fetchTable)); }
+  catch(err){ console.error('[BMU console] could not load chats:',err); return; }
+  const desk=tables[0].find(function(c){return c.desk_org===ORG.id;});
+  if(!desk) return;
+  DB.people=tables[2];
+  tables[1].filter(function(m){return m.conversation_id===desk.id&&m.thread_account_id;}).forEach(function(m){
+    const t=chatMessages[m.thread_account_id]=chatMessages[m.thread_account_id]||{date:desk.date_label,messages:[]};
+    t.messages.push({me:isMe(m.account_id),sender:m.sender_name,init:m.sender_initials,grad:m.sender_gradient,text:m.text,time:m.time_label});
+  });
+  document.getElementById('orgTabChats').style.display='';
+  initMessenger(ME.account_id,desk.id);
+}
+
 async function bootstrapOrg(){
   SESSION=getSession();
   /* getSession() refuses a session naming anyone who is not a valid BMU ID, so a
@@ -349,6 +382,7 @@ async function bootstrapOrg(){
   renderOrgInbox();
   renderOrgPeople();
   renderOrgCatering();
+  initOrgChats();
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 bootstrapOrg();
