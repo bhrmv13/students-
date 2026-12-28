@@ -68,7 +68,10 @@ row, parked with an empty id, from being inherited by anything.
 
 ```html
 <script>
-  if(!sessionStorage.getItem('bmuSession')) location.replace('index.html');
+  if(!sessionStorage.getItem('bmuSession')){
+    if(location.hash) sessionStorage.setItem('bmuGoTo',location.hash.slice(1));
+    location.replace('index.html');
+  }
 </script>
 ```
 
@@ -248,6 +251,12 @@ instead of showing a blank panel. Anything created at runtime (a new listing, up
 event) sets the same attribute and re-runs its `apply*Filter()`, so new items never get orphaned
 behind an active filter.
 
+## Addresses
+
+Each portal page has an address: `app.html#clubs`, `app.html#club/media`. `showPage()` writes it, so Back, Forward,
+reload and bookmarks work, and `openRoute()` reads it. A link opened while signed out is kept in `bmuGoTo` and followed
+after sign-in. Consoles use the same addresses for their student-facing link.
+
 ## State and persistence
 
 Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
@@ -257,8 +266,11 @@ the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`)
 consoles change on the student side (`bmuCatering`, `bmuInbox`, `bmuClubs`), whose notifications this device
 gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
 
-`CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
+`ME.clubIds`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.
+
+Pages with no office or payment behind them say so with a line from `PREVIEW_NOTES` in `app.js`. Remove a line once
+that page really works.
 
 ## Fixed "today"
 

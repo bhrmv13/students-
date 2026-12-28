@@ -11,6 +11,31 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.0.0 — 2026-12-28
+
+**A check of every page, link and button, and the fixes.** Every page was opened at four screen sizes, and in dark
+mode on a computer. The buttons were pressed as a student, a club leader and each staff desk.
+
+**Links.** Every page and club has its own address, so Back, reload, bookmarks and shared links work; a link opened
+before sign-in is followed after it. "Student-facing view" in the consoles opens the right page. It is hidden for staff,
+who have no student portal and were left on an empty page. Journal cards open the article they name, and the
+Students' Union's Telegram is a real link.
+
+**Calendar.** Dots match real events, added events land in the month they belong to, and choosing a day or a month
+shows only what is there.
+
+**Clubs.** Clubs no longer show "Joined" for everyone. Joining shows the same on the card, the club page and the
+Calendar.
+
+**Honest previews.** Pages with no office or payment behind them say that nothing is sent or charged. A new student no
+longer sees somebody else's library loan or class clash. A Jeopardy room code that does not exist is refused.
+
+**Layout.** Calendars fit on the screen, map labels are not cut on phones, the profile photo button no longer covers
+the initials, and pages open at the top.
+
+**Keyboard and screen readers.** Every control can be reached and pressed from the keyboard, dialogs are announced,
+labels belong to their fields, and an empty required field is marked.
+
 ## v1.0.4.0 — 2026-12-28
 
 **Birthdays and phone notifications.** On a birthday the portal opens a pop-up with a button to write to that person.

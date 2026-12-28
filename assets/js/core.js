@@ -508,10 +508,19 @@ async function savePasswordChange(){
 function openModal(title,bodyHTML){
   document.getElementById('modalTitle').textContent=title;
   document.getElementById('modalBody').innerHTML=bodyHTML;
-  document.getElementById('modalOverlay').classList.add('open');
+  const overlay=document.getElementById('modalOverlay'), box=overlay.querySelector('.modal-box');
+  if(!overlay.classList.contains('open')) modalOpener=document.activeElement;
+  overlay.classList.add('open');
+  box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','modalTitle');
+  box.tabIndex=-1; box.focus({preventScroll:true}); box.scrollTop=0;
 }
+let modalOpener=null;              /* where the keyboard goes back to */
 function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('open');
+  const overlay=document.getElementById('modalOverlay');
+  if(!overlay.classList.contains('open')) return;
+  overlay.classList.remove('open');
+  if(modalOpener&&modalOpener.isConnected) modalOpener.focus({preventScroll:true});
+  modalOpener=null;
 }
 
 /* ── helpers ── */
@@ -531,6 +540,16 @@ function avatarStyle(gradient){
   return (!gradient||gradient==='#ffffff')
     ? 'background:var(--surface);color:var(--navy-ink);border:1px solid var(--border)'
     : 'background:'+gradient;
+}
+
+function legacyCopy(text,done){
+  /* clipboard API needs a secure context — fall back for plain http */
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){}
+  document.body.removeChild(ta);
 }
 
 /* ── theme ── */
@@ -609,3 +628,33 @@ function applyThemeMode(mode){
     el.classList.toggle('sel',el.dataset.mode===mode);
   });
 }
+
+/* ── keyboard and screen readers ──
+   Most controls are plain elements with a click handler. This gives each one a place in the Tab
+   order and Enter/Space, and ties form labels to their fields, for everything drawn now or later. */
+const NOT_A_CONTROL='a,button,input,select,textarea,label,[tabindex],.modal-overlay,.mobile-backdrop,.chat-msgs';
+let fieldCount=0, reachTimer=null;
+function makeReachable(){
+  reachTimer=null;
+  document.querySelectorAll('body *').forEach(function(el){
+    if(!el.onclick||el.matches(NOT_A_CONTROL)) return;
+    el.tabIndex=0; el.dataset.keys='';
+    /* a card with its own button inside cannot itself be announced as a button */
+    if(!el.querySelector('button,a,[onclick]')) el.setAttribute('role','button');
+  });
+  document.querySelectorAll('.form-row>label:not([for])').forEach(function(label){
+    const field=label.parentElement.querySelector('input,select,textarea');
+    if(!field) return;
+    if(!field.id) field.id='field-'+(++fieldCount);
+    label.htmlFor=field.id;
+  });
+}
+document.addEventListener('keydown',function(e){
+  if((e.key!=='Enter'&&e.key!==' ')||!e.target.dataset||e.target.dataset.keys===undefined) return;
+  e.preventDefault();
+  e.target.click();
+});
+makeReachable();
+/* once for a burst of changes, and after their click handlers are in place */
+new MutationObserver(function(){ if(!reachTimer) reachTimer=setTimeout(makeReachable,50); })
+  .observe(document.body,{childList:true,subtree:true});
