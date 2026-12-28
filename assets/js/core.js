@@ -356,6 +356,10 @@ function escapeHtml(s){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
 }
+/* A value as an argument inside an inline handler: onclick="openClub('+jsArg(id)+')".
+   escapeHtml alone is not enough there. The browser decodes the attribute before running it,
+   so an escaped quote is a real quote again by the time it is code. This brings its own quotes. */
+function jsArg(v){ return escapeHtml(JSON.stringify(String(v==null?'':v))); }
 
 /* An avatar's inline style from its stored gradient. White is the one value that needs
    help: it has to follow the theme, with ink and an edge, or initials vanish on it. */

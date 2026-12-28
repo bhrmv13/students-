@@ -11,7 +11,7 @@ function openSettingsModal(){
       '<div class="on-item on-item-link" onclick="closeModal();openPasswordChanger()">🔐&nbsp; Change password</div></div>'+
     '<div class="form-row"><label class="form-label">Theme</label><div class="theme-opt-list">'+
       THEME_MODES.map(function(m){
-        return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode(\''+m.key+'\')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';
+        return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode('+jsArg(m.key)+')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';
       }).join('')+
     '</div></div>'
   );
@@ -70,8 +70,8 @@ function createNewGroup(){
   const div=document.createElement('div');
   div.className='gr';
   div.dataset.chat=key;
-  div.setAttribute('onclick',"loadChat(this,'"+clean.replace(/'/g,"\\'")+"','"+grad+"','"+initials+"','You created this group')");
-  div.innerHTML='<div class="gr-ico" style="background:'+grad+'">'+initials+'</div><div class="gr-body"><div class="gr-name">'+clean+'</div><div class="gr-prev">You created this group</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
+  div.onclick=function(){ loadChat(div,clean,grad,initials,'You created this group'); };
+  div.innerHTML='<div class="gr-ico" style="background:'+grad+'">'+escapeHtml(initials)+'</div><div class="gr-body"><div class="gr-name">'+escapeHtml(clean)+'</div><div class="gr-prev">You created this group</div></div><div class="gr-meta"><div class="gr-time">now</div></div>';
   label.insertAdjacentElement('afterend',div);
   div.click();
 }
@@ -95,7 +95,7 @@ function renderAddChatResults(){
   });
   if(!addChatMatches.length){box.innerHTML='<div class="cv-pv-empty">No student found with that BMU ID or email</div>';return;}
   box.innerHTML=addChatMatches.map(function(e,i){
-    return '<div class="on-item" style="cursor:pointer" onclick="startDirectChat('+i+')"><div class="on-av" style="background:'+e.grad+'">'+e.init+'</div><div><div class="on-name">'+e.name+'</div><div class="on-st">'+e.id+' · '+e.email+'</div></div></div>';
+    return '<div class="on-item" style="cursor:pointer" onclick="startDirectChat('+i+')"><div class="on-av" style="background:'+escapeHtml(e.grad)+'">'+escapeHtml(e.init)+'</div><div><div class="on-name">'+escapeHtml(e.name)+'</div><div class="on-st">'+escapeHtml(e.id)+' · '+escapeHtml(e.email)+'</div></div></div>';
   }).join('');
 }
 function startDirectChat(i){
@@ -133,9 +133,9 @@ function showChatParticipants(){
   const meta=document.getElementById('chatMeta').textContent;
   const list=[...senders].map(function(n){
     const init=n.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
-    return '<div class="on-item"><div class="on-av" style="background:var(--navy)">'+init+'</div><div><div class="on-name">'+n+'</div></div></div>';
+    return '<div class="on-item"><div class="on-av" style="background:var(--navy)">'+escapeHtml(init)+'</div><div><div class="on-name">'+escapeHtml(n)+'</div></div></div>';
   }).join('');
-  openModal(name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div>'+list);
+  openModal(name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(meta)+'</div>'+list);
 }
 function focusChatSearch(){
   document.getElementById('chatListSearchInput').focus();
@@ -173,25 +173,6 @@ function applyChatFilters(){
   });
   if(lastLabel) lastLabel.style.display=labelHasVisible?'':'none';
 }
-/* ── Clubs section of the chat list — reuses clubsData so every club a
-   student belongs to shows up as a chat, with real thread content pulled
-   from that club's own feed (see renderChatMessages). ── */
-function renderClubChats(){
-  const anchor=document.getElementById('chatClubsAnchor');
-  if(!anchor) return;
-  const html=Object.keys(clubsData).map(function(key){
-    const c=clubsData[key];
-    const prev=c.posts&&c.posts.length?c.posts[0].text:c.desc;
-    const safeName=c.name.replace(/'/g,"\\'");
-    return '<div class="gr" data-chat="club-'+key+'" data-cat="clubs" onclick="loadChat(this,\''+safeName+'\',\''+c.gradient+'\',\''+c.emoji+'\',\''+c.members+' members\')">'+
-      '<div class="gr-ico" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
-      '<div class="gr-body"><div class="gr-name">'+c.name+'</div><div class="gr-prev">'+prev+'</div></div>'+
-      '<div class="gr-meta"><div class="gr-time">Club</div></div>'+
-    '</div>';
-  }).join('');
-  anchor.insertAdjacentHTML('afterend',html);
-}
-
 /* ── CLUBS & SOCIETIES ── */
 function openProposeClubModal(){
   openModal('Propose a new club',
@@ -290,7 +271,7 @@ function renderProfile(){
   }).join('');
 
   document.getElementById('ptab-friends').innerHTML=friends.length?'<div class="friends-grid">'+friends.map(function(f){
-    return '<div class="friend-item" onclick="openDirectChat(\''+escapeHtml(f.id)+'\')"><div class="friend-av" style="'+avatarStyle(f.avatar_gradient)+'">'+escapeHtml(f.initials)+'</div>'+
+    return '<div class="friend-item" onclick="openDirectChat('+jsArg(f.id)+')"><div class="friend-av" style="'+escapeHtml(avatarStyle(f.avatar_gradient))+'">'+escapeHtml(f.initials)+'</div>'+
       '<div><div class="friend-name">'+escapeHtml(f.name)+'</div><div class="friend-meta">'+escapeHtml(f.role||'')+'</div></div></div>';
   }).join('')+'</div>':profileEmpty('No connections yet. Add a chat by BMU ID to get started.');
 }
@@ -361,7 +342,7 @@ let BANNER_PRESETS=[];
 function openBannerModal(){
   openModal('Change banner',
     '<div class="form-row"><label class="form-label">Preset colours</label><div class="cust-color-row">'+
-      BANNER_PRESETS.map(function(g){return '<div class="cust-color-swatch" style="width:48px;height:32px;border-radius:8px;background:'+g+'" onclick="applyBannerPreset(\''+g+'\')"></div>';}).join('')+
+      BANNER_PRESETS.map(function(g){return '<div class="cust-color-swatch" style="width:48px;height:32px;border-radius:8px;background:'+escapeHtml(g)+'" onclick="applyBannerPreset('+jsArg(g)+')"></div>';}).join('')+
     '</div></div>'+
     '<div class="form-row"><label class="form-label">Or upload a custom image</label><input class="form-input" type="file" accept="image/*" onchange="handleBannerUpload(event)"></div>'
   );
@@ -409,7 +390,7 @@ function submitNewEvent(){
   row.className='ev-row';
   row.dataset.cat='academic'; /* user-added events land in Academic */
   row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+mo+'</div><div class="ev-dy">'+dy+'</div></div><div class="ev-clr" style="background:#7C3AED"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">'+(timeVal||'All day')+(loc?' · '+loc:'')+'</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+mo+'</div><div class="ev-dy">'+dy+'</div></div><div class="ev-clr" style="background:#7C3AED"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">'+escapeHtml(timeVal||'All day')+(loc?' · '+escapeHtml(loc):'')+'</div></div>';
   document.getElementById('calEventsExtra').prepend(row);
   applyCalFilter();
   document.getElementById('calEventsEmpty').style.display='none';
@@ -428,11 +409,11 @@ function openMktDetail(card){
   const emoji=card.querySelector('.mkt-img').textContent;
   const actionBtn=isMe(card.dataset.seller)
     ?'<div class="pg-action-outline" style="margin-top:var(--sp-1h)">This is your listing</div>'
-    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();openDirectChat(\''+escapeHtml(card.dataset.seller)+'\')">Message seller</div>';
+    :'<div class="pg-action" style="margin-top:var(--sp-1h)" onclick="closeModal();openDirectChat('+jsArg(card.dataset.seller)+')">Message seller</div>';
   openModal(title,
-    '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+emoji+'</div>'+
-    '<div class="plan-price" style="text-align:left">'+price+'</div>'+
-    '<div class="td-bio" style="margin-top:var(--sp-1)">Condition: '+cond+' · Seller: '+seller+'</div>'+
+    '<div style="font-size:48px;text-align:center;margin-bottom:var(--sp-1h)">'+escapeHtml(emoji)+'</div>'+
+    '<div class="plan-price" style="text-align:left">'+escapeHtml(price)+'</div>'+
+    '<div class="td-bio" style="margin-top:var(--sp-1)">Condition: '+escapeHtml(cond)+' · Seller: '+escapeHtml(seller)+'</div>'+
     actionBtn
   );
 }
@@ -456,7 +437,7 @@ function submitListing(){
   div.dataset.cat='other';
   div.dataset.seller=ME.id;
   div.setAttribute('onclick','openMktDetail(this)');
-  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+title+'</div><div class="mkt-price">'+price+'</div><div class="mkt-row"><div class="mkt-cond">'+cond+'</div><div class="mkt-seller"><div class="mkt-av">'+escapeHtml(ME.initials)+'</div>'+escapeHtml(shortName(ME.name))+'</div></div></div>';
+  div.innerHTML='<div class="mkt-img" style="background:var(--accent-lt)">'+emoji+'</div><div class="mkt-body"><div class="mkt-title">'+escapeHtml(title)+'</div><div class="mkt-price">'+escapeHtml(price)+'</div><div class="mkt-row"><div class="mkt-cond">'+escapeHtml(cond)+'</div><div class="mkt-seller"><div class="mkt-av">'+escapeHtml(ME.initials)+'</div>'+escapeHtml(shortName(ME.name))+'</div></div></div>';
   document.querySelector('.mkt-grid').prepend(div);
   applyMktFilter();
   addNotification('🛒','Your listing "'+title+'" is live on the Marketplace',function(){showPage('marketplace')});
@@ -473,7 +454,7 @@ function openMedDetail(el){
   const dur=isVideo?vid.textContent.replace('▶ ',''):null;
   openModal(isVideo?'Video':'Photo',
     '<div style="height:180px;border-radius:var(--rl);background:linear-gradient(135deg,#0B2444,#16366A);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin-bottom:var(--sp-1h)">'+(isVideo?'▶':'🖼️')+'</div>'+
-    '<div class="td-bio">Uploaded by '+uploader+(dur?' · '+dur:'')+'</div>'+
+    '<div class="td-bio">Uploaded by '+escapeHtml(uploader)+(dur?' · '+escapeHtml(dur):'')+'</div>'+
     '<div class="post-acts" style="padding:var(--sp-1h) 0 0"><button class="act-btn" onclick="this.classList.toggle(\'liked\')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Like</button></div>'
   );
 }
@@ -499,7 +480,7 @@ function submitMediaUpload(){
   closeModal();
 }
 function openAlbumDetail(name,count){
-  openModal(name,'<div class="td-bio">'+count+' items in this album.</div>');
+  openModal(name,'<div class="td-bio">'+escapeHtml(count)+' items in this album.</div>');
 }
 function openNewAlbumModal(){
   openModal('New album','<div class="form-row"><label class="form-label">Album name</label><input class="form-input" id="albName" type="text" placeholder="e.g. Graduation Day"></div><div class="pg-action" onclick="submitNewAlbum()">Create album</div>');
@@ -513,14 +494,14 @@ function submitNewAlbum(){
   div.onmouseover=function(){this.style.background='var(--bg)'};
   div.onmouseout=function(){this.style.background=''};
   div.onclick=function(){openAlbumDetail(name,0)};
-  div.innerHTML='<div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#7C3AED,#A855F7);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">'+name+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">0 items</div></div>';
+  div.innerHTML='<div style="width:var(--av-md);height:var(--av-md);border-radius:var(--r);background:linear-gradient(135deg,#7C3AED,#A855F7);flex-shrink:0"></div><div><div style="font-weight:600;font-size:var(--fs-lg)">'+escapeHtml(name)+'</div><div style="font-size:var(--fs-xs);color:var(--t3)">0 items</div></div>';
   wrap.prepend(div);
   closeModal();
 }
 
 /* ── JOURNAL ── */
 function readIssue(title,meta,summary){
-  openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+meta+'</div><div class="td-bio">'+summary+'</div>');
+  openModal(title,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(meta)+'</div><div class="td-bio">'+escapeHtml(summary)+'</div>');
 }
 /* ── Journal articles ──
    Issues, campus news, lifestyle and studies all render as the SAME card
@@ -533,8 +514,8 @@ function renderArticles(){
   box.innerHTML=(DB.journal_articles||[]).map(function(a){
     const pill='<span class="art-pill '+(ART_PILL[a.category]||'art-news')+'">'+escapeHtml(a.label||'')+'</span>';
     const sub=a.authors?escapeHtml(a.authors):escapeHtml(a.meta||'');
-    return '<div class="st-card art-item clickable" data-cat="'+a.category+'" onclick="openArticle(\''+a.id+'\')">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+a.color+'">'+a.emoji+'</div>'+
+    return '<div class="st-card art-item clickable" data-cat="'+escapeHtml(a.category)+'" onclick="openArticle('+jsArg(a.id)+')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(a.color)+'">'+escapeHtml(a.emoji)+'</div>'+
       '<div><div class="st-course">'+pill+'</div>'+
       '<div class="st-title">'+escapeHtml(a.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(a.excerpt||'')+'</div>'+
@@ -700,7 +681,7 @@ function addNotification(icon,text,onClickFn){
   const div=document.createElement('div');
   div.className='notif-item unread';
   div.onclick=onClickFn;
-  div.innerHTML='<div class="notif-ico">'+icon+'</div><div class="notif-body"><div class="notif-text">'+text+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
+  div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
   list.prepend(div);
   updateNotifBadge();
 }
@@ -751,7 +732,7 @@ function renderChatMessages(key,unreadCount){
     const c=clubsData[key.slice(5)];
     if(c&&c.posts&&c.posts.length){
       msgs.innerHTML='<div class="date-sep">Recent</div>'+c.posts.map(function(p){
-        return '<div class="msg"><div class="msg-av" style="background:'+p.grad+'">'+p.init+'</div><div class="msg-col"><div class="msg-sender">'+p.name+'</div><div class="msg-bubble">'+p.text+'</div><div class="msg-t">'+p.time+'</div></div></div>';
+        return '<div class="msg"><div class="msg-av" style="background:'+escapeHtml(p.grad)+'">'+escapeHtml(p.init)+'</div><div class="msg-col"><div class="msg-sender">'+escapeHtml(p.name)+'</div><div class="msg-bubble">'+escapeHtml(p.text)+'</div><div class="msg-t">'+escapeHtml(p.time)+'</div></div></div>';
       }).join('');
       msgs.scrollTop=0;
       return;
@@ -776,7 +757,7 @@ function renderChatInto(msgs,data,unreadCount){
     const cls='msg'+(m.me?' me':'')+(sameSender?' grouped':'');
     const av=m.me
       ? meAvatar()
-      : '<div class="msg-av" style="'+avatarStyle(m.grad)+'">'+escapeHtml(m.init||'')+'</div>';
+      : '<div class="msg-av" style="'+escapeHtml(avatarStyle(m.grad))+'">'+escapeHtml(m.init||'')+'</div>';
     const sender=(!m.me&&!sameSender)?'<div class="msg-sender">'+escapeHtml(m.sender||'')+'</div>':'';
     const tick=m.me?'<span class="msg-tick">✓✓</span>':'';
     return divider+'<div class="'+cls+'">'+av+'<div class="msg-col">'+sender+
@@ -823,12 +804,12 @@ function openChatCustomize(){
   custSelectedColor=cust.color||null;
   const currentName=document.getElementById('chatName').textContent;
   openModal('Customize chat',
-    '<div class="form-row"><label class="form-label">Nickname</label><input class="form-input" id="custNickname" type="text" value="'+(cust.nickname||'')+'" placeholder="'+currentName+'"></div>'+
+    '<div class="form-row"><label class="form-label">Nickname</label><input class="form-input" id="custNickname" type="text" value="'+escapeHtml(cust.nickname||'')+'" placeholder="'+escapeHtml(currentName)+'"></div>'+
     '<div class="form-row"><label class="form-label">Icon colour</label><div class="cust-color-row">'+
-      CUST_COLORS.map(function(c){return '<div class="cust-color-swatch'+(c===cust.color?' sel':'')+'" style="background:'+c+'" onclick="pickCustColor(this,\''+c+'\')"></div>';}).join('')+
+      CUST_COLORS.map(function(c){return '<div class="cust-color-swatch'+(c===cust.color?' sel':'')+'" style="background:'+escapeHtml(c)+'" onclick="pickCustColor(this,'+jsArg(c)+')"></div>';}).join('')+
     '</div></div>'+
     '<div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="custMute"'+(cust.muted?' checked':'')+' style="width:16px;height:16px"><label for="custMute" style="font-size:var(--fs-sm);color:var(--t2)">Mute notifications for this chat</label></div>'+
-    '<div class="pg-action" onclick="saveChatCustomization(\''+key+'\')">Save</div>'
+    '<div class="pg-action" onclick="saveChatCustomization('+jsArg(key)+')">Save</div>'
   );
 }
 function pickCustColor(el,color){
@@ -977,7 +958,7 @@ function toggleClubCal(btn){
     const row=document.createElement('div');
     row.id=rowId; row.className='ev-row'; row.dataset.cat='social'; row.style.cursor='default';
     row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day+'</div></div>'+
-      '<div class="ev-clr" style="background:'+(btn.dataset.evColor||'#0B2444')+'"></div>'+
+      '<div class="ev-clr" style="background:'+escapeHtml(btn.dataset.evColor||'#0B2444')+'"></div>'+
       '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
     row.querySelector('.ev-tit').textContent=title;
     row.querySelector('.ev-det').textContent=btn.dataset.evDet||'';
@@ -1084,10 +1065,10 @@ function viewTherapistProfile(key){
   document.getElementById('tdName').textContent=p.name;
   document.getElementById('tdCred').textContent=p.credentials;
   document.getElementById('tdRating').textContent=p.rating;
-  document.getElementById('tdStats').innerHTML=p.stats.map(s=>'<div class="td-stat"><b>'+s.n+'</b>'+s.l+'</div>').join('');
-  document.getElementById('tdEducation').innerHTML=p.education.map(e=>'<li>'+e+'</li>').join('');
-  document.getElementById('tdCerts').innerHTML=p.certifications.map(c=>'<span class="pill p-navy">'+c+'</span>').join('');
-  document.getElementById('tdSpecialties').innerHTML=p.specialties.map(s=>'<span class="pill p-accent">'+s+'</span>').join('');
+  document.getElementById('tdStats').innerHTML=p.stats.map(s=>'<div class="td-stat"><b>'+escapeHtml(s.n)+'</b>'+escapeHtml(s.l)+'</div>').join('');
+  document.getElementById('tdEducation').innerHTML=p.education.map(e=>'<li>'+escapeHtml(e)+'</li>').join('');
+  document.getElementById('tdCerts').innerHTML=p.certifications.map(c=>'<span class="pill p-navy">'+escapeHtml(c)+'</span>').join('');
+  document.getElementById('tdSpecialties').innerHTML=p.specialties.map(s=>'<span class="pill p-accent">'+escapeHtml(s)+'</span>').join('');
   document.getElementById('tdBio').textContent=p.bio;
   const panel=document.getElementById('therapistDetail');
   panel.dataset.key=key;
@@ -1125,7 +1106,7 @@ function renderTherCalendar(){
     if(isToday) cls+=' today';
     if(june&&therapistSlots[currentTherapist]&&therapistSlots[currentTherapist][String(d)]) cls+=' avail';
     if(therBookedDays[therYear+'-'+therMonth+'-'+d]) cls+=' booked';
-    html+='<div class="'+cls+'" onclick="selectTherapistDay(this,\''+d+'\')">'+d+'</div>';
+    html+='<div class="'+cls+'" onclick="selectTherapistDay(this,'+jsArg(d)+')">'+d+'</div>';
   }
   const trailing=(7-((L.startWd+L.numDays)%7))%7;
   for(let i=1;i<=trailing;i++) html+='<div class="cd other">'+i+'</div>';
@@ -1159,8 +1140,8 @@ function renderSlots(){
     return;
   }
   grid.innerHTML=slots.map(s=>{
-    if(s.conflict) return '<div class="slot conflict" title="'+s.conflict+'">'+s.t+'<div class="slot-note">⚠ Conflicts with your Calendar</div></div>';
-    return '<div class="slot" onclick="pickSlot(this,\''+s.t+'\')">'+s.t+'</div>';
+    if(s.conflict) return '<div class="slot conflict" title="'+escapeHtml(s.conflict)+'">'+escapeHtml(s.t)+'<div class="slot-note">⚠ Conflicts with your Calendar</div></div>';
+    return '<div class="slot" onclick="pickSlot(this,'+jsArg(s.t)+')">'+escapeHtml(s.t)+'</div>';
   }).join('');
 }
 function pickSlot(el,time){
@@ -1185,7 +1166,7 @@ function addToCalendar(day,title,detail,color,cat){
   const row=document.createElement('div');
   row.className='ev-row'; row.dataset.cat=cat||'academic'; row.style.cursor='default';
   row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+dy+'</div></div>'+
-    '<div class="ev-clr" style="background:'+(color||'var(--navy-ink)')+'"></div>'+
+    '<div class="ev-clr" style="background:'+escapeHtml(color||'var(--navy-ink)')+'"></div>'+
     '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
   row.querySelector('.ev-tit').textContent=title;
   row.querySelector('.ev-det').textContent=detail;
@@ -1202,7 +1183,7 @@ function confirmBooking(){
   const row=document.createElement('div');
   row.className='ev-row';
   row.onclick=function(){showPage('calendar')};
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+currentDay+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+currentTherapistName+'</div><div class="ev-det">'+selectedSlot+' · Added to your Calendar</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">'+MONTH_ABBR[therMonth]+'</div><div class="ev-dy">'+escapeHtml(currentDay)+'</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(currentTherapistName)+'</div><div class="ev-det">'+escapeHtml(selectedSlot)+' · Added to your Calendar</div></div>';
   list.prepend(row);
   therBookedDays[therYear+'-'+therMonth+'-'+currentDay]=true;
   renderTherCalendar();
@@ -1317,9 +1298,9 @@ function renderTrackRequests(){
   box.innerHTML=rows.map(function(r){
     const played=r.status==='played';
     return '<div class="req-item">'+
-      '<div class="req-vote'+(trackReqVoted[r.id]?' voted':'')+'" onclick="voteTrackRequest(this,\''+r.id+'\')">'+
+      '<div class="req-vote'+(trackReqVoted[r.id]?' voted':'')+'" onclick="voteTrackRequest(this,'+jsArg(r.id)+')">'+
         '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
-        '<span class="req-votes" id="tvotes-'+r.id+'">'+r.votes+'</span></div>'+
+        '<span class="req-votes" id="tvotes-'+escapeHtml(r.id)+'">'+r.votes+'</span></div>'+
       '<div class="req-body"><div class="req-target">'+escapeHtml(r.title)+' — '+escapeHtml(r.artist)+'</div>'+
       '<div class="req-topic">'+escapeHtml(r.note||('Requested by '+r.requested_by))+'</div></div>'+
       '<div style="text-align:right;flex-shrink:0">'+
@@ -1431,7 +1412,7 @@ function submitLostFound(){
   const div=document.createElement('div');
   div.className='lf-item';
   div.dataset.status=lfCurrentType;
-  div.innerHTML='<div class="lf-thumb">'+(icons[cat]||'📦')+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+name+'</div><span class="pill '+(lfCurrentType==='Lost'?'p-red':'p-green')+'">'+lfCurrentType+'</span></div><div class="lf-meta">📍 '+loc+' · '+date+'</div>'+(desc?'<div class="lf-desc">'+desc+'</div>':'')+'<div class="lf-foot"><div class="lf-poster">Posted by you</div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')">'+(lfCurrentType==='Lost'?'I found this':'Claim')+'</button></div></div>';
+  div.innerHTML='<div class="lf-thumb">'+(icons[cat]||'📦')+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(name)+'</div><span class="pill '+(lfCurrentType==='Lost'?'p-red':'p-green')+'">'+lfCurrentType+'</span></div><div class="lf-meta">📍 '+escapeHtml(loc)+' · '+escapeHtml(date)+'</div>'+(desc?'<div class="lf-desc">'+escapeHtml(desc)+'</div>':'')+'<div class="lf-foot"><div class="lf-poster">Posted by you</div><button class="pg-action-outline" onclick="switchHDTab(\'chat\')">'+(lfCurrentType==='Lost'?'I found this':'Claim')+'</button></div></div>';
   list.prepend(div);
   applyLFFilter();
   addNotification('🔎','Your '+lfCurrentType.toLowerCase()+'-item report for "'+name+'" was submitted',function(){showPage('helpdesk');switchHDTab('lf');});
@@ -1468,7 +1449,7 @@ function addCVSkill(){
   const list=document.getElementById('cvSkillsList');
   const span=document.createElement('span');
   span.className='cv-skill';
-  span.innerHTML='<span class="sk-label">'+val+'</span><span class="sk-x" onclick="this.parentElement.remove();renderCVPreview()">✕</span>';
+  span.innerHTML='<span class="sk-label">'+escapeHtml(val)+'</span><span class="sk-x" onclick="this.parentElement.remove();renderCVPreview()">✕</span>';
   list.appendChild(span);
   inp.value='';
   renderCVPreview();
@@ -1489,12 +1470,12 @@ function renderCVPreview(){
     const d=b.querySelector('.cv-exp-dates-input').value.trim();
     const desc=b.querySelector('.cv-exp-desc-input').value.trim();
     if(!t && !c) return '';
-    return '<div class="cv-pv-exp"><div class="cv-pv-exp-title">'+(t||'Job title')+(c?' · '+c:'')+'</div><div class="cv-pv-exp-meta">'+(d||'Dates')+'</div>'+(desc?'<div class="cv-pv-exp-desc">'+desc+'</div>':'')+'</div>';
+    return '<div class="cv-pv-exp"><div class="cv-pv-exp-title">'+escapeHtml(t||'Job title')+(c?' · '+escapeHtml(c):'')+'</div><div class="cv-pv-exp-meta">'+escapeHtml(d||'Dates')+'</div>'+(desc?'<div class="cv-pv-exp-desc">'+escapeHtml(desc)+'</div>':'')+'</div>';
   }).filter(Boolean).join('');
   document.getElementById('cvPvExp').innerHTML=expHTML||'<div class="cv-pv-empty">No experience added yet</div>';
 
   const skills=[...document.querySelectorAll('#cvSkillsList .cv-skill .sk-label')].map(s=>s.textContent);
-  document.getElementById('cvPvSkills').innerHTML=skills.length?skills.map(s=>'<span class="pill p-navy">'+s+'</span>').join(''):'<div class="cv-pv-empty">No skills added yet</div>';
+  document.getElementById('cvPvSkills').innerHTML=skills.length?skills.map(s=>'<span class="pill p-navy">'+escapeHtml(s)+'</span>').join(''):'<div class="cv-pv-empty">No skills added yet</div>';
 }
 function downloadCV(){
   window.print();
@@ -1513,11 +1494,11 @@ function openClub(key){
   document.getElementById('clubCategory').textContent=c.category;
   document.getElementById('clubMemberCount').textContent=c.members+' members';
   document.getElementById('clubDesc').textContent=c.desc;
-  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+c.schedule+'</div><div class="tt-course">Next meeting</div><div class="tt-meta">'+c.location+'</div>';
+  document.getElementById('clubSchedule').innerHTML='<div class="tt-time">'+escapeHtml(c.schedule)+'</div><div class="tt-course">Next meeting</div><div class="tt-meta">'+escapeHtml(c.location)+'</div>';
   const modCard=document.getElementById('clubModLinkCard');
   if(c.moderates){
     modCard.style.display='block';
-    document.getElementById('clubModLinkText').innerHTML='<b>'+c.name+'</b> '+c.moderates.label+'.';
+    document.getElementById('clubModLinkText').innerHTML='<b>'+escapeHtml(c.name)+'</b> '+escapeHtml(c.moderates.label)+'.';
     document.getElementById('clubModLinkBtn').onclick=function(){
       const t=c.moderates.tab;
       if(t==='radio') showPage('radio');
@@ -1529,10 +1510,10 @@ function openClub(key){
     modCard.style.display='none';
   }
   document.getElementById('clubFeedList').innerHTML=c.posts.map(p=>
-    '<div class="lf-item"><div class="lf-thumb" style="background:'+p.grad+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+p.init+'</div><div class="lf-body"><div class="lf-title">'+p.name+'</div><div class="lf-meta">'+p.time+'</div><div class="lf-desc">'+p.text+'</div></div></div>'
+    '<div class="lf-item"><div class="lf-thumb" style="background:'+escapeHtml(p.grad)+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
   ).join('');
   document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
-    '<div class="on-item"><div class="on-av" style="background:'+m.grad+'">'+m.init+'</div><div><div class="on-name">'+m.name+'</div><div class="on-st">'+m.role+'</div></div></div>'
+    '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
   ).join('');
   document.getElementById('clubJoinBtn').className='jbtn joined';
   document.getElementById('clubJoinBtn').textContent='✓ Joined';
@@ -1559,7 +1540,7 @@ function renewGymSub(){
   const row=document.createElement('div');
   row.className='ev-row';
   row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+gymCurrentPlan.name+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Paid · Visa •••• 4242</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">12</div></div><div class="ev-clr" style="background:var(--green)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(gymCurrentPlan.name)+' — '+gymCurrentPlan.price.toLocaleString()+' so\'m</div><div class="ev-det">Paid · Visa •••• 4242</div></div>';
   list.prepend(row);
   addNotification('🏋️','Your gym subscription was renewed — '+gymCurrentPlan.name,function(){showPage('gym');switchGymTab('sub');});
 }
@@ -1576,12 +1557,12 @@ function renderSportFacilities(){
   const grid=document.getElementById('facilitiesList');
   if(!grid) return;
   grid.innerHTML=(DB.sport_facilities||[]).map(function(f){
-    return '<div class="st-card" data-cat="'+f.category+'">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+f.color+'">'+f.emoji+'</div>'+
+    return '<div class="st-card" data-cat="'+escapeHtml(f.category)+'">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(f.color)+'">'+escapeHtml(f.emoji)+'</div>'+
       '<div><div class="st-title">'+escapeHtml(f.name)+'</div><div class="st-course">'+escapeHtml(f.venue)+'</div></div></div>'+
       '<div class="st-desc">👥 '+escapeHtml(f.capacity)+'<br>🕑 '+escapeHtml(f.open_from)+'–'+escapeHtml(f.open_to)+' · hourly slots<br>💳 '+escapeHtml(f.price_label)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(FAC_CAT_LABEL[f.category]||f.category)+'</span>'+
-      '<button class="jbtn join" onclick="openFacilityBooking(\''+f.id+'\')">Book a slot</button></div></div>';
+      '<button class="jbtn join" onclick="openFacilityBooking('+jsArg(f.id)+')">Book a slot</button></div></div>';
   }).join('');
   applyFacFilter();
 }
@@ -1611,7 +1592,7 @@ function openFacilityBooking(id){
     return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>Jun '+day.d+'</small></div>';
   }).join('');
   openModal('Book · '+f.name,
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+f.emoji+' '+escapeHtml(f.venue)+' · '+escapeHtml(f.price_label)+'</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1)">'+escapeHtml(f.emoji)+' '+escapeHtml(f.venue)+' · '+escapeHtml(f.price_label)+'</div>'+
     '<div class="td-label" style="margin-bottom:6px">Choose a day</div>'+
     '<div class="fb-days">'+days+'</div>'+
     '<div class="td-label" style="margin-bottom:6px">Choose a time</div>'+
@@ -1634,7 +1615,7 @@ function renderFbSlots(){
   grid.innerHTML=facSlotsFor(f).map(function(t){
     if(facBooked[fbId+'|'+fbDayIdx+'|'+t]) return '<div class="slot booked">'+t+' ✓</div>';
     if(busy.indexOf(t)!==-1) return '<div class="slot booked" title="Already booked">'+t+'<div class="slot-note">Taken</div></div>';
-    return '<div class="slot" onclick="pickFacilitySlot(this,\''+t+'\')">'+t+'</div>';
+    return '<div class="slot" onclick="pickFacilitySlot(this,'+jsArg(t)+')">'+t+'</div>';
   }).join('');
 }
 function pickFacilitySlot(el,t){
@@ -1662,7 +1643,7 @@ function confirmFacilityBooking(){
   const row=document.createElement('div');
   row.className='ev-row'; row.style.cursor='default';
   row.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
-    '<div class="ev-clr" style="background:'+f.color+'"></div>'+
+    '<div class="ev-clr" style="background:'+escapeHtml(f.color)+'"></div>'+
     '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
   row.querySelector('.ev-tit').textContent=f.name;
   row.querySelector('.ev-det').textContent=day.dow+' · '+fbSlot+' · Added to your Calendar';
@@ -1672,7 +1653,7 @@ function confirmFacilityBooking(){
     const crow=document.createElement('div');
     crow.className='ev-row'; crow.dataset.cat='social'; crow.style.cursor='default';
     crow.innerHTML='<div class="ev-db"><div class="ev-mo">Jun</div><div class="ev-dy">'+day.d+'</div></div>'+
-      '<div class="ev-clr" style="background:'+f.color+'"></div>'+
+      '<div class="ev-clr" style="background:'+escapeHtml(f.color)+'"></div>'+
       '<div class="ev-inf"><div class="ev-tit"></div><div class="ev-det"></div></div>';
     crow.querySelector('.ev-tit').textContent=f.name+' · '+fbSlot;
     crow.querySelector('.ev-det').textContent=f.venue;
@@ -1699,12 +1680,12 @@ function renderLibrary(){
   const grid=document.getElementById('lrcCatalog');
   if(!list.length){grid.innerHTML='<div style="color:var(--t3);font-size:var(--fs-sm);padding:var(--sp-2) 0">No materials match your search.</div>';return;}
   grid.innerHTML=list.map(function(b){
-    const tagPills=b.tags.map(function(t){return '<span class="pill p-navy">'+t+'</span>'}).join('');
+    const tagPills=b.tags.map(function(t){return '<span class="pill p-navy">'+escapeHtml(t)+'</span>'}).join('');
     let actionBtn;
     if(b.action==='borrowed') actionBtn='<button class="jbtn joined" disabled style="opacity:.7;cursor:default">✓ Borrowed</button>';
-    else if(b.action==='read') actionBtn='<button class="pg-action-outline" onclick="goToJournal(\''+b.journalTab+'\')">Read in Journal</button>';
-    else actionBtn='<button class="jbtn join" onclick="borrowBook(this,\''+b.title.replace(/'/g,"\\'")+'\')">Borrow</button>';
-    return '<div class="job-item"><div class="job-hd"><div class="job-logo" style="background:'+b.color+'">'+b.emoji+'</div><div class="job-info"><div class="job-title">'+b.title+'</div><div class="job-company">'+b.author+' · '+b.format+'</div><div class="job-tags">'+tagPills+'</div></div></div><div class="job-foot"><div class="job-deadline">'+b.status+'</div>'+actionBtn+'</div></div>';
+    else if(b.action==='read') actionBtn='<button class="pg-action-outline" onclick="goToJournal('+jsArg(b.journalTab)+')">Read in Journal</button>';
+    else actionBtn='<button class="jbtn join" onclick="borrowBook(this,'+jsArg(b.title)+')">Borrow</button>';
+    return '<div class="job-item"><div class="job-hd"><div class="job-logo" style="background:'+escapeHtml(b.color)+'">'+escapeHtml(b.emoji)+'</div><div class="job-info"><div class="job-title">'+escapeHtml(b.title)+'</div><div class="job-company">'+escapeHtml(b.author)+' · '+escapeHtml(b.format)+'</div><div class="job-tags">'+tagPills+'</div></div></div><div class="job-foot"><div class="job-deadline">'+escapeHtml(b.status)+'</div>'+actionBtn+'</div></div>';
   }).join('');
 }
 function filterLibrary(){renderLibrary();}
@@ -1725,7 +1706,7 @@ function borrowBook(btn,title){
   const row=document.createElement('div');
   row.className='ev-row';
   row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jul</div><div class="ev-dy">10</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">Due Jul 10 · <span style="color:var(--t2)">28 days left</span></div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">Jul</div><div class="ev-dy">10</div></div><div class="ev-clr" style="background:#2563EB"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">Due Jul 10 · <span style="color:var(--t2)">28 days left</span></div></div>';
   list.prepend(row);
   addNotification('📚','You borrowed "'+title+'" — due in 28 days',function(){showPage('lrc');switchLRCTab('rentals');});
 }
@@ -1749,8 +1730,8 @@ function renderMovieVote(){
     const pct=total?Math.round(m.votes/total*100):0;
     const mine=movieVote===m.id;
     const leading=m.votes===lead&&lead>0;
-    return '<div class="mv-row'+(mine?' voted':'')+'" onclick="castMovieVote(\''+m.id+'\')">'+
-      '<div class="mv-poster" style="background:'+m.color+'">'+m.emoji+'</div>'+
+    return '<div class="mv-row'+(mine?' voted':'')+'" onclick="castMovieVote('+jsArg(m.id)+')">'+
+      '<div class="mv-poster" style="background:'+escapeHtml(m.color)+'">'+escapeHtml(m.emoji)+'</div>'+
       '<div class="mv-body">'+
         '<div class="mv-hd"><span class="mv-title">'+escapeHtml(m.title)+'</span>'+
           '<span class="mv-year">'+escapeHtml(String(m.year))+'</span>'+
@@ -1838,7 +1819,7 @@ function renderSUContacts(){
     const c=clubsData[key];
     const lead=c.team&&c.team[0];
     if(!lead) return '';
-    return '<div class="on-item on-item-link" onclick="openClub(\''+key+'\')"><div class="on-av" style="background:'+lead.grad+'">'+lead.init+'</div><div><div class="on-name">'+lead.name+'</div><div class="on-st">'+lead.role+' · '+c.name+'</div></div></div>';
+    return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="background:'+escapeHtml(lead.grad)+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
   }).join('');
 }
 function submitSUFeedback(){
@@ -1889,7 +1870,7 @@ function buySUTicket(btn,title,unitPrice){
   const row=document.createElement('div');
   row.className='ev-row';
   row.style.cursor='default';
-  row.innerHTML='<div class="ev-db"><div class="ev-mo">×</div><div class="ev-dy">'+qty+'</div></div><div class="ev-clr" style="background:var(--navy)"></div><div class="ev-inf"><div class="ev-tit">'+title+'</div><div class="ev-det">'+totalText+' · Added to your Calendar</div></div>';
+  row.innerHTML='<div class="ev-db"><div class="ev-mo">×</div><div class="ev-dy">'+qty+'</div></div><div class="ev-clr" style="background:var(--navy)"></div><div class="ev-inf"><div class="ev-tit">'+escapeHtml(title)+'</div><div class="ev-det">'+totalText+' · Added to your Calendar</div></div>';
   list.prepend(row);
   addNotification('🎟️','You bought '+qty+' ticket'+(qty>1?'s':'')+' for "'+title+'"',function(){showPage('su');switchSUTab('tickets');});
   wrap.querySelector('.ticket-qty-val').textContent='1';
@@ -1925,13 +1906,13 @@ function renderClubsGrid(){
   const grid=document.getElementById('clubsGrid');
   if(!grid) return;
   grid.innerHTML=(DB.clubs||[]).map(function(c){
-    const go=c.target_page?"showPage('"+c.target_page+"')":"openClub('"+c.id+"')";
-    const mod=c.moderates_tab?'<div class="club-mod-tag">Runs: '+(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+'</div>':'';
-    return '<div class="club-card" data-cat="'+c.category+'" onclick="'+go+'">'+
-      '<div class="club-cover" style="background:'+c.gradient+'">'+c.emoji+'</div>'+
-      '<div class="club-body"><div class="club-name">'+c.name+'</div>'+mod+
-      '<div class="club-desc">'+c.description+'</div>'+
-      '<div class="club-foot"><div class="club-mems">'+c.members+' members</div>'+
+    const go=c.target_page?'showPage('+jsArg(c.target_page)+')':'openClub('+jsArg(c.id)+')';
+    const mod=c.moderates_tab?'<div class="club-mod-tag">Runs: '+escapeHtml(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+'</div>':'';
+    return '<div class="club-card" data-cat="'+escapeHtml(c.category)+'" onclick="'+go+'">'+
+      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+mod+
+      '<div class="club-desc">'+escapeHtml(c.description)+'</div>'+
+      '<div class="club-foot"><div class="club-mems">'+escapeHtml(c.members)+' members</div>'+
       '<button class="jbtn joined" onclick="event.stopPropagation();toggleJoin(this)">✓ Joined</button>'+
       '</div></div></div>';
   }).join('');
@@ -1955,12 +1936,12 @@ function renderMarketplace(){
   const grid=document.getElementById('mktGrid');
   if(!grid) return;
   grid.innerHTML=(DB.marketplace_items||[]).map(function(m){
-    return '<div class="mkt-card" data-cat="'+m.category+'" data-seller="'+escapeHtml(m.seller_id)+'" onclick="openMktDetail(this)">'+
-      '<div class="mkt-img" style="background:'+m.bg_color+'">'+m.emoji+'</div>'+
-      '<div class="mkt-body"><div class="mkt-title">'+m.title+'</div>'+
-      '<div class="mkt-price">'+m.price_label+'</div>'+
-      '<div class="mkt-row"><div class="mkt-cond">'+m.condition+'</div>'+
-      '<div class="mkt-seller"><div class="mkt-av">'+m.seller_initials+'</div>'+m.seller_name+'</div>'+
+    return '<div class="mkt-card" data-cat="'+escapeHtml(m.category)+'" data-seller="'+escapeHtml(m.seller_id)+'" onclick="openMktDetail(this)">'+
+      '<div class="mkt-img" style="background:'+escapeHtml(m.bg_color)+'">'+escapeHtml(m.emoji)+'</div>'+
+      '<div class="mkt-body"><div class="mkt-title">'+escapeHtml(m.title)+'</div>'+
+      '<div class="mkt-price">'+escapeHtml(m.price_label)+'</div>'+
+      '<div class="mkt-row"><div class="mkt-cond">'+escapeHtml(m.condition)+'</div>'+
+      '<div class="mkt-seller"><div class="mkt-av">'+escapeHtml(m.seller_initials)+'</div>'+escapeHtml(m.seller_name)+'</div>'+
       '</div></div></div>';
   }).join('');
   applyMktFilter();
@@ -1984,14 +1965,14 @@ function renderMediaGrid(){
   if(!grid) return;
   grid.innerHTML=(DB.media_items||[]).map(function(m,i){
     const gid='mg'+(i+1);
-    const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+m.duration+'</div>':'';
+    const badge=m.media_type==='video'?'<div class="vid-badge">▶ '+escapeHtml(m.duration)+'</div>':'';
     const play=m.media_type==='video'?'<svg class="med-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>':'';
-    return '<div class="med-item" data-media="'+m.media_type+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
+    return '<div class="med-item" data-media="'+escapeHtml(m.media_type)+'" data-mine="'+(m.is_mine?'1':'0')+'" onclick="openMedDetail(this)">'+
       '<svg viewBox="0 0 1 1"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
-      '<stop offset="0%" stop-color="'+m.gradient_from+'"/><stop offset="100%" stop-color="'+m.gradient_to+'"/>'+
+      '<stop offset="0%" stop-color="'+escapeHtml(m.gradient_from)+'"/><stop offset="100%" stop-color="'+escapeHtml(m.gradient_to)+'"/>'+
       '</linearGradient></defs><rect width="1" height="1" fill="url(#'+gid+')"/></svg>'+badge+
       '<div class="med-over">'+play+'<div class="med-uploader">'+
-      '<div class="med-uploader-av" style="background:'+m.uploader_color+'">'+m.uploader_initials+'</div>'+m.uploader_name+
+      '<div class="med-uploader-av" style="background:'+escapeHtml(m.uploader_color)+'">'+escapeHtml(m.uploader_initials)+'</div>'+escapeHtml(m.uploader_name)+
       '</div></div></div>';
   }).join('');
   applyMediaFilter();
@@ -2327,8 +2308,8 @@ function renderMaterials(){
   const grid=document.getElementById('materialsList');
   if(!grid) return;
   grid.innerHTML=(DB.study_materials||[]).map(function(m){
-    return '<div class="st-card" data-kind="'+m.kind+'" data-course="'+escapeHtml(m.course)+'">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+m.color+'">'+m.emoji+'</div>'+
+    return '<div class="st-card" data-kind="'+escapeHtml(m.kind)+'" data-course="'+escapeHtml(m.course)+'">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(m.color)+'">'+escapeHtml(m.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[m.course]||m.course)+'</div>'+
       '<div class="st-title">'+escapeHtml(m.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(m.description)+'</div>'+
@@ -2343,7 +2324,7 @@ function renderMatChips(){
   if(!box) return;
   const courses=['all'].concat([...new Set((DB.study_materials||[]).map(function(m){return m.course;}))]);
   box.innerHTML=courses.map(function(c){
-    return '<div class="chip-f'+(c===matCourse?' active':'')+'" onclick="filterMaterialsCourse(\''+c.replace(/'/g,"\\'")+'\',this)">'+
+    return '<div class="chip-f'+(c===matCourse?' active':'')+'" onclick="filterMaterialsCourse('+jsArg(c)+',this)">'+
       (c==='all'?'All courses':escapeHtml(c))+'</div>';
   }).join('');
 }
@@ -2380,8 +2361,8 @@ function renderFlashDecks(){
   if(!grid) return;
   grid.innerHTML=(DB.flashcard_decks||[]).map(function(d){
     const n=(DB.flashcards||[]).filter(function(c){return c.deck_id===d.id;}).length;
-    return '<div class="st-card clickable" onclick="openDeck(\''+d.id+'\')">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+d.color+'">'+d.emoji+'</div>'+
+    return '<div class="st-card clickable" onclick="openDeck('+jsArg(d.id)+')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(d.color)+'">'+escapeHtml(d.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[d.course]||d.course)+'</div>'+
       '<div class="st-title">'+escapeHtml(d.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(d.description)+'</div>'+
@@ -2432,7 +2413,7 @@ function renderFeaturedQuiz(){
     '<div class="quiz-hero"><div>'+
       '<div class="issue-num">'+escapeHtml(q.week_label||"This week's quiz")+'</div>'+
       '<div class="card-title" style="margin-top:var(--sp-h)">'+escapeHtml(q.title)+'</div></div>'+
-      '<div class="pg-action" onclick="startAcademicQuiz(\''+q.id+'\')">Start quiz</div></div>'+
+      '<div class="pg-action" onclick="startAcademicQuiz('+jsArg(q.id)+')">Start quiz</div></div>'+
     '<div class="quiz-meta-row">'+
       '<div class="quiz-meta"><b>'+n+'</b>Questions</div>'+
       '<div class="quiz-meta"><b>'+escapeHtml(q.duration_label||'—')+'</b>Duration</div>'+
@@ -2453,7 +2434,7 @@ function renderQuizLeaderboard(){
     const av=avatarStyle(p.avatar_gradient);
     return '<div class="lb-row'+(i<3?' top':'')+'">'+
       '<div class="lb-rank">'+(i+1)+'</div>'+
-      '<div class="on-av" style="'+av+'">'+escapeHtml(p.initials||'')+'</div>'+
+      '<div class="on-av" style="'+escapeHtml(av)+'">'+escapeHtml(p.initials||'')+'</div>'+
       '<div class="lb-name">'+escapeHtml(p.name)+me+'</div>'+
       '<div class="lb-score">'+r.points+' pts</div></div>';
   }).join('');
@@ -2472,8 +2453,8 @@ function renderQuizzes(){
   /* Study & Revise lists course quizzes; the club's general quiz lives on the Quiz page */
   grid.innerHTML=(DB.academic_quizzes||[]).filter(function(q){return q.kind!=='general';}).map(function(q){
     const n=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===q.id;}).length;
-    return '<div class="st-card clickable" onclick="startAcademicQuiz(\''+q.id+'\')">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+q.color+'">'+q.emoji+'</div>'+
+    return '<div class="st-card clickable" onclick="startAcademicQuiz('+jsArg(q.id)+')">'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(q.color)+'">'+escapeHtml(q.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[q.course]||q.course)+'</div>'+
       '<div class="st-title">'+escapeHtml(q.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(q.description)+'</div>'+
@@ -2485,7 +2466,7 @@ function renderExams(){
   if(!grid) return;
   grid.innerHTML=(DB.practice_exams||[]).map(function(e){
     return '<div class="st-card">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+e.color+'">'+e.emoji+'</div>'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(e.color)+'">'+escapeHtml(e.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(COURSE_SHORT[e.course]||e.course)+'</div>'+
       '<div class="st-title">'+escapeHtml(e.title)+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(e.description)+'</div>'+
@@ -2498,7 +2479,7 @@ function startExam(btn){
   const card=btn.closest('.st-card');
   const title=card.querySelector('.st-title').textContent;
   openModal(title,'<div class="td-bio" style="margin-bottom:var(--sp-1h)">This is a demo — a full paper would open here in exam mode, timed, one question at a time.</div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'📝\',\'Started: '+title.replace(/'/g,"")+'\',function(){showPage(\'study\');switchStudyTab(\'practice\')});closeModal();">Begin in exam mode</div>');
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'📝\','+jsArg('Started: '+title)+',function(){showPage(\'study\');switchStudyTab(\'practice\')});closeModal();">Begin in exam mode</div>');
 }
 
 /* quiz runner (shared by Journal quiz too) */
@@ -2538,8 +2519,8 @@ function renderPodcasts(){
   const box=document.getElementById('podcastsList');
   if(!box) return;
   box.innerHTML=(DB.study_podcasts||[]).map(function(p){
-    return '<div class="pod-item" data-id="'+p.id+'">'+
-      '<div class="pod-play" style="background:'+p.color+'" onclick="togglePodcast(this)">'+
+    return '<div class="pod-item" data-id="'+escapeHtml(p.id)+'">'+
+      '<div class="pod-play" style="background:'+escapeHtml(p.color)+'" onclick="togglePodcast(this)">'+
         '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>'+
       '<div class="pod-body"><div class="pod-title">'+escapeHtml(p.title)+'</div>'+
       '<div class="pod-meta">'+escapeHtml(COURSE_SHORT[p.course]||p.course)+' · '+escapeHtml(p.episode_label)+' · '+escapeHtml(p.duration_label)+' · '+escapeHtml(p.host)+'</div>'+
@@ -2570,15 +2551,15 @@ function renderRevisionSessions(){
     const dow=(s.date_label.split(',')[0]||'').trim();
     const full=s.registered>=s.capacity;
     const rk=REV_KIND[s.kind]||REV_KIND.revision;
-    return '<div class="rev-item" data-kind="'+s.kind+'">'+
-      '<div class="rev-date"><div class="rev-dow">'+escapeHtml(dow)+'</div><div class="rev-day" style="color:'+s.color+'">'+s.day+'</div></div>'+
+    return '<div class="rev-item" data-kind="'+escapeHtml(s.kind)+'">'+
+      '<div class="rev-date"><div class="rev-dow">'+escapeHtml(dow)+'</div><div class="rev-day" style="color:'+escapeHtml(s.color)+'">'+s.day+'</div></div>'+
       '<div class="rev-body"><div class="rev-title">'+escapeHtml(s.title)+'</div>'+
       '<div class="rev-meta">'+escapeHtml(s.time_label)+' · '+escapeHtml(s.location)+'</div>'+
       '<div class="rev-sub">'+escapeHtml(s.host_name)+' · '+escapeHtml(COURSE_SHORT[s.course]||s.course)+'</div>'+
       '<div class="rev-foot">'+
         '<span class="rev-kind '+rk.cls+'">'+rk.label+'</span>'+
-        '<span class="rev-seats" id="seats-'+s.id+'">'+(full?'Full':(s.capacity-s.registered)+' seats left')+'</span>'+
-        '<button class="jbtn '+(full?'joined':'join')+'" onclick="registerRevision(this,\''+s.id+'\')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':'Register')+'</button>'+
+        '<span class="rev-seats" id="seats-'+escapeHtml(s.id)+'">'+(full?'Full':(s.capacity-s.registered)+' seats left')+'</span>'+
+        '<button class="jbtn '+(full?'joined':'join')+'" onclick="registerRevision(this,'+jsArg(s.id)+')"'+(full?' disabled style="opacity:.6;cursor:default"':'')+'>'+(full?'Full':'Register')+'</button>'+
       '</div></div></div>';
   }).join('');
   applyRevFilter();
@@ -2614,9 +2595,9 @@ function renderRevisionRequests(){
   const rows=(DB.revision_requests||[]).slice().sort(function(a,b){return b.votes-a.votes;});
   box.innerHTML=rows.map(function(r){
     return '<div class="req-item">'+
-      '<div class="req-vote'+(reqVoted[r.id]?' voted':'')+'" onclick="voteRequest(this,\''+r.id+'\')">'+
+      '<div class="req-vote'+(reqVoted[r.id]?' voted':'')+'" onclick="voteRequest(this,'+jsArg(r.id)+')">'+
         '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>'+
-        '<span class="req-votes" id="votes-'+r.id+'">'+r.votes+'</span></div>'+
+        '<span class="req-votes" id="votes-'+escapeHtml(r.id)+'">'+r.votes+'</span></div>'+
       '<div class="req-body"><div class="req-target">'+escapeHtml(r.target)+'</div>'+
       '<div class="req-topic">'+escapeHtml(r.topic||'')+'</div></div>'+
       '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[r.scope]||r.scope)+'</div>'+
@@ -2650,18 +2631,18 @@ function renderLecturers(){
   if(!grid) return;
   grid.innerHTML=(DB.lecturers||[]).map(function(l){
     return '<div class="st-card">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+l.gradient+'">'+escapeHtml(l.initials)+'</div>'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(l.gradient)+'">'+escapeHtml(l.initials)+'</div>'+
       '<div><div class="st-title">'+escapeHtml(l.name)+'</div><div class="st-course">'+escapeHtml(l.title)+'</div></div></div>'+
       '<div class="st-desc">📧 '+escapeHtml(l.email)+'<br>📍 '+escapeHtml(l.office)+'<br>🕑 '+escapeHtml(l.office_hours)+'</div>'+
       '<div class="st-foot"><span class="st-meta">'+escapeHtml(l.course)+'</span>'+
-      '<button class="pg-action-outline" onclick="contactLecturer(\''+escapeHtml(l.name)+'\',\''+escapeHtml(l.email)+'\')">Message</button></div></div>';
+      '<button class="pg-action-outline" onclick="contactLecturer('+jsArg(l.name)+','+jsArg(l.email)+')">Message</button></div></div>';
   }).join('');
 }
 function contactLecturer(name,email){
   openModal('Contact '+name,'<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(email)+'</div>'+
     '<div class="form-row"><label class="form-label">Subject</label><input class="form-input" id="lecSubj" type="text" placeholder="e.g. Question about Lecture 8"></div>'+
     '<div class="form-row"><label class="form-label">Message</label><textarea class="form-textarea" id="lecMsg" placeholder="Write your message…"></textarea></div>'+
-    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'✉️\',\'Message sent to '+name.replace(/'/g,"")+'\',function(){});closeModal();">Send</div>');
+    '<div class="pg-action" style="width:100%;justify-content:center" onclick="addNotification(\'✉️\','+jsArg('Message sent to '+name)+',function(){});closeModal();">Send</div>');
 }
 
 /* ── Jeopardy ── */
@@ -2671,11 +2652,11 @@ function renderJeopardyRooms(){
   grid.innerHTML=(DB.jeopardy_rooms||[]).map(function(r){
     const live=r.status==='in_progress';
     return '<div class="st-card">'+
-      '<div class="st-top"><div class="st-ico" style="background:'+r.color+'">🎯</div>'+
+      '<div class="st-top"><div class="st-ico" style="background:'+escapeHtml(r.color)+'">🎯</div>'+
       '<div><div class="st-title">'+escapeHtml(r.name)+'</div><div class="st-course">'+escapeHtml(r.theme)+' · host '+escapeHtml(r.host)+'</div></div></div>'+
       '<div class="st-foot"><span class="jeo-room-players">'+
         (live?'<span class="jeo-live">Live</span>':'')+' 👥 '+r.players+'/'+r.max_players+'</span>'+
-        '<button class="jbtn join" onclick="joinRoom(this,\''+r.id+'\')">'+(live?'Spectate':'Join')+'</button></div></div>';
+        '<button class="jbtn join" onclick="joinRoom(this,'+jsArg(r.id)+')">'+(live?'Spectate':'Join')+'</button></div></div>';
   }).join('');
 }
 function joinRoom(btn,id){
@@ -2750,9 +2731,9 @@ function renderJeopardyBoard(){
     const cells=clues.filter(function(c){return c.category===cat;}).sort(function(a,b){return a.points-b.points;})
       .map(function(c){
         const done=jeoDone[c.id];
-        return '<div class="jeo-cell'+(done?' done':'')+'" onclick="openClue(\''+c.id+'\')">'+(done?'✓':c.points)+'</div>';
+        return '<div class="jeo-cell'+(done?' done':'')+'" onclick="openClue('+jsArg(c.id)+')">'+(done?'✓':c.points)+'</div>';
       }).join('');
-    return '<div class="jeo-col"><div class="jeo-cat" style="background:'+color+'">'+escapeHtml(cat)+'</div>'+cells+'</div>';
+    return '<div class="jeo-col"><div class="jeo-cat" style="background:'+escapeHtml(color)+'">'+escapeHtml(cat)+'</div>'+cells+'</div>';
   }).join('');
   updateJeoScore();
 }
@@ -2764,15 +2745,15 @@ function openClue(id){
     '<div class="td-bio" style="font-size:var(--fs-xl);text-align:center;margin-bottom:var(--sp-2)">'+escapeHtml(c.clue)+'</div>'+
     '<div id="clueReveal" style="display:none;text-align:center;margin-bottom:var(--sp-1h)"><div class="st-course">Answer</div>'+
       '<div class="flash-text" style="font-size:var(--fs-xl)">'+escapeHtml(c.answer)+'</div></div>'+
-    '<div id="clueActions"><div class="pg-action" style="width:100%;justify-content:center" onclick="revealClue(\''+id+'\')">Reveal answer</div></div>');
+    '<div id="clueActions"><div class="pg-action" style="width:100%;justify-content:center" onclick="revealClue('+jsArg(id)+')">Reveal answer</div></div>');
 }
 function revealClue(id){
   const c=(DB.jeopardy_clues||[]).find(function(x){return x.id===id;});
   document.getElementById('clueReveal').style.display='block';
   document.getElementById('clueActions').innerHTML=
     '<div class="login-help-actions">'+
-      '<button class="pg-action" onclick="scoreClue(\''+id+'\',true)">I got it (+'+c.points+')</button>'+
-      '<button class="pg-action-outline" onclick="scoreClue(\''+id+'\',false)">Missed it</button>'+
+      '<button class="pg-action" onclick="scoreClue('+jsArg(id)+',true)">I got it (+'+c.points+')</button>'+
+      '<button class="pg-action-outline" onclick="scoreClue('+jsArg(id)+',false)">Missed it</button>'+
     '</div>';
 }
 function scoreClue(id,got){
@@ -3047,7 +3028,7 @@ function renderFoodWeek(){
   const weeks=(DB.canteen_weeks||[]).slice().sort(function(a,b){return a.starts_on<b.starts_on?1:-1;});
   const current=foodWeekId||liveWeekId();
   picker.innerHTML=weeks.map(function(w){
-    return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek(\''+escapeHtml(w.id)+'\',this)">'+
+    return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek('+jsArg(w.id)+',this)">'+
       escapeHtml(w.label.replace('Week of ',''))+(w.id===liveWeekId()?' · now':'')+'</div>';
   }).join('');
   const week=weeks.find(function(w){return w.id===current;})||weeks[0];
@@ -3083,7 +3064,7 @@ function renderCafeteria(){
   grid.innerHTML=(DB.cafeteria_items||[]).map(function(i){
     const on=cafeAvailable(i);
     return '<div class="st-card'+(on?'':' out')+'" data-cat="'+escapeHtml(i.category)+'">'+
-      '<div class="st-top"><div class="st-ico" style="background:linear-gradient(135deg,#0B2444,#B45309)">'+i.emoji+'</div>'+
+      '<div class="st-top"><div class="st-ico" style="background:linear-gradient(135deg,#0B2444,#B45309)">'+escapeHtml(i.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(i.price_label)+'</div>'+
       '<div class="st-title">'+escapeHtml(i.name)+'</div></div></div>'+
       '<div class="st-foot"><span class="st-meta">'+(on?'Available now':'Off the counter today')+'</span>'+
@@ -3139,9 +3120,9 @@ function openConsoleSwitcher(){
   if(!hats.length) return;
   const rows=hats.map(function(h){
     const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
-    return '<button class="console-opt" onclick="chooseConsole(\''+escapeHtml(h.org_id)+'\')">'+
+    return '<button class="console-opt" onclick="chooseConsole('+jsArg(h.org_id)+')">'+
       '<span class="console-opt-ico" style="background:'+escapeHtml(o.gradient||'var(--navy)')+'">'+
-        (o.emoji||'\u{1F3E2}')+'</span>'+
+        escapeHtml(o.emoji||'\u{1F3E2}')+'</span>'+
       '<span><span class="console-opt-n">'+escapeHtml(o.name||h.org_id)+'</span>'+
       '<span class="console-opt-r">'+escapeHtml(h.position)+' · '+levelLabel(h.level)+'</span></span></button>';
   }).join('');
@@ -3167,7 +3148,7 @@ function chooseConsole(orgId){
   if(!hat||!org) return;
   PENDING_CONSOLE={org:org,hat:hat,session:ss};
   openModal('Authenticator',
-    '<div class="org-step-badge">'+(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
+    '<div class="org-step-badge">'+escapeHtml(org.emoji||'')+' '+escapeHtml(org.name)+'</div>'+
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Opening as <b>'+escapeHtml(ss.name)+
       '</b> — '+escapeHtml(hat.position)+'. Enter the 6-digit code from your authenticator app.</div>'+
     '<input class="form-input code-input" id="switchCode" type="text" inputmode="numeric" maxlength="7" '+

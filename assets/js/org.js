@@ -126,7 +126,7 @@ function renderOrgInbox(){
   box.innerHTML=items.map(function(i){
     const resolved=i.status==='Resolved';
     return '<div class="lf-item" id="inbox-'+escapeHtml(i.id)+'">'+
-      '<div class="lf-thumb">'+(i.icon_emoji||'📥')+'</div>'+
+      '<div class="lf-thumb">'+escapeHtml(i.icon_emoji||'📥')+'</div>'+
       '<div class="lf-body">'+
         '<div class="lf-hd"><div class="lf-title">'+escapeHtml(i.title)+'</div>'+
         '<span class="pill '+(resolved?'p-green':(i.status==='Found'?'p-green':'p-red'))+'">'+escapeHtml(i.status)+'</span></div>'+
@@ -134,7 +134,7 @@ function renderOrgInbox(){
         '<div class="lf-desc">'+escapeHtml(i.description||'')+'</div>'+
         '<div class="lf-foot"><div class="lf-poster">'+(i.handled_by?('Handled by '+escapeHtml(i.handled_by)):'Awaiting the desk')+'</div>'+
         (can('act')
-          ? '<button class="jbtn '+(resolved?'joined':'join')+'" onclick="resolveInboxItem(\''+escapeHtml(i.id)+'\')"'+
+          ? '<button class="jbtn '+(resolved?'joined':'join')+'" onclick="resolveInboxItem('+jsArg(i.id)+')"'+
             (resolved?' disabled style="opacity:.6;cursor:default"':'')+'>'+(resolved?'✓ Resolved':'Mark resolved')+'</button>'
           : '<span class="st-meta">View only</span>')+
         '</div>'+
@@ -160,7 +160,7 @@ function renderOrgPeople(){
     const me=m.account_id===ME.account_id;
     return '<div class="st-card">'+
       '<div class="st-top"><div class="st-ico" style="background:var(--navy)">'+escapeHtml(m.initials||'')+'</div>'+
-      '<div><div class="st-course">'+escapeHtml(levelName(m.level))+' · level '+m.level+'</div>'+
+      '<div><div class="st-course">'+escapeHtml(levelName(m.level))+' · level '+escapeHtml(m.level)+'</div>'+
       '<div class="st-title">'+escapeHtml(m.name)+(me?' (you)':'')+'</div></div></div>'+
       '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
       '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
@@ -203,10 +203,10 @@ function renderOrgMenu(){
     list.innerHTML=(DB.cafeteria_items||[]).map(function(i){
       const on=cafeAvailable(i);
       return '<div class="ct-row">'+
-        '<div class="ct-main"><div class="ct-t">'+i.emoji+' '+escapeHtml(i.name)+'</div>'+
+        '<div class="ct-main"><div class="ct-t">'+escapeHtml(i.emoji)+' '+escapeHtml(i.name)+'</div>'+
         '<div class="ct-d">'+escapeHtml(i.price_label)+' · '+escapeHtml(i.category.replace('-',' '))+'</div></div>'+
         (can('act')
-          ? '<button class="jbtn '+(on?'joined':'join')+'" onclick="toggleCafeItem(\''+escapeHtml(i.id)+'\')">'+
+          ? '<button class="jbtn '+(on?'joined':'join')+'" onclick="toggleCafeItem('+jsArg(i.id)+')">'+
             (on?'✓ On the counter':'Off today')+'</button>'
           : '<span class="st-meta">'+(on?'On the counter':'Off today')+'</span>')+
       '</div>';
@@ -226,12 +226,12 @@ function renderOrgMenu(){
 
   pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+
     weeks.map(function(w){
-      return '<div class="tab'+(w.id===viewing?' active':'')+'" onclick="viewOrgWeek(\''+escapeHtml(w.id)+'\')">'+
+      return '<div class="tab'+(w.id===viewing?' active':'')+'" onclick="viewOrgWeek('+jsArg(w.id)+')">'+
         escapeHtml(w.label.replace('Week of ',''))+(w.id===liveId?' · live':'')+'</div>';
     }).join('')+'</div>'+
     (viewing!==liveId
       ? (can('publish')
-          ? '<button class="pg-action" style="margin-top:var(--sp-1)" onclick="publishOrgWeek(\''+escapeHtml(viewing)+'\')">Publish this week to students</button>'
+          ? '<button class="pg-action" style="margin-top:var(--sp-1)" onclick="publishOrgWeek('+jsArg(viewing)+')">Publish this week to students</button>'
           : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">Only a lead can publish a different week.</div>')
       : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">This is the week students are seeing now.</div>');
 
@@ -251,7 +251,7 @@ function renderOrgMenu(){
       '<div class="ct-qty" title="One set per resident">'+(residentCount()*SETS_PER_RESIDENT)+
         ' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400">sets</span></div>'+
       (can('act')
-        ? '<button class="jbtn '+(out?'join':'joined')+'" onclick="toggleServiceOut(\''+escapeHtml(m.id)+'\')">'+
+        ? '<button class="jbtn '+(out?'join':'joined')+'" onclick="toggleServiceOut('+jsArg(m.id)+')">'+
           (out?'Sold out':'✓ Serving')+'</button>'
         : '<span class="st-meta">'+(out?'Sold out':'Serving')+'</span>')+
     '</div>';
@@ -295,10 +295,10 @@ function renderOrgStock(){
     const q=stockQty(r), under=q<r.par;
     return '<div class="ct-row">'+
       '<div class="ct-main"><div class="ct-t">'+escapeHtml(r.item)+(under?' <span class="ct-low">Low</span>':'')+'</div>'+
-      '<div class="ct-d">par '+r.par+' '+escapeHtml(r.unit)+'</div></div>'+
-      (can('act')?'<button class="ct-step" onclick="stepStock(\''+escapeHtml(r.id)+'\',-5)" aria-label="Decrease '+escapeHtml(r.item)+'">−</button>':'')+
-      '<div class="ct-qty">'+q+' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400">'+escapeHtml(r.unit)+'</span></div>'+
-      (can('act')?'<button class="ct-step" onclick="stepStock(\''+escapeHtml(r.id)+'\',5)" aria-label="Increase '+escapeHtml(r.item)+'">+</button>':'')+
+      '<div class="ct-d">par '+escapeHtml(r.par)+' '+escapeHtml(r.unit)+'</div></div>'+
+      (can('act')?'<button class="ct-step" onclick="stepStock('+jsArg(r.id)+',-5)" aria-label="Decrease '+escapeHtml(r.item)+'">−</button>':'')+
+      '<div class="ct-qty">'+escapeHtml(q)+' <span style="font-size:var(--fs-xs);color:var(--t3);font-weight:400">'+escapeHtml(r.unit)+'</span></div>'+
+      (can('act')?'<button class="ct-step" onclick="stepStock('+jsArg(r.id)+',5)" aria-label="Increase '+escapeHtml(r.item)+'">+</button>':'')+
     '</div>';
   }).join('')||'<div class="cv-pv-empty">No stock lines for this organisation.</div>';
 }

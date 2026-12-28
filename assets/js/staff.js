@@ -59,8 +59,8 @@ function showStaffPicker(hats){
     'Signing in as <b>'+escapeHtml(STAFF_PENDING.account.name)+'</b>. You hold '+hats.length+' positions.';
   document.getElementById('staffPick').innerHTML=hats.map(function(h){
     const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
-    return '<button class="console-opt" onclick="pickStaffConsole(\''+escapeHtml(h.org_id)+'\')">'+
-      '<span class="console-opt-ico">'+(o.emoji||'\u{1F3E2}')+'</span>'+
+    return '<button class="console-opt" onclick="pickStaffConsole('+jsArg(h.org_id)+')">'+
+      '<span class="console-opt-ico">'+escapeHtml(o.emoji||'\u{1F3E2}')+'</span>'+
       '<span><span class="console-opt-n">'+escapeHtml(o.name||h.org_id)+'</span>'+
       '<span class="console-opt-r">'+escapeHtml(h.position)+'</span></span></button>';
   }).join('');
