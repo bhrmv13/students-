@@ -26,7 +26,23 @@ function getSession(){
     return s;
   }catch(e){ return null; }
 }
-function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function clearSession(){
+  try{
+    sessionStorage.removeItem(SESSION_KEY);
+    /* a tab left over from an older sign-in must not end a newer one */
+    const mine=readToken(), kept=JSON.parse(localStorage.getItem(KEEP_KEY)||'null');
+    if(!mine||!kept||kept.token===mine) localStorage.removeItem(KEEP_KEY);
+  }catch(e){}
+}
+/* "Keep me signed in": a copy that outlives the tab, brought back by keep.js. Called at the
+   sign-in doors only, so it opens where the person signed in and never inside a console
+   that asked for the password again. */
+const KEEP_KEY='bmuKeep';
+function keepSignIn(){
+  const box=document.getElementById('keepIn');
+  if(!SERVER||!box||!box.checked) return;
+  try{ localStorage.setItem(KEEP_KEY,JSON.stringify({token:readToken(),session:getSession()})); }catch(e){}
+}
 
 
 /* ── credentials ──
@@ -370,7 +386,7 @@ async function serverPost(path,body,keepalive){
   if(res.status===401) signInAgain();
   return data;
 }
-/* The token is the proof of who you are. It lives as long as the tab does. */
+/* The token is the proof of who you are. It lives as long as the tab does, unless it is kept (keepSignIn). */
 const TOKEN_KEY='bmuToken';
 function readToken(){
   try{ return sessionStorage.getItem(TOKEN_KEY)||null; }catch(e){ return null; }
@@ -386,7 +402,8 @@ function serverSignOut(){
 /* the server no longer knows this session: it ended, or the password was changed elsewhere */
 function signInAgain(){
   const s=getSession(), a=s&&accountFor(s.account_id);
-  saveToken(null); clearSession();
+  if(!s&&!readToken()) return; /* already on the way out */
+  clearSession(); saveToken(null);
   location.replace((a?a.kind==='staff':(s&&s.portal==='org'))?'staff.html':'index.html');
 }
 function privateData(){

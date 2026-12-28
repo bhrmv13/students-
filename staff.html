@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/keep.js"></script>
+<script>
+  /* Already signed in: go on before the form is drawn. */
+  try{
+    if(sessionStorage.getItem('bmuToken')&&sessionStorage.getItem('bmuSession'))
+      location.replace(JSON.parse(sessionStorage.getItem('bmuSession')).portal==='org'?'org.html':'app.html');
+  }catch(e){}
+</script>
 </head>
 <body>
 
@@ -36,6 +44,7 @@
         </div>
       </div>
       <div class="login-error" id="staffError">Something is not right.</div>
+      <label class="keep-in"><input type="checkbox" id="keepIn"> Keep me signed in on this device</label>
       <button class="pg-action login-btn" style="width:100%;justify-content:center" type="submit">Sign in</button>
       <div class="join-first" id="joinLink"><span>First time here?</span><button type="button" class="pg-action-outline" onclick="openJoin('staff',openStaffDoor)">Set up your account with a join code</button></div>
     </form>
