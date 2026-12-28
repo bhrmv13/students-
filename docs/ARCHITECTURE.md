@@ -162,6 +162,10 @@ portal are separate documents: publishing a week or pulling a dish in `org.html`
 an empty store renders exactly the shipped data. This is also the first real call site for
 `can('publish')` — until now the console drew a permission tick that gated nothing.
 
+The HelpDesk inbox works the same way through `localStorage.bmuInbox`, keyed by table then row id.
+Resolving an item in the console stores `{status, handled_by}` there, and Lost & Found lays it over
+the seeded row, which keeps its own Lost/Found status for the filters.
+
 The Food page is the one place the portal reads the signed-in identity: `accounts.residence` decides
 whether the residents' weekly sheet is shown at all. It is a visibility rule rather than a gate —
 the Canteen counter is open to everyone and the page says so beside it — and it is the first step of
@@ -190,9 +194,10 @@ behind an active filter.
 
 ## State and persistence
 
-Everything except the theme is in-memory and resets on reload — there is no backend yet, so a
-posted announcement or bought ticket lives until refresh. Theme preference is the one exception and
-persists in `localStorage`, because it is a device preference rather than app data.
+Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
+bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
+the theme, changed passwords (`bmuCreds`), and what the consoles change on the student side
+(`bmuCatering`, `bmuInbox`).
 
 `CAL_EVENT_DAYS`, `chatCustomizations`, `therBookedDays` and friends are session state of the kind
 that becomes real tables once auth exists.

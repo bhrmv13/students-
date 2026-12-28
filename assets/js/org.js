@@ -106,7 +106,10 @@ function renderOrgOverview(){
 /* ── inbox: the proof that the two sides mirror ── */
 function orgInboxItems(){
   if(!ORG.inbox) return [];
-  return (DB[ORG.inbox]||[]);
+  /* the seeded row with whatever the desk has done to it laid over the top */
+  return (DB[ORG.inbox]||[]).map(function(i){
+    return Object.assign({},i,inboxAction(ORG.inbox,i.id));
+  });
 }
 function renderOrgInbox(){
   const box=document.getElementById('orgInbox');
@@ -144,8 +147,7 @@ function resolveInboxItem(id){
   if(!can('act')) return;
   const item=orgInboxItems().find(function(x){return x.id===id;});
   if(!item||item.status==='Resolved') return;
-  item.status='Resolved';
-  item.handled_by=ME.name+' · '+ME.position;
+  setInboxAction(ORG.inbox,id,{status:'Resolved',handled_by:ME.name+' · '+ME.position});
   renderOrgInbox();
   renderOrgOverview();
 }
