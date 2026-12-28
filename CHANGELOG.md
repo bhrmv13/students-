@@ -11,6 +11,12 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.1.4.0 — 2026-12-28
+
+**What testers asked for.** Log out, Settings and a light/dark switch stay at the bottom of the sidebar; on phones the
+end of the list was cut off below the screen. The radio can be paused or stopped from any page. In Messages on a phone,
+a swipe goes to the next filter. Your row on the quiz leaderboard is highlighted and says "You".
+
 ## v1.1.2.0 — 2026-12-28
 
 **One menu for switching consoles.** *Switch console*, a button at the top of the portal and of every console, shows where you are and
