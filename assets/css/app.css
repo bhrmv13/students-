@@ -1587,3 +1587,13 @@ input{font-family:inherit}
   .sdk-pad button{min-height:52px;padding:0}
 }
 @media (hover:none){ .sdk-keys{display:none} }
+
+/* ── birthdays ── */
+.bday-pick{display:grid;grid-template-columns:1fr 2fr;gap:var(--sp-1)}
+.bday-check{display:flex;align-items:center;gap:var(--sp-1);margin-top:var(--sp-1);font-size:var(--fs-sm);color:var(--t2);cursor:pointer}
+.bday-check input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent-dk)}
+.bday-own{text-align:center;color:var(--text);padding:var(--sp-1) 0 var(--sp-2)}
+.bday-cake{font-size:3.5rem;line-height:1.2}
+.bday-row{flex-wrap:wrap}
+.bday-name{flex:1;min-width:8rem;font-weight:600}
+#notifyRow .theme-opt-desc{margin-top:var(--sp-1)}
