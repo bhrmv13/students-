@@ -253,7 +253,7 @@ behind an active filter.
 Most state is in-memory and resets on reload — there is no backend yet, so a posted announcement or
 bought ticket lives until refresh. The exceptions persist in `localStorage`, in that browser only:
 the theme, changed passwords (`bmuCreds`), messages in demo mode (`bmuMessages`), how each chat looks to you
-(`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), and what the consoles change on the student side
+(`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), and what the consoles change on the student side
 (`bmuCatering`, `bmuInbox`, `bmuClubs`).
 
 `CAL_EVENT_DAYS`, `therBookedDays` and friends are session state of the kind
