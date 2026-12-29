@@ -37,3 +37,20 @@ export const TABLES = {
   notifications: [{ id: 'n1', account_id: A, text: 'note to A' }, { id: 'n2', account_id: null, text: 'to all' }],
   library_loans: [{ id: 'l1', account_id: A, title: 'loan of A' }],
 };
+
+/* A small timetable in the shape EduPage sends. */
+export const EDUPAGE = { tables: [
+  { id: 'periods', data_rows: [1, 2, 3].map((n) => ({ id: String(n), period: String(n), starttime: '1' + n + ':00', endtime: '1' + (n + 1) + ':00' })) },
+  { id: 'classes', data_rows: [{ id: '*1', name: '2AF3' }, { id: '*2', name: '2PM7+2LOG' }] },
+  { id: 'subjects', data_rows: [{ id: '*1', name: 'Introduction to Finance LEC', short: 'FIN201 (LEC)' }, { id: '*2', name: 'Intro to Python (Elec)', short: 'ICT201 (Elec)' }] },
+  { id: 'teachers', data_rows: [{ id: '*1', short: 'Ann.B' }] },
+  { id: 'classrooms', data_rows: [{ id: '*1', short: 'D201' }] },
+  { id: 'groups', data_rows: [{ id: '*1', name: 'Entire class', classid: '*1', entireclass: true }, { id: '*2', name: 'Entire class', classid: '*2', entireclass: true }, { id: '*3', name: 'PYTHON', classid: '*2', entireclass: false }] },
+  { id: 'lessons', data_rows: [
+    { id: '*1', subjectid: '*1', teacherids: ['*1'], classids: ['*1', '*2'], groupids: ['*1', '*2'], durationperiods: 1 },
+    { id: '*2', subjectid: '*2', teacherids: [], classids: ['*2'], groupids: ['*3'], durationperiods: 2 }] },
+  { id: 'cards', data_rows: [
+    { id: '*1', lessonid: '*1', period: '3', days: '01000', weeks: '1', classroomids: ['*1'] },
+    { id: '*2', lessonid: '*2', period: '1', days: '10000', weeks: '10', classroomids: [] },
+    { id: '*3', lessonid: '*2', period: '', days: '', weeks: '1', classroomids: [] }] },
+] };

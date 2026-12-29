@@ -28,6 +28,13 @@ it opens the app lock with Face ID, plays the radio with the screen locked, and 
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
 
+## v1.2.1.0 — 2026-12-28
+
+**BMU's class timetable in the calendar.** The Classes tab shows your own group's week from the timetable BMU publishes
+on EduPage, and any other group's week can be chosen. The server reads it again when its copy is more than 15 minutes
+old, so changes at BMU appear here too. Your classes for the next seven days are also among the events in the
+Overview. The invented BBA-2501 week is gone.
+
 ## v1.2.0.0 — 2026-12-28
 
 **Features that only looked as if they worked now do.** What you send or choose is saved on the server, reaches the

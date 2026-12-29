@@ -203,15 +203,81 @@ function keepOnly(selector,mine,emptyId){
   });
   if(emptyId) document.getElementById(emptyId).style.display=shown?'none':'';
 }
-/* The weekly timetables run Monday first; today's column carries a badge. */
-function markTimetableToday(){
-  const i=(appToday().getDay()+6)%7;
-  document.querySelectorAll('.tt-week').forEach(function(w){
-    const day=w.querySelectorAll('.tt-day')[i];
-    if(!day) return;
-    day.classList.add('today');
-    day.querySelector('.tt-day-hd').insertAdjacentHTML('beforeend',' <span class="tt-today-badge">Today</span>');
-  });
+/* ── class timetable ──
+   BMU publishes it on EduPage; the server reads it there and sends one group's week. */
+const TT_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const TT_COLORS=['var(--navy-ink)','#7C3AED','#16A34A','#0EA5E9','#F97316','#DB2777'];
+const TT_FRESH=15*60000;
+let ttGroup=null, ttAsked=0, ttTurn=0, myClasses=[];
+function noClassesOn(iso){
+  return ((DB.config||{}).no_classes||[]).find(function(b){return iso>=b.from&&iso<=b.to;})||null;
+}
+/* asks again when the calendar is opened and the last answer is a quarter of an hour old */
+async function loadTimetable(again){
+  if(!again&&Date.now()-ttAsked<TT_FRESH) return;
+  ttAsked=Date.now();
+  if(ttGroup===null) ttGroup=ME.group||'';
+  const group=ttGroup, turn=++ttTurn;
+  let r=null;
+  if(SERVER) try{ r=await serverPost('timetable',{token:readToken(),group:group}); }catch(e){}
+  if(turn!==ttTurn) return;   /* another group was picked meanwhile */
+  if(!r||!r.classes||!r.at){ ttAsked=0; r=null; }
+  renderTimetable(r);
+  if(group===(ME.group||'')){ myClasses=r?r.classes:[]; renderWeekAhead(); renderMainCalendar(); }
+}
+function pickTimetableGroup(group){ ttGroup=group; loadTimetable(true); }
+function classDetail(c){
+  return [c.kind,c.room,c.teacher,c.part?'only '+c.part:'',c.weeks].filter(Boolean).join(' · ');
+}
+function renderTimetable(r){
+  const url=((DB.config||{}).timetable_url)||'';
+  const link=url?' <a class="card-link" href="'+escapeHtml(url)+'" target="_blank" rel="noopener">Open BMU\'s timetable</a>':'';
+  const info=document.getElementById('ttInfo'), empty=document.getElementById('ttEmpty');
+  const week=document.getElementById('ttWeek'), note=document.getElementById('ttNote');
+  const classes=r?r.classes:[];
+  document.getElementById('ttPick').style.display=r?'':'none';
+  if(r){
+    const at=new Date(r.at+5*36e5).toISOString();   /* Tashkent */
+    info.innerHTML='From BMU\'s timetable, checked '+(at.slice(0,10)===isoDate(appToday())?'today':Number(at.slice(8,10))+' '+MONTH_ABBR[at.slice(5,7)-1])+' at '+at.slice(11,16)+'.'+link;
+    const known=r.groups.indexOf(ttGroup)!==-1;
+    document.getElementById('ttGroup').innerHTML=(known?'':'<option value="" selected>Choose</option>')+r.groups.map(function(g){
+      return '<option value="'+escapeHtml(g)+'"'+(g===ttGroup?' selected':'')+'>'+escapeHtml(g)+'</option>';
+    }).join('');
+  } else info.innerHTML='';
+  empty.style.display=classes.length?'none':'';
+  empty.innerHTML=!r?'The timetable can\'t be loaded right now.'+link
+    :ttGroup?'BMU\'s timetable has no classes for '+escapeHtml(ttGroup)+'. Choose another group above.':'Your account has no group yet. Choose one above.';
+  const off=noClassesOn(isoDate(appToday()));
+  note.style.display=off&&classes.length?'':'none';
+  if(off){
+    const back=dateOf(off.to); back.setDate(back.getDate()+1);
+    note.textContent='No classes until '+back.getDate()+' '+MONTH_NAMES[back.getMonth()]+' '+back.getFullYear()+': '+off.label+'. The week below is the one BMU has published now, and it changes here when BMU changes it.';
+  }
+  week.style.display=classes.length?'':'none';
+  const today=(appToday().getDay()+6)%7, last=classes.reduce(function(m,c){return Math.max(m,c.day);},4), color={};
+  classes.forEach(function(c){ if(!color[c.code]) color[c.code]=TT_COLORS[Object.keys(color).length%TT_COLORS.length]; });
+  week.innerHTML=TT_DAYS.slice(0,last+1).map(function(name,i){
+    const now=i===today&&!off;
+    return '<div class="tt-day'+(now?' today':'')+'"><div class="tt-day-hd">'+name+(now?' <span class="tt-today-badge">Today</span>':'')+'</div>'+
+      classes.filter(function(c){return c.day===i;}).map(function(c){
+        return '<div class="tt-class" style="border-left-color:'+color[c.code]+'"><div class="tt-time">'+escapeHtml(c.start)+' – '+escapeHtml(c.end)+'</div>'+
+          '<div class="tt-course">'+escapeHtml(c.name||c.code)+'</div><div class="tt-meta">'+escapeHtml([c.code,classDetail(c)].filter(Boolean).join(' · '))+'</div></div>';
+      }).join('')+'</div>';
+  }).join('');
+}
+/* Your own classes for the next seven days, among the events. No further, because BMU's
+   timetable says how a week looks and not until when. */
+function renderWeekAhead(){
+  document.querySelectorAll('#calEvents .ev-row[data-class]').forEach(function(r){r.remove();});
+  for(let i=0;i<7;i++){
+    const d=appToday(); d.setDate(d.getDate()+i);
+    if(noClassesOn(isoDate(d))) continue;
+    myClasses.filter(function(c){return c.day===(d.getDay()+6)%7;}).forEach(function(c){
+      const row=calRow(d,c.name||c.code,c.start+' – '+c.end+' · '+classDetail(c),'var(--navy-ink)','academic');
+      row.dataset.class='1';
+      row.onclick=function(){switchCalMode('classes');};
+    });
+  }
 }
 function renderMyClubMeetings(){
   const mine=(DB.clubs||[]).filter(function(c){return c.schedule&&ME.clubIds.indexOf(c.id)!==-1;});
@@ -240,8 +306,6 @@ function renderPersonalBlocks(){
     (p.programme?'<div class="cv-pv-exp-meta">British Management University'+(p.study_years?' · '+escapeHtml(p.study_years):'')+'</div>':'')+'</div>';
 
   keepOnly('[data-group]',function(el){return el.dataset.group===ME.group;});
-  keepOnly('.tt-week[data-group]',function(el){return el.dataset.group===ME.group;},'ttEmpty');
-  markTimetableToday();
   renderMyClubMeetings();
 }
 /* ── profile picture ── */
@@ -632,6 +696,7 @@ function showPage(id){
   document.title=(name?name.textContent:'My Profile')+" · Students' BMU";
   markActiveChatRead();
   if(id==='media') loadMediaFiles();
+  if(id==='calendar') loadTimetable();
   if(document.documentElement.clientWidth<=768) closeMobileDrawers();
 }
 /* Opens what the address names; false when it names nothing. */
@@ -1664,6 +1729,7 @@ function renderCalendarEvents(){
     const row=calRow(eventDate(e),e.title,e.time_label,e.accent_color,e.category);
     row.onclick=function(){openCalendarEvent(e.id);};
   });
+  renderWeekAhead();
   renderMyCalendar();
   renderMainCalendar();
   renderMapEvents();
