@@ -70,7 +70,7 @@ function clubsDeskStats(){
     {n:t.tracker.length, l:'Clubs in the activity log'},
     {n:acts.reduce(function(n,a){return n+a.held;},0), l:'Sessions held'},
     {n:acts.filter(function(a){return a.recent>0;}).length, l:'Clubs that met in the last 30 days'},
-    {n:clubProposals().filter(function(p){return p.status==='Waiting';}).length, l:'Proposals waiting'}
+    {n:waitingItems().length, l:'Proposals waiting'}
   ];
 }
 
@@ -132,7 +132,7 @@ function openTrackedClub(id){
 
 /* ── the student Clubs page ── */
 function renderClubsList(){
-  document.getElementById('clubsListNote').innerHTML='What students read on the Clubs page. Changes show there straight away, in this browser until the site has a server.'+
+  document.getElementById('clubsListNote').innerHTML='What students read on the Clubs page. Changes show there straight away.'+
     (can('act')?'':' <b>Your level is view-only.</b>');
   document.getElementById('clubsList').innerHTML=clubsWithEdits().map(function(c){
     return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(c.emoji+' '+c.name)+'</div>'+
@@ -156,44 +156,15 @@ function openClubEditor(id){
     field('description','Description','<textarea class="form-textarea" id="ce-description" maxlength="600">'+escapeHtml(c.description||'')+'</textarea>')+
     '<button class="pg-action" onclick="saveClubEdit('+jsArg(id)+')">Save</button>');
 }
-function saveClubEdit(id){
+async function saveClubEdit(id){
   if(!can('act')) return;
   const val=function(k){ return document.getElementById('ce-'+k).value.trim(); };
   const n=parseInt(val('members'),10);
-  setClubEdit(id,{schedule:val('schedule'),location:val('location'),description:val('description'),members:n>=0?n:null});
-  closeModal();
-  renderClubsList();
+  if(await setClubEdit(id,{schedule:val('schedule'),location:val('location'),description:val('description'),members:n>=0?n:null})) closeModal();
 }
 function toggleClubHidden(id){
-  if(!can('act')) return;
   const c=clubsWithEdits().find(function(x){return x.id===id;});
-  if(c) setClubEdit(id,{hidden:!c.hidden});
-  renderClubsList();
-}
-
-/* ── proposals from students ── */
-function renderClubProposals(){
-  document.getElementById('orgInboxNote').innerHTML='New clubs that students have proposed. The student sees your answer on the Clubs page.'+
-    (can('act')?'':' <b>Your level is view-only.</b>');
-  const list=clubProposals().slice().reverse();
-  document.getElementById('orgInbox').innerHTML=list.map(function(p){
-    const waiting=p.status==='Waiting';
-    return '<div class="lf-item"><div class="lf-thumb">🗳️</div><div class="lf-body">'+
-      '<div class="lf-hd"><div class="lf-title">'+escapeHtml(p.name)+'</div><span class="pill '+PROPOSAL_PILL[p.status]+'">'+escapeHtml(p.status)+'</span></div>'+
-      '<div class="lf-meta">'+escapeHtml(p.category)+' · proposed by '+escapeHtml(p.by_name)+' on '+escapeHtml(clubDay(isoDay(new Date(p.at))))+'</div>'+
-      '<div class="lf-desc">'+escapeHtml(p.reason||'No reason given.')+'</div>'+
-      '<div class="lf-foot"><div class="lf-poster">'+(p.handled_by?'Answered by '+escapeHtml(p.handled_by):'Waiting for an answer')+'</div>'+
-      (waiting&&can('act')
-        ? '<span class="cl-btns"><button class="jbtn joined" onclick="answerProposal('+jsArg(p.id)+',\'Declined\')">Decline</button>'+
-          '<button class="jbtn join" onclick="answerProposal('+jsArg(p.id)+',\'Approved\')">Approve</button></span>':'')+
-      '</div></div></div>';
-  }).join('')||'<div class="cv-pv-empty">No proposals yet.</div>';
-}
-function answerProposal(id,status){
-  if(!can('act')) return;
-  updateClubProposal(id,{status:status,handled_by:ME.position});
-  renderClubProposals();
-  renderOrgOverview();
+  if(c&&can('act')) setClubEdit(id,{hidden:!c.hidden});
 }
 
 /* ── import ── */
@@ -350,7 +321,7 @@ function renderClubsDesk(){
   if(!isClubsDesk()) return;
   document.getElementById('orgTabActivity').style.display='';
   document.getElementById('orgTabClubs').style.display='';
-  document.getElementById('orgTabInbox').textContent='Proposals';
+  document.getElementById('orgInboxName').textContent='Proposals';
   renderClubActivity();
   renderClubsList();
 }

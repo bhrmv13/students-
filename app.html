@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bmu-messenger.bmu-platform.workers.dev wss://bmu-messenger.bmu-platform.workers.dev http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'self'">
-<script src="assets/js/keep.js"></script>
+<script>
+/* Every style and script address carries the time this page was published, so a browser cannot pair a new page
+   with an older saved file. List files here, never in plain tags (docs/ARCHITECTURE.md, "New versions"). */
+function useFiles(){
+  const stamp='?v='+Date.parse(document.lastModified);
+  document.write(Array.from(arguments).map(function(f){
+    return /\.css$/.test(f)?'<link rel="stylesheet" href="assets/css/'+f+stamp+'">':'<script src="assets/js/'+f+stamp+'"><\/script>';
+  }).join(''));
+}
+useFiles('keep.js');
+</script>
 <script>
   /* Guard: bounce to sign-in before any of the portal renders. */
   if(!sessionStorage.getItem('bmuSession')){
@@ -20,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css">
+<script>useFiles('app.css')</script>
 </head>
 <body>
 
@@ -142,10 +152,6 @@
 
 <!-- GROUPS & MESSAGES -->
 <div class="page-groups-wrap" id="page-groups">
-  <div class="pg-hd">
-    <div><div class="pg-title">Messages</div><div class="pg-sub">Academic groups, friends and BMU community</div></div>
-    <div class="pg-action" onclick="createNewGroup()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New group</div>
-  </div>
   <div class="groups-layout" id="chatLayout"></div>
 </div>
 
@@ -307,7 +313,7 @@
   <div class="pg-hd">
     <div>
       <div class="pg-title">Media</div>
-      <div class="pg-sub">Photos and videos shared by BMU students</div>
+      <div class="pg-sub">Photos shared by BMU students</div>
       <div class="mod-badge" onclick="showPage('clubs')">📸 Moderated by Media Club</div>
     </div>
     <div class="pg-actions">
@@ -325,7 +331,7 @@
     <div class="media-grid" id="mediaGrid"></div>
     <div class="media-sidebar">
       <div class="card" style="margin-bottom:0">
-        <div class="card-hd"><div class="card-title">Albums</div><div class="card-link" onclick="openNewAlbumModal()">New album</div></div>
+        <div class="card-hd"><div class="card-title">Albums</div></div>
         <div class="med-albums" id="mediaAlbums"></div>
       </div>
     </div>
@@ -336,7 +342,7 @@
 <div class="page" id="page-map">
   <div class="pg-hd">
     <div><div class="pg-title">Map</div><div class="pg-sub">Find your friends on campus and see what's planned nearby</div></div>
-    <div class="pg-action-outline sharing" id="locBtn" onclick="toggleLocationShare(this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Sharing location</div>
+    <div class="pg-action-outline" id="locBtn" onclick="openPlaceModal()"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10a8 8 0 10-16 0c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>Say where I am</div>
   </div>
   <div class="map-layout">
     <div>
@@ -360,10 +366,6 @@
             <rect x="560" y="400" width="200" height="86" rx="10" fill="var(--navy-ink)" opacity=".13"/>
             <text x="660" y="450" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="18" fill="var(--navy-ink)" opacity=".55">Dormitory</text>
           </svg>
-          <div class="map-pin pin-me" style="left:15%;top:32%" title="You are here">
-            <div class="pin-dot"><span id="mapMeInitials"></span></div>
-            <div class="pin-label">You</div>
-          </div>
         </div>
         <div class="map-legend">
           <div class="map-legend-item" id="mapLegendMe"><div class="map-legend-dot" style="background:var(--green)"></div>You</div>
@@ -374,7 +376,7 @@
       <div class="card" style="margin-bottom:0">
         <div class="card-hd"><div class="card-title">Friends nearby</div></div>
         <div style="padding:0 0 var(--sp-1h)">
-          <div class="cv-pv-empty" style="padding:0 var(--sp-2)">None of your friends are sharing their location right now.</div>
+          <div id="mapFriends"></div>
         </div>
       </div>
       <div class="ev-list-card">
@@ -755,6 +757,7 @@
           <div class="cv-skill-add"><input class="form-input" id="cvSkillInput" type="text" placeholder="e.g. Excel, Power BI…" onkeydown="if(event.key==='Enter'){event.preventDefault();addCVSkill()}"><div class="pg-action-outline" onclick="addCVSkill()">Add</div></div>
         </div>
         <div class="pg-action" onclick="downloadCV()" style="margin-top:var(--sp-1h)"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download CV</div>
+        <div class="pg-sub" id="cvKept" role="status" style="margin:var(--sp-1) 0 0"></div>
       </div>
       <div class="cv-preview" id="cvPreview">
         <div class="cv-pv-name" id="cvPvName"></div>
@@ -879,7 +882,7 @@
   </div>
 
   <div class="svc-tab-content active" id="gym-book">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Reserve a court or pitch. Slots are hourly — pick a day and time, and it lands on your Calendar.</div>
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Reserve a court or pitch. Slots are hourly. Pick a day and time, and the sports hall confirms it.</div>
     <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Your bookings</div></div>
     <div class="ev-list-card" style="margin-bottom:var(--sp-2)">
       <div id="myBookingsList">
@@ -949,11 +952,6 @@
           <div class="sub-plan-name" id="gymPlanName">No membership yet</div>
           <div class="sub-status" id="gymPlanStatus">Choose a plan below</div>
         </div>
-        <span class="pill" id="gymStatusPill" style="background:rgba(255,255,255,.16);color:#fff;display:none">Active</span>
-      </div>
-      <div class="sub-progress-wrap">
-        <div class="progress-track"><div class="progress-fill" id="gymProgressFill" style="width:0"></div></div>
-        <div class="sub-progress-label"><span id="gymDaysLeft"></span></div>
       </div>
     </div>
     <div class="card-hd" style="padding-left:0;padding-right:0"><div class="card-title">Choose a plan</div></div>
@@ -977,13 +975,9 @@
         <button class="jbtn join" style="margin-top:var(--sp-1h)" onclick="selectGymPlan('annual','Annual Membership',1900000)">Select</button>
       </div>
     </div>
-    <div class="pg-action" onclick="renewGymSub()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Start this plan</div>
-    <div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)"><div class="card-title">Payment history</div></div>
-    <div class="ev-list-card">
-      <div id="gymPaymentHistory">
-        <div class="ev-row" id="gymNoPayments" style="cursor:default"><div class="ev-inf"><div class="ev-tit" style="color:var(--t3)">No payments yet</div></div></div>
-      </div>
-    </div>
+    <div class="pg-action" id="gymAsk" onclick="askForPlan()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Ask for this plan</div>
+    <div class="card-hd" style="padding-left:0;padding-right:0;margin-top:var(--sp-2)"><div class="card-title">What you asked for</div></div>
+    <div id="gymRequests"></div>
   </div>
 </div>
 
@@ -1071,7 +1065,7 @@
 
   <div class="svc-tab-content" id="lrc-rentals">
     <div class="ev-list-card">
-      <div class="ev-list-hd">Currently borrowed</div>
+      <div class="ev-list-hd">Your books</div>
       <div id="lrcRentalsList"></div>
     </div>
   </div>
@@ -1162,9 +1156,9 @@
         <button class="pg-action" onclick="openCreateRoom()">Create room</button>
       </div>
     </div>
-    <div class="card-title" style="padding:var(--sp-1h) 0 var(--sp-1)">Public rooms</div>
+    <div class="card-title" style="padding:var(--sp-1h) 0 var(--sp-1)">Open rooms</div>
     <div class="study-grid" id="jeoRoomsList"></div>
-    <div class="card-title" style="padding:var(--sp-2) 0 var(--sp-1)">Solo board <span class="jeo-score" id="jeoScore">0 pts</span></div>
+    <div class="card-title" style="padding:var(--sp-2) 0 var(--sp-1)"><span id="jeoBoardName">Solo board</span> <span class="jeo-score" id="jeoScore">0 pts</span></div>
     <div class="jeo-board" id="jeoBoard"></div>
   </div>
 
@@ -1249,7 +1243,6 @@
       <div class="mod-badge" onclick="showPage('clubs')">🤝 BMU Student Club</div>
     </div>
     <div class="pg-actions">
-      <div class="pg-action-outline" onclick="switchVolTab('fund')"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Start a fundraiser</div>
     </div>
   </div>
   <div class="tabs">
@@ -1286,7 +1279,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">BMU HeartHands</div></div>
         <div class="lf-meta">BMU's charity arm — fundraisers, care packages &amp; outreach</div>
-        <div class="lf-foot"><div class="lf-poster">Campaigns announced in chat</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Campaigns announced in chat</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1294,7 +1287,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">MedClowns</div></div>
         <div class="lf-meta">Bringing smiles to children's hospitals — clown therapy &amp; play</div>
-        <div class="lf-foot"><div class="lf-poster">Sundays training · monthly hospital visits</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Sundays training · monthly hospital visits</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1302,7 +1295,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Environmental Action</div></div>
         <div class="lf-meta">Tree planting, clean-ups, recycling drives</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Saturdays · 10:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Saturdays · 10:00</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1310,7 +1303,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Elderly Care Visits</div></div>
         <div class="lf-meta">Weekly visits to Tashkent care homes</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Sundays · 14:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Sundays · 14:00</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1318,7 +1311,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Animal Shelter Support</div></div>
         <div class="lf-meta">Feeding, walks and adoption events</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Bi-weekly · Saturdays</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Bi-weekly · Saturdays</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1326,7 +1319,7 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Education Outreach</div></div>
         <div class="lf-meta">Free tutoring for local schoolchildren</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Wednesdays · 17:00</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Meets: Wednesdays · 17:00</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
     <div class="lf-item">
@@ -1334,58 +1327,13 @@
       <div class="lf-body">
         <div class="lf-hd"><div class="lf-title">Disaster Relief Response</div></div>
         <div class="lf-meta">On-call for emergency response campaigns</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: As needed</div><button class="jbtn join" onclick="toggleJoin(this)">Join</button></div>
+        <div class="lf-foot"><div class="lf-poster">Meets: As needed</div><button class="jbtn join">Ask to join</button></div>
       </div>
     </div>
   </div>
 
   <div class="svc-tab-content" id="vol-fund">
-    <div class="fund-card">
-      <div class="fund-hd">
-        <div class="fund-emoji">🏫</div>
-        <div>
-          <div class="fund-title">Books for Riverside School</div>
-          <div class="fund-org">Education Outreach community</div>
-        </div>
-      </div>
-      <div class="fund-desc">Help us stock a new library corner for 120 schoolchildren in the Riverside district.</div>
-      <div class="fund-progress">
-        <div class="fund-amounts"><span><b>3,240,000</b> so'm raised</span><span>Goal: 5,000,000 so'm</span></div>
-        <div class="progress-track"><div class="progress-fill green" style="width:65%"></div></div>
-      </div>
-      <div class="fund-foot">
-        <div class="fund-days">12 days left · 84 donors</div>
-        <div class="donate-amounts">
-          <div class="donate-amt" onclick="pickDonateAmt(this)">10,000</div>
-          <div class="donate-amt" onclick="pickDonateAmt(this)">25,000</div>
-          <div class="donate-amt" onclick="pickDonateAmt(this)">50,000</div>
-          <button class="jbtn join" onclick="donateToFund(this)">Donate</button>
-        </div>
-      </div>
-    </div>
-    <div class="fund-card">
-      <div class="fund-hd">
-        <div class="fund-emoji">🐕</div>
-        <div>
-          <div class="fund-title">Winter Shelter for Strays</div>
-          <div class="fund-org">Animal Shelter Support community</div>
-        </div>
-      </div>
-      <div class="fund-desc">Building insulated shelters before winter hits — every donation buys materials for one shelter.</div>
-      <div class="fund-progress">
-        <div class="fund-amounts"><span><b>980,000</b> so'm raised</span><span>Goal: 2,000,000 so'm</span></div>
-        <div class="progress-track"><div class="progress-fill green" style="width:49%"></div></div>
-      </div>
-      <div class="fund-foot">
-        <div class="fund-days">25 days left · 37 donors</div>
-        <div class="donate-amounts">
-          <div class="donate-amt" onclick="pickDonateAmt(this)">10,000</div>
-          <div class="donate-amt" onclick="pickDonateAmt(this)">25,000</div>
-          <div class="donate-amt" onclick="pickDonateAmt(this)">50,000</div>
-          <button class="jbtn join" onclick="donateToFund(this)">Donate</button>
-        </div>
-      </div>
-    </div>
+    <div class="cv-pv-empty">No fundraiser is running right now.</div>
   </div>
 
   <div class="svc-tab-content" id="vol-research">
@@ -1489,11 +1437,12 @@
       <div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="fbAnon" style="width:16px;height:16px"><label for="fbAnon" style="font-size:var(--fs-sm);color:var(--t2)">Submit anonymously</label></div>
       <div class="pg-action" onclick="submitSUFeedback()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Submit to the SU</div>
     </div>
+    <div id="myFeedback"></div>
   </div>
 
   <!-- Tickets -->
   <div class="svc-tab-content" id="su-tickets">
-    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">SU-run events — tickets are added straight to your Calendar</div>
+    <div class="pg-sub" style="margin:0 0 var(--sp-1h)">SU-run events. Reserve here, and pay the SU for tickets that are not free. They land on your Calendar.</div>
     <div id="suTicketsList"></div>
     <div class="ev-list-card">
       <div class="ev-list-hd">My tickets</div>
@@ -1544,12 +1493,6 @@
   <div class="mag-reader-body"><iframe id="magReaderFrame" title="BMU Magazine reader" src="about:blank"></iframe></div>
 </div>
 
-<script src="assets/js/core.js"></script>
-<script src="assets/js/lock.js"></script>
-<script src="assets/js/devices.js"></script>
-<script src="assets/js/messenger.js"></script>
-<script src="assets/js/sudoku.js"></script>
-<script src="assets/js/birthdays.js"></script>
-<script src="assets/js/app.js"></script>
+<script>useFiles('core.js','lock.js','devices.js','messenger.js','people.js','shared.js','sudoku.js','birthdays.js','app.js')</script>
 </body>
 </html>

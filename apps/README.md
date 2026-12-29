@@ -29,7 +29,17 @@ the same key as the installed app, so losing the key means that everyone has to 
 ## iPhone
 
 `ios/StudentsBMU.xcodeproj` needs Xcode 16 or later. Choose a team under Signing & Capabilities, connect an iPhone and
-press Run. With a free Apple account the app stops opening after 7 days. TestFlight and the App Store need the paid
-Apple Developer Program. The Home Screen version has notifications; this app does not.
+press Run. With a free Apple account the app stops opening after 7 days and has to be installed again. TestFlight and
+the App Store need the paid Apple Developer Program.
 
-`.github/workflows/ios.yml` builds the app and opens it in a simulator whenever `ios/` changes.
+It shows the live site and adds what a page cannot do there:
+
+- Face ID, Touch ID or the passcode for the app lock. The site's own way, a passkey, needs a paid account in an app, so
+  `PhoneKey.swift` keeps the secret in the Keychain instead.
+- Files and photos from chats go to the share sheet. Links to other sites open in their own apps.
+- The radio plays on with the screen locked, and the app switcher shows the crest instead of the page.
+
+It has no notifications: Apple allows them only with a paid account, and the server would have to send them to Apple
+separately. The Home Screen version has them.
+
+`.github/workflows/ios.yml` builds it, runs its tests and opens it in a simulator whenever `ios/` changes.

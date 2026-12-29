@@ -11,7 +11,7 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
-## v2.0.0.0 — 2026-12-28
+## v2.0.0.0 — 2026-12-29
 
 **The portal is an app.** A new page, `get.html`, gives each device its own way to install it, and is linked from
 the sign-in page and from Settings. The links disappear once you are in the app.
@@ -21,11 +21,54 @@ installing again, and birthday notifications work as they do in the browser. An 
 the app; `apps/README.md` has the steps.
 
 **iPhone and iPad** use Safari's Add to Home Screen, which is free and also has notifications. Apple allows
-installers only from paid developer accounts, so the Xcode project in `apps/ios` is ready for one but not published.
+installers only from paid developer accounts. The iPhone app in `apps/ios` can be put on an iPhone from a Mac with Xcode;
+it opens the app lock with Face ID, plays the radio with the screen locked, and hides messages in the app switcher.
 
 **App lock.** In Settings, a person can choose a PIN for their device, off by default. They stay signed in, and the app asks
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
+
+## v1.2.0.0 — 2026-12-28
+
+**Features that only looked as if they worked now do.** What you send or choose is saved on the server, reaches the
+people it should, and is there after a reload and on your other devices.
+
+- **Requests reach an office.** Lost and found reports, court bookings, book requests, ticket reservations, feedback,
+  club proposals and song or revision requests arrive in the inbox of the organisation that answers them. The answer
+  comes back as a notification with the name of the person who gave it. Two people cannot book one court for one time.
+- **Things students share with each other.** Marketplace listings, votes, the studio chat, the film ballot and Jeopardy
+  rooms are the same for everyone and change live. Photo uploads wait for the Media Club's approval.
+- **Consoles.** Every organisation has a working inbox. Clubs can post on their page and see who joined. Menus, sold out
+  dishes, stock and the coordinator's changes to club pages are no longer kept in one browser.
+- **Your own things.** Calendar events, the CV, joined clubs, saved vacancies, read notifications and quiz points stay.
+- **Map.** Say which building you are in, and only your friends see it, for three hours. The old switch claimed to share
+  your location and did not.
+- **Removed, because nothing was behind them:** donating to invented fundraisers, playing podcasts with no recording,
+  starting exams with no questions, and applying for example vacancies. Those pages now say what is missing. A page also
+  says so while nobody from its office can sign in yet.
+
+## v1.1.9.0 — 2026-12-28
+
+**Messages in BMU's own style.** The chats use the blue of the BMU crest, with its lion faint in the background and
+groups in the shape of its shield. The time and "Read" stand once under a run of messages instead of in every bubble,
+and the bars above and below a chat are see-through. On a phone, a held message rises out of the chat, with the
+reactions above it and the actions below. An event that changes nothing on the screen no longer redraws the chat.
+
+## v1.1.8.0 — 2026-12-28
+
+**Profiles others can see, and friends.** Your photo, cover, role and bio are saved on the server, and everyone who can
+sign in sees them: in Messages, on the quiz leaderboard, and on your profile, which opens from your photo. *Add
+friends* on the Friends tab finds people by name or BMU ID. They get a request and accept or decline it. Friends see
+each other's birthday, and blocking someone ends the friendship. Names come from the university list, so *Edit profile*
+no longer pretends to change them.
+
+## v1.1.7.0 — 2026-12-28
+
+**New look for Messages.** Chats are in one list, newest first, with larger pictures and text, and the search also finds
+students you have not written to yet. Bubbles carry their own time and ticks, and each person's name keeps its colour.
+On a phone an open chat fills the screen and the phone's Back returns to the list; the message box stays above the
+keyboard. Hold a message for its actions, or pull it to the left to answer it. Warnings now appear over the chat.
+HelpDesk, Career and the desks' consoles have the same look.
 
 ## v1.1.5.0 — 2026-12-28
 

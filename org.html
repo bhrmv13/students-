@@ -6,7 +6,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" id="faviconLink">
-<script src="assets/js/keep.js"></script>
+<script>
+/* Every style and script address carries the time this page was published, so a browser cannot pair a new page
+   with an older saved file. List files here, never in plain tags (docs/ARCHITECTURE.md, "New versions"). */
+function useFiles(){
+  const stamp='?v='+Date.parse(document.lastModified);
+  document.write(Array.from(arguments).map(function(f){
+    return /\.css$/.test(f)?'<link rel="stylesheet" href="assets/css/'+f+stamp+'">':'<script src="assets/js/'+f+stamp+'"><\/script>';
+  }).join(''));
+}
+useFiles('keep.js');
+</script>
 <script>
   /* Same page boundary as the student portal — and additionally, this portal is
      only for org accounts: a student session is sent back to app.html. */
@@ -20,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css">
+<script>useFiles('app.css')</script>
 </head>
 <body>
 
@@ -51,7 +61,8 @@
         <div class="tab active" data-g="org" onclick="showOrgTab('overview')">Overview</div>
         <div class="tab" data-g="org" id="orgTabActivity" style="display:none" onclick="showOrgTab('activity')">Activity</div>
         <div class="tab" data-g="org" id="orgTabClubs" style="display:none" onclick="showOrgTab('clubs')">Clubs page</div>
-        <div class="tab" data-g="org" id="orgTabInbox" onclick="showOrgTab('inbox')">Inbox</div>
+        <div class="tab" data-g="org" id="orgTabInbox" onclick="showOrgTab('inbox')"><span id="orgInboxName">Inbox</span> <span class="npip" id="inboxBadge" style="display:none"></span></div>
+        <div class="tab" data-g="org" id="orgTabPosts" style="display:none" onclick="showOrgTab('posts')">Posts</div>
         <div class="tab" data-g="org" id="orgTabChats" style="display:none" onclick="showOrgTab('chats');markActiveChatRead()">Messages <span class="npip" id="chatBadge" style="display:none"></span></div>
         <div class="tab" data-g="org" id="orgTabMenu" style="display:none" onclick="showOrgTab('menu')">Menu</div>
         <div class="tab" data-g="org" id="orgTabStock" style="display:none" onclick="showOrgTab('stock')">Stock</div>
@@ -69,6 +80,15 @@
       <div class="svc-tab-content" id="org-inbox">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgInboxNote"></div>
         <div id="orgInbox"></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-posts">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Students read these on the club's page, under Feed.</div>
+        <div class="form-card" id="orgPostForm" style="margin-bottom:var(--sp-1h)">
+          <div class="form-row"><label class="form-label" for="orgPostText">New post</label><textarea class="form-textarea" id="orgPostText" maxlength="1000" placeholder="What should students know?"></textarea></div>
+          <button class="pg-action" onclick="publishOrgPost(this)">Publish</button>
+        </div>
+        <div id="orgPosts"></div>
       </div>
 
       <div class="svc-tab-content" id="org-activity">
@@ -117,10 +137,6 @@
   </div>
 </div>
 
-<script src="assets/js/core.js"></script>
-<script src="assets/js/devices.js"></script>
-<script src="assets/js/clubs.js"></script>
-<script src="assets/js/messenger.js"></script>
-<script src="assets/js/org.js"></script>
+<script>useFiles('core.js','devices.js','clubs.js','messenger.js','people.js','shared.js','org.js')</script>
 </body>
 </html>

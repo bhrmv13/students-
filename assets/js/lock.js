@@ -28,11 +28,18 @@ async function pinKey(pin,salt){
 
 /* ── the phone's own lock ──
    A passkey that never leaves the person's own device account. Its "prf" output is a secret only it can make. */
+/* The iPhone app has no passkeys. It keeps a secret in the phone's Keychain and gives it out after Face ID,
+   Touch ID or the passcode (apps/ios/StudentsBMU/PhoneKey.swift). */
+function appKey(what){ return window.webkit.messageHandlers.phoneKey.postMessage(what); }
+function hasAppKey(){ return !!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.phoneKey); }
 async function phoneLockAvailable(){
-  try{ return !!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }
+  try{
+    if(hasAppKey()) return await appKey('available');
+    return !!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }
   catch(e){ return false; }
 }
 async function phoneSecret(id,salt){
+  if(id==='app') return aesKey(fromB64(await appKey('read')));
   const got=await navigator.credentials.get({publicKey:{challenge:randomBytes(32),userVerification:'required',
     allowCredentials:[{type:'public-key',id:fromB64(id)}],extensions:{prf:{eval:{first:fromB64(salt)}}}}});
   const prf=got.getClientExtensionResults().prf;
@@ -40,6 +47,7 @@ async function phoneSecret(id,salt){
   return aesKey(await crypto.subtle.digest('SHA-256',prf.results.first));
 }
 async function addPhoneLock(name,privateKey){
+  if(hasAppKey()) return {id:'app',salt:'',box:await encryptWith(await aesKey(fromB64(await appKey('make'))),privateKey)};
   const made=await navigator.credentials.create({publicKey:{challenge:randomBytes(32),
     rp:{name:"Students' BMU"},user:{id:randomBytes(16),name:'App lock: '+name,displayName:'App lock: '+name},
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],

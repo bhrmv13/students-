@@ -1,4 +1,4 @@
-# Checks that the iPhone app still builds. It signs nothing and publishes nothing.
+# Checks that the iPhone app still builds and opens the site. It signs nothing and publishes nothing.
 name: iPhone app
 on:
   pull_request:
@@ -8,18 +8,26 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Build for the simulator
+      - name: Build and test in the simulator
         run: |
-          xcodebuild -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          set -o pipefail
+          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU \
+            -destination "id=$phone" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|Test Case|\*\* TEST" || {
+              grep -E "error:|failed" build.log | head -8 | while read -r line; do echo "::error::$line"; done
+              exit 1
+            }
+          echo "phone=$phone" >> "$GITHUB_ENV"
+      - name: Build for a real iPhone, unsigned
+        run: |
+          xcodebuild build -quiet -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath device CODE_SIGNING_ALLOWED=NO
       - name: Open it and take a picture
         run: |
-          phone=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$phone"
+          xcrun simctl boot "$phone" 2>/dev/null || true
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/StudentsBMU.app
           xcrun simctl launch "$phone" io.github.bhrmv13.students

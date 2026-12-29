@@ -36,13 +36,7 @@ function renderOrgIdentity(){
     ? 'Every club in one place: who is meeting, what students read, and what they propose'
     : isCatering()
     ? 'Catering console — what goes out to students, and what is left in the store'
-    : (ORG.inbox
-      ? (ORG.kind==='club'
-        ? 'Club console — what students sent you, and who can act on it'
-        : 'Organisation console — what students sent you, and who can act on it')
-      : (ORG.kind==='club'
-        ? 'Club console — your roster and the access each position carries'
-        : 'Organisation console — your roster and the access each position carries'));
+    : (ORG.kind==='club'?'Club console':'Organisation console')+': what students sent you, and who can act on it';
   renderAccountMenu(ORG.id);
   /* the mirror: jump straight to the student-facing side of this same org */
   /* Staff have no student account, so only offer the mirror to people who do —
@@ -58,7 +52,7 @@ function renderOrgIdentity(){
 /* ── overview ── */
 function renderOrgOverview(){
   const members=(DB.org_members||[]).filter(function(m){return m.org_id===ORG.id;});
-  const inbox=orgInboxItems();
+  const inbox=waitingItems();
   /* A catering console has no inbox, so reporting "0 in the inbox" would be noise.
      Show it the numbers it actually runs on instead. */
   const stats=isClubsDesk()?clubsDeskStats():isCatering()
@@ -68,7 +62,7 @@ function renderOrgOverview(){
          ? {n:residentCount(), l:'Residents to feed'}
          : {n:(DB.cafeteria_items||[]).filter(function(i){return cafeAvailable(i);}).length, l:'Items on the counter'}]
     : [{n:members.length, l:'People with access'},
-       {n:inbox.length,   l:'In the inbox'},
+       {n:inbox.length,   l:'Waiting for an answer'},
        {n:levelName(ME.level), l:'Your access level'}];
   document.getElementById('orgStats').innerHTML=stats.map(function(s){
     return '<div class="org-stat"><b>'+escapeHtml(String(s.n))+'</b>'+escapeHtml(s.l)+'</div>';
@@ -90,54 +84,71 @@ function renderOrgOverview(){
     }).join('');
 }
 
-/* ── inbox: the proof that the two sides mirror ── */
+/* ── inbox ── what students sent this organisation, whoever in it answers */
 function orgInboxItems(){
-  if(!ORG.inbox) return [];
-  /* the seeded row with whatever the desk has done to it laid over the top */
-  return (DB[ORG.inbox]||[]).map(function(i){
-    return Object.assign({},i,inboxAction(ORG.inbox,i.id));
+  return SHARED.posts.filter(function(p){return p.desk===ORG.id&&KIND_VIEW[p.kind]&&p.kind!=='club_post';});
+}
+function waitingItems(){ return orgInboxItems().filter(function(p){return KIND_ANSWERS[p.kind]&&!p.status&&p.kind!=='film';}); }
+function renderOrgInbox(){
+  const items=orgInboxItems(), waiting=waitingItems(), rest=items.filter(function(p){return waiting.indexOf(p)===-1;});
+  document.getElementById('orgInboxNote').innerHTML='What students sent to <b>'+escapeHtml(ORG.name)+'</b>. Your answer goes back to them, with your name.'+
+    (can('act')?'':' <b>Your level is view-only.</b>');
+  document.getElementById('orgInbox').innerHTML=(waiting.map(inboxRow).join('')||'<div class="cv-pv-empty">Nothing waiting.</div>')+
+    (rest.length?'<div class="card-title" style="padding:var(--sp-1h) 0 var(--sp-1)">Answered, or needs no answer</div>'+rest.map(inboxRow).join(''):'');
+  loadInboxPhotos();
+}
+function inboxRow(p){
+  const v=KIND_VIEW[p.kind](p.doc), answers=can('act')&&!p.status?KIND_ANSWERS[p.kind]||[]:[];
+  return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(v.icon)+'</div><div class="lf-body">'+
+    '<div class="lf-hd"><div class="lf-title">'+escapeHtml(v.title)+'</div>'+(KIND_ANSWERS[p.kind]&&p.kind!=='film'?answerPill(p.status):'')+'</div>'+
+    '<div class="lf-meta">'+escapeHtml(sharedName(p.owner)+' · '+sharedTime(p.at)+(p.status?' · '+p.status+' by '+sharedName(p.by):''))+'</div>'+
+    '<div class="lf-desc">'+escapeHtml(v.text)+'</div>'+
+    (p.kind==='media'?'<img class="inbox-photo" alt="'+escapeHtml(p.doc.caption||'Photo sent by a student')+'" data-photo="'+escapeHtml(p.id)+'">':'')+
+    (can('act')?'<div class="lf-foot"><button class="msg-link danger" onclick="removeInboxItem('+jsArg(p.id)+')">Remove</button><span class="cl-btns">'+
+      answers.slice().reverse().map(function(a){ return '<button class="jbtn '+(a==='Declined'?'joined':'join')+'" onclick="answerInboxItem(this,'+jsArg(p.id)+','+jsArg(a)+')">'+({Declined:'Decline',Approved:'Approve',Confirmed:'Confirm',Resolved:'Mark resolved',Read:'Mark read'}[a]||a)+'</button>'; }).join('')+
+      '</span></div>':'')+
+    '</div></div>';
+}
+/* Your own name goes on it: the organisation answers, but the record shows who did. */
+async function answerInboxItem(btn,id,status){
+  btn.disabled=true;
+  if(!await shareOr({do:'answer',id:id,status:status})) btn.disabled=false;
+}
+function removeInboxItem(id){
+  confirmChat('Remove this for everyone, also for the student who sent it?','Remove',function(){ shareOr({do:'remove',id:id}); });
+}
+function loadInboxPhotos(){
+  document.querySelectorAll('[data-photo]').forEach(function(img){
+    mediaFileUrl(img.dataset.photo).then(function(url){ img.src=url; }).catch(function(){ img.alt='This photo could not be loaded.'; });
   });
 }
-function renderOrgInbox(){
-  const box=document.getElementById('orgInbox');
-  const note=document.getElementById('orgInboxNote');
-  if(isClubsDesk()) return renderClubProposals();
-  if(!ORG.inbox){
-    note.textContent='';
-    box.innerHTML='<div class="cv-pv-empty">This organisation has no inbox wired up yet — its console is the shared shell.</div>';
-    return;
-  }
-  const items=orgInboxItems();
-  note.innerHTML='These are real submissions from the student side of <b>'+escapeHtml(ORG.name)+
-    '</b>. Acting here changes what students see.'+(can('act')?'':' <b>Your level is view-only.</b>');
-  if(!items.length){ box.innerHTML='<div class="cv-pv-empty">Nothing waiting.</div>'; return; }
-  box.innerHTML=items.map(function(i){
-    const resolved=i.status==='Resolved';
-    return '<div class="lf-item" id="inbox-'+escapeHtml(i.id)+'">'+
-      '<div class="lf-thumb">'+escapeHtml(i.icon_emoji||'📥')+'</div>'+
-      '<div class="lf-body">'+
-        '<div class="lf-hd"><div class="lf-title">'+escapeHtml(i.title)+'</div>'+
-        '<span class="pill '+(resolved?'p-green':(i.status==='Found'?'p-green':'p-red'))+'">'+escapeHtml(i.status)+'</span></div>'+
-        '<div class="lf-meta">'+escapeHtml(i.location||'')+' · '+escapeHtml(i.date_label||'')+' · reported by '+escapeHtml(i.posted_by||'a student')+'</div>'+
-        '<div class="lf-desc">'+escapeHtml(i.description||'')+'</div>'+
-        '<div class="lf-foot"><div class="lf-poster">'+(i.handled_by?('Handled by '+escapeHtml(i.handled_by)):'Awaiting the desk')+'</div>'+
-        (can('act')
-          ? '<button class="jbtn '+(resolved?'joined':'join')+'" onclick="resolveInboxItem('+jsArg(i.id)+')"'+
-            (resolved?' disabled style="opacity:.6;cursor:default"':'')+'>'+(resolved?'✓ Resolved':'Mark resolved')+'</button>'
-          : '<span class="st-meta">View only</span>')+
-        '</div>'+
-      '</div></div>';
-  }).join('');
+function inboxNews(e){ if(e.desk===ORG.id) addNotification('📥','Something new in the inbox',function(){ showOrgTab('inbox'); }); }
+
+/* ── posts on the club's own page ── */
+function renderOrgPosts(){
+  if(ORG.kind!=='club') return;
+  document.getElementById('orgTabPosts').style.display='';
+  document.getElementById('orgPostForm').style.display=can('publish')?'':'none';
+  document.getElementById('orgPosts').innerHTML=sharedPosts('club_post').filter(function(p){return p.desk===ORG.id;}).map(function(p){
+    return '<div class="lf-item"><div class="lf-thumb">📣</div><div class="lf-body"><div class="lf-title">'+escapeHtml(sharedName(p.owner))+'</div><div class="lf-meta">'+escapeHtml(sharedTime(p.at))+'</div>'+
+      '<div class="lf-desc">'+escapeHtml(p.doc.text)+'</div>'+(can('act')?'<div class="lf-foot"><button class="msg-link danger" onclick="removeInboxItem('+jsArg(p.id)+')">Remove</button></div>':'')+'</div></div>';
+  }).join('')||'<div class="cv-pv-empty">Nothing posted yet.</div>';
 }
-/* Acting stamps YOUR name on it — that is the point of the vertical axis: the
-   org logs in, but the record shows which member actually did the work. */
-function resolveInboxItem(id){
-  if(!can('act')) return;
-  const item=orgInboxItems().find(function(x){return x.id===id;});
-  if(!item||item.status==='Resolved') return;
-  setInboxAction(ORG.inbox,id,{status:'Resolved',handled_by:ME.name+' · '+ME.position});
-  renderOrgInbox();
-  renderOrgOverview();
+async function publishOrgPost(btn){
+  const box=document.getElementById('orgPostText');
+  if(!box.value.trim()){ box.focus(); return; }
+  btn.disabled=true;
+  if(await shareOr({do:'post',kind:'club_post',desk:ORG.id,doc:{text:box.value}})) box.value='';
+  btn.disabled=false;
+}
+
+/* Everything here that somebody else may have changed. */
+let drawn=false;
+function drawShared(){
+  if(!drawn) return;
+  const n=waitingItems().length, badge=document.getElementById('inboxBadge');
+  badge.textContent=n; badge.style.display=n?'':'none';
+  renderOrgOverview(); renderOrgInbox(); renderOrgPosts(); renderOrgPeople(); renderOrgCatering(); renderClubsDesk();
 }
 
 /* ── people ── */
@@ -153,12 +164,19 @@ function renderOrgPeople(){
       '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
       '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
       (can('manage')?'<span class="st-tag">Can manage</span>':'')+'</div></div>';
-  }).join('');
+  }).join('')+(function(){
+    /* students who pressed Join on the club's page */
+    const joined=(SHARED.members[ORG.id]||[]).filter(function(id){return !members.some(function(m){return m.account_id===id;});});
+    if(ORG.kind!=='club'||!can('act')) return '';
+    return '<div class="card" style="grid-column:1/-1;margin:0"><div class="card-hd"><div class="card-title">Joined on the portal ('+joined.length+')</div></div>'+
+      (joined.map(function(id){ return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(sharedName(id))+'</div><div class="ct-d">'+escapeHtml(id)+'</div></div></div>'; }).join('')||
+      '<div class="cv-pv-empty" style="padding:0 var(--sp-2) var(--sp-1h)">Nobody has joined yet.</div>')+'</div>';
+  })();
 }
 
 /* ── catering consoles ───────────────────────────────────────────────────────
    The Canteen and Cafeteria are the first orgs whose console actually operates
-   something students see. Both write through the shared catering store in core.js,
+   something students see. Both write through the shared settings (shared.js),
    so publishing a week or pulling a dish here changes the Food page for everyone.
    This is also the first real call site for can('publish') — until now the console
    drew a tick for a permission that gated nothing. */
@@ -247,24 +265,11 @@ function renderOrgMenu(){
 }
 let orgMenuWeek=null;
 function viewOrgWeek(id){ orgMenuWeek=id; renderOrgMenu(); }
-function publishOrgWeek(id){
-  if(!can('publish')) return;
-  setLiveWeek(id);
-  renderOrgMenu();
-  renderOrgOverview();
-}
-function toggleServiceOut(id){
-  if(!can('act')) return;
-  setServiceSoldOut(id,!serviceSoldOut(id));
-  renderOrgMenu();
-}
+function publishOrgWeek(id){ if(can('publish')) changeSetting('canteen','live_week',id); }
+function toggleServiceOut(id){ if(can('act')) changeSetting('canteen','out:'+id,!serviceSoldOut(id)); }
 function toggleCafeItem(id){
-  if(!can('act')) return;
   const item=(DB.cafeteria_items||[]).find(function(i){return i.id===id;});
-  if(!item) return;
-  setCafeAvailable(id,!cafeAvailable(item));
-  renderOrgMenu();
-  renderOrgOverview();
+  if(item&&can('act')) changeSetting('cafeteria','cafe:'+id,!cafeAvailable(item));
 }
 
 function orgStockRows(){
@@ -291,12 +296,8 @@ function renderOrgStock(){
   }).join('')||'<div class="cv-pv-empty">No stock lines for this organisation.</div>';
 }
 function stepStock(id,delta){
-  if(!can('act')) return;
   const row=(DB.catering_stock||[]).find(function(r){return r.id===id;});
-  if(!row) return;
-  setStockQty(id,stockQty(row)+delta);
-  renderOrgStock();
-  renderOrgOverview();
+  if(row&&can('act')) changeSetting(row.org_id,'stock:'+id,Math.max(0,stockQty(row)+delta));
 }
 
 /* ── student chats ───────────────────────────────────────────────────────────
@@ -339,12 +340,12 @@ async function bootstrapOrg(){
   if(!SESSION) { clearSession(); location.replace('index.html'); return; }
   try{
     const res=await Promise.all([
-      fetchTable('orgs'), fetchTable('org_members'), fetchTable('lost_found'), fetchTable('accounts'),
+      fetchTable('orgs'), fetchTable('org_members'), fetchTable('people'), fetchTable('accounts'),
       fetchBrandSvg('crest-navy.svg'), fetchBrandSvg('crest-white.svg'),
       fetchTable('config'), fetchTable('canteen_weeks'), fetchTable('canteen_menu'),
       fetchTable('canteen_services'), fetchTable('cafeteria_items'), fetchTable('catering_stock')
     ]);
-    DB.orgs=res[0]; DB.org_members=res[1]; DB.lost_found=res[2]; DB.accounts=res[3];
+    DB.orgs=res[0]; DB.org_members=res[1]; DB.people=res[2]; DB.accounts=res[3];
     BMU_CREST_NAVY=res[4]; BMU_CREST_WHITE=res[5];
     DB.config=res[6]; DB.canteen_weeks=res[7]; DB.canteen_menu=res[8];
     DB.canteen_services=res[9]; DB.cafeteria_items=res[10]; DB.catering_stock=res[11];
@@ -369,12 +370,13 @@ async function bootstrapOrg(){
   if(!ORG||!ME){ clearSession(); location.replace('index.html'); return; }
   applyThemeMode(themeMode);
   renderOrgIdentity();
-  renderOrgOverview();
-  renderOrgInbox();
-  renderOrgPeople();
-  renderOrgCatering();
-  renderClubsDesk();
-  initOrgChats();
+  drawn=true;
+  drawShared();
+  moveOldChanges(isClubsDesk()&&can('act'));
+  await initOrgChats();
+  if(DESK) return;
+  /* a console with no chats has no open connection to hear of changes, so it asks now and then */
+  setInterval(function(){ if(document.visibilityState==='visible') sharedChanged(); },30000);
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
 bootstrapOrg();
