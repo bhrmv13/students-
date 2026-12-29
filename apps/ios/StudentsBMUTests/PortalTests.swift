@@ -33,10 +33,24 @@ final class PortalTests: XCTestCase {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         XCTAssertEqual(web.title, "Sign in · Students' BMU")
-        let inApp = try await web.evaluateJavaScript("document.documentElement.classList.contains('in-app')") as? Bool
+        let inApp = await run("document.documentElement.classList.contains('in-app')", in: web) as? Bool
         XCTAssertEqual(inApp, true)
-        let answer = try await web.callAsyncJavaScript(
-            "return typeof await webkit.messageHandlers.phoneKey.postMessage('available')", contentWorld: .page) as? String
+
+        // The answer comes later, so the page notes it down and is asked again.
+        _ = await run("webkit.messageHandlers.phoneKey.postMessage('available')"
+            + ".then(a=>{window.answer=typeof a},e=>{window.answer=String(e)}); 0", in: web)
+        var answer: String?
+        for _ in 0..<20 where answer == nil {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            answer = await run("window.answer||null", in: web) as? String
+        }
         XCTAssertTrue(["boolean", "number"].contains(answer ?? ""), answer ?? "no answer")
+    }
+
+    /// The async forms in WebKit's Swift library are missing on iOS 18 and earlier, where these tests must run too.
+    private func run(_ script: String, in web: WKWebView) async -> Any? {
+        await withCheckedContinuation { done in
+            web.evaluateJavaScript(script, completionHandler: { value, _ in done.resume(returning: value) })
+        }
     }
 }
