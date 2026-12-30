@@ -5,6 +5,8 @@ import WebKit
 final class PortalViewController: UIViewController {
     private(set) var web: WKWebView!
     private let offline = OfflineView()
+    private let blue = BlueView()
+    private let waiting = UIActivityIndicatorView(style: .large)
     private var downloads: [ObjectIdentifier: URL] = [:]
     private var topIsDark = true
 
@@ -16,7 +18,7 @@ final class PortalViewController: UIViewController {
         settings.allowsInlineMediaPlayback = true
         settings.userContentController.addUserScript(
             WKUserScript(source: Site.pageScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        settings.userContentController.add(TopColour { [weak self] in self?.setTop($0) }, name: TopColour.name)
+        settings.userContentController.add(PageTop { [weak self] in self?.setTop($0) }, name: PageTop.name)
         settings.userContentController.addScriptMessageHandler(PhoneKey(), contentWorld: .page, name: PhoneKey.name)
 
         web = WKWebView(frame: .zero, configuration: settings)
@@ -28,6 +30,15 @@ final class PortalViewController: UIViewController {
         #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
+
+        blue.frame = view.bounds
+        blue.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(blue)
+        waiting.color = .white
+        waiting.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(waiting)
+        waiting.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
+        waiting.centerYAnchor.constraint(equalTo: view.centerYAnchor).isActive = true
 
         offline.isHidden = true
         offline.retry = { [weak self] in self?.reload() }
@@ -41,20 +52,30 @@ final class PortalViewController: UIViewController {
                 part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             ])
         }
-        setTop(UIColor(red: 7 / 255, green: 26 / 255, blue: 51 / 255, alpha: 1))
+        waiting.startAnimating()
         web.load(URLRequest(url: Site.home))
     }
 
     func reload() {
         offline.isHidden = true
+        waiting.startAnimating()
         web.load(URLRequest(url: web.url ?? Site.home, cachePolicy: .reloadRevalidatingCacheData))
     }
 
-    private func setTop(_ colour: UIColor) {
-        view.backgroundColor = colour
-        var white: CGFloat = 0
-        colour.getWhite(&white, alpha: nil)
-        topIsDark = white < 0.5
+    /// The page speaks as soon as it can be seen, so this also ends the wait.
+    private func setTop(_ top: PageTop.Kind) {
+        waiting.stopAnimating()
+        switch top {
+        case .signIn:
+            blue.isHidden = false
+            topIsDark = true
+        case .colour(let colour):
+            blue.isHidden = true
+            view.backgroundColor = colour
+            var white: CGFloat = 0
+            colour.getWhite(&white, alpha: nil)
+            topIsDark = white < 0.5
+        }
         setNeedsStatusBarAppearanceUpdate()
     }
 
@@ -107,6 +128,7 @@ extension PortalViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let connection: [URLError.Code] = [.notConnectedToInternet, .timedOut, .networkConnectionLost,
                                            .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed]
+        waiting.stopAnimating()
         if let code = (error as? URLError)?.code, connection.contains(code) { offline.isHidden = false }
     }
 
@@ -161,22 +183,43 @@ extension PortalViewController: WKDownloadDelegate {
     }
 }
 
-/// Hears from the page which colour it has at its top, written as "rgb(7, 26, 51)".
-final class TopColour: NSObject, WKScriptMessageHandler {
-    static let name = "topColour"
-    private let use: (UIColor) -> Void
+/// Hears from the page what it has at its top: "sign-in", or a colour written as "rgb(7, 26, 51)".
+final class PageTop: NSObject, WKScriptMessageHandler {
+    enum Kind: Equatable { case signIn, colour(UIColor) }
 
-    init(use: @escaping (UIColor) -> Void) { self.use = use }
+    static let name = "pageTop"
+    private let use: (Kind) -> Void
 
-    static func colour(from css: String) -> UIColor? {
-        let parts = css.split { !"0123456789.".contains($0) }.compactMap { Double($0) }
-        guard css.hasPrefix("rgb"), parts.count >= 3, parts.count == 3 || parts[3] == 1 else { return nil }
-        return UIColor(red: parts[0] / 255, green: parts[1] / 255, blue: parts[2] / 255, alpha: 1)
+    init(use: @escaping (Kind) -> Void) { self.use = use }
+
+    static func kind(from text: String) -> Kind? {
+        if text == "sign-in" { return .signIn }
+        let parts = text.split { !"0123456789.".contains($0) }.compactMap { Double($0) }
+        guard text.hasPrefix("rgb"), parts.count >= 3, parts.count == 3 || parts[3] == 1 else { return nil }
+        return .colour(UIColor(red: parts[0] / 255, green: parts[1] / 255, blue: parts[2] / 255, alpha: 1))
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        if let css = message.body as? String, let colour = Self.colour(from: css) { use(colour) }
+        if let text = message.body as? String, let kind = Self.kind(from: text) { use(kind) }
     }
+}
+
+/// The blue of the site's sign-in page (.login-screen in app.css), under the clock and the Home bar too.
+private final class BlueView: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        let gradient = layer as! CAGradientLayer
+        gradient.colors = [(7, 26, 51), (22, 54, 106), (59, 90, 143)].map { (r, g, b) in
+            UIColor(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: 1).cgColor
+        }
+        gradient.locations = [0, 0.55, 1]
+        gradient.startPoint = CGPoint(x: 0, y: 0)
+        gradient.endPoint = CGPoint(x: 1, y: 1)
+    }
+
+    required init?(coder: NSCoder) { fatalError("made in code only") }
 }
 
 private final class OfflineView: UIView {

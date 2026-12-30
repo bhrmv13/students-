@@ -17,10 +17,11 @@ final class PortalTests: XCTestCase {
         XCTAssertEqual(decide("blob:https://bhrmv13.github.io/1", download: true), .download)
     }
 
-    func testColours() {
-        XCTAssertNotNil(TopColour.colour(from: "rgb(7, 26, 51)"))
-        XCTAssertNil(TopColour.colour(from: "rgba(0, 0, 0, 0)"))
-        XCTAssertNil(TopColour.colour(from: "red"))
+    func testPageTops() {
+        XCTAssertEqual(PageTop.kind(from: "sign-in"), .signIn)
+        XCTAssertEqual(PageTop.kind(from: "rgb(255, 0, 0)"), .colour(UIColor(red: 1, green: 0, blue: 0, alpha: 1)))
+        XCTAssertNil(PageTop.kind(from: "rgba(0, 0, 0, 0)"))
+        XCTAssertNil(PageTop.kind(from: "red"))
     }
 
     /// Needs the internet: opens the live site and speaks to the app from inside the page.
@@ -35,6 +36,8 @@ final class PortalTests: XCTestCase {
         XCTAssertEqual(web.title, "Sign in · Students' BMU")
         let inApp = await run("document.documentElement.classList.contains('in-app')", in: web) as? Bool
         XCTAssertEqual(inApp, true)
+        let view = await run("document.querySelector('meta[name=viewport]').content", in: web) as? String
+        XCTAssertTrue(view?.contains("viewport-fit=cover") == true)
 
         // The answer comes later, so the page notes it down and is asked again.
         _ = await run("webkit.messageHandlers.phoneKey.postMessage('available')"
