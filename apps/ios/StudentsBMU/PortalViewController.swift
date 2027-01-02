@@ -162,7 +162,7 @@ extension PortalViewController: WKUIDelegate {
     }
 }
 
-/// A saved file goes to the share sheet, where the person chooses where to keep it.
+/// A saved file goes to the share sheet, or to the Save window on a Mac, where the person chooses where to keep it.
 extension PortalViewController: WKDownloadDelegate {
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
                   suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
@@ -175,7 +175,11 @@ extension PortalViewController: WKDownloadDelegate {
 
     func downloadDidFinish(_ download: WKDownload) {
         guard let file = downloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        #if targetEnvironment(macCatalyst)
+        show(UIDocumentPickerViewController(forExporting: [file]))
+        #else
         show(UIActivityViewController(activityItems: [file], applicationActivities: nil))
+        #endif
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {

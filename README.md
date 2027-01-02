@@ -33,8 +33,8 @@ org.html        organisation console (one page, renders whichever org you signed
 assets/css/     app.css — every style, shared by both pages
 assets/js/      core.js (shared) · login.js · staff.js · app.js · messenger.js · sudoku.js · org.js
 server/         sign-in, private data and messages, for Cloudflare's free plan (see server/README.md)
-apps/           the Android and iPhone apps (see apps/README.md)
-downloads/      the Android installer
+apps/           the Android, iPhone, Windows and Mac apps (see apps/README.md)
+downloads/      the installers
 data/           content as JSON tables (see docs/SCHEMA.md)
 assets/brand/   crest and lion artwork
 storage/        buckets for user uploads (empty; mirrors Supabase Storage)

@@ -21,7 +21,12 @@ final class PhoneKey: NSObject, WKScriptMessageHandlerWithReply {
         }
         switch message.body as? String {
         case "available":
+            // On a Mac the Keychain refuses this to an app without a paid Apple signature, so the PIN is used alone.
+            #if targetEnvironment(macCatalyst)
+            replyHandler(false, nil)
+            #else
             replyHandler(LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil), nil)
+            #endif
         case "make":
             if let secret = make() { replyHandler(secret.base64EncodedString(), nil) } else { replyHandler(nil, "not saved") }
         case "read":

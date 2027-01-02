@@ -11,7 +11,7 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
-## v2.0.0.0 — 2026-12-29
+## v2.0.0.0 — 2027-01-02
 
 **The portal is an app.** A new page, `get.html`, gives each device its own way to install it, and is linked from
 the sign-in page and from Settings. The links disappear once you are in the app.
@@ -23,6 +23,9 @@ the app; `apps/README.md` has the steps.
 **iPhone and iPad** use Safari's Add to Home Screen, which is free and also has notifications. Apple allows
 installers only from paid developer accounts. The iPhone app in `apps/ios` can be put on an iPhone from a Mac with Xcode;
 it opens the app lock with Face ID, plays the radio with the screen locked, and hides messages in the app switcher.
+
+**Windows and Mac** have their own apps, `downloads/students-bmu-setup.exe` and `downloads/students-bmu.dmg`. Both open the
+live site in a window of their own. Neither is signed with a paid certificate, so the computer asks once before it opens them.
 
 **App lock.** In Settings, a person can choose a PIN for their device, off by default. They stay signed in, and the app asks
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The

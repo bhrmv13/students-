@@ -1,0 +1,65 @@
+# Installs the Windows app the way a person would and checks that it opens the site. Builds the Mac app.
+name: Windows and Mac apps
+on:
+  pull_request:
+    paths: ['apps/windows/**', 'apps/ios/**', 'downloads/students-bmu-setup.exe', 'downloads/students-bmu.dmg', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, open, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Start-Process downloads/students-bmu-setup.exe /S -Wait
+          $exe="$env:LOCALAPPDATA\Programs\StudentsBMU\StudentsBMU.exe"
+          if(!(Test-Path $exe)){ throw 'The app was not installed' }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9222'
+          $app=Start-Process $exe -PassThru
+          $page=$null
+          foreach($i in 1..40){
+            Start-Sleep 2
+            if($app.HasExited){ throw "The app closed by itself with code $($app.ExitCode)" }
+            try{ $page=(Invoke-RestMethod http://127.0.0.1:9222/json) | Where-Object { $_.title -like '*BMU*' } | Select-Object -First 1 }catch{}
+            if($page){ break }
+          }
+          if(!$page){ throw 'The site did not open in the app' }
+          npm install --silent --prefix $env:RUNNER_TEMP playwright-core
+          node apps/windows/check.cjs "$env:RUNNER_TEMP/node_modules/playwright-core"
+          if($LASTEXITCODE){ throw 'The page is not as it should be' }
+          Start-Process $exe -Wait
+          if(@(Get-Process StudentsBMU).Count -ne 1){ throw 'Opening it twice made two apps' }
+          Stop-Process -Name StudentsBMU; Start-Sleep 4
+          Start-Process "$env:LOCALAPPDATA\Programs\StudentsBMU\uninstall.exe" /S -Wait; Start-Sleep 5
+          if(Test-Path $exe){ throw 'The app was not removed' }
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU -destination 'platform=macOS,variant=Mac Catalyst' \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual 2>&1 | tee build.log | grep -E "error:|Test Case|\*\* TEST" || {
+              grep -E "error:|failed" build.log | head -8 | while read -r line; do echo "::error::$line"; done
+              exit 1
+            }
+      - name: Make the disk image
+        run: apps/ios/make-dmg.sh students-bmu.dmg
+      - name: Open the app from the disk image
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/dmg students-bmu.dmg
+          cp -R "/tmp/dmg/Students' BMU.app" /tmp/ && hdiutil detach -quiet /tmp/dmg
+          lipo -archs "/tmp/Students' BMU.app/Contents/MacOS/StudentsBMU" | grep x86_64 | grep arm64
+          open "/tmp/Students' BMU.app"; sleep 15
+          pgrep -x StudentsBMU || { echo "::error::The app closed by itself"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: students-bmu-dmg
+          path: students-bmu.dmg
+          retention-days: 7

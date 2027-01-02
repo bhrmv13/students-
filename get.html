@@ -54,10 +54,30 @@ useFiles('app.css');
       </ol>
     </section>
 
-    <section class="get-way" id="getComputer">
-      <h2>Computer</h2>
-      <button type="button" class="pg-action login-btn" id="getInstall" hidden>Install on this computer</button>
-      <p>In Chrome or Edge, open the browser menu and choose to install this page as an app. In Safari on a Mac, choose <b>File</b>, then <b>Add to Dock</b>.</p>
+    <section class="get-way" id="getWindows">
+      <h2>Windows</h2>
+      <a class="pg-action login-btn" href="downloads/students-bmu-setup.exe" download>Download for Windows</a>
+      <ol>
+        <li>Open the downloaded file, <b>students-bmu-setup.exe</b>.</li>
+        <li>If Windows says it protected your PC, press <b>More info</b>, then <b>Run anyway</b>. It says so because the app is not from the Microsoft Store.</li>
+        <li>Open <b>Students' BMU</b> from the Start menu.</li>
+      </ol>
+    </section>
+
+    <section class="get-way" id="getMac">
+      <h2>Mac</h2>
+      <a class="pg-action login-btn" href="downloads/students-bmu.dmg" download>Download for Mac</a>
+      <ol>
+        <li>Open the downloaded file and drag <b>Students' BMU</b> to <b>Applications</b>.</li>
+        <li>Open it. The first time, your Mac refuses, because the app is not from the App Store. Press <b>Done</b>.</li>
+        <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and press <b>Open Anyway</b>.</li>
+      </ol>
+    </section>
+
+    <section class="get-way" id="getBrowser" hidden>
+      <h2>Without a download</h2>
+      <button type="button" class="pg-action-outline login-btn" id="getInstall">Install from this browser</button>
+      <p>It opens in its own window and can show notifications.</p>
     </section>
 
     <a class="get-back" href="index.html">← Back to sign-in</a>

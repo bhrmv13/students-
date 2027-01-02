@@ -1,12 +1,14 @@
-# The phone apps
+# The apps
 
-Both apps open the live site, so a change to the site reaches them without a new install. Make a new installer only
+All of them open the live site, so a change to the site reaches them without a new install. Make a new installer only
 when something in this folder changes.
 
 | Device | How people get it | Source |
 |---|---|---|
 | Android | `downloads/students-bmu.apk`, offered on [`get.html`](../get.html) | `android/` |
 | iPhone, iPad | Safari, Share, Add to Home Screen, explained on `get.html` | the site's `manifest.webmanifest` |
+| Windows 10 and 11 | `downloads/students-bmu-setup.exe`, offered on `get.html` | `windows/` |
+| Mac | `downloads/students-bmu.dmg`, offered on `get.html` | `ios/`, the same app built for the Mac |
 | iPhone, iPad, through Apple | not published: Apple requires a paid developer membership | `ios/` |
 
 ## Android
@@ -43,3 +45,27 @@ It has no notifications: Apple allows them only with a paid account, and the ser
 separately. The Home Screen version has them.
 
 `.github/workflows/ios.yml` builds it, runs its tests and opens it in a simulator whenever `ios/` changes.
+
+## Mac
+
+The iPhone project also builds for the Mac (Mac Catalyst), for Intel and Apple processors, macOS 13 or later.
+`ios/make-dmg.sh ../../downloads/students-bmu.dmg` makes the download, on a Mac with Xcode. `.github/workflows/desktop.yml`
+makes one too and keeps it for 7 days. It has no paid Apple signature, so macOS asks each person to allow it once. For the
+same reason the app lock has only the PIN there, and there are no notifications.
+
+## Windows
+
+`windows/` is a small window around Microsoft Edge WebView2, which Windows 11 has and most Windows 10 computers have. It
+installs for one person and needs no administrator. Removing it also removes the sign-in it kept. It has no
+notifications, because WebView2 has no web push.
+
+To make the installer, on Linux, a Mac or Windows with the .NET 8 SDK and NSIS:
+
+```bash
+cd apps/windows
+dotnet build -c Release StudentsBMU
+makensis installer.nsi      # writes downloads/students-bmu-setup.exe
+```
+
+For a new version, raise `1.0.0` in `StudentsBMU.csproj` and `installer.nsi`. It is not signed, because a certificate
+costs money, so Windows warns about it. `.github/workflows/desktop.yml` installs, opens and removes it on a real Windows.

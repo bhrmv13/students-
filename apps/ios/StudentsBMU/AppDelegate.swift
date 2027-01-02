@@ -19,6 +19,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
+        #if targetEnvironment(macCatalyst)
+        scene.title = "Students' BMU"
+        scene.titlebar?.titleVisibility = .hidden
+        scene.sizeRestrictions?.minimumSize = CGSize(width: 420, height: 560)
+        #endif
         let window = UIWindow(windowScene: scene)
         window.rootViewController = portal
         window.makeKeyAndVisible()

@@ -12,7 +12,7 @@ function openSettingsModal(){
       '<div class="on-item on-item-link" onclick="closeModal();openPasswordChanger()">🔐&nbsp; Change password</div>'+
       (SERVER?'<div class="on-item on-item-link" role="button" tabindex="0" onclick="openDevices()">📱&nbsp; Signed-in devices</div>':'')+'</div>'+
     '<div class="form-row get-link"><label class="form-label">App</label>'+
-      '<a class="on-item on-item-link" href="get.html">📲&nbsp; Get the app for your phone</a></div>'+
+      '<a class="on-item on-item-link" href="get.html">📲&nbsp; Get the app</a></div>'+
     '<div class="form-row"><label class="form-label">Theme</label><div class="theme-opt-list">'+
       THEME_MODES.map(function(m){
         return '<div class="theme-opt'+(m.key===themeMode?' sel':'')+'" data-mode="'+m.key+'" onclick="applyThemeMode('+jsArg(m.key)+')"><div class="theme-opt-ico">'+m.icon+'</div><div><div class="theme-opt-label">'+m.label+'</div><div class="theme-opt-desc">'+m.desc+'</div></div><div class="theme-opt-check">✓</div></div>';

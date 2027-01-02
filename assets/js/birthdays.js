@@ -70,14 +70,17 @@ function initBirthdays(){
 const NOTIFY_KEY='bmuNotify';
 function notifyOwner(){ try{ return localStorage.getItem(NOTIFY_KEY); }catch(e){ return null; } }
 function setNotifyOwner(id){ try{ if(id) localStorage.setItem(NOTIFY_KEY,id); else localStorage.removeItem(NOTIFY_KEY); }catch(e){} }
-function canNotify(){ return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window; }
+function inOwnApp(){ return document.documentElement.classList.contains('in-app'); }   /* iPhone, Mac and Windows: no web push there */
+function canNotify(){ return !inOwnApp()&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window; }
 function isAppleTouch(){ return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
 function notifyIsOn(){ return canNotify()&&Notification.permission==='granted'&&notifyOwner()===ME.id; }
 function notifySettingsRow(){
   if(!DB.birthday) return '';
   let body;
-  if(!canNotify()) body='<div class="theme-opt-desc">'+(document.documentElement.classList.contains('in-app')
-    ?'This app cannot show notifications yet. The Home Screen version can: open the site in Safari, press Share, then Add to Home Screen.'
+  if(!canNotify()) body='<div class="theme-opt-desc">'+(inOwnApp()
+    ?'This app cannot show notifications yet. '+(isAppleTouch()
+      ?'The Home Screen version can: open the site in Safari, press Share, then Add to Home Screen.'
+      :'Your browser can: open the site there and turn them on in Settings.')
     :isAppleTouch()
     ?'On iPhone and iPad, first add this site to your Home Screen: open it in Safari, press Share, then Add to Home Screen. Open it from there and come back to Settings.'
     :'This browser cannot show notifications.')+'</div>';

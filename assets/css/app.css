@@ -1252,7 +1252,7 @@ input{font-family:inherit}
 /* ── app lock ── */
 .lock-acts{display:flex;gap:var(--sp-1)}
 .lock-note{margin:0 0 var(--sp-1h);font-size:var(--fs-md);color:var(--t2);line-height:1.5}
-.login-btn[hidden]{display:none}
+.login-btn[hidden],.get-way[hidden]{display:none}
 #unlockName{font-size:var(--fs-sm);line-height:1.5}
 .unlock-pass{margin-top:var(--sp-2);padding:var(--sp-1);background:none;border:none;font:inherit;font-size:max(12px,var(--fs-sm));font-weight:600;color:var(--accent-dk);cursor:pointer}
 
