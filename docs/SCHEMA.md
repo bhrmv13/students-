@@ -667,11 +667,12 @@ Nobody holds every console: the owner works on the server's admin page, with the
 
 | Level | Sees | May also |
 |---|---|---|
-| 1 Member | the console, its roster, what is public | |
-| 2 Officer | what students send, student chats, the office's working document | answer, take down, daily changes |
-| 3 Lead | the same | publish, and give levels 1 and 2 in that organisation |
+| 3 Leader | the same as a moderator | publish, and appoint moderators in that organisation |
+| 2 Moderator | what students send, student chats, the office's working document | answer, take down, daily changes |
+| 1 Observer | the console, its roster, what is public | |
 
-The clubs office's lead also appoints the leads of clubs. Leads of offices are appointed by the owner. Nobody
+Level 1 is never given to anybody: the clubs coordinator, who leads the clubs office, has it in every club. The
+coordinator also appoints the leaders of clubs. Leaders of offices are appointed by the owner. Nobody
 changes their own level. `server/src/roles.js` decides all of it; what the pages show is only a view. A change
 made in a console or on the admin page is kept in the server's `roles` table and comes before the loaded row, so
 loading the people file again does not undo it; `role_log` keeps who changed what. A person taken off the accounts
@@ -741,7 +742,7 @@ create table org_members (                    -- a HAT, not a login
   name       text not null,                   -- denormalized: staff and club members are
   initials   text,                            -- not all in `people`, same reason as messages
   position   text not null,                   -- 'Editor-in-Chief', 'Desk Officer'…
-  level      integer not null                 -- 1 member · 2 officer · 3 lead
+  level      integer not null                 -- 2 moderator · 3 leader (1 on the student row)
 );
 ```
 

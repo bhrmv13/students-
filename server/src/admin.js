@@ -7,6 +7,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
 body{font:16px/1.5 system-ui,sans-serif;max-width:26rem;margin:3rem auto;padding:0 1rem}
 label{display:block;margin:1rem 0 .25rem;font-weight:600}
 input{width:100%;box-sizing:border-box;padding:.65rem;font:inherit;border:1px solid #8889;border-radius:8px}
+select{width:100%;padding:.65rem;font:inherit;border:1px solid #8889;border-radius:8px}
 button{margin:1rem .5rem 0 0;padding:.65rem 1rem;font:inherit;border-radius:8px;border:1px solid #0B2444;background:#0B2444;color:#fff;cursor:pointer}
 button.alt{background:none;color:inherit;border-color:#8889}
 h2{margin-top:2.5rem}
@@ -32,12 +33,12 @@ output{display:block;margin-top:1.25rem;min-height:3rem;overflow-wrap:anywhere}
 <output id="o" aria-live="polite"></output>
 
 <h2>Access</h2>
-<p>Who holds a position, and at which level: 1 sees a console, 2 also answers students, 3 also publishes and manages people. What you change here stays when you load the people file again. Level 0 takes the position away.</p>
+<p>Who holds a position, and at which level: 2 is a moderator, who answers students, and 3 is a leader, who also publishes and manages people. What you change here stays when you load the people file again.</p>
 <button id="g" class="alt" style="margin-top:0">Show everyone with a position</button>
 <div id="gt"></div>
 <label for="ro">Organisation</label><input id="ro" list="ros" placeholder="media" autocomplete="off"><datalist id="ros"></datalist>
 <label for="ri">BMU ID or staff ID</label><input id="ri" placeholder="u050001" autocomplete="off" maxlength="7">
-<label for="rl">Level</label><input id="rl" type="number" min="0" max="3">
+<label for="rl">Level</label><select id="rl"><option value="3">3: leader</option><option value="2">2: moderator</option><option value="0">0: take the position away</option></select>
 <label for="rp">Position</label><input id="rp" maxlength="60" placeholder="Club Leader" autocomplete="off">
 <button id="rs">Save access</button>
 <output id="rv" aria-live="polite"></output>

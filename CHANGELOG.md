@@ -31,6 +31,13 @@ live site in a window of their own. Neither is signed with a paid certificate, s
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
 
+## v1.3.3.0 — 2027-01-02
+
+**Leader and Moderator.** Everyone with a position is one of the two, in every console alike. Moderators read and answer
+what students send; leaders also publish and appoint moderators. The Member level is gone. Instead the clubs coordinator
+can open every club's console to look, with *Open* beside the club on the People tab, and sees who is in it but not what
+students sent there.
+
 ## v1.3.2.0 — 2027-01-02
 
 **The consoles run the student pages.** A new tab, Student page, lets the lead of an office keep what students see
