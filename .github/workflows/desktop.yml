@@ -19,29 +19,23 @@ jobs:
           Start-Process downloads/students-bmu-setup.exe /S -Wait
           $exe="$env:LOCALAPPDATA\Programs\StudentsBMU\StudentsBMU.exe"
           if(!(Test-Path $exe)){ throw 'The app was not installed' }
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9222'
           $app=Start-Process $exe -PassThru
-          $page=$null
-          foreach($i in 1..20){
+          # Reads the window the way a screen reader does.
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+          $U=[System.Windows.Automation.AutomationElement]
+          $mine=New-Object System.Windows.Automation.PropertyCondition($U::ProcessIdProperty,$app.Id)
+          $all=[System.Windows.Automation.Condition]::TrueCondition
+          $texts=@()
+          foreach($i in 1..30){
             Start-Sleep 2
             if($app.HasExited){ throw "The app closed by itself with code $($app.ExitCode)" }
-            try{ $page=(Invoke-RestMethod http://127.0.0.1:9222/json) | Where-Object { $_.title -like '*BMU*' } | Select-Object -First 1 }catch{}
-            if($page){ break }
+            $texts=@(foreach($w in $U::RootElement.FindAll('Children',$mine)){ foreach($e in $w.FindAll('Descendants',$all)){ $e.Current.Name } })
+            if($texts -contains 'Log in'){ break }
           }
-          if(!$page){
-            Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-            $U=[System.Windows.Automation.AutomationElement]
-            $mine=New-Object System.Windows.Automation.PropertyCondition($U::ProcessIdProperty,$app.Id)
-            $all=[System.Windows.Automation.Condition]::TrueCondition
-            $texts=foreach($w in $U::RootElement.FindAll('Children',$mine)){ $w.Current.Name; foreach($e in $w.FindAll('Descendants',$all)){ $e.Current.Name } }
-            "::error::On screen: $((($texts | Where-Object { $_ }) -join ' | '))"
-            $cmd=Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object CommandLine
-            "::error::Browser: $($cmd -join ' || ')"
-            throw 'The site did not open in the app'
-          }
-          npm install --silent --prefix $env:RUNNER_TEMP playwright-core
-          node apps/windows/check.cjs "$env:RUNNER_TEMP/node_modules/playwright-core"
-          if($LASTEXITCODE){ throw 'The page is not as it should be' }
+          $seen=($texts | Where-Object { $_ }) -join ' | '
+          "On screen: $seen"
+          if($texts -notcontains 'Log in'){ throw "The site did not open in the app. On screen: $seen" }
+          if($seen -match 'Get the app'){ throw 'The page does not know that it is in the app' }
           Start-Process $exe -Wait
           if(@(Get-Process StudentsBMU).Count -ne 1){ throw 'Opening it twice made two apps' }
           Stop-Process -Name StudentsBMU; Start-Sleep 4
