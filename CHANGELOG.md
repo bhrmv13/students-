@@ -21,6 +21,16 @@ width again, initials of people without a colour are visible in team lists, map 
 are no longer a box inside a box, and food weeks are named by their date. The library no longer claims to be connected
 to BMU's database.
 
+**Bug fixes in Messages.** Text you are writing is kept when you go back to the list, open the same chat again or edit
+another message. Older messages load only when you scroll up to them, and a dropped connection no longer moves you
+away from what you were reading. Unread counts clear correctly, a deleted message also disappears from replies that
+quoted it, and a phone that was asleep reconnects within seconds. Back closes an open photo before it closes the chat.
+Pasting from Word or Excel gives the text, not a picture of it. *Load older messages*, *Try again* and quotes work in
+the HelpDesk and Career windows too.
+
+A phone on its side shows one chat at a time, as it does upright, and wide screens keep both sides of a conversation
+near each other. Club chats show the club's own picture where it has one.
+
 ## v1.2.1.0 — 2026-12-28
 
 **BMU's class timetable in the calendar.** The Classes tab shows your own group's week from the timetable BMU publishes
