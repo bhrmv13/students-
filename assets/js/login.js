@@ -204,8 +204,7 @@ function completeLogin(){
   setSession({org:'student',orgName:org.name,portal:'app',
               account_id:acct.id,name:acct.name,initials:acct.initials,
               position:hat?hat.position:'Student',level:hat?hat.level:1});
-  keepSignIn();
-  location.href='app.html';
+  keepSignIn().then(function(){ location.href='app.html'; });
 }
 /* staff with more than one console */
 function pickConsole(orgId){

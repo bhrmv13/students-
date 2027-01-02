@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.bhrmv13.students",
+    "sha256_cert_fingerprints": ["AE:EA:23:01:43:A5:B8:26:90:BA:AF:80:25:D6:C5:A8:D9:15:AF:0C:7C:56:33:C0:BC:EF:5D:65:D8:BC:1A:F2"]
+  }
+}]

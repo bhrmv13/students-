@@ -31,15 +31,21 @@ function clearSession(){
     /* a tab left over from an older sign-in must not end a newer one */
     const mine=readToken(), kept=JSON.parse(localStorage.getItem(KEEP_KEY)||'null');
     if(!mine||!kept||kept.token===mine) localStorage.removeItem(KEEP_KEY);
+    /* the app lock itself stays, so the next sign-in is locked too */
+    const lock=JSON.parse(localStorage.getItem('bmuLock')||'null');
+    if(lock&&lock.sealed&&(!mine||lock.sealed.id===sessionStorage.getItem('bmuSealId'))){ lock.sealed=null; localStorage.setItem('bmuLock',JSON.stringify(lock)); }
   }catch(e){}
 }
 /* "Keep me signed in": a copy that outlives the tab, brought back by keep.js. Called at the
    sign-in doors only, so it opens where the person signed in and never inside a console
-   that asked for the password again. */
+   that asked for the password again. Somebody with an app lock is always kept, but sealed (lock.js). */
 const KEEP_KEY='bmuKeep';
-function keepSignIn(){
-  const box=document.getElementById('keepIn');
-  if(!SERVER||!box||!box.checked) return;
+async function keepSignIn(){
+  const box=document.getElementById('keepIn'), lock=readLock(), s=getSession();
+  if(!SERVER) return;
+  if(lock&&s&&lock.owner===s.account_id) try{ return await sealSignIn(lock); }catch(e){ return; }
+  if(!box||!box.checked) return;
+  removeLock();   /* one kept sign-in per device: this person's replaces the last one's */
   try{ localStorage.setItem(KEEP_KEY,JSON.stringify({token:readToken(),session:getSession()})); }catch(e){}
 }
 

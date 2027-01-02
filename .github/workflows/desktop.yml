@@ -1,0 +1,70 @@
+# Installs the Windows app the way a person would and checks that it opens the site. Builds the Mac app.
+name: Windows and Mac apps
+on:
+  pull_request:
+    paths: ['apps/windows/**', 'apps/ios/**', 'downloads/students-bmu-setup.exe', 'downloads/students-bmu.dmg', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, open, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          trap { "::error::$_ (line $($_.InvocationInfo.ScriptLineNumber))"; exit 1 }
+          Start-Process downloads/students-bmu-setup.exe /S -Wait
+          $exe="$env:LOCALAPPDATA\Programs\StudentsBMU\StudentsBMU.exe"
+          if(!(Test-Path $exe)){ throw 'The app was not installed' }
+          $app=Start-Process $exe -PassThru
+          # Reads the window the way a screen reader does.
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+          $U=[System.Windows.Automation.AutomationElement]
+          $mine=New-Object System.Windows.Automation.PropertyCondition($U::ProcessIdProperty,$app.Id)
+          $all=[System.Windows.Automation.Condition]::TrueCondition
+          $texts=@()
+          foreach($i in 1..30){
+            Start-Sleep 2
+            if($app.HasExited){ throw "The app closed by itself with code $($app.ExitCode)" }
+            $texts=@(foreach($w in $U::RootElement.FindAll('Children',$mine)){ foreach($e in $w.FindAll('Descendants',$all)){ $e.Current.Name } })
+            if($texts -contains 'Log in'){ break }
+          }
+          $seen=($texts | Where-Object { $_ }) -join ' | '
+          "On screen: $seen"
+          if($texts -notcontains 'Log in'){ throw "The site did not open in the app. On screen: $seen" }
+          if($seen -match 'Get the app'){ throw 'The page does not know that it is in the app' }
+          Start-Process $exe -Wait
+          if(@(Get-Process StudentsBMU).Count -ne 1){ throw 'Opening it twice made two apps' }
+          Stop-Process -Name StudentsBMU; Start-Sleep 4
+          Start-Process "$env:LOCALAPPDATA\Programs\StudentsBMU\uninstall.exe" /S -Wait; Start-Sleep 5
+          if(Test-Path $exe){ throw 'The app was not removed' }
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project apps/ios/StudentsBMU.xcodeproj -scheme StudentsBMU -destination 'platform=macOS,variant=Mac Catalyst' \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual 2>&1 | tee build.log | grep -E "error:|Test Case|\*\* TEST" || {
+              grep -E "error:|failed" build.log | head -8 | while read -r line; do echo "::error::$line"; done
+              exit 1
+            }
+      - name: Make the disk image
+        run: apps/ios/make-dmg.sh students-bmu.dmg
+      - name: Open the app from the disk image
+        run: |
+          hdiutil attach -quiet -mountpoint /tmp/dmg students-bmu.dmg
+          cp -R "/tmp/dmg/Students' BMU.app" /tmp/ && hdiutil detach -quiet /tmp/dmg
+          lipo -archs "/tmp/Students' BMU.app/Contents/MacOS/StudentsBMU" | grep x86_64 | grep arm64
+          open "/tmp/Students' BMU.app"; sleep 15
+          pgrep -x StudentsBMU || { echo "::error::The app closed by itself"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: students-bmu-dmg
+          path: students-bmu.dmg
+          retention-days: 7

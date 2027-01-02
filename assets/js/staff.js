@@ -99,8 +99,7 @@ function enterStaffConsole(hat){
   setSession({org:org.id,orgName:org.name,portal:'org',
               account_id:a.id,name:a.name,initials:a.initials,
               position:hat.position,level:hat.level});
-  keepSignIn();
-  location.href='org.html';
+  keepSignIn().then(function(){ location.href='org.html'; });
 }
 
 async function bootstrapStaff(){
