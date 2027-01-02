@@ -21,7 +21,7 @@ function useFiles(){
     return /\.css$/.test(f)?'<link rel="stylesheet" href="assets/css/'+f+stamp+'">':'<script src="assets/js/'+f+stamp+'"><\/script>';
   }).join(''));
 }
-useFiles('app.css');
+useFiles('app.css','look.css');
 </script>
 <script>useFiles('keep.js')</script>
 <script>

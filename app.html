@@ -30,7 +30,7 @@ useFiles('keep.js');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script>useFiles('app.css')</script>
+<script>useFiles('app.css','look.css')</script>
 </head>
 <body>
 
@@ -1451,6 +1451,13 @@ useFiles('keep.js');
 </aside>
 
 </div><!-- /app -->
+<nav class="botbar" id="botBar" aria-label="Main pages">
+  <button type="button" data-bar="journal" onclick="showPage('journal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Journal</button>
+  <button type="button" data-bar="calendar" onclick="showPage('calendar')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+  <button type="button" data-bar="groups" onclick="showPage('groups')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messages<span class="npip" data-copy="chatBadge"></span></button>
+  <button type="button" data-bar="notif" onclick="barPanel('notif')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications<span class="npip" data-copy="notifBadge"></span></button>
+  <button type="button" data-bar="menu" onclick="barPanel('menu')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button>
+</nav>
 </div><!-- /mainApp -->
 
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
@@ -1475,6 +1482,6 @@ useFiles('keep.js');
   <div class="mag-reader-body"><iframe id="magReaderFrame" title="BMU Magazine reader" src="about:blank"></iframe></div>
 </div>
 
-<script>useFiles('core.js','devices.js','messenger.js','people.js','shared.js','sudoku.js','birthdays.js','app.js')</script>
+<script>useFiles('core.js','devices.js','messenger.js','people.js','shared.js','sudoku.js','birthdays.js','app.js','menu.js')</script>
 </body>
 </html>

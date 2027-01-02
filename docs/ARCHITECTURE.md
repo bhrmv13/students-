@@ -7,12 +7,14 @@ index.html            student sign-in
 staff.html            staff sign-in — a separate door, at its own link
 app.html              student portal (markup only)
 org.html              organisation console — the mirror side, one page for every org
-assets/css/app.css    every style, shared by both pages
+assets/css/app.css    each page's layout, and the styles of Messages
+assets/css/look.css   the look: text sizes, colours, buttons, tabs, cards; loaded after app.css
 assets/js/core.js     shared runtime: data access, theme, modal, session
 assets/js/devices.js  signed-in devices, and the proof that goes with the sign-in token
 assets/js/login.js    student sign-in behaviour
 assets/js/staff.js    staff sign-in behaviour
 assets/js/app.js      student portal behaviour
+assets/js/menu.js     the bar at the bottom of a phone, and whether the page list is open on a computer
 assets/js/messenger.js  the Messages page, and the support chats on other pages
 assets/js/people.js   profiles other people see, avatar photos, friends
 server/               messenger server (Cloudflare Worker), optional
@@ -308,7 +310,7 @@ officer joins. `EXAMPLE_NOTES` marks lists in `data/` that are invented; take a 
 ## State and persistence
 
 These stay in the browser, in `localStorage`: the theme, messages in demo mode (`bmuMessages`), how each chat looks to
-you (`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), whose
+you (`bmuChatPrefs`), Sudoku puzzles and best times (`bmuSudoku`), closed sidebar lists (`bmuNavClosed`), a page list closed on a computer (`bmuPageList`), whose
 notifications this device gets (`bmuNotify`) and which birthday pop-up was already shown (`bmuBirthdaySeen`).
 `bmuClubs` is only read once more, to send what it still holds to the server.
 

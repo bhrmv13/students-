@@ -1,0 +1,161 @@
+/* The look of the platform: its sizes, colours and shared parts. Loaded after app.css, which holds each page's
+   layout. Every page takes its text size and colour from the variables here, so change them here first.
+   Messages has its own set of chat colours in app.css, built on the same crest blue. */
+
+:root{
+  /* the crest's blue, #25356F */
+  --navy:#25356F; --navy-dk:#18244F; --navy-md:#3C50A0; --navy-ink:#25356F;
+  --accent-lt:#E8ECF9; --accent-dk:#25356F;
+  --bg:#F5F7FC; --border:#E2E6F2;
+  --text:#171C33; --t2:#525B78; --t3:#626A85;
+  --chrome-ink:#171C33; --chrome-dim:#626A85; --chrome-border:#E2E6F2;
+  --chrome-hover:rgba(37,53,111,.06); --chrome-active-bg:#E8ECF9; --chrome-active-ink:#25356F;
+  --lift:0 1px 2px rgba(24,36,79,.05); --lift-hover:0 8px 24px rgba(24,36,79,.10);
+
+  /* the same size on every screen: nothing that must be read is under 12px, and 11px is for short labels */
+  --fs-2xs:11px; --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-base:15px; --fs-lg:15px; --fs-xl:16px; --fs-2xl:20px; --fs-3xl:26px;
+  --sp-h:4px; --sp-1:8px; --sp-1h:12px; --sp-2:16px; --sp-2h:20px; --sp-3:24px; --sp-4:32px; --sp-5:40px;
+  --ic-sm:17px; --ic-md:20px;
+  --av-xs:32px; --av-sm:38px; --av-md:42px; --av-lg:60px;
+  --r:9px; --rm:12px; --rl:16px;
+  --hdr-h:60px; --lsb-w:248px; --rsb-w:320px;
+}
+:root[data-theme="dark"]{
+  --navy:#4157AE; --navy-dk:#1A2654; --navy-md:#33458C; --navy-ink:#B4C1F0;
+  --accent-lt:#212C50; --accent-dk:#B4C1F0;
+  --bg:#0B1020; --surface:#151C33; --border:#2C3658;
+  --text:#E8EBF7; --t2:#A7B0CF; --t3:#929CBE;
+  --chrome:#111830; --chrome-hd:#111830; --chrome-ink:#E8EBF7; --chrome-dim:#929CBE; --chrome-border:#2C3658;
+  --chrome-hover:rgba(255,255,255,.06); --chrome-active-bg:#212C50; --chrome-active-ink:#B4C1F0;
+  --lift:none; --lift-hover:0 8px 24px rgba(0,0,0,.35);
+}
+
+/* ── header ── */
+.hdr{padding:0 var(--sp-2h)}
+.hdr-logo{height:40px}
+.hdr-name{font-size:18px}
+.hdr-name small{letter-spacing:.05em}
+.sb-toggle{width:42px;height:42px}
+.sb-toggle svg{width:20px;height:20px}
+
+/* ── the list of pages ── */
+.lsb-user{width:var(--lsb-w)}
+.lsb{border-right:0;border-left:1px solid var(--chrome-border)}
+.lsb.collapsed{border:0}
+.lsb-user{padding:var(--sp-1h) var(--sp-2)}
+.lsb-user>div:last-child{min-width:0}
+.lsb-role{font-size:var(--fs-xs);overflow:hidden;text-overflow:ellipsis}
+.lsb-nav{padding:var(--sp-1) var(--sp-1h)}
+.nl{gap:var(--sp-1h);padding:9px var(--sp-1h);border-left:0;margin-bottom:2px;border-radius:var(--rm);color:var(--t2)}
+.nl svg{width:19px;height:19px}
+.npip{padding:1px 7px;min-width:20px;text-align:center}
+.nlbl{padding-left:var(--sp-1h);letter-spacing:.07em}
+.nlbl svg{width:15px;height:15px}
+
+/* ── pages ── */
+.page{padding:var(--sp-3) max(var(--sp-3),calc((100% - 1240px) / 2)) var(--sp-5)}
+.pg-hd{margin-bottom:var(--sp-2h);gap:var(--sp-2)}
+.pg-title{font-size:26px;line-height:1.2;letter-spacing:-.01em}
+.pg-sub{font-size:var(--fs-md)}
+.mod-badge{padding:5px var(--sp-1h);font-size:var(--fs-xs)}
+
+/* ── buttons ── */
+.pg-action,.pg-action-outline,.p-edit{min-height:42px;padding:0 var(--sp-2);border-radius:var(--rm);justify-content:center;gap:var(--sp-1);transition:background .14s,border-color .14s,box-shadow .14s}
+.pg-action:hover{opacity:1;background:var(--navy-md)}
+.pg-action-outline,.p-edit{border-width:1px}
+.jbtn{min-height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 var(--sp-2);border-radius:10px;font-size:var(--fs-sm)}
+.jbtn.joined{border-color:transparent}
+
+/* ── tabs ── the sections of a page are underlined, as in Messages; filters are separate pills */
+.tabs{gap:var(--sp-h);background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:0;margin-bottom:var(--sp-2h)}
+.tab{flex:0 0 auto;padding:11px var(--sp-1h);border-radius:0;font-size:var(--fs-md);border-bottom:3px solid transparent}
+.tab:hover{background:none}
+.tab.active{background:none;color:var(--accent-dk);border-bottom-color:var(--accent-dk)}
+.tabs:has(>.tab:is([onclick^="filter"],[onclick^="pickFoodWeek"],[onclick^="viewOrgWeek"],[onclick^="switchSudokuLevel"])){
+  gap:var(--sp-1);border-bottom:0!important;margin-bottom:var(--sp-2)!important}
+.tabs>.tab:is([onclick^="filter"],[onclick^="pickFoodWeek"],[onclick^="viewOrgWeek"],[onclick^="switchSudokuLevel"]){
+  padding:7px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:var(--fs-sm)}
+.tabs>.tab:is([onclick^="filter"],[onclick^="pickFoodWeek"],[onclick^="viewOrgWeek"],[onclick^="switchSudokuLevel"]):hover{border-color:var(--accent-dk)}
+.tabs>.tab:is([onclick^="filter"],[onclick^="pickFoodWeek"],[onclick^="viewOrgWeek"],[onclick^="switchSudokuLevel"]).active{
+  background:var(--navy);border-color:var(--navy);color:#fff}
+.mode-btn{padding:10px var(--sp-2);border-width:1px;border-radius:var(--rm)}
+.chip-f{padding:6px 14px}
+.p-tabs{background:none;border-bottom-width:1px;padding:0}
+.ptab{border-bottom-width:3px;margin-bottom:-1px}
+
+/* ── cards ── */
+.card,.post,.club-card,.mkt-card,.st-card,.pod-item,.rev-item,.lf-item,.job-item,.elect-card,.fund-card,.fd-card,.cal-card,.ev-list-card,.map-card,.mag-feature,.therapist-detail,.tt-day,.friend-item{box-shadow:var(--lift)}
+.card-hd{padding-top:var(--sp-2)}
+.club-card:hover,.mkt-card:hover,.st-card.clickable:hover{transform:none;border-color:var(--accent-dk);box-shadow:var(--lift-hover)}
+
+/* "nothing here yet" inside a card keeps the card's own margin */
+.card>div>.cv-pv-empty:only-child{padding:0 var(--sp-2) var(--sp-2)}
+
+/* a club is a small coloured tile beside its text */
+.clubs-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.club-card{display:flex;gap:14px;padding:var(--sp-2)}
+.club-cover{width:52px;height:52px;flex-shrink:0;border-radius:14px;font-size:25px}
+.club-body{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;align-items:flex-start}
+.club-name{margin-bottom:2px;line-height:1.35}
+.club-desc{margin-bottom:var(--sp-1h)}
+.club-foot{width:100%;margin-top:auto}
+
+/* ── calendar ── */
+.cal-layout{grid-template-columns:minmax(0,1fr);gap:var(--sp-2);align-items:start}
+#calmode-overview{container-type:inline-size}              /* beside each other only where both have room, whether the page list is open or not */
+@container (min-width:760px){.cal-layout{grid-template-columns:minmax(0,1fr) 320px}}
+.cal-month{font-size:18px}
+.cal-arr{width:38px;height:38px;border-radius:var(--rm)}
+.cal-days{gap:6px 0}
+.cd{width:min(46px,100%);height:46px;justify-self:center;border-radius:14px}
+.cd.has-ev::after{bottom:5px;width:5px;height:5px}
+.ev-db{width:38px}
+.ev-clr{width:3px;border-radius:3px}
+.ev-tit{font-size:var(--fs-md)}
+
+/* ── profile ── */
+.profile-wrap{max-width:760px;margin:0 auto}
+.p-av{border-color:var(--surface);background-color:var(--accent-lt)}
+.p-name{font-size:24px}
+.pst{text-align:left}
+
+/* ── windows over the page ── */
+.modal-box{border-radius:20px}
+.modal-title{font-size:18px}
+.modal-body{padding:var(--sp-2h)}
+.form-2col{margin-bottom:var(--sp-1h)}
+.form-input,.form-select{min-height:44px}
+.form-input,.form-select,.form-textarea{border-width:1px;padding:10px 14px}
+
+/* ── the bar at the bottom of a phone ── */
+.botbar{display:none}
+@media (max-width:768px){
+  .hdr{padding:0 var(--sp-2)}
+  .page{padding:var(--sp-2) var(--sp-2) var(--sp-4)}
+  .pg-title{font-size:22px}
+  .pg-hd{gap:var(--sp-1h)}
+  .pg-hd>div:first-child:not(:only-child){flex:1 1 170px;min-width:0}      /* one button fits beside the title */
+  .pg-hd>div:first-child:has(.mod-badge){flex-basis:100%}
+  .pg-hd .pg-action,.pg-hd .pg-action-outline{min-height:40px;padding:0 14px;font-size:var(--fs-md)}
+  .mode-switch{flex-wrap:nowrap}
+  .mode-btn{flex:1;justify-content:center;padding:10px var(--sp-1);font-size:var(--fs-md)}
+  .tabs{margin-left:calc(var(--sp-2) * -1);margin-right:calc(var(--sp-2) * -1);padding:0 var(--sp-2)!important}
+  #sudokuLevels,.card .tabs,.form-card .tabs{margin-left:0;margin-right:0;padding:0!important}
+  .clubs-grid{gap:10px}
+  .botbar{display:flex;flex-shrink:0;position:relative;z-index:160;background:var(--chrome);border-top:1px solid var(--chrome-border);padding-bottom:env(safe-area-inset-bottom)}
+  .botbar button{flex:1;min-width:0;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;color:var(--chrome-dim);font-size:11px;font-weight:500;-webkit-tap-highlight-color:transparent}
+  .botbar svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .botbar button.on{color:var(--chrome-active-ink);font-weight:600}
+  .botbar button.on svg{stroke-width:2.2}
+  .botbar .npip{position:absolute;top:5px;left:calc(50% + 5px);margin:0;padding:0 5px;min-width:18px;line-height:18px;border:0;background:var(--red);color:#fff}
+  :root[data-theme="dark"] .botbar .npip{color:#1A0808}
+  #lsbToggle{display:none}                          /* Menu in the bar opens the same list */
+  .lsb,.rsb{bottom:calc(58px + env(safe-area-inset-bottom))}
+  .lsb{--lsb-w:min(86vw,330px);width:var(--lsb-w)}
+  .rsb{width:100%}
+  .nl{padding-top:12px;padding-bottom:12px}
+}
+@media (max-width:360px){
+  .mode-btn svg{display:none}
+  .botbar button{font-size:10px}
+}
