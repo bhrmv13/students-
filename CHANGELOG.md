@@ -11,6 +11,13 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.3.3.0 — 2027-01-02
+
+**Leader and Moderator.** Everyone with a position is one of the two, in every console alike. Moderators read and answer
+what students send; leaders also publish and appoint moderators. The Member level is gone. Instead the clubs coordinator
+can open every club's console to look, with *Open* beside the club on the People tab, and sees who is in it but not what
+students sent there.
+
 ## v1.3.2.0 — 2027-01-02
 
 **The consoles run the student pages.** A new tab, Student page, lets the lead of an office keep what students see

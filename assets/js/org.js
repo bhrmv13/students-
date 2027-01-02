@@ -5,7 +5,7 @@
 
 let SESSION=null, ORG=null, ME=null;
 
-/* Levels are in core.js (LEVELS). The same person can lead one org and be an ordinary member of another. */
+/* Levels are in core.js (LEVELS). The same person can lead one org and moderate another. */
 function can(action){ return levelCan(ME&&ME.level,action); }
 
 function showOrgTab(name){ switchTab('#page-console','svc-tab-content','org','org-',name); }
@@ -31,7 +31,7 @@ function renderOrgIdentity(){
     ? 'Catering console — what goes out to students, and what is left in the store'
     : (ORG.kind==='club'?'Club console':'Organisation console')+': what students sent you, and who can act on it';
   renderAccountMenu(ORG.id);
-  document.getElementById('orgTabInbox').style.display=hasInbox()?'':'none';   /* what students send is for officers and leads */
+  document.getElementById('orgTabInbox').style.display=hasInbox()?'':'none';   /* what students send is for moderators and leaders */
   /* the mirror: jump straight to the student-facing side of this same org */
   /* Staff have no student account, so only offer the mirror to people who do —
      otherwise it is a door onto someone else's portal. */
@@ -66,11 +66,11 @@ function renderOrgOverview(){
     ['See this console and who is in it', can('view')],
     ['Read and answer what students send', can('act')],
     ['Publish to the student side', can('publish')],
-    ['Add and remove people'+(gives===3?', also leads':gives?', up to officer':''), gives>0]
+    ['Add and remove people'+(gives===3?', also leaders':gives?', as moderators':''), gives>0]
   ];
   document.getElementById('orgAccess').innerHTML=
     '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You are signed in as <b>'+escapeHtml(ME.name)+'</b>, '+escapeHtml(ME.position)+
-    ' at '+escapeHtml(ORG.name)+'. Your access level is <b>'+escapeHtml(levelLabel(ME.level))+'</b>.</div>'+
+    ' at '+escapeHtml(ME.level===1?orgName('clubs')+', looking into '+ORG.name:ORG.name)+'. Your access level is <b>'+escapeHtml(levelLabel(ME.level))+'</b>.</div>'+
     rows.map(function(r){
       return '<div class="org-perm'+(r[1]?' yes':'')+'"><span class="org-perm-mark">'+(r[1]?'✓':'✕')+'</span>'+
              escapeHtml(r[0])+'</div>';
@@ -96,7 +96,7 @@ function renderOrgInbox(){
   const items=all.filter(function(p){ const v=KIND_VIEW[p.kind](p.doc); return !q||(v.title+' '+v.text+' '+sharedName(p.owner)+' '+(p.owner||'')+' '+(p.status||'')).toLowerCase().indexOf(q)!==-1; });
   const waiting=items.filter(function(p){return waitingItems().indexOf(p)!==-1;}).sort(inboxOrder), rest=items.filter(function(p){return waiting.indexOf(p)===-1;});
   document.getElementById('orgInboxNote').innerHTML='What students sent to <b>'+escapeHtml(ORG.name)+'</b>. Your answer goes back to them, with your name.'+
-    (can('act')?'':' <b>Your level is view-only.</b>');
+    (can('act')?'':' <b>You can look, but not change anything.</b>');
   document.getElementById('orgInbox').innerHTML=(waiting.map(inboxRow).join('')||'<div class="cv-pv-empty">'+(q?'Nothing waiting that matches.':'Nothing waiting.')+'</div>')+
     (rest.length?'<div class="card-title" style="padding:var(--sp-1h) 0 var(--sp-1)">Answered, or needs no answer</div>'+rest.map(inboxRow).join(''):'');
   loadInboxPhotos();
@@ -172,9 +172,9 @@ async function publishOrgPost(btn){
   btn.disabled=false;
 }
 
-/* A lead may change this person's level, or take it away, while the console is open. */
+/* A leader may change this person's level, or take it away, while the console is open. */
 function refreshMe(){
-  const now=(DB.org_members||[]).find(function(m){return m.org_id===ORG.id&&m.account_id===ME.account_id;});
+  const now=positionAt(ME.account_id,ORG.id);
   if(!now){
     drawn=false;
     leaveConsole();
@@ -220,14 +220,13 @@ function personCard(m,most){
   const me=m.account_id===ME.account_id;
   return '<div class="st-card">'+
     '<div class="st-top"><div class="st-ico" style="background:var(--navy)">'+escapeHtml(m.initials||'')+'</div>'+
-    '<div><div class="st-course">'+escapeHtml(levelLabel(m.level))+' · level '+escapeHtml(m.level)+'</div>'+
+    '<div><div class="st-course">'+escapeHtml(levelLabel(m.level))+'</div>'+
     '<div class="st-title">'+escapeHtml(m.name)+(me?' (you)':'')+'</div></div></div>'+
     '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
     '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
     (!me&&m.level<=most?'<button class="jbtn joined" onclick="openPosition('+jsArg(m.org_id)+','+jsArg(m.account_id)+')">Change</button>':'')+'</div></div>';
 }
-/* The clubs office appoints the people who run each club. The server sends the office only its own roster, so
-   this names whoever it has appointed or finds on the club's public page. */
+/* The clubs coordinator appoints the people who run each club, and can look into every club's console. */
 function renderClubLeads(){
   const box=document.getElementById('orgClubLeads'), gives=SHARED.gives||{};
   const clubs=ORG.id==='clubs'?(DB.orgs||[]).filter(function(o){return o.kind==='club'&&gives[o.id]===3;}):[];
@@ -237,7 +236,8 @@ function renderClubLeads(){
     return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(o.emoji+' '+o.name)+'</div>'+
       '<div class="ct-d">'+(leads.map(function(m){return escapeHtml(m.name+' · '+m.position);}).join(', ')||'No leader with an account yet')+'</div></div>'+
       leads.map(function(m){ return m.account_id===ME.account_id?'':'<button class="jbtn joined" aria-label="Change '+escapeHtml(m.name)+'" onclick="openPosition('+jsArg(o.id)+','+jsArg(m.account_id)+')">Change</button>'; }).join('')+
-      '<button class="jbtn join" onclick="openAddPerson('+jsArg(o.id)+')">Add a lead</button></div>';
+      '<button class="jbtn joined" onclick="chooseConsole('+jsArg(o.id)+')">Open</button>'+
+      '<button class="jbtn join" onclick="openAddPerson('+jsArg(o.id)+')">Add a leader</button></div>';
   }).join('');
 }
 function orgName(id){ return ((DB.orgs||[]).find(function(o){return o.id===id;})||{}).name||id; }
@@ -260,13 +260,13 @@ function openAddPerson(org){
   };
   box.focus();
 }
-const LEVEL_TEXT={1:'sees the console and who is in it',2:'also reads and answers what students send',3:'also publishes and manages people'};
+const LEVEL_TEXT={2:'reads and answers what students send',3:'also publishes and manages people'};
 function openPosition(org,id){
-  const now=positionOf(org,id), most=(SHARED.gives||{})[org]||0, usual=now?now.level:most===3?3:1;
+  const now=positionOf(org,id), most=(SHARED.gives||{})[org]||0, usual=now?now.level:most;
   openModal(sharedName(id)+' at '+orgName(org),
-    '<div class="form-row"><label class="form-label" for="posName">Position</label><input class="form-input" id="posName" maxlength="60" placeholder="Event Officer" value="'+escapeHtml(now?now.position:most===3?'Club Leader':'')+'"></div>'+
+    '<div class="form-row"><label class="form-label" for="posName">Position</label><input class="form-input" id="posName" maxlength="60" placeholder="Event Manager" value="'+escapeHtml(now?now.position:most===3?'Club Leader':'')+'"></div>'+
     '<div class="form-row"><label class="form-label" for="posLevel">Access level</label><select class="form-select" id="posLevel">'+
-      [1,2,3].filter(function(l){return l<=most;}).map(function(l){ return '<option value="'+l+'"'+(l===usual?' selected':'')+'>'+levelLabel(l)+': '+LEVEL_TEXT[l]+'</option>'; }).join('')+'</select></div>'+
+      [2,3].filter(function(l){return l<=most;}).map(function(l){ return '<option value="'+l+'"'+(l===usual?' selected':'')+'>'+levelLabel(l)+': '+LEVEL_TEXT[l]+'</option>'; }).join('')+'</select></div>'+
     '<div class="login-error" id="posErr" role="alert"></div>'+
     '<div style="display:flex;gap:var(--sp-1);align-items:center"><button class="pg-action" id="posSave">Save</button>'+
       (now?'<button class="msg-link danger" id="posGone">Remove from '+escapeHtml(orgName(org))+'</button>':'')+'</div>');
@@ -312,7 +312,7 @@ function renderOrgMenu(){
 
   if(ORG.id==='cafeteria'){
     note.innerHTML='What is on the counter today. Turning an item off takes it off the '+
-      'student Food page immediately.'+(can('act')?'':' <b>Your level is view-only.</b>');
+      'student Food page immediately.'+(can('act')?'':' <b>You can look, but not change anything.</b>');
     pub.innerHTML=mayKeep('cafeteria_items')?'<button class="pg-action" onclick="openRowForm(\'cafeteria_items\')">Add an item</button>':'';
     list.innerHTML=rowsOf('cafeteria_items').map(function(i){
       const on=cafeAvailable(i);
@@ -337,7 +337,7 @@ function renderOrgMenu(){
   note.innerHTML='The set menu for dorm residents — <b>'+heads+' residents on the register</b>, one free set each, '+
     'so every sitting below is '+(heads*SETS_PER_RESIDENT)+' sets. Publishing a week is what students see on '+
     '<b>Food → This week</b>; students who do not live in the dormitory never see this sheet.'+
-    (can('act')?'':' <b>Your level is view-only.</b>');
+    (can('act')?'':' <b>You can look, but not change anything.</b>');
 
   pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+
     weeks.map(function(w){
@@ -347,7 +347,7 @@ function renderOrgMenu(){
     (viewing!==liveId
       ? (can('publish')
           ? '<button class="pg-action" style="margin-top:var(--sp-1)" onclick="publishOrgWeek('+jsArg(viewing)+')">Publish this week to students</button>'
-          : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">Only a lead can publish a different week.</div>')
+          : '<div class="pg-sub" style="margin:var(--sp-1) 0 0">Only a leader can publish a different week.</div>')
       : !shown?'':'<div class="pg-sub" style="margin:var(--sp-1) 0 0">'+(weekCovers(shown,appToday())?'This is the week students are seeing now.'
           :shown.starts_on>isoDay(appToday())?'This week is published ahead. Students can already read it.'
           :'This is the latest published week, but it is over. Students are told that this week\'s menu is not published yet.')+'</div>')+
@@ -400,7 +400,7 @@ function renderOrgStock(){
   const low=rows.filter(function(r){return shownStock(r)<r.par;}).length;
   note.innerHTML='Counted against the par level each line should not drop below. '+
     (low?('<b>'+low+' '+(low===1?'line is':'lines are')+' below par.</b>'):'Everything is at or above par.')+
-    (can('act')?'':' <b>Your level is view-only.</b>');
+    (can('act')?'':' <b>You can look, but not change anything.</b>');
   list.innerHTML=rows.map(function(r){
     const q=shownStock(r), under=q<r.par;
     return '<div class="ct-row">'+
@@ -507,7 +507,7 @@ async function bootstrapOrg(){
     return;
   }
   ORG=(DB.orgs||[]).find(function(o){return o.id===SESSION.org;});
-  ME=(DB.org_members||[]).find(function(m){return m.org_id===SESSION.org&&m.account_id===SESSION.account_id;});
+  ME=positionAt(SESSION.account_id,SESSION.org);
   if(!ORG||!ME) return leaveConsole();
   applyThemeMode(themeMode);
   renderOrgIdentity();

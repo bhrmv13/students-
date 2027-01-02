@@ -116,7 +116,7 @@ export class Shared {
     for (const org of [...OFFICES, ...CLUBS]) { const most = mayGive(table, user, org); if (most) out[org] = most; }
     return out;
   }
-  /* the clubs office names the leads of clubs, so it sees who they are without being on each roster */
+  /* the clubs office sees who leads each club without being on each roster */
   leads(user) {
     return this.holds(user, 'clubs', 2) ? this.c.table('org_members').filter((m) => m.level === 3 && CLUBS.includes(m.org_id)) : [];
   }
@@ -210,7 +210,7 @@ export class Shared {
     }
     if (k.desksOnly) {
       desk = String(b.desk || '');
-      if (!this.holds(user, desk, 3)) this.no('Only a lead can publish here.');
+      if (!this.holds(user, desk, 3)) this.no('Only a leader can publish here.');
     } else if (this.c.account(user).kind !== 'student') this.no('Only students can send this.');
     if (doc.date && !/^\d{4}-\d\d-\d\d$/.test(doc.date)) this.no('That date is not in the right form.');
     if (b.kind === 'lost_found' && !['Lost', 'Found'].includes(doc.type)) this.no('Say whether it was lost or found.');
@@ -319,7 +319,7 @@ export class Shared {
     const org = String(b.org || ''), key = String(b.key || '');
     const rule = (Object.hasOwn(SETTINGS, org) ? SETTINGS[org] : []).find(([re]) => re.test(key));
     if (!rule) this.no('This cannot be changed here.');
-    /* a club's own lead may change what its page says, but only the clubs office may hide it */
+    /* a club's own leader may change what its page says, but only the clubs office may hide it */
     const club = org === 'clubs' ? key.slice(5) : '', lead = CLUBS.includes(club) && this.holds(user, club, 3);
     const office = this.holds(user, org, rule[1]);
     if (!office && !lead) this.no('Your access level does not allow this.');
@@ -351,7 +351,7 @@ export class Shared {
   saveRows(user, b) {
     const list = Object.hasOwn(LISTS, b.list) ? LISTS[b.list] : null, org = String(b.org || '');
     if (!list || !keeps(list, org)) this.no('This list is not kept here.');
-    /* counting the store room is an officer's work; what students read is a lead's */
+    /* counting the store room is a moderator's work; what students read is a leader's */
     if (!this.holds(user, org, list.own ? 2 : 3)) this.no('Your access level does not allow this.');
     const sent = Array.isArray(b.rows) ? b.rows : [];
     if (!sent.length || sent.length > 20) this.no('Nothing was sent.');

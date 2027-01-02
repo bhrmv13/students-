@@ -83,7 +83,7 @@ function renderOrgLists(){
   const now=JSON.stringify([ME.level,setting('clubs','club:'+ORG.id),SHARED.listsAt,SHARED.sold,SHARED.seats,SHARED.counts.seat,SHARED.counts.film,SHARED.counts.quiz]);
   if(now===listsShown) return;
   listsShown=now;
-  document.getElementById('orgListsNote').innerHTML='What students see on your page. Changes show there straight away.'+(can('publish')?'':' <b>Only a lead can change it.</b>');
+  document.getElementById('orgListsNote').innerHTML='What students see on your page. Changes show there straight away.'+(can('publish')?'':' <b>Only a leader can change it.</b>');
   document.getElementById('orgLists').innerHTML=(ORG.kind==='club'?clubPageCard():'')+officeLists(ORG.id).filter(function(l){return !LIST_FORMS[l].hidden;}).map(listCard).join('');
 }
 /* what is over goes below what is coming */
