@@ -9,14 +9,14 @@
     { "from": "2026-12-21", "to": "2027-02-07", "label": "winter break, revision week and exams" }
   ],
   "avatar_gradients": [
-    "linear-gradient(135deg,#0B2444,#16366A)",
+    "linear-gradient(135deg,#25356F,#3C50A0)",
     "linear-gradient(135deg,#7C3AED,#C026D3)",
     "linear-gradient(135deg,#16A34A,#065F46)",
     "linear-gradient(135deg,#DC2626,#EF4444)",
     "linear-gradient(135deg,#0EA5E9,#0284C7)",
     "linear-gradient(135deg,#F97316,#DC2626)",
     "linear-gradient(135deg,#DB2777,#9D174D)",
-    "linear-gradient(135deg,#374151,#0B2444)"
+    "linear-gradient(135deg,#374151,#25356F)"
   ],
   "banner_presets": [
     "linear-gradient(130deg,var(--navy-dk) 0%,var(--navy-md) 55%,var(--accent) 100%)",
@@ -24,6 +24,6 @@
     "linear-gradient(135deg,#16A34A,#065F46)",
     "linear-gradient(135deg,#DC2626,#EF4444)",
     "linear-gradient(135deg,#0EA5E9,#0284C7)",
-    "linear-gradient(135deg,#374151,#0B2444)"
+    "linear-gradient(135deg,#374151,#25356F)"
   ]
 }
