@@ -62,6 +62,7 @@ useFiles('keep.js');
         <div class="tab" data-g="org" id="orgTabActivity" style="display:none" onclick="showOrgTab('activity')">Activity</div>
         <div class="tab" data-g="org" id="orgTabClubs" style="display:none" onclick="showOrgTab('clubs')">Clubs page</div>
         <div class="tab" data-g="org" id="orgTabInbox" onclick="showOrgTab('inbox')"><span id="orgInboxName">Inbox</span> <span class="npip" id="inboxBadge" style="display:none"></span></div>
+        <div class="tab" data-g="org" id="orgTabLists" onclick="showOrgTab('lists')">Student page</div>
         <div class="tab" data-g="org" id="orgTabPosts" style="display:none" onclick="showOrgTab('posts')">Posts</div>
         <div class="tab" data-g="org" id="orgTabChats" style="display:none" onclick="showOrgTab('chats');markActiveChatRead()">Messages <span class="npip" id="chatBadge" style="display:none"></span></div>
         <div class="tab" data-g="org" id="orgTabMenu" style="display:none" onclick="showOrgTab('menu')">Menu</div>
@@ -79,7 +80,13 @@ useFiles('keep.js');
 
       <div class="svc-tab-content" id="org-inbox">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgInboxNote"></div>
+        <input class="form-input" id="orgInboxFind" type="search" placeholder="Search by name or words" aria-label="Search the inbox" oninput="renderOrgInbox()" style="margin-bottom:var(--sp-1h);display:none">
         <div id="orgInbox"></div>
+      </div>
+
+      <div class="svc-tab-content" id="org-lists">
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgListsNote"></div>
+        <div id="orgLists"></div>
       </div>
 
       <div class="svc-tab-content" id="org-posts">
@@ -100,6 +107,7 @@ useFiles('keep.js');
 
       <div class="svc-tab-content" id="org-clubs">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="clubsListNote"></div>
+        <div id="clubsAdd" style="margin-bottom:var(--sp-1h)"></div>
         <div class="card" style="margin-bottom:0"><div id="clubsList"></div></div>
       </div>
 
@@ -116,12 +124,14 @@ useFiles('keep.js');
 
       <div class="svc-tab-content" id="org-stock">
         <div class="pg-sub" style="margin:0 0 var(--sp-1h)" id="orgStockNote"></div>
+        <div id="orgStockAdd" style="margin-bottom:var(--sp-1h)"></div>
         <div class="card" style="margin-bottom:0"><div id="orgStockList"></div></div>
       </div>
 
       <div class="svc-tab-content" id="org-people">
-        <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Everyone who can sign in as this organisation, and the access their position carries.</div>
+        <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Everyone who can open this console, and what their access level lets them do.</div>
         <div class="study-grid" id="orgPeople"></div>
+        <div class="card" id="orgClubLeads" style="display:none;margin:var(--sp-2) 0 0"></div>
       </div>
     </div>
   </div>
@@ -137,6 +147,6 @@ useFiles('keep.js');
   </div>
 </div>
 
-<script>useFiles('core.js','devices.js','clubs.js','messenger.js','people.js','shared.js','org.js')</script>
+<script>useFiles('core.js','devices.js','clubs.js','messenger.js','people.js','shared.js','lists.js','org.js')</script>
 </body>
 </html>

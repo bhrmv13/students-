@@ -147,6 +147,13 @@
 .on-item-link{padding:8px;margin:0 -8px;border-radius:var(--rm)}
 .on-item-link:hover{opacity:1;background:var(--accent-lt)}
 
+/* ── what an office keeps ── Edit and Remove stay together at the end of the row */
+.pg-action,.pg-action-outline{white-space:nowrap;flex-shrink:0}
+#org-lists .ct-row{gap:var(--sp-1)}
+#org-lists .ct-main{flex-basis:120px}
+.ct-row .msg-link.danger{min-height:36px;padding:0 var(--sp-1);border-radius:var(--rm);font-size:var(--fs-sm);text-decoration:none}
+.ct-row .msg-link.danger:hover{background:var(--red-lt)}
+
 /* ── forms ── lines of a comfortable length */
 .form-card{max-width:680px;box-shadow:var(--lift)}
 .cv-layout .form-card{max-width:none}

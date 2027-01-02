@@ -1,0 +1,51 @@
+[
+  {
+    "id": "com-1",
+    "emoji": "🤲",
+    "title": "BMU HeartHands",
+    "about": "BMU's charity arm — fundraisers, care packages & outreach",
+    "meets": "Campaigns announced in chat"
+  },
+  {
+    "id": "com-2",
+    "emoji": "🤡",
+    "title": "MedClowns",
+    "about": "Bringing smiles to children's hospitals — clown therapy & play",
+    "meets": "Sundays training · monthly hospital visits"
+  },
+  {
+    "id": "com-3",
+    "emoji": "🌳",
+    "title": "Environmental Action",
+    "about": "Tree planting, clean-ups, recycling drives",
+    "meets": "Meets: Saturdays · 10:00"
+  },
+  {
+    "id": "com-4",
+    "emoji": "👵",
+    "title": "Elderly Care Visits",
+    "about": "Weekly visits to Tashkent care homes",
+    "meets": "Meets: Sundays · 14:00"
+  },
+  {
+    "id": "com-5",
+    "emoji": "🐾",
+    "title": "Animal Shelter Support",
+    "about": "Feeding, walks and adoption events",
+    "meets": "Meets: Bi-weekly · Saturdays"
+  },
+  {
+    "id": "com-6",
+    "emoji": "📖",
+    "title": "Education Outreach",
+    "about": "Free tutoring for local schoolchildren",
+    "meets": "Meets: Wednesdays · 17:00"
+  },
+  {
+    "id": "com-7",
+    "emoji": "🚨",
+    "title": "Disaster Relief Response",
+    "about": "On-call for emergency response campaigns",
+    "meets": "Meets: As needed"
+  }
+]

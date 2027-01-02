@@ -659,49 +659,29 @@ links to the other. Each resolves only its own population — `studentAccountFor
 exists on the other side. The staff login imposes no shape on the identifier: `aBBCCCC` is a student
 rule, and only blank is refused.
 
-**Staff sign in with a basic login.** `bmu_id` is a *student* identifier, so staff and the admin do
-not have one; staff carry an internal `id` (which `org_members` points at) and a password, and go
-straight to their console. The admin record remains parked with no credential at all, pending the
-design for how such accounts are registered.
+**Staff sign in with a basic login.** `bmu_id` is a *student* identifier, so staff do not have one; they
+carry an internal `id` (which `org_members` points at) and a password, and go straight to their console.
 
-Two consoles still have nobody who can reach them — `podcast` and `volunteers` — because they have no
-members at all, not because of any credential rule.
+**A position opens a console.** A row in `org_members` is the whole of somebody's authority: `org_id` says
+*which* console and `level` *how much* they may do there. `consolesFor()` draws the switcher from those rows.
+Nobody holds every console: the owner works on the server's admin page, with the admin key.
 
-**Authority is expressed as tags.** A console's `tag` is the lowercase short name of the club or
-profile it belongs to. Holding the tag opens the console; there is nothing to type. For ordinary
-people the tags simply *are* their `org_members` rows, so there is one source of truth rather than a
-second list to keep in step — `tagsFor()` derives them, and `consolesFor()` turns them into the
-switcher's contents.
+| Level | Sees | May also |
+|---|---|---|
+| 1 Member | the console, its roster, what is public | |
+| 2 Officer | what students send, student chats, the office's working document | answer, take down, daily changes |
+| 3 Lead | the same | publish, and give levels 1 and 2 in that organisation |
 
-`admin` is the only tag that is not an org, and it **gives you every tag**: `effectiveTagsFor()`
-expands it to all of them rather than special-casing each check, so inspecting someone's tags shows the
-truth directly. It belongs to exactly one account, which cannot sign in.
-
-The tag is the horizontal axis — *which* console. `org_members.level` remains the vertical one —
-*how much* you may do inside it (1 member · 2 officer · 3 lead).
+The clubs office's lead also appoints the leads of clubs. Leads of offices are appointed by the owner. Nobody
+changes their own level. `server/src/roles.js` decides all of it; what the pages show is only a view. A change
+made in a console or on the admin page is kept in the server's `roles` table and comes before the loaded row, so
+loading the people file again does not undo it; `role_log` keeps who changed what. A person taken off the accounts
+loses their changed positions for good.
 
 **The ID shape is enforced at every lookup, not just in the sign-in box.** `isValidBmuId()` in
 `core.js` is the single definition of what an identifier is, and `accountFor()`, `hatsFor()` and
-`getSession()` all refuse anything that is not exactly `aBBCCCC`. That is deliberate load-bearing
-structure rather than tidiness: the admin row is parked with `bmu_id: ""`, and because a blank is
-not a valid ID it cannot resolve, cannot be verified against, and cannot pass its authority to
-anything. Had blank matched, blanking the row would have *created* the hole instead of closing it —
-every empty box would have signed you in as the administrator.
-
-**One account is deliberately inert.** `a000001` (`kind: 'admin'`, `authority: 'absolute'`,
-scopes covering every org console, every staff console and a student view) records the authority the
-owner will hold — but it has a blank `id`, a blank `password` and `login_enabled: false`, so it cannot
-authenticate by any path. `attemptLogin()` refuses it *before* reaching the password check, so there
-is no route in rather than a difficult one. It carries no `org_members` rows either, which keeps it
-off every console's People roster, and nothing about its reach is written down: there is no `tags` or
-`scopes` list on the account. The rule lives in code — an account of `kind: 'admin'` holds `admin`,
-and `admin` expands to every tag — so a new organisation is reachable with no edit anywhere.
-
-**Working convention.** A session that genuinely needs to act as the administrator may set any ID
-satisfying `aBBCCCC` and any password on that row, and **must blank both again before the session
-ends**. Working admin credentials are never committed. The row is a placeholder with a shape, waiting
-on the design for how non-student logins get registered at all — the same open question as the staff
-ID scheme, which is still a placeholder by intent.
+`getSession()` all refuse anything that is not exactly `aBBCCCC`. A blank is not a
+valid ID, so an empty box never finds anybody.
 
 **The set menu is for dorm residents, and only they see it.** `accounts.residence` (`'dorm'` |
 `'off_campus'`) is what decides it. BMU has exactly one dormitory and it is on campus, so there is no
@@ -732,9 +712,7 @@ console a publish action with visible consequences.
 create table orgs (
   id           text primary key,              -- 'helpdesk', 'newspaper', 'student'
   name         text not null,
-  tag          text not null unique,          -- AUTHORITY TAG: lowercase short name
-                                             -- ('helpdesk', 'su', 'cafeteria'); holding
-                                             -- it is what opens this console
+  tag          text not null unique,          -- lowercase short name, the same as id
   kind         text not null,                 -- student | service | union | club
   emoji        text, gradient text,
   portal       text not null,                 -- 'app' (student portal) | 'org' (console)
@@ -747,16 +725,14 @@ create table accounts (
                                               -- referencing tables point at
   bmu_id     text unique,                     -- the university's own STUDENT id, aBBCCCC.
                                               -- NULL for anyone who is not a student: staff
-                                              -- are not students and neither is the admin.
+                                              -- are not students.
                                               -- For a student, id = bmu_id.
   name       text not null,
   initials   text,
   password   text not null,                   -- held by the university, as a university holds it
-  kind       text not null,                   -- 'student' | 'staff' | 'admin'
+  kind       text not null,                   -- 'student' | 'staff'
   residence  text,                            -- 'dorm' | 'off_campus'; null for staff
-  login_enabled boolean not null default true,-- false = exists, cannot authenticate
-  authority  text,                            -- 'absolute' on the admin record
-  scopes     jsonb                            -- what that authority would cover
+  login_enabled boolean not null default true -- false = exists, cannot authenticate
 );
 
 create table org_members (                    -- a HAT, not a login

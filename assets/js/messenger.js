@@ -14,7 +14,7 @@ const COMPOSER_EMOJI=['🙂','😀','😂','😊','😍','😎','🤔','😅','�
 const CHAT_MAX=4000;
 const MAX_FILE=5*1024*1024;
 const PHOTO_TYPES=['image/jpeg','image/png','image/webp','image/gif'];   /* the only types ever shown as a picture */
-const GROUP_GRAD='linear-gradient(135deg,#0B2444,#16366A)';
+const GROUP_GRAD='linear-gradient(135deg,#25356F,#3C50A0)';
 
 let bmuDirectory=[];         /* every other student; filled by assembleViews() */
 let CUST_COLORS=[];
@@ -37,6 +37,8 @@ function chatPerson(id){
 }
 /* whose photo stands for a chat: the other person in a 1:1, the student at a desk */
 function chatFace(c){ return c.kind==='dm'?dmOther(c):(c.kind==='support'&&DESK?c.id.split(':')[2]:''); }
+/* the picture laid over the initials or emoji: a person's photo, or a club's own logo */
+function chatPicture(c,who){ return /^assets\/[\w./-]+$/.test(c.logo||'')&&!chatPrefs(c.id).color?'<img class="face" alt="" src="'+escapeHtml(c.logo)+'">':facePhoto(who); }
 function firstName(id){ return isMe(id)?'You':chatPerson(id).name.split(' ')[0]; }
 function dmId(other){ return 'dm:'+[MY_ID,other].sort().join(':'); }
 function initialsOf(title){
@@ -60,7 +62,7 @@ function newChat(o){
   return Object.assign({id:'',kind:'room',cat:'community',title:'',icon:'',grad:GROUP_GRAD,meta:'',
     seedKey:null,seedPreview:'',seedTime:'',seedUnread:0,order:0,
     owner:null,reads:{},lastRead:0,unread:0,last:null,joined:true,
-    msgs:[],more:false,loaded:false,asked:false,pending:[],draft:'',reply:null,edit:null,attach:null,divider:0,jump:0,told:false},o);
+    msgs:[],more:false,loaded:false,asked:false,pending:[],draft:'',reply:null,edit:null,kept:'',attach:null,divider:0,jump:0,told:false},o);
 }
 function buildChats(){
   CHATS=new Map();
@@ -78,7 +80,7 @@ function buildChats(){
   });
   (DB.clubs||[]).forEach(function(c){
     const d=clubsData[c.id];
-    CHATS.set('club-'+c.id,newChat({id:'club-'+c.id,kind:'club',cat:'clubs',title:c.name,icon:c.emoji,grad:c.gradient,
+    CHATS.set('club-'+c.id,newChat({id:'club-'+c.id,kind:'club',cat:'clubs',title:c.name,icon:c.emoji,logo:c.logo_url||'',grad:c.gradient,
       meta:memberLabel(c.members),seedPreview:(d&&d.posts&&d.posts[0])?d.posts[0].text:(c.description||''),seedTime:'Club',order:n++}));
   });
 }
@@ -259,6 +261,16 @@ function netConnect(){
     receive(JSON.parse(e.data));
   };
   ws.onclose=function(e){ if(net.ws===ws) netLost(e.code); };
+  net.timer=setTimeout(function(){ if(net.ws===ws&&net.state!=='on') netLost(0); },20000);   /* it may hang without an error */
+}
+/* A phone that slept still thinks it is connected. Ask, and give the server a few seconds to answer. */
+function netCheck(){
+  if(net.state==='offline'){ netConnect(); return; }
+  if(net.state!=='on') return;
+  const ws=net.ws;
+  net.alive=false;
+  ws.send('ping');
+  setTimeout(function(){ if(net.ws===ws&&!net.alive) netLost(0); },5000);
 }
 function netLost(code){
   const old=net.ws;
@@ -288,6 +300,7 @@ function upsertGroup(id,title,owner){
 }
 function takeView(v){
   let c;
+  if(DESK&&v.kind!=='support') return null;      /* the person's own chats are in the portal, not in the console */
   if(v.kind==='group') c=upsertGroup(v.id,v.title,v.owner);
   else if(v.kind==='dm') c=ensureDm(v.id.split(':').slice(1).find(function(x){return !isMe(x);}));
   else if(DESK){ if(v.kind==='support'&&v.id.split(':')[1]===DESK) c=ensureSupport(v.id.split(':')[2]); }
@@ -320,7 +333,7 @@ function receive(e){
     Array.from(CHATS.values()).forEach(function(x){
       if(isLocal()) return;
       if(x.kind==='group'&&!mine[x.id]){ dropChat(x.id); return; }
-      x.loaded=false; x.asked=false; x.msgs=[];     /* reload: there may be a gap */
+      x.loaded=false; x.asked=false; x.jump=0;      /* there may be a gap: see 'history' below */
       x.pending.forEach(function(p){ if(!p.failed) sendPending(x,p); });
     });
     BLOCKED=new Set(e.blocked||[]);
@@ -339,16 +352,21 @@ function receive(e){
   else if(e.t==='error'){
     const p=c&&e.cid&&c.pending.find(function(x){return x.cid===e.cid;});
     if(p){ p.failed=e.error; p.fileId=null; }
+    else if(e.op==='history'&&c){            /* not now: ask once more a little later, and not in a circle */
+      setTimeout(function(){ if(c.asked==='refused'){ c.asked=false; if(activeChat===c.id) loadHistory(c,c.loaded); } },10000);
+      c.asked='refused';
+      return;
+    }
     else chatWarn(e.error);
-    if(c) c.asked=false;
   }
   else if(!c) return;
   else if(e.t==='ack'){
     c.pending=c.pending.filter(function(p){return p.cid!==e.cid;});
     if(!c.last||e.msg.seq>=c.last.seq) c.last=e.msg;
     c.lastRead=Math.max(c.lastRead,e.msg.seq);
+    c.unread=0;                          /* the server counts writing in a chat as having read it */
     if(c.loaded) putMessage(c,e.msg);
-    if(activeChat===c.id) drawThread(true);
+    if(activeChat===c.id) drawThread(false);
     drawChatList(); drawSupport(); return;
   }
   else if(e.t==='msg'){
@@ -365,13 +383,20 @@ function receive(e){
   }
   else if(e.t==='upd'){
     if(c.last&&c.last.seq===e.msg.seq) c.last=e.msg;
+    if(e.msg.deleted){
+      if(!isMe(e.msg.from)&&e.msg.seq>c.lastRead) c.unread=Math.max(0,c.unread-1);
+      if(c.reply&&c.reply.seq===e.msg.seq) c.reply=null;
+      if(c.edit&&c.edit.seq===e.msg.seq) endEdit(c);
+    }
+    /* its quotes say what it says now, and nothing once it is deleted */
+    c.msgs.concat(c.last||[]).forEach(function(m){ if(m.reply&&m.reply.seq===e.msg.seq) m.reply.text=e.msg.deleted?'':messageLine(e.msg).slice(0,160); });
     if(c.msgs.some(function(m){return m.seq===e.msg.seq;})) putMessage(c,e.msg);
   }
   else if(e.t==='read'){
     c.reads[e.user]=e.seq;
     if(isMe(e.user)&&e.seq>c.lastRead){
       c.lastRead=e.seq;
-      if(!c.last||e.seq>=c.last.seq) c.unread=0;
+      if(!c.last||e.seq>=c.last.seq){ c.unread=0; c.told=false; }
     }
   }
   else if(e.t==='typing'){
@@ -382,16 +407,23 @@ function receive(e){
   }
   else if(e.t==='history'){
     c.asked=false;
-    const el=document.getElementById('chatMsgs');
-    const fromEnd=el.scrollHeight-el.scrollTop;
+    const first=!c.msgs.length, el=document.getElementById('chatMsgs');
+    if(e.before) c.more=e.more;
+    else {
+      /* After a lost connection, what is here stays when the new page reaches back to it. When it does not,
+         messages are missing in between, so the thread starts again from the latest. */
+      const from=e.msgs.length?e.msgs[0].seq:0, old=c.msgs.filter(function(m){return m.seq<from;});
+      if(!old.length||c.msgs[c.msgs.length-1].seq<from){ c.msgs=[]; c.more=e.more; }
+      else c.msgs=old;
+    }
     e.msgs.forEach(function(m){ putMessage(c,m); });
-    c.more=e.more;
-    const first=!c.loaded;
     c.loaded=true;
     if(activeChat===c.id){
+      const spot=first||chatAtEnd?null:threadSpot(el);
       drawThread(first);
-      if(!first) el.scrollTop=el.scrollHeight-fromEnd;   /* stay on the message being read */
+      if(spot) spot();
       if(c.jump) jumpTo(c.jump);
+      loadPhotos(el,c);          /* those that did not arrive before the connection was lost */
     }
     drawSupport();
     markActiveChatRead();
@@ -412,7 +444,7 @@ function announce(c,m){
 function viewing(c){
   if(activeChat!==c.id||document.visibilityState!=='visible') return false;
   if(!document.getElementById('chatLayout').offsetParent) return false;      /* its page is not showing */
-  return document.documentElement.clientWidth>768||document.querySelector('.groups-layout').classList.contains('chat-open');
+  return !onPhone()||chatPane().classList.contains('chat-open');
 }
 /* on the Messages page, or in the HelpDesk or Career window */
 function seeing(c){
@@ -475,11 +507,17 @@ function typingLabel(c){
   const who=typersIn(c);
   return !who.length?'':(c.kind==='dm'?'typing…':who.map(firstName).slice(0,2).join(', ')+(who.length>1?' are':' is')+' typing…');
 }
+/* text waiting to be sent in a chat that is not on the screen */
+function draftOf(c){
+  if(activeChat!==c.id) return c.draft;
+  return !onPhone()||chatPane().classList.contains('chat-open')||c.edit?'':document.getElementById('chatInput').value.trim();
+}
 function previewOf(c){
-  if(c.draft&&activeChat!==c.id) return 'Draft: '+c.draft;
+  const draft=draftOf(c);
+  if(draft) return 'Draft: '+draft;
   const p=c.pending[c.pending.length-1];
   if(p) return 'You: '+messageLine(p);
-  if(!c.last) return c.seedPreview||'Say hello 👋';
+  if(!c.last) return c.seedPreview||(c.kind==='club'?'No posts yet':'Say hello 👋');
   const text=c.last.deleted?'Message deleted':messageLine(c.last);
   return (c.kind==='dm'&&!isMe(c.last.from)?'':firstName(c.last.from)+': ')+text;
 }
@@ -488,12 +526,12 @@ function drawChatList(){
   if(!list) return;
   const scroll=list.scrollTop;
   const html=orderedChats().map(function(c){
-    const pref=chatPrefs(c.id), n=chatUnread(c), typing=typingLabel(c), draft=c.draft&&activeChat!==c.id;
+    const pref=chatPrefs(c.id), n=chatUnread(c), typing=typingLabel(c), draft=draftOf(c);
     const who=pref.color?'':chatFace(c);
     const dot=c.kind==='dm'&&onlineIds.has(dmOther(c))?'<div class="on-dot" style="background:var(--green)"></div>':'';
     const when=c.last?(dayLabel(c.last.at)==='Today'?clock(c.last.at):dayLabel(c.last.at)):c.seedTime;
     return '<div class="gr'+(activeChat===c.id?' active':'')+'" role="button" tabindex="0" data-chat="'+escapeHtml(c.id)+'" data-cat="'+c.cat+'">'+
-      '<div class="gr-ico'+crestShape(c)+'"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+facePhoto(who)+escapeHtml(c.icon)+dot+'</div>'+
+      '<div class="gr-ico'+crestShape(c)+'"'+faceAttr(who)+' style="position:relative;'+escapeHtml(avatarStyle(pref.color||c.grad))+'">'+chatPicture(c,who)+escapeHtml(c.icon)+dot+'</div>'+
       '<div class="gr-body"><div class="gr-line"><div class="gr-name">'+escapeHtml(chatTitle(c))+(pref.muted?' 🔕':'')+(c.kind==='dm'&&BLOCKED.has(dmOther(c))?' 🚫':'')+'</div>'+
       '<div class="gr-time">'+escapeHtml(when)+'</div></div>'+
       '<div class="gr-line"><div class="gr-prev'+(typing?' typing':(draft?' draft':''))+'">'+escapeHtml(typing||previewOf(c))+'</div>'+
@@ -523,8 +561,16 @@ function initChatFilterSwipe(){
     const next=now&&(dx<0?now.nextElementSibling:now.previousElementSibling);
     if(!next) return;
     next.click();
-    next.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
   },{passive:true});
+}
+/* The filters do not always fit: the edge fades while there are more, and a mouse wheel moves them. */
+function initChatTabs(){
+  const el=document.getElementById('chatFilterTabs');
+  function edge(){ el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>4); }
+  el.addEventListener('scroll',edge,{passive:true});
+  el.addEventListener('wheel',function(e){ if(el.scrollWidth>el.clientWidth&&!e.deltaX){ el.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+  el.addEventListener('click',function(e){ const t=e.target.closest('.tab'); if(t) t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); });
+  new ResizeObserver(edge).observe(el);
 }
 function searchChats(){ applyChatFilters(); }
 /* A search also finds students you have not written to yet. */
@@ -551,30 +597,34 @@ function selectChat(id,quiet){
   if(!c) return;
   const inp=document.getElementById('chatInput');
   const old=CHATS.get(activeChat);
-  if(old&&old!==c){ old.draft=old.edit?'':inp.value.trim(); old.edit=null; }
+  if(old!==c){
+    if(old){ old.draft=old.edit?old.kept:inp.value.trim(); old.edit=null; }
+    inp.value=c.draft; c.draft='';
+    chatBelow=0;
+  }
   activeChat=id;
   c.divider=c.unread?c.lastRead:0;
   c.showSeedDivider=c.seedUnread;
-  inp.value=c.draft; c.draft='';
   if(!quiet) openMobileChat();
   drawHeader(); drawThread(true); drawComposer(); drawChatList();
   loadHistory(c);
   markActiveChatRead();
   if(!quiet&&matchMedia('(hover:hover)').matches&&c.kind!=='club') inp.focus();   /* on a phone this would throw the keyboard up */
 }
-function loadHistory(c){
+/* The latest messages, or with older the ones before those already here. */
+function loadHistory(c,older){
   if(isLocal()||c.kind==='club'||net.state!=='on'||c.asked) return;
-  if(c.loaded&&!c.more) return;
+  if(c.loaded&&!(older&&c.more)) return;
   if(!c.loaded&&!c.last&&(c.kind==='dm'||c.kind==='support')){ c.loaded=true; return; }   /* the server has no such chat yet */
   c.asked=true;
-  chatSend({t:'history',conv:c.id,before:c.msgs.length?c.msgs[0].seq:undefined,far:!!c.jump});
+  chatSend({t:'history',conv:c.id,before:older&&c.msgs.length?c.msgs[0].seq:undefined,far:!!c.jump});
 }
 function drawHeader(){
   const c=CHATS.get(activeChat);
   if(!c) return;
   const ico=document.getElementById('chatIco');
   const who=chatPrefs(c.id).color?'':chatFace(c);
-  ico.innerHTML=facePhoto(who)+escapeHtml(c.icon);
+  ico.innerHTML=chatPicture(c,who)+escapeHtml(c.icon);
   if(who) ico.dataset.face=who; else delete ico.dataset.face;
   ico.style.cssText=avatarStyle(chatPrefs(c.id).color||c.grad);
   ico.className='chat-hd-ico'+crestShape(c);
@@ -609,7 +659,10 @@ function fileHtml(f){
   const w=Number(f.w)||240, h=Number(f.h)||180, k=Math.min(1,240/w,280/h);
   return '<button class="msg-img" data-act="file" style="width:'+Math.max(60,Math.round(w*k))+'px;height:'+Math.max(40,Math.round(h*k))+'px"><img data-file="'+escapeHtml(f.id||'')+'" alt="'+escapeHtml(f.name)+'"></button>';
 }
-function isRead(c,m){ return Object.keys(c.reads).some(function(u){return !isMe(u)&&c.reads[u]>=m.seq;}); }
+/* at a desk, what a colleague has read says nothing about the student */
+function isRead(c,m){
+  return Object.keys(c.reads).some(function(u){ return !isMe(u)&&c.reads[u]>=m.seq&&(!DESK||u===c.id.split(':')[2]); });
+}
 /* One message. first and last are its place in a run by the same person: the picture and the name
    go above the first, the time below the last. A 1:1 needs neither picture nor name. */
 function rowHtml(o){
@@ -692,8 +745,8 @@ function liveHtml(c){
 function threadHtml(c){
   /* the example messages belong above the very first real one */
   const top=c.more?'<div class="date-sep"><button class="msg-link" data-act="older">Load older messages</button></div>':seedHtml(c);
-  const live=!c.loaded&&c.last&&!isLocal()?'<div class="date-sep">Loading messages…</div>':liveHtml(c);
-  return (top+live)||'<div class="chat-none"><span>👋</span><b>No messages yet</b>Say hello to start the conversation</div>';
+  const live=!c.loaded&&!c.msgs.length&&c.last&&!isLocal()?'<div class="date-sep">Loading messages…</div>':liveHtml(c);
+  return (top+live)||(c.kind==='club'?'<div class="chat-none">No posts yet</div>':'')||'<div class="chat-none"><span>👋</span><b>No messages yet</b>Say hello to start the conversation</div>';
 }
 function drawThread(toEnd){
   const c=CHATS.get(activeChat), el=document.getElementById('chatMsgs');
@@ -702,19 +755,44 @@ function drawThread(toEnd){
   const top=el.scrollTop;
   if(paint(el,threadHtml(c)+'<div id="chatTyping"></div>')) loadPhotos(el,c);
   drawTyping();
+  if(!el.clientHeight){ el.due=el.due||(toEnd?'open':nearEnd&&'end'); return; }   /* its page is not showing: see showThreads() */
   el.scrollTop=toEnd||nearEnd?el.scrollHeight:top;
-  if(toEnd){ const sep=el.querySelector('.unread-sep'); if(sep) el.scrollTop=Math.max(0,sep.offsetTop-60); }
+  if(toEnd) toUnread(el);
   threadScrolled();
+}
+function toUnread(el){ const sep=el.querySelector('.unread-sep'); if(sep) el.scrollTop=Math.max(0,sep.offsetTop-60); }
+/* A thread drawn while its page was hidden could not be scrolled. It is, when the page appears. */
+function showThreads(){
+  ['chatMsgs'].concat(DESK?[]:SUPPORT_WINDOWS.map(function(w){return w[1];})).forEach(function(id){
+    const el=document.getElementById(id);
+    if(!el||!el.due||!el.clientHeight) return;
+    el.scrollTop=el.scrollHeight;
+    if(el.due==='open') toUnread(el);
+    el.due='';
+    if(id==='chatMsgs') threadScrolled();
+  });
+}
+/* Remembers the message at the top of the view. The answer puts it back there after a redraw. */
+function threadSpot(el){
+  const top=el.getBoundingClientRect().top;
+  const row=Array.from(el.querySelectorAll('.msg[data-seq]')).find(function(r){return r.getBoundingClientRect().bottom>top;});
+  if(!row) return null;
+  const seq=row.dataset.seq, at=row.getBoundingClientRect().top;
+  return function(){
+    const now=el.querySelector('.msg[data-seq="'+seq+'"]');
+    if(now) el.scrollTop+=now.getBoundingClientRect().top-at;
+  };
 }
 /* ── where the reader is in the thread ── */
 let chatAtEnd=true, chatBelow=0;     /* chatBelow: messages that came while reading further up */
 function threadScrolled(){
   const el=document.getElementById('chatMsgs'), c=CHATS.get(activeChat), left=el.scrollHeight-el.scrollTop-el.clientHeight;
+  if(!el.clientHeight) return;
   chatAtEnd=left<80;
   if(chatAtEnd) chatBelow=0;
   document.getElementById('chatDown').classList.toggle('show',left>240||chatBelow>0);
   document.getElementById('chatDownN').textContent=chatBelow||'';
-  if(c&&c.more&&!c.asked&&el.scrollTop<60&&left>0) loadHistory(c);
+  if(c&&c.loaded&&c.more&&!c.asked&&el.scrollTop<60&&left>0) loadHistory(c,true);
 }
 function chatToEnd(){ const el=document.getElementById('chatMsgs'); el.scrollTo({top:el.scrollHeight,behavior:'smooth'}); }
 function drawTyping(){
@@ -767,17 +845,31 @@ function growChatInput(){
   box.style.height='auto';
   if(box.scrollHeight) box.style.height=Math.min(box.scrollHeight+3,140)+'px';
 }
+/* What was being written before an edit comes back after it. */
+function startEdit(c,m){
+  const box=document.getElementById('chatInput');
+  if(!c.edit) c.kept=box.value;
+  c.edit=m; c.reply=c.attach=null;
+  box.value=m.text;
+  drawComposer(); box.focus();
+}
+function endEdit(c){
+  if(!c.edit) return;
+  c.edit=null;
+  if(activeChat===c.id) document.getElementById('chatInput').value=c.kept;
+  else c.draft=c.kept;
+}
 function clearChatContext(){
   const c=CHATS.get(activeChat);
-  if(c.edit) document.getElementById('chatInput').value='';
-  c.edit=c.reply=null;
+  endEdit(c);
+  c.reply=null;
   drawComposer();
 }
 
 /* ════════ on a phone ════════
    The open chat covers the whole screen, as in any messaging app. It is a step in the browser's history,
    so the phone's own Back button or gesture returns to the list instead of leaving Messages. */
-function onPhone(){ return document.documentElement.clientWidth<=768; }
+function onPhone(){ return matchMedia('(max-width:768px),(max-height:500px) and (pointer:coarse)').matches; }   /* as in app.css */
 function chatPane(){ return document.querySelector('.groups-layout'); }
 function openMobileChat(){
   const on=chatPane().classList.contains('chat-open');
@@ -796,11 +888,21 @@ function fitPhoneChat(){
   st.setProperty('--chat-h',v.height+'px'); st.setProperty('--chat-top',v.offsetTop+'px');
   if(chatAtEnd){ const el=document.getElementById('chatMsgs'); el.scrollTop=el.scrollHeight; }
 }
+/* Back first closes a photo or window that is open over the chat. Added as this file loads, so that it
+   runs before the portal's own handler, which would close both. */
+window.addEventListener('popstate',function(e){
+  if(!net.started||!onPhone()||!chatPane().classList.contains('chat-open')||!document.getElementById('modalOverlay').classList.contains('open')) return;
+  if(history.state&&history.state.chat) return;
+  e.stopImmediatePropagation();
+  closeModal();
+  history.pushState({chat:true},'',location.href);
+});
 function initPhoneChat(){
   if(history.state&&history.state.chat) history.replaceState(null,'',location.href);   /* a reload opens on the list */
   window.addEventListener('popstate',function(){
     closePop();
     chatPane().classList.toggle('chat-open',!!(history.state&&history.state.chat));
+    drawChatList();
     markActiveChatRead();
   });
   if(window.visualViewport){
@@ -887,14 +989,14 @@ function sendMsg(){
       chatWarn('No connection, so the edit was not saved.');
       return;
     }
-    c.edit=null;
+    endEdit(c);
   } else {
     const reply=c.reply, file=c.attach;
     c.reply=c.attach=null;
     sendTo(c,text,reply,file);
+    box.value='';
   }
   c.divider=0; c.showSeedDivider=0;
-  box.value='';
   typingSent=0;
   drawComposer(); drawThread(true); drawChatList();
   box.focus();
@@ -930,7 +1032,8 @@ async function attachFile(file){
 function clearAttachment(){ CHATS.get(activeChat).attach=null; drawComposer(); }
 function chatPaste(e){
   const file=e.clipboardData&&e.clipboardData.files[0];
-  if(file){ e.preventDefault(); attachFile(file); }
+  /* Word and Excel put a picture of the text beside the text itself */
+  if(file&&!e.clipboardData.getData('text/plain')){ e.preventDefault(); attachFile(file); }
 }
 /* Demo mode keeps files in IndexedDB, because localStorage is far too small for them. */
 function localFile(how,id,blob){
@@ -980,7 +1083,7 @@ function messageOfRow(c,row){
 }
 function loadPhotos(box,c){
   box.querySelectorAll('.msg-img img').forEach(function(img){
-    const m=messageOfRow(c,img.closest('.msg'));
+    const m=img.getAttribute('src')?null:messageOfRow(c,img.closest('.msg'));
     if(m&&m.file) fileUrl(m.file).then(function(u){ img.src=u; }).catch(function(){ img.alt='Photo not available: '+m.file.name; });
   });
 }
@@ -1009,7 +1112,7 @@ function chatInputChanged(){
 }
 function chatInputKey(e){
   /* isComposing: Enter that only accepts a word from an input method is not "send" */
-  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(pointer:coarse)').matches){   /* on a phone Enter is a new line */ e.preventDefault(); sendMsg(); }
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!matchMedia('(pointer:coarse)').matches){   /* on a phone Enter is a new line */ e.preventDefault(); sendMsg(); }
   const c=CHATS.get(activeChat);
   if(e.key==='Escape'&&c&&(c.edit||c.reply)){ e.stopPropagation(); clearChatContext(); }
 }
@@ -1020,13 +1123,12 @@ function drawSupport(){
   SUPPORT_WINDOWS.forEach(function(w){
     const el=document.getElementById(w[1]), c=findChat(w[0]);
     if(!el||!c) return;
+    const atEnd=!el.painted||el.scrollHeight-el.scrollTop-el.clientHeight<80, spot=atEnd?null:threadSpot(el);
     if(!paint(el,threadHtml(c))) return;
     loadPhotos(el,c);
-    el.onclick=function(e){
-      const b=e.target.closest('[data-act=file]'), m=b&&messageOfRow(c,b.closest('.msg'));
-      if(m) openFile(m.file);
-    };
-    el.scrollTop=el.scrollHeight;
+    el.onclick=function(e){ threadAct(e,c,el); };
+    if(!el.clientHeight) el.due='end';
+    else if(spot) spot(); else el.scrollTop=el.scrollHeight;
   });
 }
 function sendSupport(key){
@@ -1035,6 +1137,9 @@ function sendSupport(key){
   if(!text||tooLong(text)) return;
   sendTo(findChat(key),text);
   box.value='';
+  const el=document.getElementById(SUPPORT_WINDOWS.find(function(w){return w[0]===key;})[1]);
+  el.scrollTop=el.scrollHeight;
+  redraw();
 }
 function sendHelpDeskMsg(){ sendSupport('helpdesk'); }
 function sendCDCMsg(){ sendSupport('careeradvisor'); }
@@ -1078,7 +1183,7 @@ function insertChatEmoji(btn){
 function replyTo(c,m){
   const box=document.getElementById('chatInput');
   c.reply=m;
-  if(c.edit){ c.edit=null; box.value=''; }
+  endEdit(c);
   drawComposer(); box.focus();
 }
 /* everything about the open chat, behind one button */
@@ -1118,12 +1223,11 @@ function messageMenu(c,m,anchor,held){
     (mine?(m.text?item('edit','Edit'):'')+item('del','Delete for everyone','danger'):'')+
     '<div class="chat-pop-when">'+dayLabel(m.at)+' '+clock(m.at)+(mine?(isRead(c,m)?' · Read':' · Sent'):'')+'</div>';
   function done(b){
-    const box=document.getElementById('chatInput');
     switch(b.dataset.do){
       case 'react': toggleReaction(c,m,b.dataset.e); break;
       case 'reply': replyTo(c,m); break;
       case 'copy': if(navigator.clipboard) navigator.clipboard.writeText(m.text).catch(function(){}); break;
-      case 'edit': c.edit=m; c.reply=c.attach=null; box.value=m.text; drawComposer(); box.focus(); break;
+      case 'edit': startEdit(c,m); break;
       case 'del': confirmChat('Delete this message for everyone?','Delete',function(){ act(c,{t:'del',conv:c.id,seq:m.seq}); });
     }
   }
@@ -1163,25 +1267,27 @@ function toggleReaction(c,m,emoji){
   const mine=((m.re||{})[emoji]||[]).some(isMe);
   act(c,{t:'react',conv:c.id,seq:m.seq,emoji:emoji,on:!mine});
 }
-function threadClick(e){
-  const b=e.target.closest('[data-act]'), c=CHATS.get(activeChat);
-  if(!b||!c) return;
+function threadClick(e){ const c=CHATS.get(activeChat); if(c) threadAct(e,c,document.getElementById('chatMsgs')); }
+/* box: the Messages page, or the HelpDesk or Career window */
+function threadAct(e,c,box){
+  const b=e.target.closest('[data-act]');
+  if(!b) return;
   const seq=Number(b.dataset.seq), m=c.msgs.find(function(x){return x.seq===seq;});
   const p=c.pending.find(function(x){return x.cid===b.dataset.cid;});
   switch(b.dataset.act){
     case 'menu': if(m) messageMenu(c,m,b); break;
     case 'react': if(m) toggleReaction(c,m,b.dataset.emoji); break;
-    case 'jump': jumpTo(seq); break;
+    case 'jump': jumpTo(seq,c,box); break;
     case 'file': { const x=messageOfRow(c,b.closest('.msg')); if(x) openFile(x.file); break; }
-    case 'older': loadHistory(c); break;
-    case 'retry': sendPending(c,p); drawThread(false); break;
+    case 'older': loadHistory(c,true); break;
+    case 'retry': if(p){ sendPending(c,p); redraw(); } break;
     case 'discard': c.pending=c.pending.filter(function(x){return x!==p;}); redraw();
   }
 }
-function jumpTo(seq){
-  const c=CHATS.get(activeChat);
-  const el=document.querySelector('#chatMsgs .msg[data-seq="'+Number(seq)+'"]');
-  if(!el&&c.more&&c.msgs[0]&&c.msgs[0].seq>seq){ c.jump=seq; loadHistory(c); return; }
+function jumpTo(seq,c,box){
+  c=c||CHATS.get(activeChat);
+  const el=(box||document.getElementById('chatMsgs')).querySelector('.msg[data-seq="'+Number(seq)+'"]');
+  if(!el&&c.more&&c.msgs[0]&&c.msgs[0].seq>seq){ c.jump=seq; loadHistory(c,true); return; }
   c.jump=0;
   if(!el) return;
   el.scrollIntoView({block:'center'});
@@ -1404,7 +1510,7 @@ function initMessenger(who,desk){
   net.url=SERVER;
   buildChats();
   const list=document.getElementById('chatList');
-  if(!DESK) initChatFilterSwipe();
+  if(!DESK){ initChatFilterSwipe(); initChatTabs(); }
   list.onclick=function(e){ const r=e.target.closest('.gr'); if(!r) return;
     if(r.dataset.person){ document.getElementById('chatListSearchInput').value=''; openDirectChat(r.dataset.person); }
     else selectChat(r.dataset.chat);
@@ -1415,6 +1521,10 @@ function initMessenger(who,desk){
   });
   const box=document.getElementById('chatMsgs');
   box.onclick=threadClick;
+  /* however its page or tab is opened, the thread is then placed and counted as read */
+  const shown=new ResizeObserver(function(){ showThreads(); markActiveChatRead(); });
+  shown.observe(box);
+  if(!DESK) SUPPORT_WINDOWS.forEach(function(w){ const el=document.getElementById(w[1]); if(el) shown.observe(el); });
   box.onscroll=threadScrolled;
   /* pressing Send must not take the focus from the message box, or the keyboard would drop after every message */
   document.getElementById('chatSend').onpointerdown=document.getElementById('chatSend').onmousedown=function(e){ e.preventDefault(); };
@@ -1425,9 +1535,9 @@ function initMessenger(who,desk){
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState!=='visible') return;
     markActiveChatRead();
-    if(net.state==='offline') netConnect();
+    netCheck();
   });
-  window.addEventListener('online',function(){ if(net.state==='offline') netConnect(); });
+  window.addEventListener('online',netCheck);
   window.addEventListener('storage',function(e){ if(e.key===LOCAL_CHAT_KEY) localRefresh(); });
   if(net.url){
     net.token=readToken();

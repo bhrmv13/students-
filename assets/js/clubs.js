@@ -134,19 +134,23 @@ function openTrackedClub(id){
 function renderClubsList(){
   document.getElementById('clubsListNote').innerHTML='What students read on the Clubs page. Changes show there straight away.'+
     (can('act')?'':' <b>Your level is view-only.</b>');
+  document.getElementById('clubsAdd').innerHTML=mayKeep('clubs')?'<button class="pg-action" onclick="openRowForm(\'clubs\')">Add a club</button>':'';
   document.getElementById('clubsList').innerHTML=clubsWithEdits().map(function(c){
     return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(c.emoji+' '+c.name)+'</div>'+
       '<div class="ct-d">'+escapeHtml([c.category,c.schedule,c.location].filter(Boolean).join(' · '))+'</div></div>'+
       (can('act')
         ? '<button class="jbtn joined" onclick="openClubEditor('+jsArg(c.id)+')">Edit</button>'+
-          '<button class="jbtn '+(c.hidden?'join':'joined')+'" onclick="toggleClubHidden('+jsArg(c.id)+')">'+(c.hidden?'Show to students':'Hide')+'</button>'
+          '<button class="jbtn '+(c.hidden?'join':'joined')+'" onclick="toggleClubHidden('+jsArg(c.id)+')">'+(c.hidden?'Show to students':'Hide')+'</button>'+
+          (c.own&&mayKeep('clubs')?'<button class="msg-link danger" onclick="removeClub('+jsArg(c.id)+')">Remove</button>':'')
         : '')+
       (c.hidden?'<span class="pill p-red">Hidden</span>':'')+'</div>';
   }).join('');
 }
+/* the clubs office edits every club, and a club's own lead edits theirs */
+function mayEditClub(id){ return isClubsDesk()?can('act'):ORG.id===id&&can('publish'); }
 function openClubEditor(id){
   const c=clubsWithEdits().find(function(x){return x.id===id;});
-  if(!c||!can('act')) return;
+  if(!c||!mayEditClub(id)) return;
   const field=function(key,label,input){ return '<div class="form-row"><label class="form-label" for="ce-'+key+'">'+label+'</label>'+input+'</div>'; };
   const text=function(key){ return '<input class="form-input" id="ce-'+key+'" type="text" maxlength="120" value="'+escapeHtml(c[key]==null?'':c[key])+'">'; };
   openModal('Edit '+c.name,
@@ -157,10 +161,13 @@ function openClubEditor(id){
     '<button class="pg-action" onclick="saveClubEdit('+jsArg(id)+')">Save</button>');
 }
 async function saveClubEdit(id){
-  if(!can('act')) return;
+  if(!mayEditClub(id)) return;
   const val=function(k){ return document.getElementById('ce-'+k).value.trim(); };
   const n=parseInt(val('members'),10);
   if(await setClubEdit(id,{schedule:val('schedule'),location:val('location'),description:val('description'),members:n>=0?n:null})) closeModal();
+}
+function removeClub(id){
+  confirmChat('Remove this club for good? Students will no longer see it.','Remove',function(){ saveRows('clubs',[{id:id}]); });
 }
 function toggleClubHidden(id){
   const c=clubsWithEdits().find(function(x){return x.id===id;});
