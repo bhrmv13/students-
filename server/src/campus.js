@@ -947,8 +947,13 @@ export class Campus extends DurableObject {
   }
   /* to everyone who may see it, with quotes trimmed for newcomers */
   sendMsg(msg, t, except) {
-    for (const r of this.all('SELECT user, from_seq FROM members WHERE conv=?', msg.conv)) {
-      if (msg.seq > r.from_seq) this.push([r.user], { t, msg: this.shown({ ...msg }, r.from_seq) }, except);
+    const from = new Map(this.all('SELECT user, from_seq FROM members WHERE conv=?', msg.conv).map((r) => [r.user, r.from_seq]));
+    const whole = JSON.stringify({ t, msg });
+    for (const [ws, a] of this.sockets()) {
+      const seq = from.get(a.user);
+      if (ws === except || seq === undefined || msg.seq <= seq) continue;
+      const cut = msg.reply && msg.reply.seq <= seq;
+      try { ws.send(cut ? JSON.stringify({ t, msg: this.shown({ ...msg }, seq) }) : whole); } catch { /* closing */ }
     }
   }
   text(v) {
