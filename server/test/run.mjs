@@ -20,7 +20,7 @@ const EDU = 'http://127.0.0.1:8802'; /* stands in for EduPage */
 const KEY = 'test-admin-key-not-a-real-one';
 const dir = mkdtempSync(join(tmpdir(), 'bmu-'));
 const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', dir, '--var', 'ADMIN_KEY:' + KEY,
-  '--var', 'PUSH_TEST_ORIGIN:' + PUSH, '--var', 'PUSH_HOUR:0', '--var', 'TIMETABLE_ORIGIN:' + EDU, '--var', 'TIMETABLE_FRESH_MS:1000'],
+  '--var', 'PUSH_TEST_ORIGIN:' + PUSH, '--var', 'PUSH_HOUR:0', '--var', 'NOTICE_MS:600', '--var', 'QUIET_MS:2500', '--var', 'TIMETABLE_ORIGIN:' + EDU, '--var', 'TIMETABLE_FRESH_MS:1000'],
   { cwd: new URL('..', import.meta.url), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 server.stdout.on('data', (d) => (log += d));
@@ -532,28 +532,28 @@ test('a birthday is announced only by the person who has it', async () => {
   a.send({ t: 'block', user: T, on: false }); await a.next('blocked');
   assert.deepEqual(await set(D, { md: '', announce: true }), { status: 200, md: '', announce: false });
 });
+const phone = async (path) => {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const auth = crypto.getRandomValues(new Uint8Array(16)), pub = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+  return { pair, auth, pub, sub: { endpoint: PUSH + path, keys: { p256dh: b64url(pub), auth: b64url(auth) } } };
+};
+const read = async (p, body) => {
+  const bits = async (salt, secret, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info },
+    await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']), n * 8));
+  const salt = body.subarray(0, 16), theirs = body.subarray(21, 86);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', theirs, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, p.pair.privateKey, 256));
+  const secret = await bits(p.auth, shared, Buffer.concat([Buffer.from('WebPush: info\0'), p.pub, theirs]), 32);
+  const key = await crypto.subtle.importKey('raw', await bits(salt, secret, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']);
+  const text = Buffer.from(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await bits(salt, secret, Buffer.from('Content-Encoding: nonce\0'), 12) }, key, body.subarray(86)));
+  assert.equal(text.at(-1), 2);
+  return JSON.parse(text.subarray(0, -1));
+};
 test('a phone gets the birthday, encrypted and signed, and stops when told', async () => {
   const got = [], answer = {};
   const service = createServer((q, r) => {
     const parts = [];
     q.on('data', (x) => parts.push(x)).on('end', () => { got.push({ path: q.url, headers: q.headers, body: Buffer.concat(parts) }); r.writeHead(answer[q.url] || 201).end(); });
   }).listen(8801, '127.0.0.1');
-  const phone = async (path) => {
-    const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
-    const auth = crypto.getRandomValues(new Uint8Array(16)), pub = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
-    return { pair, auth, pub, sub: { endpoint: PUSH + path, keys: { p256dh: b64url(pub), auth: b64url(auth) } } };
-  };
-  const read = async (p, body) => {
-    const bits = async (salt, secret, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info },
-      await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveBits']), n * 8));
-    const salt = body.subarray(0, 16), theirs = body.subarray(21, 86);
-    const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', theirs, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, p.pair.privateKey, 256));
-    const secret = await bits(p.auth, shared, Buffer.concat([Buffer.from('WebPush: info\0'), p.pub, theirs]), 32);
-    const key = await crypto.subtle.importKey('raw', await bits(salt, secret, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']);
-    const text = Buffer.from(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await bits(salt, secret, Buffer.from('Content-Encoding: nonce\0'), 12) }, key, body.subarray(86)));
-    assert.equal(text.at(-1), 2);
-    return JSON.parse(text.subarray(0, -1));
-  };
   try {
     const mine = await phone('/ann'), toms = await phone('/tom'), old = await phone('/old');
     answer['/old'] = 410;
@@ -578,6 +578,71 @@ test('a phone gets the birthday, encrypted and signed, and stops when told', asy
     assert.equal(to('/ann').length, 1);
     assert.ok(!(await post('push', { token: tok[A], off: mine.sub.endpoint })).error);
   } finally { service.close(); }
+});
+test('a phone hears about a message left unread, and only then', async () => {
+  const got = [];
+  const service = createServer((q, r) => {
+    const parts = [];
+    q.on('data', (x) => parts.push(x)).on('end', () => { got.push({ path: q.url, headers: q.headers, body: Buffer.concat(parts) }); r.writeHead(201).end(); });
+  }).listen(8801, '127.0.0.1');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const open = async (id) => { const c = new Client(tok[id]); await c.next('hello'); return c; };
+  const a = await open(A), t = await open(T);
+  const dm = 'dm:' + [A, T].sort().join(':');
+  let n = 0;
+  const say = async (c, conv, text) => { c.send({ t: 'send', conv, cid: 'push' + (++n), text }); return (await c.next('ack')).msg; };
+  const heard = async (p, count, ms = 4000) => {
+    const mine = () => got.filter((g) => g.path === p.path);
+    for (let i = 0; i < ms / 100 && mine().length < count; i++) await wait(100);
+    assert.equal(mine().length, count, 'rings');
+    return count ? read(p, mine()[count - 1].body) : null;
+  };
+  try {
+    const mine = { ...(await phone('/m1')), path: '/m1' }, quiet = { ...(await phone('/m2')), path: '/m2' }, old = { ...(await phone('/m3')), path: '/m3' };
+    assert.equal((await post('push', { token: tok[A], sub: mine.sub, chats: 2 })).chats, 2);
+    assert.equal((await post('push', { token: tok[A], sub: mine.sub })).chats, 2, 'a later visit keeps the choice');
+    assert.equal((await post('push', { token: tok[A], sub: quiet.sub, chats: 1 })).chats, 1);
+    assert.equal((await post('push', { token: tok[A], sub: old.sub })).chats, 0, 'nobody gets messages without asking');
+    const name = TABLES.accounts.find((x) => x.id === T).name;
+
+    await say(t, dm, 'Are you there?');
+    assert.deepEqual(await heard(mine, 1), { title: name, body: 'Are you there?', tag: 'chat-' + dm, conv: dm });
+    assert.deepEqual(await heard(quiet, 1), { title: name, body: 'New message', tag: 'chat-' + dm, conv: dm });
+    assert.equal(got.find((g) => g.path === '/m1').headers.urgency, 'high');
+    /* more messages do not ring at once, and then once for all of them */
+    await say(t, dm, 'Hello?'); const last = await say(t, dm, 'Anyone?');
+    await wait(1200); await heard(mine, 1, 0);
+    assert.deepEqual([(await heard(mine, 2)).title, (await read(quiet, got.filter((g) => g.path === '/m2')[1].body)).body], [name + ' (3)', '3 new messages']);
+
+    /* read in time: silence */
+    a.send({ t: 'read', conv: dm, seq: last.seq }); await wait(100);
+    const now = await say(t, dm, 'Quick one'); a.send({ t: 'read', conv: dm, seq: now.seq });
+    await wait(1500); await heard(mine, 2, 0);
+    /* deleted in time: silence */
+    t.send({ t: 'del', seq: (await say(t, dm, 'Oops')).seq });
+    await wait(1500); await heard(mine, 2, 0);
+    /* using the portal: silence; away from it: it rings */
+    a.send({ t: 'look', on: true }); await wait(100); await say(t, dm, 'On screen');
+    await wait(1500); await heard(mine, 2, 0);
+    a.send({ t: 'look', on: false }); await wait(100); await say(t, dm, 'Gone');
+    await heard(mine, 3);
+    /* muted: silence, on every device of the same person */
+    const a2 = await open(A);
+    a.send({ t: 'read', conv: dm, seq: 1e9 }); a.send({ t: 'mute', conv: dm, on: true });
+    assert.equal((await a2.next('muted')).on, true);
+    await say(t, dm, 'Muted'); await wait(1500); await heard(mine, 3, 0);
+    a.send({ t: 'mute', conv: dm, on: false }); await wait(100);
+    /* the shared campus chat never rings */
+    const room = TABLES.conversations.find((c) => c.audience === 'everyone').id;
+    await say(t, room, 'Everybody!'); await wait(1500); await heard(mine, 3, 0);
+    /* a group says who wrote */
+    t.send({ t: 'group', title: 'Plans', members: [A] }); const g = (await t.next('made')).conv;
+    await say(t, g, 'First'); const note = await heard(mine, 4);
+    assert.deepEqual([note.title, note.body], ['Plans', name.split(' ')[0] + ': First']);
+    await heard(old, 0, 0);
+    a2.ws.close();
+    for (const p of [mine, quiet, old]) await post('push', { token: tok[A], off: p.sub.endpoint });
+  } finally { service.close(); a.ws.close(); t.ws.close(); }
 });
 test('a timetable is joined into one row per class', () => {
   const all = parseTimetable(EDUPAGE.tables);

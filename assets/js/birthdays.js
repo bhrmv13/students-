@@ -77,6 +77,7 @@ function notifyIsOn(){ return canNotify()&&Notification.permission==='granted'&&
 function notifySettingsRow(){
   if(!DB.birthday) return '';
   let body;
+  const on=notifyIsOn();
   if(!canNotify()) body='<div class="theme-opt-desc">'+(inOwnApp()
     ?'This app cannot show notifications yet. '+(isAppleTouch()
       ?'The Home Screen version can: open the site in Safari, press Share, then Add to Home Screen.'
@@ -85,9 +86,43 @@ function notifySettingsRow(){
     ?'On iPhone and iPad, first add this site to your Home Screen: open it in Safari, press Share, then Add to Home Screen. Open it from there and come back to Settings.'
     :'This browser cannot show notifications.')+'</div>';
   else if(Notification.permission==='denied') body='<div class="theme-opt-desc">Notifications are blocked for this site. Allow them in your browser\'s site settings first.</div>';
-  else body='<button class="'+(notifyIsOn()?'pg-action-outline':'pg-action')+'" id="notifyBtn" onclick="toggleNotify()">'+(notifyIsOn()?'Turn off for this device':'Turn on for this device')+'</button>'+
-    '<div class="theme-opt-desc" id="notifyMsg" role="status">'+(notifyIsOn()?'You will hear about birthdays, even when the site is closed.':'Hear about birthdays, even when the site is closed.')+'</div>';
+  else body='<button class="'+(on?'pg-action-outline':'pg-action')+'" id="notifyBtn" onclick="toggleNotify()">'+(on?'Turn off for this device':'Turn on for this device')+'</button>'+
+    (on&&notifyChats!==null?notifyChoice('notifyChats','New messages',notifyChats>0,false)+
+      notifyChoice('notifyWords','Show what they say',notifyChats===2,!notifyChats):'')+
+    '<div class="theme-opt-desc" id="notifyMsg" role="status">'+(!on?'Hear about new messages and birthdays, even when the site is closed.'
+      :notifyChats===2?'Messages can be read on your locked screen. Muted chats and the shared campus chats stay quiet.'
+      :notifyChats?'You see who wrote, but not what they wrote. Muted chats and the shared campus chats stay quiet.'
+      :'You will hear about birthdays, even when the site is closed.')+'</div>';
   return '<div class="form-row" id="notifyRow"><label class="form-label">Phone notifications</label>'+body+'</div>';
+}
+function notifyChoice(id,label,on,off){
+  return '<label class="notify-opt"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+(off?' disabled':'')+' onchange="chooseNotify()"> '+label+'</label>';
+}
+/* What this device hears about new messages: 0 nothing, 1 who wrote, 2 what they wrote too.
+   The server keeps it; null until it has answered. */
+let notifyChats=null;
+async function sendDevice(sub,chats){
+  const r=await serverPost('push',Object.assign({token:readToken(),sub:sub.toJSON()},chats===undefined?{}:{chats:chats}));
+  if(!r.error) notifyChats=typeof r.chats==='number'?r.chats:null;
+  return r;
+}
+async function chooseNotify(){
+  const messages=document.getElementById('notifyChats'), words=document.getElementById('notifyWords');
+  const was=notifyChats, want=!messages.checked?0:words.checked||!was?2:1;
+  messages.disabled=words.disabled=true;
+  let problem='Could not save that. Check your connection and try again.';
+  try{
+    const sub=await deviceSubscription();
+    if(!sub) setNotifyOwner(null);
+    problem=sub?(await sendDevice(sub,want)).error:null;
+  }catch(e){ /* said below */ }
+  drawNotify(problem);
+}
+function drawNotify(problem){
+  const row=document.getElementById('notifyRow');
+  if(!row) return;
+  row.outerHTML=notifySettingsRow();
+  if(problem&&document.getElementById('notifyMsg')) document.getElementById('notifyMsg').textContent=problem;
 }
 function pushKeyBytes(key){
   const s=atob(key.replace(/-/g,'+').replace(/_/g,'/'));
@@ -105,7 +140,7 @@ async function turnNotifyOn(){
   const reg=await navigator.serviceWorker.ready;
   const sub=await reg.pushManager.getSubscription()||
     await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(asked.key)});
-  const r=await serverPost('push',{token:readToken(),sub:sub.toJSON()});
+  const r=await sendDevice(sub,2);
   if(r.error){ await sub.unsubscribe(); return r.error; }
   setNotifyOwner(ME.id);
   return null;
@@ -124,10 +159,7 @@ async function toggleNotify(){
   let problem;
   try{ problem=await (notifyIsOn()?turnNotifyOff():turnNotifyOn()); }
   catch(e){ problem='Could not change notifications. Check your connection and try again.'; }
-  const row=document.getElementById('notifyRow');
-  if(!row) return;
-  row.outerHTML=notifySettingsRow();
-  if(problem&&document.getElementById('notifyMsg')) document.getElementById('notifyMsg').textContent=problem;
+  drawNotify(problem);
 }
 /* On every visit: tie this device to the new session, or let go of somebody else's. */
 async function refreshDevice(){
@@ -135,7 +167,7 @@ async function refreshDevice(){
   try{
     if(notifyOwner()!==ME.id) return await turnNotifyOff();
     const sub=await deviceSubscription();
-    if(sub) await serverPost('push',{token:readToken(),sub:sub.toJSON()});
+    if(sub) await sendDevice(sub);
     else setNotifyOwner(null);
   }catch(e){ /* offline; the next visit tries again */ }
 }

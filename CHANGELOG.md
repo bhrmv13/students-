@@ -17,7 +17,7 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 the sign-in page and from Settings. The links disappear once you are in the app.
 
 **Android** has an installer, `downloads/students-bmu.apk`. It opens the live site, so site updates arrive without
-installing again, and birthday notifications work as they do in the browser. An address bar shows until the domain confirms
+installing again, and notifications work as they do in the browser. An address bar shows until the domain confirms
 the app; `apps/README.md` has the steps.
 
 **iPhone and iPad** use Safari's Add to Home Screen, which is free and also has notifications. Apple allows
@@ -30,6 +30,14 @@ live site in a window of their own. Neither is signed with a paid certificate, s
 **App lock.** In Settings, a person can choose a PIN for their device, off by default. They stay signed in, and the app asks
 for the PIN when it opens and after 2 minutes away. Where the device allows it, fingerprint, face or screen lock opens it too. The
 stored sign-in is encrypted, so skipping the lock page gives nothing. Five wrong tries erase it, and the password is asked for.
+
+## v1.4.1.0 — 2027-01-02
+
+**Phone notifications for messages.** A message that stays unread for a few seconds rings your phone, even when the site
+is closed. Tapping it opens that chat, and reading the chat anywhere clears it. Settings has a choice for each device:
+nothing, only who wrote, or the words too. It stays quiet while you are using the site, for muted chats, and for the
+shared campus and class chats. Mute now follows you to all your devices. Devices that already had birthday notifications
+keep only those until you tick *New messages*.
 
 ## v1.4.0.0 — 2027-01-02
 
