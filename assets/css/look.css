@@ -7,6 +7,7 @@
   --navy:#25356F; --navy-dk:#18244F; --navy-md:#3C50A0; --navy-ink:#25356F;
   --accent-lt:#E8ECF9; --accent-dk:#25356F;
   --bg:#F5F7FC; --border:#E2E6F2;
+  --green:#15803D; --amber:#B45309;                    /* dark enough to read on their own pale labels */
   --text:#171C33; --t2:#525B78; --t3:#626A85;
   --chrome-ink:#171C33; --chrome-dim:#626A85; --chrome-border:#E2E6F2;
   --chrome-hover:rgba(37,53,111,.06); --chrome-active-bg:#E8ECF9; --chrome-active-ink:#25356F;
@@ -24,6 +25,7 @@
   --navy:#4157AE; --navy-dk:#1A2654; --navy-md:#33458C; --navy-ink:#B4C1F0;
   --accent-lt:#212C50; --accent-dk:#B4C1F0;
   --bg:#0B1020; --surface:#151C33; --border:#2C3658;
+  --green:#4ADE80; --amber:#FBBF24;
   --text:#E8EBF7; --t2:#A7B0CF; --t3:#929CBE;
   --chrome:#111830; --chrome-hd:#111830; --chrome-ink:#E8EBF7; --chrome-dim:#929CBE; --chrome-border:#2C3658;
   --chrome-hover:rgba(255,255,255,.06); --chrome-active-bg:#212C50; --chrome-active-ink:#B4C1F0;
@@ -122,6 +124,56 @@
 .p-name{font-size:24px}
 .pst{text-align:left}
 
+/* ── nothing here yet ── a quiet box on the page; plain text inside a card or a window */
+.cv-pv-empty{font-style:normal}
+.page .cv-pv-empty:not(:is(.card,.cv-preview,.post,.ev-list-card) *),.page .filter-empty{
+  grid-column:1/-1;padding:28px var(--sp-2);border:1px dashed var(--border);border-radius:var(--rl);text-align:center;font-size:var(--fs-md);color:var(--t2)}
+.cv-pv-empty+.card,.cv-pv-empty+.ev-list-card,:has(>.cv-pv-empty:only-child)+.ev-list-card{margin-top:var(--sp-1h)}
+.fd-note{padding-left:0;padding-right:0;font-size:var(--fs-sm);color:var(--t2)}
+
+/* ── lists ── side by side where there is room */
+#suTeamList,#suClubContacts,#su-contacts .card:first-of-type>div:last-child,#su-about .td-section:has(.on-item){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:var(--sp-h) var(--sp-2)}
+/* the union's crest beside its name, so that the text starts higher up */
+#su-about>.card:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:var(--sp-2);align-items:center;text-align:left!important;padding:var(--sp-2)!important}
+#su-about .su-logo{grid-row:1/3;width:52px!important;margin:0!important}
+#su-about>.card .club-detail-name{align-self:end}
+#su-about>.card .pg-sub{align-self:start;margin:0!important}
+#su-about .td-label{grid-column:1/-1;margin-bottom:0}
+#lrcCatalog,#vol-communities.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:var(--sp-1h)}
+#lrcCatalog>*,#vol-communities.active>.lf-item{margin-bottom:0}
+#vol-communities.active>:not(.lf-item){grid-column:1/-1}
+.on-item{gap:var(--sp-1h);padding:6px 0}
+.on-av{width:42px;height:42px;background:var(--navy)}      /* for a person with no colour of their own */
+.on-item-link{padding:8px;margin:0 -8px;border-radius:var(--rm)}
+.on-item-link:hover{opacity:1;background:var(--accent-lt)}
+
+/* ── forms ── lines of a comfortable length */
+.form-card{max-width:680px;box-shadow:var(--lift)}
+.cv-layout .form-card{max-width:none}
+.fmt-toggle{width:fit-content;padding:4px;border-radius:var(--rm)}
+.fmt-btn{min-height:36px;padding:0 var(--sp-2);border-radius:var(--r)}
+
+/* ── study, food and sports ── */
+.st-card>.st-tag{order:-1}
+.st-tag,.fd-tag,.jbtn{white-space:nowrap}
+.st-card,.job-item,.fund-card,.rev-item,.pod-item,.lf-item{padding:var(--sp-2)}
+.st-top{gap:var(--sp-1h);align-items:flex-start}
+.st-ico{border-radius:13px}
+.therapist-detail{padding:var(--sp-3)}
+.plan-card{padding:var(--sp-2h) var(--sp-2)}
+
+/* ── map ── */
+.map-canvas{background:#EAF1EC}
+.map-bg path{stroke:#fff;stroke-width:16}
+.map-bg ellipse{fill:#BFE3C8}
+.map-bg rect{fill:#fff;stroke:var(--navy-ink);stroke-width:2;opacity:1}
+.map-bg text{opacity:1;font-size:20px}
+.map-legend:not(:has(>:not([style*="none"]))){display:none}
+:root[data-theme="dark"] .map-canvas{background:#111A26}
+:root[data-theme="dark"] .map-bg path{stroke:#26324E}
+:root[data-theme="dark"] .map-bg ellipse{fill:#1B3A2A}
+:root[data-theme="dark"] .map-bg rect{fill:#1C2746}
+
 /* ── windows over the page ── */
 .modal-box{border-radius:20px}
 .modal-title{font-size:18px}
@@ -145,6 +197,17 @@
   .tabs{margin-left:calc(var(--sp-2) * -1);margin-right:calc(var(--sp-2) * -1);padding:0 var(--sp-2)!important}
   #sudokuLevels,.card .tabs,.form-card .tabs{margin-left:0;margin-right:0;padding:0!important}
   .clubs-grid{gap:10px}
+  .pg-actions{flex-wrap:wrap;max-width:100%}
+  .therapist-detail{padding:var(--sp-2)}
+  /* the magazine is a row, so that the articles start on the first screen */
+  .mag-feature{flex-direction:row;align-items:center;text-align:left;gap:14px}
+  .mag-feature-cover{width:112px}
+  .mag-feature-tag,.mag-feature .pg-action{align-self:flex-start}
+  .mag-feature-title{font-size:17px}
+  .mag-feature-sub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-sm)}
+  /* the names on the map stay readable; the rest is a swipe away */
+  .map-layout .map-card{overflow-x:auto}
+  .map-canvas{width:640px}
   .botbar{display:flex;flex-shrink:0;position:relative;z-index:160;background:var(--chrome);border-top:1px solid var(--chrome-border);padding-bottom:env(safe-area-inset-bottom)}
   .botbar button{flex:1;min-width:0;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;color:var(--chrome-dim);font-size:11px;font-weight:500;-webkit-tap-highlight-color:transparent}
   .botbar svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}

@@ -20,6 +20,9 @@ and filters are small pills, so the two no longer look alike. A club is a small 
 - **Clubs** show their own pictures, taken from their Telegram channels. The ones without a picture keep the emoji tile.
 - **Phones** have a bar at the bottom with Journal, Calendar, Messages, Notifications and Menu. It shows unread numbers.
 - **On a computer** the page list is open from the start. Close it, and it stays closed in that browser.
+- **Lists** of people, books and communities stand side by side where there is room, and forms keep a comfortable width.
+- **The map** has solid buildings with readable names. On a phone it can be moved sideways.
+- **A page with nothing on it yet** says so in a box of its own. Green and amber labels are darker, so they can be read.
 
 ## v1.2.1.0 — 2026-12-28
 

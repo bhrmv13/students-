@@ -794,7 +794,7 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 
 /* ── MAP ── */
-const MAP_PLACES={'Library':[15,20],'Main Building':[41,44],'Student Union':[70,22],'Sports Complex':[78,59],'Innovation Hub':[16,66],'Dormitory':[66,79]};
+const MAP_PLACES={'Library':[15,20],'Main Building':[41,44],'Student Union':[70,22],'Sports Complex':[78,59],'Innovation Hub':[16,66],'Dormitory':[66,84]};
 /* Saying which building you are in. Only friends see it, and it ends by itself after three hours. */
 function renderPlaces(){
   const here=sharedPosts('place').filter(function(p){return MAP_PLACES[p.doc.place];}), mine=here.find(function(p){return isMe(p.owner);});
