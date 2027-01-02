@@ -31,6 +31,17 @@ output{display:block;margin-top:1.25rem;min-height:3rem;overflow-wrap:anywhere}
 <button id="c">Show join code</button><button id="r" class="alt">Reset this person's password</button>
 <output id="o" aria-live="polite"></output>
 
+<h2>Access</h2>
+<p>Who holds a position, and at which level: 1 sees a console, 2 also answers students, 3 also publishes and manages people. What you change here stays when you load the people file again. Level 0 takes the position away.</p>
+<button id="g" class="alt" style="margin-top:0">Show everyone with a position</button>
+<div id="gt"></div>
+<label for="ro">Organisation</label><input id="ro" list="ros" placeholder="media" autocomplete="off"><datalist id="ros"></datalist>
+<label for="ri">BMU ID or staff ID</label><input id="ri" placeholder="u050001" autocomplete="off" maxlength="7">
+<label for="rl">Level</label><input id="rl" type="number" min="0" max="3">
+<label for="rp">Position</label><input id="rp" maxlength="60" placeholder="Club Leader" autocomplete="off">
+<button id="rs">Save access</button>
+<output id="rv" aria-live="polite"></output>
+
 <h2>Sign-ins with no account</h2>
 <p>People who once joined but are no longer in the accounts table. They can't sign in. Deleting one also deletes its messages and files, and can't be undone.</p>
 <button id="w" class="alt" style="margin-top:0">Show them</button><button id="x" hidden>Delete these</button>
@@ -72,6 +83,28 @@ $('a').onclick=async function(){
     [p.id,p.name,p.code].forEach(function(v){row.insertCell().textContent=v;});
   });
   box.append(table);
+};
+function grid(head,rows){
+  const t=document.createElement('table'), h=document.createElement('b');
+  h.textContent=head;
+  rows.forEach(function(r){const row=t.insertRow(); r.forEach(function(v){row.insertCell().textContent=v;});});
+  $('gt').append(h,t);
+}
+function roles(d){
+  $('gt').textContent=''; $('ros').textContent='';
+  d.orgs.forEach(function(o){const x=document.createElement('option'); x.value=o; $('ros').append(x);});
+  grid('Positions',d.people.map(function(p){return [p.org,p.name+' ('+p.id+')',p.position,p.level];}));
+  if(d.log.length) grid('Last changes',d.log.map(function(c){return [new Date(c.at).toLocaleString(),c.by,c.name+' at '+c.org,c.before+' to '+c.level];}));
+}
+$('g').onclick=async function(){
+  const d=await call('roles',{});
+  if(d.error) $('gt').textContent=d.error; else roles(d);
+};
+$('rs').onclick=async function(){
+  const level=$('rl').value;
+  const d=await call('role',{org:$('ro').value.trim().toLowerCase(),id:$('ri').value.trim().toLowerCase(),level:level===''?null:Number(level),position:$('rp').value});
+  $('rv').textContent=d.error||'Saved.';
+  if(!d.error) roles(d);
 };
 let LEFT=[];
 $('w').onclick=async function(){

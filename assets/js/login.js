@@ -54,10 +54,7 @@ function attemptLogin(){
   if(SERVER) return attemptServerLogin(rawId,pass,errEl);
   const acct=findAccount(rawId);
   if(!acct) return failLogin(errEl,'No BMU ID matches that.');
-  /* An account can exist in the database without being able to sign in. The admin
-     record is exactly that: it carries the authority it WOULD hold, but has no
-     credential, because how non-student logins get registered is not designed yet.
-     Checked before the password so there is no path in at all, not merely a hard one. */
+  /* an account can exist without being able to sign in */
   if(acct.login_enabled===false||!currentPassword(acct))
     return failLogin(errEl,'This account exists but cannot sign in yet.');
   if(!pass) return failLogin(errEl,'Enter your password.');

@@ -901,30 +901,7 @@ useFiles('keep.js');
 
   <div class="svc-tab-content" id="gym-schedule">
     <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Weekly class schedule — drop in, no signup required</div>
-    <div class="tt-week">
-      <div class="tt-day">
-        <div class="tt-day-hd">Monday</div>
-        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">07:00 – 08:00</div><div class="tt-course">Yoga</div><div class="tt-meta">Studio 1</div></div>
-        <div class="tt-class" style="border-left-color:#DC2626"><div class="tt-time">18:00 – 19:00</div><div class="tt-course">HIIT</div><div class="tt-meta">Studio 2</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Tuesday</div>
-        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">19:00 – 20:00</div><div class="tt-course">Boxing</div><div class="tt-meta">Studio 2</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Wednesday</div>
-        <div class="tt-class" style="border-left-color:#7C3AED"><div class="tt-time">07:00 – 08:00</div><div class="tt-course">Yoga</div><div class="tt-meta">Studio 1</div></div>
-        <div class="tt-class" style="border-left-color:#0EA5E9"><div class="tt-time">18:00 – 19:00</div><div class="tt-course">Spin</div><div class="tt-meta">Studio 3</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Thursday</div>
-        <div class="tt-class" style="border-left-color:#16A34A"><div class="tt-time">19:00 – 20:00</div><div class="tt-course">Boxing</div><div class="tt-meta">Studio 2</div></div>
-      </div>
-      <div class="tt-day">
-        <div class="tt-day-hd">Friday</div>
-        <div class="tt-class" style="border-left-color:#F97316"><div class="tt-time">17:00 – 18:00</div><div class="tt-course">Zumba</div><div class="tt-meta">Studio 1</div></div>
-      </div>
-    </div>
+    <div class="tt-week" id="gymClasses"></div>
   </div>
 
   <div class="svc-tab-content" id="gym-sub">
@@ -1256,62 +1233,7 @@ useFiles('keep.js');
 
   <div class="svc-tab-content" id="vol-communities">
     <div class="pg-sub" style="margin:0 0 var(--sp-1h)">Join a community that matches the cause you care about</div>
-    <div class="lf-item">
-      <div class="lf-thumb">🤲</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">BMU HeartHands</div></div>
-        <div class="lf-meta">BMU's charity arm — fundraisers, care packages &amp; outreach</div>
-        <div class="lf-foot"><div class="lf-poster">Campaigns announced in chat</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">🤡</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">MedClowns</div></div>
-        <div class="lf-meta">Bringing smiles to children's hospitals — clown therapy &amp; play</div>
-        <div class="lf-foot"><div class="lf-poster">Sundays training · monthly hospital visits</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">🌳</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">Environmental Action</div></div>
-        <div class="lf-meta">Tree planting, clean-ups, recycling drives</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Saturdays · 10:00</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">👵</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">Elderly Care Visits</div></div>
-        <div class="lf-meta">Weekly visits to Tashkent care homes</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Sundays · 14:00</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">🐾</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">Animal Shelter Support</div></div>
-        <div class="lf-meta">Feeding, walks and adoption events</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Bi-weekly · Saturdays</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">📖</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">Education Outreach</div></div>
-        <div class="lf-meta">Free tutoring for local schoolchildren</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: Wednesdays · 17:00</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
-    <div class="lf-item">
-      <div class="lf-thumb">🚨</div>
-      <div class="lf-body">
-        <div class="lf-hd"><div class="lf-title">Disaster Relief Response</div></div>
-        <div class="lf-meta">On-call for emergency response campaigns</div>
-        <div class="lf-foot"><div class="lf-poster">Meets: As needed</div><button class="jbtn join">Ask to join</button></div>
-      </div>
-    </div>
+    <div id="communitiesList"></div>
   </div>
 
   <div class="svc-tab-content" id="vol-fund">
