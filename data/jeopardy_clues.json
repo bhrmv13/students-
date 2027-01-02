@@ -2,7 +2,7 @@
   {
     "id": "jc-strategy-100",
     "category": "Strategy",
-    "category_color": "#0B2444",
+    "category_color": "#25356F",
     "points": 100,
     "clue": "Porter's framework of five competitive forces that shape an industry.",
     "answer": "Porter's Five Forces"
@@ -10,7 +10,7 @@
   {
     "id": "jc-strategy-200",
     "category": "Strategy",
-    "category_color": "#0B2444",
+    "category_color": "#25356F",
     "points": 200,
     "clue": "The strategy of competing by offering the lowest cost in an industry.",
     "answer": "Cost leadership"
@@ -18,7 +18,7 @@
   {
     "id": "jc-strategy-300",
     "category": "Strategy",
-    "category_color": "#0B2444",
+    "category_color": "#25356F",
     "points": 300,
     "clue": "Acronym for the internal-analysis test of Value, Rarity, Imitability and Organisation.",
     "answer": "VRIO"
@@ -26,7 +26,7 @@
   {
     "id": "jc-strategy-400",
     "category": "Strategy",
-    "category_color": "#0B2444",
+    "category_color": "#25356F",
     "points": 400,
     "clue": "The 2×2 portfolio matrix plotting market growth against relative market share.",
     "answer": "The BCG matrix"
@@ -34,7 +34,7 @@
   {
     "id": "jc-strategy-500",
     "category": "Strategy",
-    "category_color": "#0B2444",
+    "category_color": "#25356F",
     "points": 500,
     "clue": "Kim & Mauborgne's term for creating uncontested market space rather than competing head-on.",
     "answer": "Blue Ocean Strategy"

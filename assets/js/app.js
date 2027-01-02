@@ -284,11 +284,16 @@ function renderWeekAhead(){
     });
   }
 }
+/* a club's own picture, or a coloured tile with an emoji while there is none */
+function clubTile(c){
+  return '<div class="club-cover" style="background:'+escapeHtml(c.logo_url?'none':c.gradient)+'">'+
+    (c.logo_url?'<img src="'+escapeHtml(c.logo_url)+'" alt="" loading="lazy">':escapeHtml(c.emoji))+'</div>';
+}
 function renderMyClubMeetings(){
   const mine=(DB.clubs||[]).filter(function(c){return c.schedule&&ME.clubIds.indexOf(c.id)!==-1;});
   document.getElementById('calClubs').innerHTML=mine.map(function(c){
     return '<div class="club-card" onclick="openClub('+jsArg(c.id)+')">'+
-      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      clubTile(c)+
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+
       '<div class="tt-class" style="border-left-color:var(--navy-ink);margin-left:0;margin-right:0"><div class="tt-time">'+escapeHtml(c.schedule)+'</div>'+
       '<div class="tt-meta">'+escapeHtml(c.location||'Place not announced yet')+'</div></div></div></div>';
@@ -788,7 +793,7 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 
 /* ── MAP ── */
-const MAP_PLACES={'Library':[15,20],'Main Building':[41,44],'Student Union':[70,22],'Sports Complex':[78,59],'Innovation Hub':[16,66],'Dormitory':[66,79]};
+const MAP_PLACES={'Library':[15,20],'Main Building':[41,44],'Student Union':[70,22],'Sports Complex':[78,59],'Innovation Hub':[16,66],'Dormitory':[66,84]};
 /* Saying which building you are in. Only friends see it, and it ends by itself after three hours. */
 function renderPlaces(){
   const here=sharedPosts('place').filter(function(p){return MAP_PLACES[p.doc.place];}), mine=here.find(function(p){return isMe(p.owner);});
@@ -1178,8 +1183,10 @@ function openClub(key){
 }
 function drawClub(key){
   const c=clubsData[key];
-  document.getElementById('clubCover').style.background=c.gradient;
-  document.getElementById('clubEmoji').textContent=c.emoji;
+  document.getElementById('clubCover').style.background=c.logo_url?'var(--accent-lt)':c.gradient;
+  const pic=document.getElementById('clubEmoji');
+  pic.textContent=c.logo_url?'':c.emoji;
+  if(c.logo_url){ const i=new Image(); i.src=c.logo_url; i.alt=''; pic.appendChild(i); }
   document.getElementById('clubName').textContent=c.name;
   document.getElementById('clubCategory').textContent=c.category;
   document.getElementById('clubMemberCount').textContent=memberLabel(c.members);
@@ -1412,7 +1419,7 @@ function movieVote(){ return Object.keys(SHARED.mine.film||{})[0]||null; }
 function movieNominees(){
   return (DB.movie_nominees||[]).concat(sharedPosts('film').filter(function(p){return !p.status;}).map(function(p){
     return {id:p.id,title:p.doc.title,year:p.doc.year||'',director:'Suggested by '+(isMe(p.owner)?'you':sharedName(p.owner)),genre:'Student pick',
-      synopsis:p.doc.why||'',mine:isMe(p.owner)&&p,emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
+      synopsis:p.doc.why||'',mine:isMe(p.owner)&&p,emoji:'🎞️',color:'linear-gradient(135deg,#374151,#25356F)'};
   })).map(function(m){ return Object.assign({},m,{votes:markCount('film',m.id)}); });
 }
 function renderMovieVote(){
@@ -1553,7 +1560,7 @@ function renderClubsGrid(){
     const go=c.target_page?'showPage('+jsArg(c.target_page)+')':'openClub('+jsArg(c.id)+')';
     const mod=c.moderates_tab?'<div class="club-mod-tag">Runs: '+escapeHtml(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+'</div>':'';
     return '<div class="club-card" data-cat="'+escapeHtml(c.category)+'" onclick="'+go+'">'+
-      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      clubTile(c)+
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+mod+
       '<div class="club-desc">'+escapeHtml(c.description)+'</div>'+
       '<div class="club-foot"><div class="club-mems">'+escapeHtml(memberLabel(c.members))+'</div>'+
@@ -2158,7 +2165,7 @@ function renderLecturers(){
 /* ── Jeopardy ── */
 let jeoRoom=null;      /* the room this board plays for */
 function renderJeopardyRooms(){
-  const color={Strategy:'#0B2444','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9'};
+  const color={Strategy:'#25356F','Corporate Finance':'#16A34A',Marketing:'#7C3AED',Analytics:'#0EA5E9'};
   const rooms=sharedPosts('room');
   if(jeoRoom&&!rooms.some(function(r){return r.id===jeoRoom;})) jeoRoom=null;
   document.getElementById('jeoRoomsList').innerHTML=rooms.map(function(r){
@@ -2231,7 +2238,7 @@ function renderJeopardyBoard(){
   clues.forEach(function(c){ if(cats.indexOf(c.category)===-1) cats.push(c.category); });
   board.style.gridTemplateColumns='repeat('+cats.length+',minmax(120px,1fr))';
   board.innerHTML=cats.map(function(cat){
-    const color=(clues.find(function(c){return c.category===cat;})||{}).category_color||'#0B2444';
+    const color=(clues.find(function(c){return c.category===cat;})||{}).category_color||'#25356F';
     const cells=clues.filter(function(c){return c.category===cat;}).sort(function(a,b){return a.points-b.points;})
       .map(function(c){
         const done=jeoDone[c.id];
@@ -2379,7 +2386,7 @@ function assembleClubs(){
   clubsData={};
   DB.clubs.forEach(function(c){
     clubsData[c.id]={
-      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
+      name:c.name,emoji:c.emoji,gradient:c.gradient,logo_url:c.logo_url,category:c.category,members:c.members,
       desc:c.description,schedule:c.schedule,location:c.location,
       moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
       posts:sharedPosts('club_post').filter(function(p){return p.desk===c.id;}).map(function(p){
@@ -2568,7 +2575,7 @@ function renderCafeteria(){
   grid.innerHTML=(DB.cafeteria_items||[]).map(function(i){
     const on=cafeAvailable(i);
     return '<div class="st-card'+(on?'':' out')+'" data-cat="'+escapeHtml(i.category)+'">'+
-      '<div class="st-top"><div class="st-ico" style="background:linear-gradient(135deg,#0B2444,#B45309)">'+escapeHtml(i.emoji)+'</div>'+
+      '<div class="st-top"><div class="st-ico" style="background:linear-gradient(135deg,#25356F,#B45309)">'+escapeHtml(i.emoji)+'</div>'+
       '<div><div class="st-course">'+escapeHtml(i.price_label)+'</div>'+
       '<div class="st-title">'+escapeHtml(i.name)+'</div></div></div>'+
       '<div class="st-foot"><span class="st-meta">'+(on?'Available now':'Off the counter today')+'</span>'+
@@ -2585,7 +2592,7 @@ function renderFoodServices(){
     const mine=(sv.audience==='all')||v.resident;
     return '<div class="st-card">'+
       '<div class="st-top"><div class="st-ico" style="background:'+(sv.org_id==='cafeteria'
-        ?'linear-gradient(135deg,#0B2444,#B45309)':'linear-gradient(135deg,#7C2D12,#EA580C)')+'">'+
+        ?'linear-gradient(135deg,#25356F,#B45309)':'linear-gradient(135deg,#7C2D12,#EA580C)')+'">'+
         (sv.org_id==='cafeteria'?'☕':'\u{1F372}')+'</div>'+
       '<div><div class="st-course">'+escapeHtml(sv.days)+' · '+escapeHtml(sv.from)+'–'+escapeHtml(sv.to)+'</div>'+
       '<div class="st-title">'+escapeHtml(sv.name)+'</div></div></div>'+

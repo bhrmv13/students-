@@ -4,7 +4,7 @@
     "category": "academic",
     "author_name": "BMU Administration",
     "author_initials": "BMU",
-    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "author_gradient": "linear-gradient(135deg,#25356F,#3C50A0)",
     "author_link_page": null,
     "author_link_chat": null,
     "badge_text": "Official",
@@ -15,11 +15,11 @@
       "gradient": [
         [
           "0%",
-          "#071A33"
+          "#18244F"
         ],
         [
           "60%",
-          "#0B2444"
+          "#25356F"
         ],
         [
           "100%",
@@ -40,7 +40,7 @@
     "reaction_bubbles": [
       {
         "emoji": "📌",
-        "color": "#0B2444"
+        "color": "#25356F"
       },
       {
         "emoji": "👍",
@@ -53,7 +53,7 @@
     "category": "academic",
     "author_name": "Finance & Investment Club",
     "author_initials": "FIN",
-    "author_gradient": "linear-gradient(135deg,#0B2444,#16366A)",
+    "author_gradient": "linear-gradient(135deg,#25356F,#3C50A0)",
     "author_link_page": "clubs",
     "author_link_chat": null,
     "badge_text": "Event",
@@ -64,11 +64,11 @@
       "gradient": [
         [
           "0%",
-          "#071A33"
+          "#18244F"
         ],
         [
           "100%",
-          "#16366A"
+          "#3C50A0"
         ]
       ],
       "deco_text": "SUMMIT",
@@ -85,7 +85,7 @@
     "reaction_bubbles": [
       {
         "emoji": "❤",
-        "color": "#0B2444"
+        "color": "#25356F"
       }
     ]
   }

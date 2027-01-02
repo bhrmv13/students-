@@ -14,7 +14,7 @@ const COMPOSER_EMOJI=['🙂','😀','😂','😊','😍','😎','🤔','😅','�
 const CHAT_MAX=4000;
 const MAX_FILE=5*1024*1024;
 const PHOTO_TYPES=['image/jpeg','image/png','image/webp','image/gif'];   /* the only types ever shown as a picture */
-const GROUP_GRAD='linear-gradient(135deg,#0B2444,#16366A)';
+const GROUP_GRAD='linear-gradient(135deg,#25356F,#3C50A0)';
 
 let bmuDirectory=[];         /* every other student; filled by assembleViews() */
 let CUST_COLORS=[];

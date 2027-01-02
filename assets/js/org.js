@@ -16,7 +16,11 @@ function switchTab(scopeSel,contentClass,group,idPrefix,name){
   if(panel) panel.classList.add('active');
   root.querySelectorAll('.tab[data-g="'+group+'"]').forEach(function(t){t.classList.remove('active');});
   const btn=root.querySelector('.tab[data-g="'+group+'"][onclick*="\''+name+'\'"]');
-  if(btn) btn.classList.add('active');
+  if(btn){
+    btn.classList.add('active');
+    const bar=btn.parentElement;   /* on a phone the row of tabs is wider than the screen */
+    bar.scrollLeft=btn.offsetLeft-bar.offsetLeft-(bar.clientWidth-btn.offsetWidth)/2;
+  }
 }
 function logout(){ serverSignOut(); clearSession(); location.replace('index.html'); }
 
