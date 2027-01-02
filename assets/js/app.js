@@ -99,11 +99,17 @@ function mineRow(p,about){
   const v=KIND_VIEW[p.kind](p.doc);
   return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(v.icon)+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(v.title)+'</div>'+
     answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
-    (p.status?'':'<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p.id)+'</div>')+'</div></div>';
+    '<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p)+'</div></div></div>';
 }
-function takeBack(id){ return '<button class="msg-link danger" onclick="event.stopPropagation();removeMine('+jsArg(id)+')">Take back</button>'; }
+/* Before the answer you take it back, something promised to you is cancelled, and the rest is only cleared away. */
+function takeBackWord(p){ return !p.status?'Take back':p.status==='Confirmed'?'Cancel it':'Remove'; }
+function takeBack(p){ return '<button class="msg-link danger" onclick="event.stopPropagation();removeMine('+jsArg(p.id)+')">'+takeBackWord(p)+'</button>'; }
 function removeMine(id){
-  confirmChat('Take this back? It will be removed for everyone.','Take back',function(){ shareOr({do:'remove',id:id}); });
+  const p=sharedPost(id);
+  if(!p) return;
+  const word=takeBackWord(p);
+  confirmChat(word==='Cancel it'?'Cancel this? It was confirmed for you, and the office will no longer see it.':word+'? It will be removed for everyone.',
+    word,function(){ shareOr({do:'remove',id:id}); });
 }
 /* Asks an office for something. The office confirms or declines it in its console. */
 function sendRequest(desk,what,item,title,detail){
@@ -653,7 +659,7 @@ function addNotification(icon,text,onClickFn){
   const div=document.createElement('div');
   div.className='notif-item unread';
   div.onclick=onClickFn;
-  div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
+  div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">'+escapeHtml(sharedTime(Date.now()))+'</div></div><div class="notif-dot"></div>';
   list.prepend(div);
   updateNotifBadge();
 }
@@ -1000,7 +1006,7 @@ function renderTrackRequests(){
     return '<div class="req-item">'+voteBox(p.id)+
       '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.title)+' — '+escapeHtml(p.doc.artist)+'</div>'+
       '<div class="req-topic">'+escapeHtml(p.doc.note||('Requested by '+(isMe(p.owner)?'you':sharedName(p.owner))))+'</div></div>'+
-      '<div style="text-align:right;flex-shrink:0">'+answerPill(p.status,'Queued')+(isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+      '<div style="text-align:right;flex-shrink:0">'+answerPill(p.status,'Queued')+(isMe(p.owner)?'<br>'+takeBack(p):'')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No requests yet — be the first to ask for a track.</div>';
 }
 async function submitTrackRequest(){
@@ -1246,10 +1252,12 @@ function renderGymPlan(){
 /* ── Sports Centre · facility booking ── */
 const FAC_CAT_LABEL={court:'Court',pitch:'Pitch',pool:'Pool',studio:'Studio'};
 /* the seven days from today */
-const FAC_DAYS=[0,1,2,3,4,5,6].map(function(n){
-  const t=appToday(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
-  return {date:d,d:d.getDate(),mo:MONTH_ABBR[d.getMonth()],dow:d.toLocaleDateString('en-GB',{weekday:'short'})};
-});
+function nextWeek(){
+  return [0,1,2,3,4,5,6].map(function(n){
+    const t=appToday(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
+    return {date:d,d:d.getDate(),mo:MONTH_ABBR[d.getMonth()],dow:d.toLocaleDateString('en-GB',{weekday:'short'})};
+  });
+}
 let facFilter='all';
 function renderSportFacilities(){
   const grid=document.getElementById('facilitiesList');
@@ -1275,7 +1283,7 @@ function filterFacilities(cat,btn){
   if(btn) btn.classList.add('active');
   applyFacFilter();
 }
-let fbId=null, fbDayIdx=0, fbSlot=null;
+let fbId=null, fbDays=[], fbDayIdx=0, fbSlot=null;
 function facSlotsFor(f){
   const from=parseInt(f.open_from,10), to=parseInt(f.open_to,10), out=[];
   for(let h=from;h<to;h++) out.push((h<10?'0':'')+h+':00');
@@ -1284,8 +1292,8 @@ function facSlotsFor(f){
 function openFacilityBooking(id){
   const f=(DB.sport_facilities||[]).find(function(x){return x.id===id;});
   if(!f) return;
-  fbId=id; fbDayIdx=0; fbSlot=null;
-  const days=FAC_DAYS.map(function(day,i){
+  fbId=id; fbDays=nextWeek(); fbDayIdx=0; fbSlot=null;
+  const days=fbDays.map(function(day,i){
     return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>'+day.mo+' '+day.d+'</small></div>';
   }).join('');
   openModal('Book · '+f.name,
@@ -1308,7 +1316,7 @@ function renderFbSlots(){
   const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
   const grid=document.getElementById('fbSlotGrid');
   if(!f||!grid) return;
-  const day=isoDate(FAC_DAYS[fbDayIdx].date), key=function(t){ return fbId+'|'+day+'|'+t; };
+  const day=isoDate(fbDays[fbDayIdx].date), key=function(t){ return fbId+'|'+day+'|'+t; };
   const now=new Date(Date.now()+5*36e5).toISOString();
   grid.innerHTML=facSlotsFor(f).map(function(t){
     if(myRequests('booking').some(function(p){return p.doc.item===key(t)&&p.status!=='Declined';})) return '<div class="slot booked">'+t+' ✓</div>';
@@ -1333,7 +1341,7 @@ function resetFbConfirm(){
 }
 async function confirmFacilityBooking(){
   if(!fbSlot||!fbId) return;
-  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;}), day=FAC_DAYS[fbDayIdx], time=fbSlot;
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;}), day=fbDays[fbDayIdx], time=fbSlot;
   const ok=await sendRequest('sports','booking',fbId+'|'+isoDate(day.date)+'|'+time,f.name,day.dow+' '+day.d+' '+day.mo+', '+time+' · '+f.venue);
   if(!ok) return renderFbSlots();
   closeModal();
@@ -1402,14 +1410,15 @@ function movieVote(){ return Object.keys(SHARED.mine.film||{})[0]||null; }
 function movieNominees(){
   return (DB.movie_nominees||[]).concat(sharedPosts('film').filter(function(p){return !p.status;}).map(function(p){
     return {id:p.id,title:p.doc.title,year:p.doc.year||'',director:'Suggested by '+(isMe(p.owner)?'you':sharedName(p.owner)),genre:'Student pick',
-      synopsis:p.doc.why||'',emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
+      synopsis:p.doc.why||'',mine:isMe(p.owner)&&p,emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
   })).map(function(m){ return Object.assign({},m,{votes:markCount('film',m.id)}); });
 }
 function renderMovieVote(){
   const box=document.getElementById('movieBallot');
   if(!box) return;
   const rows=movieNominees().sort(function(a,b){return b.votes-a.votes;});
-  const total=rows.reduce(function(t,m){return t+m.votes;},0), myVote=movieVote();
+  const total=rows.reduce(function(t,m){return t+m.votes;},0), picked=movieVote();
+  const myVote=rows.some(function(m){return m.id===picked;})&&picked;   /* the film may have been taken off the ballot */
   const lead=rows.length?rows[0].votes:0;
   box.innerHTML=rows.map(function(m){
     const pct=total?Math.round(m.votes/total*100):0;
@@ -1422,7 +1431,7 @@ function renderMovieVote(){
           '<span class="mv-year">'+escapeHtml(String(m.year))+'</span>'+
           (leading?'<span class="st-tag">Leading</span>':'')+'</div>'+
         '<div class="mv-meta">'+escapeHtml(m.director)+' · '+escapeHtml(m.genre)+'</div>'+
-        '<div class="mv-syn">'+escapeHtml(m.synopsis||'')+'</div>'+
+        '<div class="mv-syn">'+escapeHtml(m.synopsis||'')+'</div>'+(m.mine?takeBack(m.mine):'')+
         '<div class="progress-track mv-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
       '</div>'+
       '<div class="mv-tally"><div class="mv-count">'+m.votes+'</div><div class="mv-pct">'+pct+'%</div>'+
@@ -1741,10 +1750,10 @@ function renderLostFound(){
     const d=p.doc, mine=isMe(p.owner);
     return '<div class="lf-item" data-status="'+escapeHtml(d.type)+'"><div class="lf-thumb">'+(LF_ICONS[d.category]||'📦')+'</div><div class="lf-body">'+
       '<div class="lf-hd"><div class="lf-title">'+escapeHtml(d.title)+'</div><span class="pill '+(p.status||d.type==='Found'?'p-green':'p-red')+'">'+escapeHtml(p.status||d.type)+'</span></div>'+
-      '<div class="lf-meta">📍 '+escapeHtml(d.location+' · '+sharedDay((d.date||'')+'T12:00'))+'</div><div class="lf-desc">'+escapeHtml(d.description||'')+'</div>'+
+      '<div class="lf-meta">📍 '+escapeHtml(d.location+(d.date?' · '+sharedDay(d.date+'T12:00'):''))+'</div><div class="lf-desc">'+escapeHtml(d.description||'')+'</div>'+
       '<div class="lf-foot"><div class="lf-poster">Posted by '+escapeHtml(mine?'you':sharedName(p.owner))+(p.status?' · Handled by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
       /* the person who posted it is the one who knows; nothing is left to do once the desk has closed it */
-      (p.status?'':mine?takeBack(p.id):'<button class="pg-action-outline" onclick="openDirectChat('+jsArg(p.owner)+')">'+(d.type==='Lost'?'I found this':'This is mine')+'</button>')+
+      (mine?takeBack(p):p.status?'':'<button class="pg-action-outline" onclick="openDirectChat('+jsArg(p.owner)+')">'+(d.type==='Lost'?'I found this':'This is mine')+'</button>')+
       '</div></div></div>';
   }).join('');
   applyLFFilter();
@@ -2115,7 +2124,7 @@ function renderRevisionRequests(){
     return '<div class="req-item">'+voteBox(p.id)+
       '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.target)+'</div><div class="req-topic">'+escapeHtml(p.doc.topic||'')+'</div></div>'+
       '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[p.doc.scope]||'')+'</div>'+answerPill(p.status,'Open')+
-      (isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+      (isMe(p.owner)?'<br>'+takeBack(p):'')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No requests yet.</div>';
 }
 async function submitRevisionRequest(){
