@@ -61,12 +61,12 @@ async function proof(endpoint, key, contact) {
   return 'vapid t=' + head + '.' + b64url(sig) + ', k=' + key.pub;
 }
 /* 'sent', 'gone' when the device no longer wants it, 'later' when it is worth another try, or 'failed' */
-export async function sendPush(sub, text, key, contact) {
+export async function sendPush(sub, text, key, contact, urgency = 'normal') {
   try {
     const res = await fetch(sub.endpoint, {
       method: 'POST', redirect: 'manual', body: await encrypt(text, sub), signal: AbortSignal.timeout(8000),
       headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '43200',
-        Urgency: 'normal', Authorization: await proof(sub.endpoint, key, contact) },
+        Urgency: urgency, Authorization: await proof(sub.endpoint, key, contact) },
     });
     await res.body?.cancel();
     if (res.ok) return 'sent';

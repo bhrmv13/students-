@@ -700,6 +700,8 @@ function showPage(id){
 function openRoute(route){
   const club=/^club\/(.+)$/.exec(route);
   if(club){ if(!clubsData[club[1]]) return false; openClub(club[1]); return true; }
+  const chat=/^chat\/(.+)$/.exec(route);      /* from a phone notification */
+  if(chat){ openChatLink(chat[1]); return true; }
   if(route==='club'||!/^[a-z]+$/.test(route)||!document.getElementById('page-'+route)) return false;
   showPage(route);
   return true;

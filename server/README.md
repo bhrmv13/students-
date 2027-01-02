@@ -74,6 +74,11 @@ People type their own day and month in the portal. It is announced only if they 
 they have blocked or who has blocked them. Once a day, at 9:00 in Tashkent (`PUSH_HOUR` changes the hour), the server
 sends the day's birthdays to every device that asked for notifications, 40 at a time to stay inside the free plan.
 
+A device can also hear about new messages, with or without their words (its own choice, in Settings). A message
+that is still unread after 8 seconds rings the phone, unless the person is using the portal at that moment or has muted
+the chat. The same chat rings again after 5 minutes at the earliest, with the number of messages waiting. The shared
+campus and class chats never ring. On a device whose sign-in has run out, the notification names nobody.
+
 - The server makes its own signing key the first time and keeps it in the database. There is nothing to set up.
 - The text is encrypted for each device, so Google, Apple, Mozilla or Microsoft carry it without reading it.
 - Only those four are ever called. A device is forgotten when its owner signs out or changes their password
