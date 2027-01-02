@@ -15,6 +15,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
+          trap { "::error::$_ (line $($_.InvocationInfo.ScriptLineNumber))"; exit 1 }
           Start-Process downloads/students-bmu-setup.exe /S -Wait
           $exe="$env:LOCALAPPDATA\Programs\StudentsBMU\StudentsBMU.exe"
           if(!(Test-Path $exe)){ throw 'The app was not installed' }
@@ -27,7 +28,7 @@ jobs:
             try{ $page=(Invoke-RestMethod http://127.0.0.1:9222/json) | Where-Object { $_.title -like '*BMU*' } | Select-Object -First 1 }catch{}
             if($page){ break }
           }
-          if(!$page){ throw 'The site did not open in the app' }
+          if(!$page){ throw "The site did not open in the app; window '$((Get-Process -Id $app.Id).MainWindowTitle)', pages: $(try{(Invoke-WebRequest http://127.0.0.1:9222/json).Content}catch{$_})" }
           npm install --silent --prefix $env:RUNNER_TEMP playwright-core
           node apps/windows/check.cjs "$env:RUNNER_TEMP/node_modules/playwright-core"
           if($LASTEXITCODE){ throw 'The page is not as it should be' }
