@@ -22,13 +22,23 @@ jobs:
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9222'
           $app=Start-Process $exe -PassThru
           $page=$null
-          foreach($i in 1..40){
+          foreach($i in 1..20){
             Start-Sleep 2
             if($app.HasExited){ throw "The app closed by itself with code $($app.ExitCode)" }
             try{ $page=(Invoke-RestMethod http://127.0.0.1:9222/json) | Where-Object { $_.title -like '*BMU*' } | Select-Object -First 1 }catch{}
             if($page){ break }
           }
-          if(!$page){ throw "The site did not open in the app; window '$((Get-Process -Id $app.Id).MainWindowTitle)', pages: $(try{(Invoke-WebRequest http://127.0.0.1:9222/json).Content}catch{$_})" }
+          if(!$page){
+            Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+            $U=[System.Windows.Automation.AutomationElement]
+            $mine=New-Object System.Windows.Automation.PropertyCondition($U::ProcessIdProperty,$app.Id)
+            $all=[System.Windows.Automation.Condition]::TrueCondition
+            $texts=foreach($w in $U::RootElement.FindAll('Children',$mine)){ $w.Current.Name; foreach($e in $w.FindAll('Descendants',$all)){ $e.Current.Name } }
+            "::error::On screen: $((($texts | Where-Object { $_ }) -join ' | '))"
+            $cmd=Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object CommandLine
+            "::error::Browser: $($cmd -join ' || ')"
+            throw 'The site did not open in the app'
+          }
           npm install --silent --prefix $env:RUNNER_TEMP playwright-core
           node apps/windows/check.cjs "$env:RUNNER_TEMP/node_modules/playwright-core"
           if($LASTEXITCODE){ throw 'The page is not as it should be' }
