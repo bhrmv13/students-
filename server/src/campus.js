@@ -115,6 +115,7 @@ export class Campus extends DurableObject {
     if (!this.all('PRAGMA table_info(messages)').some((c) => c.name === 'file')) {
       this.sql.exec('ALTER TABLE messages ADD COLUMN file TEXT');
     }
+    if (!this.all('PRAGMA table_info(posts)').some((c) => c.name === 'note')) this.sql.exec('ALTER TABLE posts ADD COLUMN note TEXT');
     const has = this.all('PRAGMA table_info(sessions)').map((c) => c.name);
     for (const [name, type] of [['device', 'TEXT'], ['started', 'INTEGER'], ['seen', 'INTEGER'], ['pub', 'TEXT']]) {
       if (!has.includes(name)) this.sql.exec(`ALTER TABLE sessions ADD COLUMN ${name} ${type}`);
@@ -249,15 +250,17 @@ export class Campus extends DurableObject {
     const user = await this.signedIn(body.token);
     if (!user) return SIGNED_OUT;
     const s = this.shared;
+    let made;
     if (body.do) this.throttle(user);
     if (body.do === 'post') {
       const bytes = body.picture ? jpegBytes(body.picture) : null;
       if (body.picture && !bytes) throw new Refusal('That picture cannot be used. Try another one.');
       if (bytes && this.sql.databaseSize + bytes.byteLength > ALL_STORAGE) throw new Refusal('The server has no room for more pictures.');
       s.post(user, body, bytes);
-    } else if (['remove', 'answer', 'mark', 'set', 'enterRoom', 'leaveRoom'].includes(body.do)) s[body.do](user, body);
+    } else if (body.do === 'saveRows') made = s.saveRows(user, body);
+    else if (['remove', 'answer', 'mark', 'set', 'enterRoom', 'leaveRoom'].includes(body.do)) s[body.do](user, body);
     else if (body.do) throw new Refusal('This cannot be shared.');
-    return { status: 200, data: s.all(user) };
+    return { status: 200, data: { ...s.all(user, body.known), made } };
   }
   newId() { return random(16); }
   /* a code is short, so tries are counted */
@@ -397,6 +400,7 @@ export class Campus extends DurableObject {
     if (error) throw new Refusal(error);
     this.ctx.storage.transactionSync(() => { for (const [t, rows] of Object.entries(clean)) this.writeDoc('table:' + t, rows); });
     this.tables.clear();
+    this.shared.listsAt = null;
     /* somebody taken off the list is signed out now, not when their session ends */
     for (const s of this.all('SELECT user FROM sessions UNION SELECT user FROM devices')) if (!this.account(s.user)) this.dropSessions(s.user);
     return Object.fromEntries(Object.entries(clean).map(([t, rows]) => [t, rows.length]));

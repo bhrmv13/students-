@@ -10,6 +10,7 @@ import { birthdayText, campusDay, campusHour, datesOn, goodDate } from '../src/b
 import { deviceName, makeNonce, newNonceKey, proven } from '../src/devices.js';
 import { PRIVATE_TABLES } from '../src/private.js';
 import { classesOf, groupNames, parseTimetable, schoolYear } from '../src/timetable.js';
+import { cleanRow, LISTS } from '../src/lists.js';
 import { EDUPAGE, TABLES } from './fixture.js';
 
 const PORT = 8799, BASE = 'http://127.0.0.1:' + PORT, ORIGIN = 'https://bhrmv13.github.io';
@@ -785,6 +786,121 @@ test('shared: a change is announced to those who may see it', async () => {
   await send(A, 'event', { title: 'Private', date: '2027-01-01' }); await c.quiet('shared');
   await send(A, 'listing', { title: 'Lamp', price: '10' }); await c.next('shared', (m) => m.kind === 'listing');
   c.ws.close();
+});
+
+/* what an office keeps on its student page */
+const keep = (id, org, list, ...rows) => share(id, { do: 'saveRows', org, list, rows });
+const PARTY = { title: 'Party', date: '2027-03-01', time: '18:00', place: 'Hall', price_value: 0, capacity: 3 };
+test('lists: the forms in the consoles ask for the fields the server knows', () => {
+  const src = (f) => readFileSync(new URL('../../assets/js/' + f, import.meta.url), 'utf8');
+  const shared = src('shared.js'), lay = shared.slice(shared.indexOf('const EV_COLOR'), shared.indexOf('function hasExamples'));
+  const { LIST_FORMS, LIST_OFFICE, LIST_ROW } = new Function('document', lay + src('lists.js') + ';return {LIST_FORMS,LIST_OFFICE,LIST_ROW}')({});
+  assert.deepEqual(Object.keys(LIST_FORMS).sort(), Object.keys(LISTS).sort());
+  assert.deepEqual(Object.keys(LIST_ROW).sort(), Object.keys(LISTS).sort());
+  for (const [name, list] of Object.entries(LISTS)) {
+    const form = LIST_FORMS[name];
+    assert.deepEqual(form.fields.map((f) => f[0]).sort(), Object.keys(list.fields).sort(), name);
+    for (const [f, label, kind] of form.fields) {
+      if (kind !== 'fixed') assert.equal(/\*$/.test(label), !!list.fields[f].need, name + '.' + f + ' required');
+      if (list.fields[f].of) assert.deepEqual(kind.map((k) => k[0]), list.fields[f].of, name + '.' + f);
+    }
+    if (list.org !== '*') assert.deepEqual(Object.keys(LIST_OFFICE).filter((o) => LIST_OFFICE[o].includes(name)).sort(), [].concat(list.org).sort(), name);
+  }
+});
+test('lists: a row is checked field by field', () => {
+  const bad = (list, doc) => cleanRow(LISTS[list], doc).error;
+  assert.equal(bad('su_tickets', PARTY), undefined);
+  assert.match(bad('su_tickets', { ...PARTY, title: ' ' }), /still empty/);
+  assert.match(bad('su_tickets', { ...PARTY, date: '2027-02-30' }), /does not exist/);
+  assert.match(bad('su_tickets', { ...PARTY, price_value: 1.5 }), /whole number/);
+  assert.match(bad('su_tickets', { ...PARTY, title: {} }), /right form/);
+  assert.match(bad('canteen_weeks', { starts_on: '2027-01-05' }), /Monday/); assert.equal(bad('canteen_weeks', { starts_on: '2027-01-04' }), undefined);
+  assert.match(bad('sport_classes', { title: 'Yoga', day: 'mon', time: '10:00', until: '09:00' }), /end after/);
+  const job = { title: 'x', company: 'y', job_type: 'remote', deadline: '2027-03-01' };
+  for (const link_url of ['javascript:alert(1)', 'http://a.uz', 'https://a.uz/"onclick=']) assert.match(bad('jobs', { ...job, link_url }), /https/);
+  assert.match(bad('jobs', { ...job, job_type: 'other' }), /options/);
+  assert.match(bad('quiz_questions', { quiz_id: 'q', question: '?', a: '1', b: '2', correct: 'd' }), /left empty/);
+  assert.deepEqual(cleanRow(LISTS.su_tickets, { ...PARTY, extra: 1 }).row, PARTY);
+});
+test('lists: only the office\'s lead changes them, and everyone sees the result', async () => {
+  assert.match((await keep(A, 'su', 'su_tickets', { doc: PARTY })).error, /access level/);
+  assert.match((await keep('s060001', 'canteen', 'su_tickets', { doc: PARTY })).error, /not kept here/);
+  assert.match((await keep('s060001', 'su', 'su_tickets', { doc: PARTY })).error, /access level/);
+  assert.match((await keep(A, 'student', 'calendar_events', { doc: {} })).error, /not kept here/);
+  assert.match((await keep(T, 'su', 'toString', { doc: PARTY })).error, /not kept here/);
+  const r = await keep(T, 'su', 'su_tickets', { doc: PARTY });
+  const id = r.made[0], d = await share(D);
+  assert.match(id, /^own-/); assert.equal(d.lists.su_tickets[0].doc.title, 'Party');
+  assert.equal((await share(D, { known: d.listsAt })).lists, undefined, 'not sent again while it is the same');
+  await keep(T, 'su', 'su_tickets', { id, doc: { ...PARTY, title: 'Ball' } }, { id: 'tk-1' });
+  const now = (await share(D, { known: d.listsAt })).lists.su_tickets;
+  assert.deepEqual(now.map((x) => [x.id, x.doc?.title]), [[id, 'Ball'], ['tk-1', undefined]], 'a row of the portal is remembered as gone');
+  /* all or nothing */
+  assert.ok((await keep(T, 'su', 'su_tickets', { doc: PARTY }, { doc: {} })).error);
+  assert.equal((await share(D)).lists.su_tickets.length, 2);
+  assert.match((await keep(T, 'su', 'su_tickets', { id: 'own-gone', doc: PARTY })).error, /no longer here/);
+  /* events: each office its own, and the portal's are the union's */
+  const ev = { title: 'Open day', date: '2027-03-02', category: 'social' };
+  const e = (await keep('s040001', 'career', 'calendar_events', { doc: ev })).made[0];
+  assert.match((await keep(T, 'su', 'calendar_events', { id: e })).error, /Another office/);
+  assert.match((await keep('s040001', 'career', 'calendar_events', { id: 'ev-1' })).error, /Another office/);
+  /* the store room is not for students */
+  await keep('s060001', 'canteen', 'catering_stock', { doc: { item: 'Rice', unit: 'kg', qty: 5, par: 2 } });
+  assert.equal((await share(A)).lists.catering_stock, undefined); assert.equal((await share('s060001')).lists.catering_stock.length, 1);
+});
+test('lists: a week goes with its meals', async () => {
+  const week = (await keep('s060001', 'canteen', 'canteen_weeks', { doc: { starts_on: '2027-01-04' } })).made[0];
+  await keep('s060001', 'canteen', 'canteen_menu', { doc: { week_id: week, day: 'mon', service: 'dinner', serves_from: '18:30', serves_to: '20:30', mains: 'Plov | Плов' } });
+  assert.equal((await share(A)).lists.canteen_menu.length, 1);
+  const after = (await keep('s060001', 'canteen', 'canteen_weeks', { id: week })).lists;
+  assert.equal(after.canteen_menu, undefined); assert.equal(after.canteen_weeks, undefined);
+});
+test('tickets and seats stop when they run out', async () => {
+  const id = (await share(D)).lists.su_tickets.find((x) => x.doc).id;
+  const ask = (who, n) => send(who, 'request', { what: 'ticket', item: id, title: n + ' × Ball' }, { desk: 'su' });
+  const first = await ask(A, 2);
+  assert.equal((await share(D)).sold[id], 2);
+  assert.match((await ask(D, 2)).error, /Only 1 left/);
+  await share(T, { do: 'answer', id: first.id, status: 'Declined' });
+  const second = await ask(D, 3);
+  assert.match((await ask(A, 1)).error, /no tickets left/);
+  assert.match((await share(T, { do: 'answer', id: first.id, status: 'Confirmed' })).error, /no tickets left/, 'given back, and gone');
+  await share(D, { do: 'remove', id: second.id });
+  const s = (await keep(T, 'su', 'revision_sessions', { doc: { title: 'WACC', date: '2027-03-01', time: '10:00', until: '11:00', location: 'B2', capacity: 1 } })).made[0];
+  const seat = (who, value) => share(who, { do: 'mark', kind: 'seat', item: s, value });
+  await seat(A, 1);
+  assert.match((await seat(D, 1)).error, /full/);
+  assert.deepEqual((await share(T)).seats[s], [A]); assert.deepEqual((await share(D)).seats, {});
+  await seat(A, 0); assert.equal((await seat(D, 1)).counts.seat[s], 1);
+});
+test('answers: a note for the writer alone, a change, and no silent overwriting', async () => {
+  const r = await send(A, 'request', { what: 'plan', title: 'Monthly' }, { desk: 'su' });
+  const at = async (id) => (await share(id)).posts.find((p) => p.id === r.id);
+  const answer = (status, more) => share(T, { do: 'answer', id: r.id, status, ...more });
+  await answer('Declined', { was: '', note: 'Closed in May' });
+  assert.equal((await at(A)).note, 'Closed in May');
+  assert.match((await share('s010002', { do: 'answer', id: r.id, status: 'Confirmed', was: '' })).error, /Somebody else/);
+  await answer('', { was: 'Declined' });
+  assert.deepEqual([(await at(A)).status, (await at(A)).by, (await at(A)).note], [null, null, undefined]);
+  await answer('Confirmed');
+  await share(A, { do: 'remove', id: r.id });
+  assert.equal((await at(T)).status, 'Cancelled', 'the office hears about it');
+  assert.match((await answer('Confirmed')).error, /cancelled/);
+  await share(T, { do: 'remove', id: r.id }); assert.equal(await at(A), undefined);
+  const lost = await send(A, 'lost_found', { type: 'Lost', title: 'Hat', location: 'Hall' });
+  await share('s010001', { do: 'answer', id: lost.id, status: 'Resolved', note: 'ask for Ann, +998' });
+  assert.equal((await share(D)).posts.find((p) => p.id === lost.id).note, undefined, 'everyone sees the item, not the note');
+});
+test('a club\'s lead edits that club\'s page, and only the clubs office hides it', async () => {
+  const set = (id, key, value) => share(id, { do: 'set', org: 'clubs', key, value });
+  await post('admin/load', { key: KEY, tables: { org_members: [...TABLES.org_members, { id: '90', account_id: D, org_id: 'chess', level: 3, name: 'Dan', position: 'x' }, { id: '91', account_id: A, org_id: 'chess', level: 2, name: 'Ann', position: 'x' }] } });
+  await set('s070001', 'club:chess', { hidden: true });
+  const page = (await set(D, 'club:chess', { schedule: 'Mondays', hidden: false, gradient: 'x' })).settings.clubs['club:chess'];
+  assert.deepEqual(page, { schedule: 'Mondays', hidden: true });
+  assert.ok((await set(D, 'club:eco', { schedule: 'x' })).error); assert.ok((await set(A, 'club:chess', { schedule: 'x' })).error);
+  assert.match((await set(D, 'club:chess', { schedule: 'x'.repeat(200) })).error, /too long/);
+  assert.equal((await set('s070001', 'club:chess', { hidden: false })).settings.clubs['club:chess'].hidden, undefined);
+  await post('admin/load', { key: KEY, tables: { org_members: TABLES.org_members } });
 });
 
 test('flooding is refused', async () => {
