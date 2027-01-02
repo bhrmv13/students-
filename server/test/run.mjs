@@ -703,6 +703,16 @@ test('shared: a request goes to its desk, is answered there, and nobody else rea
   assert.ok(await sees(T, book), 'the desk'); assert.ok(!(await sees(D, book)), 'another student');
   assert.match((await share(A, { do: 'post', kind: 'request', desk: 'canteen', doc: { what: 'x', title: 'y' } })).error, /does not take/);
 });
+test('shared: answered things make room for new ones, open ones do not', async () => {
+  const lost = (n) => send(D, 'lost_found', { type: 'Lost', title: 'Glove ' + n, location: 'Hall' });
+  const first = await lost(0);
+  for (let n = 1; n < 30; n++) assert.ok((await lost(n)).id);
+  assert.match((await lost(30)).error, /too many/);
+  await share('s010001', { do: 'answer', id: first.id, status: 'Resolved' });
+  assert.equal((await lost(31)).doc.title, 'Glove 31');
+  assert.ok(!(await sees(D, first)), 'the resolved one is gone');
+  assert.match((await lost(32)).error, /too many/);
+});
 test('shared: one court, one time, one booking', async () => {
   const slot = { what: 'booking', item: 'hall|2027-01-02|10:00', title: 'Hall' };
   const mine = await send(A, 'request', slot, { desk: 'sports' });
@@ -755,6 +765,10 @@ test('shared: a private room opens with its code only', async () => {
   await share(D, { do: 'mark', kind: 'room', item: r.id, value: 300 });
   assert.deepEqual((await share(A)).rooms[r.id][0], { user: D, points: 300 });
   await share(D, { do: 'leaveRoom', id: r.id }); assert.ok(!(await sees(D, r)));
+  await share(D, { do: 'enterRoom', code: r.id.slice(0, 6) });
+  const c = new Client(tok[D]); await c.next('hello');
+  await share(A, { do: 'remove', id: r.id }); await c.next('shared', (m) => m.kind === 'room');
+  c.ws.close();
 });
 test('shared: consoles change only their own settings, at the right level', async () => {
   const set = (id, org, key, value) => share(id, { do: 'set', org, key, value });

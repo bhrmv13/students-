@@ -601,7 +601,7 @@ input{font-family:inherit}
 .club-mod-tag{display:inline-block;font-size:var(--fs-2xs);font-weight:600;color:var(--accent-dk);background:var(--accent-lt);padding:var(--sp-h) var(--sp-1);border-radius:20px;margin-bottom:var(--sp-1)}
 .club-foot{display:flex;align-items:center;justify-content:space-between}
 .club-mems{font-size:var(--fs-xs);color:var(--t3)}
-.jbtn{font-size:var(--fs-xs);font-weight:600;padding:var(--sp-h) var(--sp-1h);border-radius:20px;cursor:pointer;transition:all .14s}
+.jbtn{white-space:nowrap;font-size:var(--fs-xs);font-weight:600;padding:var(--sp-h) var(--sp-1h);border-radius:20px;cursor:pointer;transition:all .14s}
 .jbtn.join{background:var(--navy);color:#fff}
 .jbtn.join:hover{opacity:.87}
 .jbtn.joined{background:var(--accent-lt);color:var(--accent-dk);border:1px solid rgba(11,36,68,.20)}
@@ -1015,7 +1015,11 @@ input{font-family:inherit}
 .lf-title{font-weight:600;font-size:var(--fs-lg)}
 .lf-meta{font-size:var(--fs-xs);color:var(--t3);margin-top:2px}
 .lf-desc{font-size:var(--fs-sm);color:var(--t2);margin-top:var(--sp-h);line-height:1.5}
-.lf-foot{display:flex;align-items:center;justify-content:space-between;margin-top:var(--sp-1)}
+/* a request inside a card is a row of that card, not another card */
+.card .lf-item,.ev-list-card .lf-item{border:0;border-radius:0;box-shadow:none;margin:0;background:none}
+.card .lf-item+.lf-item,.ev-list-card .lf-item+.lf-item{border-top:1px solid var(--border)}
+.lf-foot>.msg-link,.lf-foot>.jbtn{flex-shrink:0}
+.lf-foot{gap:var(--sp-1);display:flex;align-items:center;justify-content:space-between;margin-top:var(--sp-1)}
 .lf-poster{font-size:var(--fs-xs);color:var(--t3)}
 
 /* job listings */
@@ -1056,6 +1060,8 @@ input{font-family:inherit}
 .cv-pv-exp-meta{font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
 .cv-pv-exp-desc{font-size:var(--fs-sm);color:var(--t2);margin-top:var(--sp-h);line-height:1.5}
 .cv-pv-skills{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+#suTicketsList>.cv-pv-empty{margin-bottom:var(--sp-1h)}
+.study-grid>.cv-pv-empty,.fd-grid>.cv-pv-empty{grid-column:1/-1}
 .cv-pv-empty{color:var(--t3);font-size:var(--fs-sm);font-style:italic}
 /* a profile field or tab with nothing in it yet */
 .p-bio.is-empty,.about-row .ar.is-empty{color:var(--t3);font-weight:400;font-style:italic}
@@ -1316,7 +1322,7 @@ input{font-family:inherit}
 .st-desc{font-size:var(--fs-sm);color:var(--t2);line-height:1.5}
 .st-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-1);margin-top:auto;padding-top:var(--sp-h)}
 .st-meta{font-size:var(--fs-xs);color:var(--t3)}
-.st-tag{font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px var(--sp-1);border-radius:20px;background:var(--accent-lt);color:var(--accent-dk)}
+.st-tag{white-space:nowrap;flex-shrink:0;font-size:var(--fs-2xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px var(--sp-1);border-radius:20px;background:var(--accent-lt);color:var(--accent-dk)}
 
 /* flashcard viewer */
 .flash-viewer{margin-top:var(--sp-1h)}
@@ -1397,8 +1403,8 @@ input{font-family:inherit}
 }
 
 /* ── Sports Centre · facility booking ── */
-.fb-days{display:flex;gap:var(--sp-h);flex-wrap:wrap;margin:0 0 var(--sp-1h)}
-.fb-day{padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--rm);font-size:var(--fs-sm);font-weight:600;cursor:pointer;background:var(--surface);color:var(--t2);text-align:center;min-width:54px;line-height:1.25;transition:all .14s}
+.fb-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-h);margin:0 0 var(--sp-1h)}
+.fb-day{padding:6px 0;border:1.5px solid var(--border);border-radius:var(--rm);font-size:var(--fs-sm);font-weight:600;cursor:pointer;background:var(--surface);color:var(--t2);text-align:center;line-height:1.25;transition:all .14s}
 .fb-day:hover{border-color:var(--navy)}
 .fb-day small{display:block;font-size:11px;font-weight:500;color:var(--t3)}
 .fb-day.active{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -1595,6 +1601,7 @@ input{font-family:inherit}
 .mv-year{font-size:var(--fs-xs);color:var(--t3);font-variant-numeric:tabular-nums}
 .mv-meta{font-size:var(--fs-xs);color:var(--t3);margin-top:1px}
 .mv-syn{font-size:var(--fs-sm);color:var(--t2);line-height:1.5;margin-top:var(--sp-h)}
+#movieBallot .msg-link{padding-left:0}
 .mv-bar{margin-top:var(--sp-1)}
 .mv-tally{flex-shrink:0;min-width:66px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 .mv-count{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:var(--fs-xl);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -1655,6 +1662,7 @@ input{font-family:inherit}
 /* the dish as the canteen actually writes it on the sheet, kept under the translation */
 .fd-ru{font-size:var(--fs-xs);color:var(--t3)}
 .fd-note{font-size:var(--fs-xs);color:var(--t3);padding:0 var(--sp-2) var(--sp-1h);line-height:1.5}
+#foodToday>.fd-note{padding-left:0;padding-right:0}
 .fd-card .fd-note{border-top:1px solid var(--border);padding-top:var(--sp-1)}
 
 /* Shown to students who are not registered to a hall — the sheet is not theirs. */

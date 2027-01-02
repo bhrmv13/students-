@@ -11,7 +11,7 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
-## v1.2.2.0 — 2027-01-02
+## v1.2.3.0 — 2027-01-02
 
 **Bug fixes in Messages.** Text you are writing is kept when you go back to the list, open the same chat again or edit
 another message. Older messages load only when you scroll up to them, and a dropped connection no longer moves you
@@ -22,6 +22,16 @@ the HelpDesk and Career windows too.
 
 A phone on its side shows one chat at a time, as it does upright, and wide screens keep both sides of a conversation
 near each other. Club chats show the club's own picture where it has one.
+
+## v1.2.2.0 — 2027-01-02
+
+**A round of bug fixes and layout fixes.** You can cancel something that was already confirmed for you, such as a court
+or a plan, and remove requests, tracks, films and lost items that were answered. The oldest answered one also makes room
+when you reach the limit. Quick taps on the kitchens' stock all count, court bookings always start from today, and
+notices say when they came. Everyone in a private quiz room hears when it is closed. On the pages: photo rows fill the
+width again, initials of people without a colour are visible in team lists, map pins are no longer cut off, requests
+are no longer a box inside a box, and food weeks are named by their date. The library no longer claims to be connected
+to BMU's database.
 
 ## v1.2.1.0 — 2026-12-28
 
