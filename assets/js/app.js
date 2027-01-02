@@ -100,12 +100,19 @@ function renderMyProposals(){
 function mineRow(p,about){
   const v=KIND_VIEW[p.kind](p.doc);
   return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(v.icon)+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(v.title)+'</div>'+
-    answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
-    (p.status?'':'<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p.id)+'</div>')+'</div></div>';
+    answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · sent '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
+    (p.note?'<div class="lf-desc">“'+escapeHtml(p.note)+'”</div>':'')+
+    '<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p)+'</div></div></div>';
 }
-function takeBack(id){ return '<button class="msg-link danger" onclick="event.stopPropagation();removeMine('+jsArg(id)+')">Take back</button>'; }
+/* Before the answer you take it back, something promised to you is cancelled, and the rest is only cleared away. */
+function takeBackWord(p){ return !p.status?'Take back':p.status==='Confirmed'?'Cancel it':'Remove'; }
+function takeBack(p){ return '<button class="msg-link danger" onclick="event.stopPropagation();removeMine('+jsArg(p.id)+')">'+takeBackWord(p)+'</button>'; }
 function removeMine(id){
-  confirmChat('Take this back? It will be removed for everyone.','Take back',function(){ shareOr({do:'remove',id:id}); });
+  const p=sharedPost(id);
+  if(!p) return;
+  const word=takeBackWord(p);
+  confirmChat(word==='Cancel it'?'Cancel this? It was confirmed for you, and the office will be told.':word+'? It will be removed for everyone.',
+    word,function(){ shareOr({do:'remove',id:id}); });
 }
 /* Asks an office for something. The office confirms or declines it in its console. */
 function sendRequest(desk,what,item,title,detail){
@@ -444,14 +451,6 @@ async function submitMediaUpload(){
   closeModal();
   addNotification('📸','Your photo was sent to Media Club. It appears for everyone once they approve it.',function(){showPage('media')});
 }
-/* in the open dialog, where the person is looking */
-function showProblem(text){
-  const body=document.getElementById('modalBody');
-  if(!document.getElementById('modalOverlay').classList.contains('open')) return;
-  let el=body.querySelector('.share-problem');
-  if(!el){ el=document.createElement('div'); el.className='login-error show share-problem'; el.setAttribute('role','alert'); body.appendChild(el); }
-  el.textContent=text;
-}
 /* The albums are the ones the photos name. Choosing one shows only its photos; choosing it again shows all. */
 let mediaAlbum=null;
 function renderMediaAlbums(){
@@ -507,7 +506,7 @@ function openArticle(id){
   if(!a) return;
   if(a.link_page){ showPage(a.link_page); return; }   /* a few rows navigate instead */
   let body='<div class="pg-sub" style="margin:0 0 var(--sp-1h)">'+escapeHtml(a.authors||a.meta||'')+'</div>'+
-           '<div class="td-bio">'+escapeHtml(a.excerpt||'')+'</div>';
+           '<div class="td-bio" style="white-space:pre-line">'+escapeHtml(a.body||a.excerpt||'')+'</div>';
   /* studies keep their rating + feedback widget — moved into the reader so the
      card itself can stay identical to every other card */
   if(a.category==='studies'){
@@ -623,9 +622,9 @@ function initChatSwipeBack(){
 function renderNotifications(){
   const list=document.getElementById('notifList');
   list.querySelectorAll('[data-seen]').forEach(function(el){ el.remove(); });
-  const answers=SHARED.posts.filter(function(p){return isMe(p.owner)&&p.status&&KIND_VIEW[p.kind];}).sort(function(a,b){return b.done-a.done;}).slice(0,20).map(function(p){
+  const answers=SHARED.posts.filter(function(p){return isMe(p.owner)&&p.status&&p.status!=='Cancelled'&&KIND_VIEW[p.kind];}).sort(function(a,b){return b.done-a.done;}).slice(0,20).map(function(p){
     const v=KIND_VIEW[p.kind](p.doc);
-    return {id:p.id+':'+p.status,icon:v.icon,text:v.title+': '+p.status,time_label:sharedTime(p.done),link_page:KIND_PAGE[p.kind]||REQUEST_PAGE[p.doc.what],unread:true};
+    return {id:p.id+':'+p.status+(p.note?':'+p.done:''),icon:v.icon,text:v.title+': '+p.status+(p.note?'. “'+p.note+'”':''),time_label:sharedTime(p.done),link_page:KIND_PAGE[p.kind]||REQUEST_PAGE[p.doc.what],unread:true};
   });
   answers.concat((DB.notifications||[]).filter(function(n){return !n.account_id||isMe(n.account_id);})).forEach(function(n){
     const el=document.createElement('div'), unread=n.unread&&!myMark('seen',n.id);
@@ -655,7 +654,7 @@ function addNotification(icon,text,onClickFn){
   const div=document.createElement('div');
   div.className='notif-item unread';
   div.onclick=onClickFn;
-  div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">Just now</div></div><div class="notif-dot"></div>';
+  div.innerHTML='<div class="notif-ico">'+escapeHtml(icon)+'</div><div class="notif-body"><div class="notif-text">'+escapeHtml(text)+'</div><div class="notif-time">'+escapeHtml(sharedTime(Date.now()))+'</div></div><div class="notif-dot"></div>';
   list.prepend(div);
   updateNotifBadge();
 }
@@ -799,7 +798,7 @@ function renderPlaces(){
   document.querySelectorAll('#mapCanvas .map-pin').forEach(function(el){ el.remove(); });
   document.getElementById('mapCanvas').insertAdjacentHTML('beforeend',here.map(function(p){
     const at=MAP_PLACES[p.doc.place], n=seen[p.doc.place]=(seen[p.doc.place]||0)+1, me=isMe(p.owner);
-    return '<div class="map-pin'+(me?' pin-me':'')+'" style="left:'+(at[0]+(n-1)*5)+'%;top:'+at[1]+'%"><div class="pin-dot"><span>'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</span></div>'+
+    return '<div class="map-pin'+(me?' pin-me':'')+'" style="left:'+(at[0]+(n-1)*5)+'%;top:max('+at[1]+'%,62px)"><div class="pin-dot"><span>'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</span></div>'+
       '<div class="pin-label">'+escapeHtml(me?'You':shortName(sharedName(p.owner)))+'</div></div>';
   }).join(''));
   document.getElementById('mapLegendMe').style.display=mine?'':'none';
@@ -1002,7 +1001,7 @@ function renderTrackRequests(){
     return '<div class="req-item">'+voteBox(p.id)+
       '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.title)+' — '+escapeHtml(p.doc.artist)+'</div>'+
       '<div class="req-topic">'+escapeHtml(p.doc.note||('Requested by '+(isMe(p.owner)?'you':sharedName(p.owner))))+'</div></div>'+
-      '<div style="text-align:right;flex-shrink:0">'+answerPill(p.status,'Queued')+(isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+      '<div style="text-align:right;flex-shrink:0">'+answerPill(p.status,'Queued')+(isMe(p.owner)?'<br>'+takeBack(p):'')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No requests yet — be the first to ask for a track.</div>';
 }
 async function submitTrackRequest(){
@@ -1203,10 +1202,10 @@ function drawClub(key){
     modCard.style.display='none';
   }
   document.getElementById('clubFeedList').innerHTML=c.posts.map(p=>
-    '<div class="lf-item"><div class="lf-thumb" style="background:'+escapeHtml(p.grad)+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
+    '<div class="lf-item"><div class="lf-thumb" style="color:#fff;'+escapeHtml(avatarStyle(p.grad))+';font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No posts yet.</div>';
   document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
-    '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
+    '<div class="on-item"><div class="on-av" style="'+escapeHtml(avatarStyle(m.grad))+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No team listed yet.</div>';
   drawClubJoin(document.getElementById('clubJoinBtn'),key);
 }
@@ -1248,10 +1247,12 @@ function renderGymPlan(){
 /* ── Sports Centre · facility booking ── */
 const FAC_CAT_LABEL={court:'Court',pitch:'Pitch',pool:'Pool',studio:'Studio'};
 /* the seven days from today */
-const FAC_DAYS=[0,1,2,3,4,5,6].map(function(n){
-  const t=appToday(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
-  return {date:d,d:d.getDate(),mo:MONTH_ABBR[d.getMonth()],dow:d.toLocaleDateString('en-GB',{weekday:'short'})};
-});
+function nextWeek(){
+  return [0,1,2,3,4,5,6].map(function(n){
+    const t=appToday(), d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
+    return {date:d,d:d.getDate(),mo:MONTH_ABBR[d.getMonth()],dow:d.toLocaleDateString('en-GB',{weekday:'short'})};
+  });
+}
 let facFilter='all';
 function renderSportFacilities(){
   const grid=document.getElementById('facilitiesList');
@@ -1266,6 +1267,15 @@ function renderSportFacilities(){
   }).join('');
   applyFacFilter();
 }
+function renderGymClasses(){
+  const rows=DB.sport_classes||[];
+  document.getElementById('gymClasses').innerHTML=DAY_ORDER.map(function(d){
+    const of=rows.filter(function(c){return c.day===d;}).sort(function(a,b){return a.time<b.time?-1:1;});
+    return !of.length?'':'<div class="tt-day"><div class="tt-day-hd">'+WEEK_DAYS[d][0]+'</div>'+of.map(function(c){
+      return '<div class="tt-class" style="border-left-color:'+escapeHtml(c.color)+'"><div class="tt-time">'+escapeHtml(c.time+' – '+c.until)+'</div><div class="tt-course">'+escapeHtml(c.title)+'</div><div class="tt-meta">'+escapeHtml(c.place||'')+'</div></div>';
+    }).join('')+'</div>';
+  }).join('')||'<div class="cv-pv-empty">No classes are planned.</div>';
+}
 function applyFacFilter(){
   applyCollectionFilter(document.getElementById('facilitiesList'),'.st-card',
     function(el){return facFilter==='all'||el.dataset.cat===facFilter;},
@@ -1277,7 +1287,7 @@ function filterFacilities(cat,btn){
   if(btn) btn.classList.add('active');
   applyFacFilter();
 }
-let fbId=null, fbDayIdx=0, fbSlot=null;
+let fbId=null, fbDays=[], fbDayIdx=0, fbSlot=null;
 function facSlotsFor(f){
   const from=parseInt(f.open_from,10), to=parseInt(f.open_to,10), out=[];
   for(let h=from;h<to;h++) out.push((h<10?'0':'')+h+':00');
@@ -1286,8 +1296,8 @@ function facSlotsFor(f){
 function openFacilityBooking(id){
   const f=(DB.sport_facilities||[]).find(function(x){return x.id===id;});
   if(!f) return;
-  fbId=id; fbDayIdx=0; fbSlot=null;
-  const days=FAC_DAYS.map(function(day,i){
+  fbId=id; fbDays=nextWeek(); fbDayIdx=0; fbSlot=null;
+  const days=fbDays.map(function(day,i){
     return '<div class="fb-day'+(i===0?' active':'')+'" onclick="selectFacilityDay('+i+',this)">'+day.dow+'<small>'+day.mo+' '+day.d+'</small></div>';
   }).join('');
   openModal('Book · '+f.name,
@@ -1310,7 +1320,7 @@ function renderFbSlots(){
   const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;});
   const grid=document.getElementById('fbSlotGrid');
   if(!f||!grid) return;
-  const day=isoDate(FAC_DAYS[fbDayIdx].date), key=function(t){ return fbId+'|'+day+'|'+t; };
+  const day=isoDate(fbDays[fbDayIdx].date), key=function(t){ return fbId+'|'+day+'|'+t; };
   const now=new Date(Date.now()+5*36e5).toISOString();
   grid.innerHTML=facSlotsFor(f).map(function(t){
     if(myRequests('booking').some(function(p){return p.doc.item===key(t)&&p.status!=='Declined';})) return '<div class="slot booked">'+t+' ✓</div>';
@@ -1335,7 +1345,7 @@ function resetFbConfirm(){
 }
 async function confirmFacilityBooking(){
   if(!fbSlot||!fbId) return;
-  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;}), day=FAC_DAYS[fbDayIdx], time=fbSlot;
+  const f=(DB.sport_facilities||[]).find(function(x){return x.id===fbId;}), day=fbDays[fbDayIdx], time=fbSlot;
   const ok=await sendRequest('sports','booking',fbId+'|'+isoDate(day.date)+'|'+time,f.name,day.dow+' '+day.d+' '+day.mo+', '+time+' · '+f.venue);
   if(!ok) return renderFbSlots();
   closeModal();
@@ -1404,14 +1414,15 @@ function movieVote(){ return Object.keys(SHARED.mine.film||{})[0]||null; }
 function movieNominees(){
   return (DB.movie_nominees||[]).concat(sharedPosts('film').filter(function(p){return !p.status;}).map(function(p){
     return {id:p.id,title:p.doc.title,year:p.doc.year||'',director:'Suggested by '+(isMe(p.owner)?'you':sharedName(p.owner)),genre:'Student pick',
-      synopsis:p.doc.why||'',emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
+      synopsis:p.doc.why||'',mine:isMe(p.owner)&&p,emoji:'🎞️',color:'linear-gradient(135deg,#374151,#0B2444)'};
   })).map(function(m){ return Object.assign({},m,{votes:markCount('film',m.id)}); });
 }
 function renderMovieVote(){
   const box=document.getElementById('movieBallot');
   if(!box) return;
   const rows=movieNominees().sort(function(a,b){return b.votes-a.votes;});
-  const total=rows.reduce(function(t,m){return t+m.votes;},0), myVote=movieVote();
+  const total=rows.reduce(function(t,m){return t+m.votes;},0), picked=movieVote();
+  const myVote=rows.some(function(m){return m.id===picked;})&&picked;   /* the film may have been taken off the ballot */
   const lead=rows.length?rows[0].votes:0;
   box.innerHTML=rows.map(function(m){
     const pct=total?Math.round(m.votes/total*100):0;
@@ -1424,7 +1435,7 @@ function renderMovieVote(){
           '<span class="mv-year">'+escapeHtml(String(m.year))+'</span>'+
           (leading?'<span class="st-tag">Leading</span>':'')+'</div>'+
         '<div class="mv-meta">'+escapeHtml(m.director)+' · '+escapeHtml(m.genre)+'</div>'+
-        '<div class="mv-syn">'+escapeHtml(m.synopsis||'')+'</div>'+
+        '<div class="mv-syn">'+escapeHtml(m.synopsis||'')+'</div>'+(m.mine?takeBack(m.mine):'')+
         '<div class="progress-track mv-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
       '</div>'+
       '<div class="mv-tally"><div class="mv-count">'+m.votes+'</div><div class="mv-pct">'+pct+'%</div>'+
@@ -1458,16 +1469,16 @@ async function submitFilmSuggestion(){
 function switchVolTab(name){switchTab('#page-volclub','svc-tab-content','vol','vol-',name);}
 /* Joining a community is a request to the Volunteers Club, who see it in their console. */
 function renderCommunities(){
-  document.querySelectorAll('#vol-communities .lf-item').forEach(function(el){
-    const name=el.querySelector('.lf-title').textContent, btn=el.querySelector('.jbtn');
-    const mine=myRequests('community').find(function(p){return p.doc.title===name&&p.status!=='Declined';});
-    btn.className='jbtn '+(mine?'joined':'join');
-    btn.textContent=!mine?'Ask to join':mine.status?'✓ Member':'✓ Asked';
-    btn.onclick=function(){
-      if(mine) return removeMine(mine.id);
-      sendRequest('volunteers','community','',name,'Wants to join');
-    };
-  });
+  document.getElementById('communitiesList').innerHTML=(DB.communities||[]).map(function(c){
+    const mine=myRequests('community').find(function(p){return (p.doc.item===c.id||p.doc.title===c.title)&&p.status!=='Declined';});
+    return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(c.emoji)+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(c.title)+'</div></div>'+
+      '<div class="lf-meta">'+escapeHtml(c.about)+'</div><div class="lf-foot"><div class="lf-poster">'+escapeHtml(c.meets)+'</div>'+
+      '<button class="jbtn '+(mine?'joined':'join')+'" onclick="'+(mine?'removeMine('+jsArg(mine.id)+')':'askCommunity('+jsArg(c.id)+')')+'">'+(!mine?'Ask to join':mine.status?'✓ Member':'✓ Asked')+'</button></div></div></div>';
+  }).join('')||'<div class="cv-pv-empty">No communities are listed yet.</div>';
+}
+function askCommunity(id){
+  const c=(DB.communities||[]).find(function(x){return x.id===id;});
+  if(c) sendRequest('volunteers','community',id,c.title,'Wants to join');
 }
 
 
@@ -1479,7 +1490,7 @@ function renderSUContacts(){
     const c=clubsData[key];
     const lead=c.team&&c.team[0];
     if(!lead) return '';
-    return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="background:'+escapeHtml(lead.grad)+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
+    return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="'+escapeHtml(avatarStyle(lead.grad))+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
   }).join('')||'<div class="cv-pv-empty">No club leaders have been added yet.</div>';
 }
 async function submitSUFeedback(){
@@ -1628,7 +1639,7 @@ function applyMediaFilter(){
 /* Rows of whole photos: every row fills the width, and each photo keeps its own shape.
    Of all the ways to break the list into rows, this takes the one whose heights are closest to the target. */
 function layoutMedia(){
-  const grid=document.getElementById('mediaGrid'), width=grid.clientWidth;
+  const grid=document.getElementById('mediaGrid'), width=Math.floor(grid.getBoundingClientRect().width);   /* clientWidth can round up, and the last photo of a row no longer fits */
   if(!width) return;
   const items=Array.from(grid.querySelectorAll('.med-item')).filter(function(el){return el.style.display!=='none';});
   const ratio=items.map(function(el){return Number(el.dataset.ratio)||1;});
@@ -1743,10 +1754,10 @@ function renderLostFound(){
     const d=p.doc, mine=isMe(p.owner);
     return '<div class="lf-item" data-status="'+escapeHtml(d.type)+'"><div class="lf-thumb">'+(LF_ICONS[d.category]||'📦')+'</div><div class="lf-body">'+
       '<div class="lf-hd"><div class="lf-title">'+escapeHtml(d.title)+'</div><span class="pill '+(p.status||d.type==='Found'?'p-green':'p-red')+'">'+escapeHtml(p.status||d.type)+'</span></div>'+
-      '<div class="lf-meta">📍 '+escapeHtml(d.location+' · '+sharedDay((d.date||'')+'T12:00'))+'</div><div class="lf-desc">'+escapeHtml(d.description||'')+'</div>'+
+      '<div class="lf-meta">📍 '+escapeHtml(d.location+(d.date?' · '+sharedDay(d.date+'T12:00'):''))+'</div><div class="lf-desc">'+escapeHtml(d.description||'')+'</div>'+
       '<div class="lf-foot"><div class="lf-poster">Posted by '+escapeHtml(mine?'you':sharedName(p.owner))+(p.status?' · Handled by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
       /* the person who posted it is the one who knows; nothing is left to do once the desk has closed it */
-      (p.status?'':mine?takeBack(p.id):'<button class="pg-action-outline" onclick="openDirectChat('+jsArg(p.owner)+')">'+(d.type==='Lost'?'I found this':'This is mine')+'</button>')+
+      (mine?takeBack(p):p.status?'':'<button class="pg-action-outline" onclick="openDirectChat('+jsArg(p.owner)+')">'+(d.type==='Lost'?'I found this':'This is mine')+'</button>')+
       '</div></div></div>';
   }).join('');
   applyLFFilter();
@@ -1764,7 +1775,7 @@ function renderJobs(){
       '<div class="job-info"><div class="job-title"></div><div class="job-company"></div><div class="job-tags"></div></div>'+
       '<div class="job-save'+(myMark('job',j.id)?' saved':'')+'" aria-label="Save this vacancy" aria-pressed="'+!!myMark('job',j.id)+'" onclick="toggleSaveJob('+jsArg(j.id)+')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div>'+
       '<div class="job-desc"></div>'+
-      '<div class="job-foot"><div class="job-deadline"></div><button class="jbtn join" onclick="switchCDCTab(\'chat\')">Ask the Career Centre</button></div>';
+      '<div class="job-foot"><div class="job-deadline"></div>'+(j.link_url?'<a class="pg-action-outline" href="'+escapeHtml(j.link_url)+'" target="_blank" rel="noopener noreferrer">Apply</a>':'')+'<button class="jbtn join" onclick="switchCDCTab(\'chat\')">Ask the Career Centre</button></div>';
     const logo=el.querySelector('.job-logo');
     logo.style.background=j.logo_gradient; logo.textContent=j.logo_letter;
     el.querySelector('.job-title').textContent=j.title;
@@ -1789,7 +1800,7 @@ function renderSUTeam(){
     const el=document.createElement('div');
     el.className='on-item on-item-link';
     el.innerHTML='<div class="on-av"></div><div><div class="on-name"></div><div class="on-st"></div></div>';
-    const av=el.querySelector('.on-av'); av.style.background=m.gradient; av.textContent=m.initials;
+    const av=el.querySelector('.on-av'); av.style.cssText=avatarStyle(m.gradient); av.textContent=m.initials;
     el.querySelector('.on-name').textContent=m.name;
     el.querySelector('.on-st').textContent=m.role;
     el.onclick=function(){openDirectChat(m.id);};
@@ -1808,7 +1819,7 @@ function renderSUElections(){
       '<span class="pill p-green">🏆 Winner</span></div><div class="on-st"></div></div></div>'+
       '<div class="elect-also"><b>Also stood:</b> <span class="also-txt"></span></div>';
     card.querySelector('.elect-year').textContent=e.year_label;
-    const av=card.querySelector('.on-av'); av.style.background=e.winner_gradient; av.textContent=e.winner_initials;
+    const av=card.querySelector('.on-av'); av.style.cssText=avatarStyle(e.winner_gradient); av.textContent=e.winner_initials;
     card.querySelector('.win-name').textContent=e.winner_name;
     card.querySelector('.on-st').textContent=e.ticket_name;
     card.querySelector('.also-txt').textContent=e.also_stood;
@@ -1832,11 +1843,12 @@ function renderSUTickets(){
       '<button class="jbtn join"></button></div></div>';
     card.querySelector('.fund-emoji').textContent=t.emoji;
     card.querySelector('.fund-title').textContent=t.title;
-    card.querySelector('.fund-org').textContent=t.when_label;
+    const left=t.capacity?Math.max(0,t.capacity-(SHARED.sold[t.id]||0)):null;
+    card.querySelector('.fund-org').textContent=t.when_label+(left===null?'':left?' · '+left+' left':' · Sold out');
     card.querySelector('.fund-desc').textContent=t.description;
     card.querySelector('.ticket-price').textContent=t.price_label;
     const buy=card.querySelector('.jbtn');
-    buy.textContent='Reserve';
+    buy.textContent=left===0?'Sold out':'Reserve'; buy.disabled=left===0;
     buy.onclick=function(){ reserveTicket(buy,t); };
     host.appendChild(card);
   });
@@ -1956,8 +1968,10 @@ function stepFlash(d){
 function renderFeaturedQuiz(){
   const box=document.getElementById('quizFeatured');
   if(!box) return;
-  const q=(DB.academic_quizzes||[]).find(function(x){return x.kind==='general';});
-  if(!q){ box.style.display='none'; return; }
+  /* the newest one that has questions */
+  const q=(DB.academic_quizzes||[]).filter(function(x){return x.kind==='general'&&(DB.quiz_questions||[]).some(function(y){return y.quiz_id===x.id;});}).pop();
+  box.style.display=q?'':'none';
+  if(!q) return;
   const n=(DB.quiz_questions||[]).filter(function(x){return x.quiz_id===q.id;}).length;
   box.innerHTML='<div style="padding:var(--sp-1h) var(--sp-2) var(--sp-2h)">'+
     '<div class="quiz-hero"><div>'+
@@ -2117,7 +2131,7 @@ function renderRevisionRequests(){
     return '<div class="req-item">'+voteBox(p.id)+
       '<div class="req-body"><div class="req-target">'+escapeHtml(p.doc.target)+'</div><div class="req-topic">'+escapeHtml(p.doc.topic||'')+'</div></div>'+
       '<div style="text-align:right;flex-shrink:0"><div class="req-scope">'+escapeHtml(SCOPE_LABEL[p.doc.scope]||'')+'</div>'+answerPill(p.status,'Open')+
-      (isMe(p.owner)&&!p.status?'<br>'+takeBack(p.id):'')+'</div></div>';
+      (isMe(p.owner)?'<br>'+takeBack(p):'')+'</div></div>';
   }).join('')||'<div class="cv-pv-empty">No requests yet.</div>';
 }
 async function submitRevisionRequest(){
@@ -2271,7 +2285,7 @@ const DATA_TABLES=['config','people','clubs','club_posts','club_team','conversat
   'calendar_events','journal_posts','lost_found','jobs','su_team','su_elections','su_tickets',
   'study_materials','flashcard_decks','flashcards','academic_quizzes','quiz_questions',
   'practice_exams','study_podcasts','revision_sessions','revision_requests','lecturers',
-  'jeopardy_clues','jeopardy_rooms','sport_facilities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts',
+  'jeopardy_clues','jeopardy_rooms','sport_facilities','sport_classes','communities','radio_tracks','track_requests','radio_chat','quiz_leaderboard','journal_articles','movie_nominees','orgs','org_members','accounts',
   'canteen_weeks','canteen_menu','canteen_services','cafeteria_items','catering_stock',
   'profiles','profile_posts','conversation_members','notifications','library_loans'];
 
@@ -2320,6 +2334,7 @@ function conversationForMe(c){
    render code expects — the same job a Supabase client does after
    a multi-table query. */
 function assembleViews(){
+  layLists();
   const cfg=DB.config||{};
   const auth=cfg.auth_demo||{};
   LOGIN_CREDENTIALS={id:(auth.student_id||'').toLowerCase(),password:auth.password||''};
@@ -2349,6 +2364,8 @@ function assembleViews(){
     return {id:p.id,email:p.email,name:p.name,init:p.initials,grad:p.avatar_gradient};
   });
 
+}
+function assembleLibrary(){
   libraryCatalog=(DB.library_items||[]).map(function(b){
     const row={id:b.id,emoji:b.emoji,color:b.color,title:b.title,author:b.author,format:b.format,
                tags:b.tags,status:b.status,action:b.action};
@@ -2401,8 +2418,7 @@ function switchFoodTab(name){ switchTab('#page-food','svc-tab-content','food','f
 
 /* the published week, only while it covers today: an old sheet is not today's menu */
 function liveWeek(){
-  const w=(DB.canteen_weeks||[]).find(function(x){return x.id===liveWeekId();});
-  return w&&weekCovers(w,appToday())?w:null;
+  return publishedWeeks().find(function(w){return weekCovers(w,appToday());})||null;
 }
 function weekServices(weekId){
   const order={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6};
@@ -2453,7 +2469,7 @@ function renderFoodToday(){
   /* Everyone gets the counter: it is the service that is actually open to them. */
   let html='<div class="fd-today-hd"><div><div class="fd-today-date">'+escapeHtml(nice)+'</div>'+
     '<div class="pg-sub" style="margin:0">'+(v.resident
-      ? 'You live in the dormitory, so tonight\'s set meal is yours at no charge.'
+      ? 'You live in the dormitory, so the set meal is yours at no charge.'
       : 'Everything open to you today. The Canteen counter is yours as normal — only the set weekly sheet is for dorm residents.')+
     '</div></div></div>';
 
@@ -2514,14 +2530,15 @@ function renderFoodWeek(){
       'If you do live in the dormitory and this looks wrong, the Canteen keeps the register.</div></div></div>';
     return;
   }
-  const weeks=(DB.canteen_weeks||[]).slice().sort(function(a,b){return a.starts_on<b.starts_on?1:-1;});
-  const current=foodWeekId||liveWeekId();
+  const weeks=publishedWeeks();
+  const current=weeks.some(function(w){return w.id===foodWeekId;})?foodWeekId:(liveWeek()||weeks[0]||{}).id;
   picker.innerHTML=weeks.map(function(w){
     return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek('+jsArg(w.id)+',this)">'+
-      escapeHtml(w.label.replace('Week of ',''))+(liveWeek()===w?' · now':'')+'</div>';
+      escapeHtml(weekStart(w))+(liveWeek()===w?' · now':'')+'</div>';
   }).join('');
-  const week=weeks.find(function(w){return w.id===current;})||weeks[0];
-  note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for '+escapeHtml(week.label.toLowerCase())+
+  const week=weeks.find(function(w){return w.id===current;});
+  if(!week){ note.textContent=''; box.innerHTML='<div class="cv-pv-empty">No menu has been published yet.</div>'; return; }
+  note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for the week of '+escapeHtml(weekStart(week))+
     '. '+escapeHtml(week.cost_note||'')+(liveWeek()?'':' <b>This is an older sheet. This week\'s has not been published yet.</b>');
   const svcs=weekServices(week.id);
   box.innerHTML='<div class="fd-grid">'+svcs.map(function(m){return serviceCard(m,week,false);}).join('')+'</div>';
@@ -2589,9 +2606,9 @@ function renderFood(){
 }
 
 /* ── moderate this page ──────────────────────────────────────────────────────
-   The tag does the talking. Every org declares the student page it runs
+   Every org declares the student page it runs
    (orgs.student_page), so a page knows which console sits behind it; if the
-   signed-in person holds that org's tag, a Moderate control appears there and
+   signed-in person holds a position there, a Moderate control appears there and
    opens the console. If they do not, the control is not rendered at all rather
    than shown and refused — the button was previously wired to showPage('clubs'),
    which went somewhere unrelated for everybody. */
@@ -2605,7 +2622,7 @@ function refreshModerationControls(){
   document.querySelectorAll('.mod-open').forEach(function(btn){
     const page=btn.closest('.page,.page-groups-wrap');
     const org=page?orgBehindPage(String(page.id||'').replace('page-','')):null;
-    const allowed=!!(ss&&org&&hasTag(ss.account_id,org.tag));
+    const allowed=!!(ss&&org&&hasConsole(ss.account_id,org.id));
     btn.style.display=allowed?'':'none';
     if(!allowed){ btn.onclick=null; return; }
     btn.title='Open the '+org.name+' console';
@@ -2625,9 +2642,10 @@ const EXAMPLE_NOTES={
 const DESK_NOTES={'hd-chat':'helpdesk','hd-lf':'helpdesk','hd-report':'helpdesk','cdc-chat':'career','gym-book':'sports','gym-sub':'sports',
   'lrc-library':'lrc','lrc-rentals':'lrc','vol-communities':'volunteers','radio-requests':'podcast','radio-chat':'podcast','su-feedback':'su','su-tickets':'su'};
 function renderNotes(){
+  document.querySelectorAll('.page-note').forEach(function(n){ n.remove(); });
   const add=function(id,text){
     const note=document.createElement('div');
-    note.className='confid-note info';
+    note.className='confid-note info page-note';
     note.textContent='ℹ️ '+text;
     document.getElementById(id).prepend(note);
   };
@@ -2635,16 +2653,27 @@ function renderNotes(){
     const org=(DB.orgs||[]).find(function(o){return o.id===DESK_NOTES[id];});
     if(org&&SHARED.staffed.indexOf(org.id)===-1) add(id,'Nobody from '+org.name+' has an account here yet. What you send is saved, and they will see it when they join.');
   });
-  Object.keys(EXAMPLE_NOTES).forEach(function(id){ add(id,EXAMPLE_NOTES[id]); });
+  Object.keys(EXAMPLE_NOTES).forEach(function(id){ if(!EXAMPLE_LISTS[id]||hasExamples(EXAMPLE_LISTS[id])) add(id,EXAMPLE_NOTES[id]); });
 }
+/* the line goes when the office has replaced or removed every example */
+const EXAMPLE_LISTS={'gym-schedule':'sport_classes','cdc-vac':'jobs','lrc-library':'library_items','vol-communities':'communities'};
 
 /* Draws everything that people share. Runs at the start and after every change, so it only
    touches lists: never a form somebody may be typing in. */
-let drawn=false;
+let drawn=false, listsDrawn=null;
 function drawShared(){
   if(!drawn) return;
+  /* what the offices keep seldom changes, and drawing it again would take away what somebody is choosing there */
+  const now=JSON.stringify([SHARED.listsAt||0,SHARED.sold,SHARED.staffed]);
+  if(now!==listsDrawn){
+    listsDrawn=now;
+    assembleLibrary();
+    renderNotes(); renderSUElections(); renderSUTickets(); renderArticles(); renderQuizzes(); renderSportFacilities(); renderGymClasses();
+  }
   assembleClubs();
-  ME.clubIds=buildMe().clubIds;
+  const me=buildMe(), had=ME.hats;
+  ME.clubIds=me.clubIds;
+  if(JSON.stringify(me.hats)!==JSON.stringify(had)) positionsChanged(me.hats,had);
   renderProfile(); renderMyClubMeetings(); renderClubsGrid(); renderSUContacts();
   if(currentClubKey&&clubsData[currentClubKey]) drawClub(currentClubKey);
   renderNotifications();
@@ -2654,6 +2683,15 @@ function drawShared(){
   renderMyFeedback(); renderMyTickets();
   renderTrackRequests(); renderRadioChat(); renderRevisionSessions(); renderRevisionRequests();
   renderFeaturedQuiz(); renderQuizLeaderboard(); renderJeopardyRooms(); renderFood();
+}
+/* Somebody gave this person a position, changed it or took it away while the page was open. */
+function positionsChanged(now,before){
+  ME.hats=now;
+  renderAccountMenu('app'); refreshModerationControls();
+  now.forEach(function(h){
+    if(!hasConsole(h.account_id,h.org_id)||before.some(function(b){return b.org_id===h.org_id&&b.level===h.level;})) return;
+    addNotification('🔑','You are now '+h.position+' at '+DB.orgs.find(function(o){return o.id===h.org_id;}).name+'. Access level: '+levelLabel(h.level)+'.',function(){ chooseConsole(h.org_id); });
+  });
 }
 function inboxNews(e){
   const org=(DB.orgs||[]).find(function(o){return o.id===e.desk;});
@@ -2673,7 +2711,6 @@ async function bootstrap(){
   if(!ME){ logout(); return; }
   /* staff have a console and no student portal */
   if(!hasStudentAccount(ME.id)){ location.replace('org.html'); return; }
-  renderNotes();
   renderIdentity();
   renderProfile();
   renderPersonalBlocks();
@@ -2681,20 +2718,15 @@ async function bootstrap(){
   initPeople();
   initBirthdays();
   renderSUTeam();
-  renderSUElections();
-  renderSUTickets();
   applyThemeMode(themeMode);
   loadCV();
   renderMaterials();
   renderFlashDecks();
-  renderQuizzes();
-  renderArticles();
   initSudoku();
   renderExams();
   renderPodcasts();
   renderLecturers();
   renderJeopardyBoard();
-  renderSportFacilities();
   renderRadioPlaylist();
   initRadio();
   drawn=true;

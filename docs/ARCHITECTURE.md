@@ -17,6 +17,7 @@ assets/js/messenger.js  the Messages page, and the support chats on other pages
 assets/js/people.js   profiles other people see, avatar photos, friends
 server/               messenger server (Cloudflare Worker), optional
 assets/js/org.js      org console behaviour
+assets/js/lists.js    "Student page" in the consoles: the lists an office keeps
 assets/js/clubs.js    the clubs coordinator's part of the org console
 data/*.json           content, one file per table   → docs/SCHEMA.md
 assets/brand/         crest + lion artwork, SU vector
@@ -44,8 +45,7 @@ Staff sign in at `staff.html`. There is **no link between the two pages in eithe
 reach the staff door because you were told where it is, which is how a staff entrance should work.
 
 The staff login is deliberately basic. `aBBCCCC` is a *student* rule, so nothing is imposed on the
-shape of a staff identifier — only that it is not blank, since blank is the parked admin row's id and
-nothing may inherit its authority. It also goes **straight through**: identifier, password, console.
+shape of a staff identifier — only that it is not blank. It also goes **straight through**: identifier, password, console.
 No authenticator step, and no student portal on the way, because staff do not have one. Only a staff
 member holding more than one position is asked which console they want.
 
@@ -55,7 +55,7 @@ to discover whether an account exists on the other side.
 
 **Consoles are never a destination a student types their way to.** They open from inside the portal —
 by the account menu in the header, which is also in every console, or by the *Moderate* control that
-appears on a page when you hold the tag of the organisation running it. Both ask for the password (the
+appears on a page when you hold a position in the organisation running it. Both ask for the password (the
 authenticator code in demo mode) only when 30 minutes have passed since it was typed or a console was
 opened. That guards a screen left unattended; what a person may do is decided by the server. An organisation has
 no login of its own: a club is not something you sign in *as*, it is something a signed-in person
@@ -65,8 +65,9 @@ Guards run both ways: a student session opening `org.html` is returned to `app.h
 session opening `app.html` is returned to its console.
 
 No session exists until every step it reaches has passed, and a session naming anyone who is not a
-valid BMU ID is refused by `getSession()` and cleared — which is what keeps the credential-less admin
-row, parked with an empty id, from being inherited by anything.
+valid BMU ID is refused by `getSession()` and cleared. What each access level may do is in
+[SCHEMA.md](SCHEMA.md) and decided by `server/src/roles.js`; a new organisation goes there as well as in
+`data/orgs.json`, and a test compares the two.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 
@@ -118,8 +119,6 @@ everything runs in demo mode as described above.
   outside address, or a new server address in `config.json`, must be added there on every page. Inline scripts are
   still allowed, because the pages use `onclick` throughout.
 - **The clubs office's spreadsheet** is kept on the server, readable by that office only.
-
-Still in the browser even with a server: food changes, resolved HelpDesk items, club page edits and club proposals.
 
 ## How a page renders
 
@@ -309,6 +308,16 @@ The console's inbox then shows it by itself.
 
 While nobody from an office can sign in, its pages say so (`DESK_NOTES` in `app.js`). The line goes by itself when an
 officer joins. `EXAMPLE_NOTES` marks lists in `data/` that are invented; take a line out with the real data.
+
+## What an office keeps on its page
+
+The rows in `data/` are where a list starts. What an office adds, changes or removes is kept on the server
+(`server/src/lists.js`, action `saveRows`) and laid over those rows in the browser by `layLists()` in `shared.js`, so the
+pages go on reading `DB`. Taking a row out of `data/` therefore never removes an office's own rows. Publishing takes
+level 3, the kitchens' stock level 2. The lists are sent only when they have changed (`known`, `listsAt`).
+
+To add a list: its fields in `LISTS`, its form in `LIST_FORMS` and its office in `LIST_OFFICE` (`lists.js`), and the shape
+its page draws in `LIST_ROW` (`shared.js`). The tests check that the four agree.
 
 ## State and persistence
 

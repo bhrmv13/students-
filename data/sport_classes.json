@@ -1,0 +1,65 @@
+[
+  {
+    "id": "cls-1",
+    "title": "Yoga",
+    "day": "mon",
+    "time": "07:00",
+    "until": "08:00",
+    "place": "Studio 1",
+    "color": "#7C3AED"
+  },
+  {
+    "id": "cls-2",
+    "title": "HIIT",
+    "day": "mon",
+    "time": "18:00",
+    "until": "19:00",
+    "place": "Studio 2",
+    "color": "#DC2626"
+  },
+  {
+    "id": "cls-3",
+    "title": "Boxing",
+    "day": "tue",
+    "time": "19:00",
+    "until": "20:00",
+    "place": "Studio 2",
+    "color": "#16A34A"
+  },
+  {
+    "id": "cls-4",
+    "title": "Yoga",
+    "day": "wed",
+    "time": "07:00",
+    "until": "08:00",
+    "place": "Studio 1",
+    "color": "#7C3AED"
+  },
+  {
+    "id": "cls-5",
+    "title": "Spin",
+    "day": "wed",
+    "time": "18:00",
+    "until": "19:00",
+    "place": "Studio 3",
+    "color": "#0EA5E9"
+  },
+  {
+    "id": "cls-6",
+    "title": "Boxing",
+    "day": "thu",
+    "time": "19:00",
+    "until": "20:00",
+    "place": "Studio 2",
+    "color": "#16A34A"
+  },
+  {
+    "id": "cls-7",
+    "title": "Zumba",
+    "day": "fri",
+    "time": "17:00",
+    "until": "18:00",
+    "place": "Studio 1",
+    "color": "#F97316"
+  }
+]
