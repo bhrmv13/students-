@@ -2604,9 +2604,9 @@ function renderFood(){
 }
 
 /* ── moderate this page ──────────────────────────────────────────────────────
-   The tag does the talking. Every org declares the student page it runs
+   Every org declares the student page it runs
    (orgs.student_page), so a page knows which console sits behind it; if the
-   signed-in person holds that org's tag, a Moderate control appears there and
+   signed-in person holds a position there, a Moderate control appears there and
    opens the console. If they do not, the control is not rendered at all rather
    than shown and refused — the button was previously wired to showPage('clubs'),
    which went somewhere unrelated for everybody. */
@@ -2620,7 +2620,7 @@ function refreshModerationControls(){
   document.querySelectorAll('.mod-open').forEach(function(btn){
     const page=btn.closest('.page,.page-groups-wrap');
     const org=page?orgBehindPage(String(page.id||'').replace('page-','')):null;
-    const allowed=!!(ss&&org&&hasTag(ss.account_id,org.tag));
+    const allowed=!!(ss&&org&&hasConsole(ss.account_id,org.id));
     btn.style.display=allowed?'':'none';
     if(!allowed){ btn.onclick=null; return; }
     btn.title='Open the '+org.name+' console';
@@ -2669,7 +2669,9 @@ function drawShared(){
     renderNotes(); renderSUElections(); renderSUTickets(); renderArticles(); renderQuizzes(); renderSportFacilities(); renderGymClasses();
   }
   assembleClubs();
-  ME.clubIds=buildMe().clubIds;
+  const me=buildMe(), had=ME.hats;
+  ME.clubIds=me.clubIds;
+  if(JSON.stringify(me.hats)!==JSON.stringify(had)) positionsChanged(me.hats,had);
   renderProfile(); renderMyClubMeetings(); renderClubsGrid(); renderSUContacts();
   if(currentClubKey&&clubsData[currentClubKey]) drawClub(currentClubKey);
   renderNotifications();
@@ -2679,6 +2681,15 @@ function drawShared(){
   renderMyFeedback(); renderMyTickets();
   renderTrackRequests(); renderRadioChat(); renderRevisionSessions(); renderRevisionRequests();
   renderFeaturedQuiz(); renderQuizLeaderboard(); renderJeopardyRooms(); renderFood();
+}
+/* Somebody gave this person a position, changed it or took it away while the page was open. */
+function positionsChanged(now,before){
+  ME.hats=now;
+  renderAccountMenu('app'); refreshModerationControls();
+  now.forEach(function(h){
+    if(!hasConsole(h.account_id,h.org_id)||before.some(function(b){return b.org_id===h.org_id&&b.level===h.level;})) return;
+    addNotification('🔑','You are now '+h.position+' at '+DB.orgs.find(function(o){return o.id===h.org_id;}).name+'. Access level: '+levelLabel(h.level)+'.',function(){ chooseConsole(h.org_id); });
+  });
 }
 function inboxNews(e){
   const org=(DB.orgs||[]).find(function(o){return o.id===e.desk;});

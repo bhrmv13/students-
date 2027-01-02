@@ -8,7 +8,8 @@ import { createServer } from 'node:http';
 import { b64url, encrypt, goodSubscription, unb64url } from '../src/push.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from '../src/birthdays.js';
 import { deviceName, makeNonce, newNonceKey, proven } from '../src/devices.js';
-import { PRIVATE_TABLES } from '../src/private.js';
+import { cleanUpload, PRIVATE_TABLES } from '../src/private.js';
+import { CLUBS, isOrg, OFFICES } from '../src/roles.js';
 import { classesOf, groupNames, parseTimetable, schoolYear } from '../src/timetable.js';
 import { cleanRow, LISTS } from '../src/lists.js';
 import { EDUPAGE, TABLES } from './fixture.js';
@@ -321,9 +322,8 @@ test('a console document stays with its organisation', async () => {
   const desk = (id, org, doc) => post('desk', { token: tok[id], org, doc });
   await joinAs('s070001'); await joinAs('s070002');
   assert.deepEqual((await desk('s070001', 'clubs', { leader: 'Real Name' })).doc, { leader: 'Real Name' });
-  assert.deepEqual((await desk('s070002', 'clubs')).doc, { leader: 'Real Name' });
-  assert.match((await desk('s070002', 'clubs', null)).error, /view-only/);
-  for (const [id, org] of [[A, 'clubs'], ['s010001', 'clubs'], [A, 'student'], [A, 'table:accounts']]) assert.match((await desk(id, org)).error, /do not hold/);
+  for (const doc of [undefined, null]) assert.match((await desk('s070002', 'clubs', doc)).error, /Only an officer/, 'a member neither reads nor changes it');
+  for (const [id, org] of [[A, 'clubs'], ['s010001', 'clubs'], [A, 'student'], [A, 'table:accounts']]) assert.match((await desk(id, org)).error, /Only an officer/);
   assert.equal((await post('desk', { org: 'clubs' })).status, 401);
   assert.equal((await desk('s070001', 'clubs', null)).doc, null);
 });
@@ -903,6 +903,116 @@ test('a club\'s lead edits that club\'s page, and only the clubs office hides it
   await post('admin/load', { key: KEY, tables: { org_members: TABLES.org_members } });
 });
 
+/* who may see, do and give what */
+const give = (by, org, id, level, position = 'Helper') => share(by, { do: 'role', org, id, level, position });
+const owner = (path, body) => post('admin/' + path, { key: KEY, ...body });
+test('roles: the server knows every organisation the portal has', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL('../../data/' + f + '.json', import.meta.url), 'utf8'));
+  for (const o of read('orgs').filter((x) => x.id !== 'student')) assert.ok((o.kind === 'club' ? CLUBS : OFFICES).includes(o.id), o.id);
+  assert.deepEqual(read('clubs').map((c) => c.id).sort(), [...CLUBS].sort());
+  assert.ok(!isOrg('student') && !isOrg('admin'));
+});
+test('roles: a people file with a wrong position is refused whole', () => {
+  const row = { account_id: A, org_id: 'media', level: 3 }, problem = (...org_members) => cleanUpload({ org_members }, () => true).error;
+  assert.equal(problem(row, { ...row, org_id: 'student', level: 1 }), undefined);
+  for (const bad of [{ level: 4 }, { level: '3' }, { level: 0 }, { level: undefined }, { org_id: 'everything' }]) assert.ok(problem({ ...row, ...bad }), JSON.stringify(bad));
+  assert.match(problem(row, { ...row, level: 1 }), /two rows/);
+  assert.match(cleanUpload({ accounts: [{ id: A, kind: 'admin' }] }, () => true).error, /student or staff/);
+});
+test('roles: every level against every console action', async () => {
+  /* A is given each level at the podcast club in turn; D sent it something */
+  const track = await send(D, 'track', { title: 'T', artist: 'B' });
+  const hall = await send(D, 'request', { what: 'community', title: 'Join us' }, { desk: 'volunteers' });
+  const can = {};
+  for (const level of [0, 1, 2, 3]) {
+    for (const org of ['podcast', 'volunteers']) if (level) assert.equal((await owner('role', { org, id: A, level, position: 'x' })).error, undefined);
+    const ok = async (change) => !(await share(A, change)).error;
+    can[level] = [
+      (await share(A)).team.some((m) => m.org_id === 'podcast'),
+      await sees(A, hall), await ok({ do: 'answer', id: track.id, status: 'Played' }),
+      !(await post('desk', { token: tok[A], org: 'podcast' })).error,
+      await ok({ do: 'post', kind: 'club_post', desk: 'podcast', doc: { text: 'x' } }),
+      await ok({ do: 'role', org: 'podcast', id: T, level: 1, position: 'x' }),
+      await ok({ do: 'saveRows', org: 'podcast', list: 'calendar_events', rows: [{ doc: { title: 'x', date: '2027-03-01', category: 'social' } }] }),
+      await ok({ do: 'set', org: 'clubs', key: 'club:podcast', value: { schedule: 'x' } }),
+    ].map(Number).join('');
+  }
+  assert.deepEqual(can, { 0: '00000000', 1: '10000000', 2: '11110000', 3: '11111111' });
+  for (const [id, org] of [[A, 'podcast'], [A, 'volunteers'], [T, 'podcast']]) await owner('role', { org, id, level: 0 });
+  assert.ok(!(await sees(A, hall)), 'and nothing after it is taken away');
+});
+test('roles: nobody gives more than they may', async () => {
+  const no = async (r, why) => assert.match((await r).error || 'allowed', why);
+  await no(give(A, 'media', D, 1), /Only a lead/);
+  await no(give(A, 'media', A, 3), /Only a lead/);
+  await no(give('s010002', 'helpdesk', D, 1), /Only a lead/);
+  await no(give('s010001', 'career', D, 1), /Only a lead/);
+  await no(give('s010001', 'helpdesk', 's010001', 2), /your own/);
+  await no(give('s010001', 'helpdesk', D, 3), /Only the owner/);
+  await no(give('s070001', 'helpdesk', D, 1), /Only a lead/);
+  await no(give('s070001', 'clubs', D, 3), /Only the owner/);
+  for (const level of [4, -1, 1.5, 'x', null, undefined]) await no(give('s010001', 'helpdesk', D, level), /access level/);
+  for (const org of ['student', 'toString', '', 'nowhere']) await no(give('s070001', org, D, 1), /no such org/);
+  await no(give('s010001', 'helpdesk', 'u999999', 1), /Nobody with that ID/);
+  await no(give('s010001', 'helpdesk', D, 1, ' '), /what this person does/);
+  await no(give('s010001', 'helpdesk', D, 1, 'x'.repeat(61)), /up to 60/);
+  await no(give('s010001', 'helpdesk', D, 0), /no position here/);
+  assert.match((await post('admin/role', { key: 'nope', org: 'media', id: D, level: 3, position: 'x' })).error, /not right/);
+  assert.match((await post('admin/roles', { key: 'nope' })).error, /not right/);
+});
+test('roles: the clubs office appoints a lead, the lead builds a team, and it shows at once', async () => {
+  const live = new Client(tok[D]); await live.next('hello');
+  const office = await give('s070001', 'chess', D, 3, 'Club Leader');
+  assert.equal(office.gives.chess, 3);
+  assert.deepEqual(office.leads.filter((m) => m.org_id === 'chess').map((m) => m.account_id), [D]);
+  await live.next('shared', (m) => m.kind === 'role');
+  assert.deepEqual((await share(D)).gives, { chess: 2 });
+  assert.equal((await share(A)).leads.length, 0, 'the list of leads is for the office');
+  assert.ok((await data(A)).tables.club_team.some((t) => t.club_id === 'chess' && t.name === 'Dan' && !t.account_id), 'the club page names the lead');
+  assert.equal((await give(D, 'chess', A, 2, 'Deputy')).error, undefined);
+  assert.match((await give(D, 'chess', A, 3)).error, /Only the clubs office/);
+  assert.match((await give(A, 'chess', D, 0)).error, /Only a lead/);
+  await give('s070001', 'chess', A, 3, 'Co-leader');
+  assert.match((await give(D, 'chess', A, 0)).error, /Only the clubs office/, 'one lead cannot remove the other');
+  /* the people file does not undo it */
+  await owner('load', { tables: { org_members: TABLES.org_members } });
+  assert.deepEqual((await share(D)).gives, { chess: 2 });
+  const { people, log } = await owner('roles', {});
+  assert.ok(people.some((p) => p.org === 'chess' && p.id === D && p.level === 3));
+  assert.ok(log.some((l) => l.org === 'chess' && l.by === 'Clubs' && l.level === 3));
+  await owner('role', { org: 'chess', id: 'u040033', level: 2, position: 'x' });
+  for (const accounts of [TABLES.accounts.filter((x) => x.id !== 'u040033'), TABLES.accounts]) await owner('load', { tables: { accounts } });
+  assert.ok(!(await owner('roles', {})).people.some((p) => p.id === 'u040033'), 'no old access for somebody who left and came back');
+  for (const id of [A, D]) await owner('role', { org: 'chess', id, level: 0 });
+  assert.deepEqual((await share(D)).gives, {});
+  live.ws.close();
+});
+test('roles: student chats open and close with the position, on the open page too', async () => {
+  const live = new Client(tok[T]); await live.next('hello');
+  const HD = 'support:helpdesk:' + A;
+  await give('s010001', 'helpdesk', T, 1);
+  await live.quiet('conv');
+  await give('s010001', 'helpdesk', T, 2);
+  assert.equal((await live.next('conv')).conv.id, HD);
+  await give('s010001', 'helpdesk', T, 0);
+  assert.equal((await live.next('gone')).conv, HD);
+  live.send({ t: 'history', conv: HD });
+  assert.match((await live.next('error')).error, /not in this chat/);
+  /* the same when a new people file leaves somebody out */
+  const colleague = new Client(tok['s010002']); await colleague.next('hello');
+  await owner('load', { tables: { org_members: TABLES.org_members.filter((m) => m.account_id !== 's010002') } });
+  assert.equal((await colleague.next('gone')).conv, HD);
+  await owner('load', { tables: { org_members: TABLES.org_members } });
+  live.ws.close(); colleague.ws.close();
+});
+test('a chat or a group needs people who have an account', async () => {
+  const x = new Client(tok[A]); await x.next('hello');
+  x.send({ t: 'send', conv: 'dm:' + A + ':u999999', cid: 'nobody', text: 'hi' });
+  assert.match((await x.next('error')).error, /no such person/);
+  x.send({ t: 'group', title: 'G', members: ['u999999'] });
+  assert.match((await x.next('error')).error, /cannot be added/);
+  x.ws.close();
+});
 test('flooding is refused', async () => {
   for (let i = 0; i < 70; i++) d.send({ t: 'react', seq: 1, emoji: 'x' });
   assert.match((await d.next('error')).error, /too fast/);

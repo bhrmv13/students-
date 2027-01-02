@@ -5,8 +5,8 @@
      settings  what a console changes for everybody: the week on show, the stock, the text of a club's page.
      rows      what an office keeps on its student page (lists.js). doc is null for a row it took away.
    The page is only a view: a row that may not be read is never sent. */
-import { holds } from './private.js';
 import { cleanRow, keeps, LISTS, MAX_ROWS, realDay } from './lists.js';
+import { CLUBS, holds, mayGive, OFFICES, rosterFor } from './roles.js';
 
 export const SHARED_SQL = `
   CREATE TABLE IF NOT EXISTS posts(
@@ -26,7 +26,7 @@ export const SHARED_SQL = `
 /* fields: the longest text each may hold; the ones in need may not be empty.
    see: 'all', 'desk' (the desk and the writer), 'answered' (the same, and everyone once it is approved),
         'own', 'friends' or 'room'.
-   desk: who answers, or null when the writer names the office.
+   desk: who answers, or null when the writer names the office. Reading what was sent to a desk takes level 2.
    keep: how many one person may have. Past that, 'roll' drops the oldest instead of refusing. */
 export const KINDS = {
   lost_found: { see: 'all', desk: 'helpdesk', fields: { type: 5, title: 80, category: 30, location: 80, date: 10, description: 500, contact: 100 },
@@ -82,13 +82,13 @@ export class Shared {
     if (k.see === 'own') return false;
     if (k.see === 'friends') return (friends || this.c.friendship(user).friends).includes(r.owner);
     if (k.see === 'room') return JSON.parse(r.doc).open === 'yes' || !!this.c.one("SELECT 1 FROM marks WHERE kind='room' AND item=? AND user=?", r.id, user);
-    return (k.see === 'answered' && r.status === 'Approved') || (!!r.desk && this.holds(user, r.desk));
+    return (k.see === 'answered' && r.status === 'Approved') || (!!r.desk && this.holds(user, r.desk, 2));
   }
   out(user, r) {
     const k = KINDS[r.kind], doc = JSON.parse(r.doc);
-    if (r.owner !== user && !(r.desk && this.holds(user, r.desk))) for (const f of k.hush || []) delete doc[f];
+    if (r.owner !== user && !(r.desk && this.holds(user, r.desk, 2))) for (const f of k.hush || []) delete doc[f];
     return { id: r.id, kind: r.kind, owner: r.owner, desk: r.desk, at: r.at, doc, status: r.status, by: r.by, done: r.done,
-      ...(r.note && (r.owner === user || (r.desk && this.holds(user, r.desk))) ? { note: r.note } : {}) };
+      ...(r.note && (r.owner === user || (r.desk && this.holds(user, r.desk, 2))) ? { note: r.note } : {}) };
   }
   fresh(r) { const h = KINDS[r.kind]?.hours; return !!KINDS[r.kind] && (!h || r.at > Date.now() - h * HOUR); }
   /* Everything this person may see. known: the version of the office lists the page already has; they are long
@@ -103,11 +103,24 @@ export class Shared {
     }
     for (const m of this.c.all('SELECT kind, item, value FROM marks WHERE user=?', user)) (mine[m.kind] ||= {})[m.item] = m.value;
     const orgs = this.c.table('org_members').filter((m) => m.level >= 2 && this.c.account(m.account_id)).map((m) => m.org_id);
-    const at = this.version();
+    /* who may read the stock is part of it, because positions change while the page is open */
+    const at = this.version() + OFFICES.filter((o) => this.holds(user, o)).map((o) => ':' + o).join('');
     return { ...(known === at ? {} : { lists: this.lists(user) }), listsAt: at, sold: this.sold(), seats: this.seats(user),
       posts, counts, mine, taken: this.taken(), scores: this.scores(), rooms: this.rooms(posts), members: this.clubMembers(user),
-      staffed: [...new Set(orgs)], settings: this.settings(user) };
+      staffed: [...new Set(orgs)], settings: this.settings(user),
+      team: rosterFor((t) => this.c.table(t), user), gives: this.gives(user), leads: this.leads(user) };
   }
+  /* where this person may manage people, and up to which level */
+  gives(user) {
+    const out = {}, table = (t) => this.c.table(t);
+    for (const org of [...OFFICES, ...CLUBS]) { const most = mayGive(table, user, org); if (most) out[org] = most; }
+    return out;
+  }
+  /* the clubs office names the leads of clubs, so it sees who they are without being on each roster */
+  leads(user) {
+    return this.holds(user, 'clubs', 2) ? this.c.table('org_members').filter((m) => m.level === 3 && CLUBS.includes(m.org_id)) : [];
+  }
+  role(user, b) { this.c.roles.change(user, b); }
   /* times that are taken, without saying by whom; a booking is at most a week ahead */
   taken() {
     return this.c.all("SELECT doc FROM posts WHERE kind='request' AND desk='sports' AND (status IS NULL OR status='Confirmed') AND at>?", Date.now() - 14 * 24 * HOUR)
@@ -128,7 +141,7 @@ export class Shared {
     if (this.holds(user, 'su', 2)) for (const m of this.c.all("SELECT item, user FROM marks WHERE kind='seat' AND value>0")) if (this.c.account(m.user)) (out[m.item] ||= []).push(m.user);
     return out;
   }
-  /* changes with every change to a list, and when the people file is loaded: that decides who reads the stock */
+  /* changes with every change to a list */
   version() {
     if (!this.listsAt) this.listsAt = this.c.newId().slice(0, 12);
     return this.listsAt;
@@ -307,7 +320,7 @@ export class Shared {
     const rule = (Object.hasOwn(SETTINGS, org) ? SETTINGS[org] : []).find(([re]) => re.test(key));
     if (!rule) this.no('This cannot be changed here.');
     /* a club's own lead may change what its page says, but only the clubs office may hide it */
-    const club = org === 'clubs' ? key.slice(5) : '', lead = !!club && this.holds(user, club, 3);
+    const club = org === 'clubs' ? key.slice(5) : '', lead = CLUBS.includes(club) && this.holds(user, club, 3);
     const office = this.holds(user, org, rule[1]);
     if (!office && !lead) this.no('Your access level does not allow this.');
     if (club && b.value) b.value = this.clubPage(b.value, office, key);

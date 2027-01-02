@@ -1,3 +1,5 @@
+import { badRoster, CLUBS, holds, rosterFor } from './roles.js';
+
 /* What the portal keeps on this server and not in data/, and who may read each row.
    The portal's page is only a view: whatever is not returned here never reaches the browser. */
 
@@ -17,10 +19,6 @@ const pick = (row, keys) => Object.fromEntries(keys.filter((k) => row[k] !== und
 const ACCOUNT_CARD = ['id', 'bmu_id', 'name', 'initials', 'kind'];
 const PERSON_CARD = ['id', 'name', 'email', 'initials', 'avatar_gradient', 'chat_key', 'role', 'group_code'];
 
-/* level 2 and above answer for an organisation; level 1 only looks */
-export const holds = (table, user, org, level = 1) =>
-  table('org_members').some((m) => m.account_id === user && m.org_id === org && m.level >= level);
-
 /* The Students' Union holds elected posts, so every signed-in person sees who holds them.
    Built from org_members, so there is no second list to keep up to date. The union's own
    staff account is not a member of the team. */
@@ -30,6 +28,15 @@ const unionTeam = (table) => table('org_members').filter((m) => m.org_id === 'su
   return a ? [{ id: a.id, name: a.name, role: m.position, initials: a.initials, gradient: p.avatar_gradient }] : [];
 });
 
+/* Who runs each club, for the club's page: its leads, and anybody in the loaded table who has no account here. */
+const clubTeam = (table) => {
+  const names = new Set(table('accounts').map((a) => a.name));
+  return table('club_team').filter((t) => !names.has(t.name)).concat(table('org_members').filter((m) => m.level === 3 && CLUBS.includes(m.org_id)).map((m) => {
+    const p = table('people').find((x) => x.id === m.account_id) || {};
+    return { id: 'lead:' + m.org_id + ':' + m.account_id, club_id: m.org_id, name: m.name, role: m.position, initials: m.initials, gradient: p.avatar_gradient };
+  }));
+};
+
 /* friends: the ids of this person's friends. birthdayOf: a person's own choice of date, which comes before the loaded one. */
 export function visibleTo(user, table, friendIds, birthdayOf) {
   const me = table('accounts').find((a) => a.id === user);
@@ -38,7 +45,6 @@ export function visibleTo(user, table, friendIds, birthdayOf) {
   const mine = (r) => r.account_id === user;
 
   const friends = new Set(friendIds);
-  const orgs = new Set(table('org_members').filter((m) => mine(m) && m.org_id !== 'student').map((m) => m.org_id));
 
   const inChat = new Set(table('conversation_members').filter(mine).map((m) => m.conversation_id));
   const desks = new Set(table('conversations').filter((c) => c.desk_org && holds(table, user, c.desk_org, 2)).map((c) => c.id));
@@ -57,7 +63,7 @@ export function visibleTo(user, table, friendIds, birthdayOf) {
     people: table('people').map((p) => (p.id === user || friends.has(p.id) ? { ...pick(p, PERSON_CARD), birthday: birthdayOf(p.id) } : pick(p, PERSON_CARD))),
     profiles: table('profiles').filter((p) => mine(p) || (p.friend_ids || []).includes(user))
       .map((p) => (mine(p) ? p : { account_id: p.account_id, friend_ids: [user] })),
-    org_members: table('org_members').filter((m) => mine(m) || orgs.has(m.org_id)),
+    org_members: rosterFor(table, user),
     /* the preview of a desk is somebody's message, so it goes only to those who can read one */
     conversations: chats.map((c) => (c.audience === 'support' && !messages.some((m) => m.conversation_id === c.id)
       ? { ...c, preview: '', preview_account_id: null } : c)),
@@ -69,8 +75,9 @@ export function visibleTo(user, table, friendIds, birthdayOf) {
     su_team: unionTeam(table),
   };
   for (const t of CAMPUS) out[t] = table(t);
+  out.club_team = clubTeam(table);
   /* the kitchen needs to know how many to cook for, not who lives in the dormitory */
-  const counts = orgs.has('canteen') ? { residents: table('accounts').filter((a) => a.residence === 'dorm').length } : {};
+  const counts = holds(table, user, 'canteen') ? { residents: table('accounts').filter((a) => a.residence === 'dorm').length } : {};
   return { me: user, tables: out, counts };
 }
 
@@ -92,5 +99,8 @@ export function cleanUpload(tables, idOk) {
     const bad = out.accounts.find((a) => !idOk(a.id));
     if (bad) return { error: 'The account ID "' + bad.id.slice(0, 20) + '" is not one letter then six digits.' };
   }
+  if (out.accounts && out.accounts.some((a) => !['student', 'staff'].includes(a.kind))) return { error: 'Every account must be of the kind student or staff.' };
+  const wrong = out.org_members && badRoster(out.org_members);
+  if (wrong) return { error: wrong };
   return { tables: out };
 }

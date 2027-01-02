@@ -20,8 +20,7 @@ function getSession(){
   try{
     const s=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');
     /* A session naming nobody is not a session. Deliberately not the student ID rule:
-       staff ids have no imposed shape. Blank is what matters — it is the parked admin
-       row's id, and nothing may inherit its authority. */
+       staff ids have no imposed shape. Blank is what matters: it names nobody. */
     if(s&&!normalizeId(s.account_id)) return null;
     return s;
   }catch(e){ return null; }
@@ -62,10 +61,7 @@ function credStore(){
    of generation, four of student number. Enforced HERE rather than only in the
    sign-in box, so every lookup in the app agrees on what an identifier even is.
 
-   This is also what keeps the parked admin row unmatchable. Its id is "",
-   and a blank is not a valid ID — so it cannot resolve, cannot be verified against,
-   and cannot pass its authority to anything. Structure does the work; there is no
-   special case to remember and no order of checks to get right. */
+   A blank is not a valid ID, so an empty box never finds anybody. */
 const BMU_ID_RE=/^[a-z][0-9]{6}$/;
 function normalizeId(v){ return String(v==null?'':v).trim().toLowerCase(); }
 function isValidBmuId(v){ return BMU_ID_RE.test(normalizeId(v)); }
@@ -85,8 +81,7 @@ function exampleStudentId(now){
 /* The two doors resolve different populations, so neither can be used to probe the
    other. The student page looks up by bmu_id — which only students have — so a staff
    id typed there is simply not a BMU ID. The staff page looks up staff by their
-   internal id. Neither will ever return the admin row: its id is blank, and a blank
-   is not an identifier on either side. */
+   internal id. A blank is not an identifier on either side. */
 function studentAccountFor(bmuId){
   const q=normalizeId(bmuId);
   if(!isValidBmuId(q)) return null;
@@ -96,7 +91,7 @@ function studentAccountFor(bmuId){
 }
 /* Staff logins are basic on purpose: no imposed shape. `aBBCCCC` is a student rule
    and staff are not students, so the only requirement here is that the identifier is
-   not blank — a blank would otherwise match the parked admin row. */
+   not blank. */
 function staffAccountFor(staffId){
   const q=normalizeId(staffId);
   if(!q) return null;
@@ -137,64 +132,25 @@ function hatsFor(personId){
 function orgHatsFor(personId){
   return hatsFor(personId).filter(function(m){return m.org_id!=='student';});
 }
-/* ── authority tags ──
-   Which consoles you may open is expressed as TAGS, not as anything you type. A
-   console's tag is the lowercase short name of the club or profile it belongs to —
-   'helpdesk', 'su', 'cafeteria', 'media' — and holding it is what opens that console.
-   For ordinary people the tags simply ARE their membership rows, so there is one
-   source of truth and no second list to keep in step.
-
-   'admin' is the one tag that is not an org: it stands for all of them, and it
-   belongs solely to the dead admin record, which cannot sign in. */
-const ADMIN_TAG='admin';
-function orgByTag(tag){ return (DB.orgs||[]).find(function(o){return o.tag===tag;})||null; }
-
-/* THE RULE: the admin tag IS every tag.
-   Nothing is wired by hand — no list of orgs on the account, no 26 membership
-   rows. An account of kind 'admin' holds ADMIN_TAG, and holding ADMIN_TAG expands
-   to every console tag there is. Add an organisation tomorrow and the admin
-   reaches it with no change here and no edit to the data. */
-function hasAdminTag(personId){
-  const a=accountFor(personId);
-  return !!a && a.kind===ADMIN_TAG;
-}
-function tagsFor(personId){
-  const a=accountFor(personId);
-  if(!a) return [];
-  if(a.kind===ADMIN_TAG) return [ADMIN_TAG];
-  /* for everyone else the tags simply ARE the membership rows */
-  return orgHatsFor(personId).map(function(h){return h.org_id;});
-}
-/* …expanded, so inspecting someone's effective tags shows the truth directly
-   rather than hiding it behind a special case at every call site. */
-function effectiveTagsFor(personId){
-  if(!hasAdminTag(personId)) return tagsFor(personId);
-  const all=[ADMIN_TAG];
-  (DB.orgs||[]).forEach(function(o){ if(all.indexOf(o.tag)===-1) all.push(o.tag); });
-  return all;
-}
-function hasTag(personId,tag){ return effectiveTagsFor(personId).indexOf(tag)!==-1; }
-/* Every console this person may open. The admin tag resolves to all of them, as
-   synthetic hats — deliberately not 26 rows in org_members, which would put the
-   administrator on every club's People roster as though they were a member. */
+/* ── consoles ──
+   A position in org_members opens that organisation's console, and its level says what may be done there:
+   1 member looks, 2 officer also reads and answers what students send, 3 lead also publishes and manages people.
+   Nobody holds every console: the owner works on the server's admin page. These only choose what to draw; the
+   server decides (server/src/roles.js). */
+const LEVELS={1:{name:'Member',can:['view']},2:{name:'Officer',can:['view','act']},3:{name:'Lead',can:['view','act','publish','manage']}};
+function levelLabel(l){ return (LEVELS[l]||LEVELS[1]).name; }
+function levelCan(l,action){ return (LEVELS[l]||LEVELS[1]).can.indexOf(action)!==-1; }
+/* Only consoles that exist: a position in an organisation this page does not know opens nothing. */
 function consolesFor(personId){
-  if(hasAdminTag(personId)){
-    return (DB.orgs||[]).filter(function(o){return o.portal==='org';}).map(function(o){
-      return {id:'admin-'+o.id, org_id:o.id, account_id:personId,
-              position:'Administrator', level:3, via:ADMIN_TAG};
-    });
-  }
-  return orgHatsFor(personId);
+  return orgHatsFor(personId).filter(function(h){return (DB.orgs||[]).some(function(o){return o.id===h.org_id&&o.portal==='org';});});
 }
-/* Undergraduates have a student account; staff (s…) only ever have a console.
-   The admin tag carries a student view as well, which is why it is checked here. */
-function hasStudentAccount(personId){
-  return hatsFor(personId).some(function(m){return m.org_id==='student';})||hasAdminTag(personId);
-}
+function hasConsole(personId,orgId){ return consolesFor(personId).some(function(h){return h.org_id===orgId;}); }
+/* Students have a student account; staff (s…) only ever have a console. The server goes by the same field. */
+function hasStudentAccount(personId){ const a=accountFor(personId); return !!a&&a.kind==='student'; }
 /* A plain student holds no position anywhere, so their account carries no powers
    and their password guards nothing — see the note on attemptLogin(). The kind
-   check matters: staff and admin accounts also hold no *student* position, but
-   they exist precisely to carry authority, so the exemption must never reach them. */
+   check matters: a staff account exists to carry authority, so the exemption must
+   never reach it. */
 function isPlainStudent(personId){
   const a=accountFor(personId);
   return !!a && a.kind==='student' && !orgHatsFor(personId).length;
@@ -231,11 +187,11 @@ async function saveClubImport(doc){
   return saveClubsStore(s);
 }
 /* also moves a copy imported before there was a server out of this browser */
-async function loadClubImport(mayWrite){
-  if(!SERVER) return;
+async function loadClubImport(officer){
+  if(!SERVER||!officer) return;   /* a member sees the public copy, without names */
   deskDoc=(await serverPost('desk',{token:readToken(),org:'clubs'})).doc||null;
   const s=clubsStore();
-  if(!s.import||(!deskDoc&&!(mayWrite&&await saveClubImport(s.import)))) return;
+  if(!s.import||(!deskDoc&&!await saveClubImport(s.import))) return;
   delete s.import; saveClubsStore(s);
 }
 /* a club with no number says nothing, rather than claiming nobody is in it */
@@ -477,8 +433,6 @@ function markConfirmed(){ try{ sessionStorage.setItem(CONFIRMED_KEY,String(Date.
 function recentlyConfirmed(){
   try{ const age=Date.now()-Number(sessionStorage.getItem(CONFIRMED_KEY)); return age>=0&&age<CONFIRM_FOR; }catch(e){ return false; }
 }
-function levelLabel(l){ return ({1:'Member',2:'Officer',3:'Lead'})[l]||'Member'; }
-
 /* here: 'app', or the id of the console being shown */
 function renderAccountMenu(here){
   const box=document.getElementById('acctMenu'), ss=getSession();

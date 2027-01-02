@@ -11,6 +11,28 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.3.2.0 — 2027-01-02
+
+**The consoles run the student pages.** A new tab, Student page, lets the lead of an office keep what students see
+there: tickets with a limit, revision sessions, courts, classes, vacancies, books, articles, films, communities, quizzes,
+opening hours and calendar events. The Canteen can make and publish a new week's menu, and both kitchens can add
+dishes, prices and stock lines. A club's lead edits their club's own page, and all 38 clubs have a console. The clubs
+office can add a club, and approving a proposal opens that form filled in.
+
+An answer can carry a note for the student, and it can be changed or taken back. If two officers answer at once, the
+second is told. When a student cancels something that was confirmed, the office sees it. Long inboxes can be searched, and
+bookings are in order of their time.
+
+## v1.3.1.0 — 2027-01-02
+
+**Access levels that match the real portal.** Three levels mean the same in every console, and the server decides them
+in one place. A member sees the console and who is in it. What students send, the coordinator's spreadsheet and student
+chats are for officers and leads. Leads add, change and remove people on the People tab, the clubs office appoints club
+leads, and the owner does both for everyone on the admin page, where the last changes are listed. A change works at once,
+also on a page that is already open. Somebody who loses a position leaves its student chats straight away, not at their
+next sign-in. A club's page names its leads by itself. The unused administrator account type is gone, a people file with
+a wrong level or organisation is refused, and a chat can no longer be opened with an ID nobody has.
+
 ## v1.2.2.0 — 2027-01-02
 
 **A round of bug fixes and layout fixes.** You can cancel something that was already confirmed for you, such as a court
@@ -20,6 +42,16 @@ notices say when they came. Everyone in a private quiz room hears when it is clo
 width again, initials of people without a colour are visible in team lists, map pins are no longer cut off, requests
 are no longer a box inside a box, and food weeks are named by their date. The library no longer claims to be connected
 to BMU's database.
+
+**Bug fixes in Messages.** Text you are writing is kept when you go back to the list, open the same chat again or edit
+another message. Older messages load only when you scroll up to them, and a dropped connection no longer moves you
+away from what you were reading. Unread counts clear correctly, a deleted message also disappears from replies that
+quoted it, and a phone that was asleep reconnects within seconds. Back closes an open photo before it closes the chat.
+Pasting from Word or Excel gives the text, not a picture of it. *Load older messages*, *Try again* and quotes work in
+the HelpDesk and Career windows too.
+
+A phone on its side shows one chat at a time, as it does upright, and wide screens keep both sides of a conversation
+near each other. Club chats show the club's own picture where it has one.
 
 ## v1.2.1.0 — 2026-12-28
 

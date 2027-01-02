@@ -80,7 +80,7 @@ function rowsOf(list){
 }
 let listsShown='';
 function renderOrgLists(){
-  const now=JSON.stringify([SHARED.listsAt,SHARED.sold,SHARED.seats,SHARED.counts.seat,SHARED.counts.film,SHARED.counts.quiz]);
+  const now=JSON.stringify([ME.level,setting('clubs','club:'+ORG.id),SHARED.listsAt,SHARED.sold,SHARED.seats,SHARED.counts.seat,SHARED.counts.film,SHARED.counts.quiz]);
   if(now===listsShown) return;
   listsShown=now;
   document.getElementById('orgListsNote').innerHTML='What students see on your page. Changes show there straight away.'+(can('publish')?'':' <b>Only a lead can change it.</b>');

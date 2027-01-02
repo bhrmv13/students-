@@ -5,7 +5,7 @@
    Every change goes through share(). The answer is the whole new view, and somebody else's change
    arrives the same way, so a page only ever draws from SHARED: see drawShared() in app.js and org.js. */
 
-const NO_SHARED={posts:[],counts:{},mine:{},taken:[],scores:[],rooms:{},members:{},staffed:[],settings:{},lists:{},sold:{},seats:{}};
+const NO_SHARED={posts:[],counts:{},mine:{},taken:[],scores:[],rooms:{},members:{},staffed:[],settings:{},lists:{},sold:{},seats:{},team:null,gives:{}};
 let SHARED=NO_SHARED;
 
 function setShared(view){
@@ -17,6 +17,7 @@ function setShared(view){
   delete view.made;
   if(JSON.stringify(view)===JSON.stringify(SHARED)) return;
   SHARED=view;
+  if(view.team) DB.org_members=view.team;   /* positions can change while the page is open */
   if(newLists) layLists();
   if(typeof drawShared==='function') drawShared();
 }
