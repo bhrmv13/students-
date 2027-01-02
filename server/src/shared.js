@@ -160,13 +160,15 @@ export class Shared {
     if (doc.date && !/^\d{4}-\d\d-\d\d$/.test(doc.date)) this.no('That date is not in the right form.');
     if (b.kind === 'lost_found' && !['Lost', 'Found'].includes(doc.type)) this.no('Say whether it was lost or found.');
     if (doc.what === 'booking' && this.taken().includes(doc.item)) this.no('Somebody has just taken this time. Choose another one.');
-    const mine = this.c.all('SELECT id FROM posts WHERE owner=? AND kind=? ORDER BY at DESC', user, b.kind);
-    if (mine.length >= k.keep && !k.roll) this.no('You have sent too many of these. Remove an old one first.');
+    const mine = this.c.all('SELECT id, status FROM posts WHERE owner=? AND kind=? ORDER BY at DESC', user, b.kind);
+    /* the oldest answered one makes room; only open ones can be too many */
+    const gone = k.roll ? mine.slice(k.keep - 1) : mine.length < k.keep ? [] : mine.filter((r) => r.status).slice(-1);
+    if (!k.roll && mine.length - gone.length >= k.keep) this.no('You have sent too many of these. Remove an old one first.');
     const nameless = k.anonymous && !!b.anonymous;
     if (nameless) this.c.guess('nameless:' + user); /* it cannot count towards keep */
     const r = { id: this.c.newId(), kind: b.kind, owner: nameless ? null : user, desk, at: Date.now(), doc: JSON.stringify(doc), status: null, by: null, done: null };
     this.c.ctx.storage.transactionSync(() => {
-      if (k.roll) for (const old of mine.slice(k.keep - 1)) this.drop(old.id);
+      for (const old of gone) this.drop(old.id);
       this.c.sql.exec('INSERT INTO posts(id,kind,owner,desk,at,doc) VALUES(?,?,?,?,?,?)', r.id, r.kind, r.owner, r.desk, r.at, r.doc);
       if (bytes) this.c.sql.exec('INSERT INTO post_pictures(id,post,data) VALUES(?,?,?)', this.c.newId(), r.id, bytes);
       if (b.kind === 'room') this.setMark('room', r.id, user, 0);
@@ -190,7 +192,7 @@ export class Shared {
     const r = this.row(b.id);
     if (r.owner !== user && !(r.desk && this.holds(user, r.desk, 2))) this.no('You cannot remove this.');
     this.c.ctx.storage.transactionSync(() => this.drop(r.id));
-    this.tell(r.kind, r.kind === 'request' && r.desk === 'sports' ? null : r);
+    this.tell(r.kind, r.kind === 'room' || (r.kind === 'request' && r.desk === 'sports') ? null : r); /* who was in a room is gone with it */
   }
   answer(user, b) {
     const r = this.row(b.id);

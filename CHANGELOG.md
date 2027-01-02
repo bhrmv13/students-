@@ -24,6 +24,16 @@ and filters are small pills, so the two no longer look alike. A club is a small 
 - **The map** has solid buildings with readable names. On a phone it can be moved sideways.
 - **A page with nothing on it yet** says so in a box of its own. Green and amber labels are darker, so they can be read.
 
+## v1.2.2.0 — 2027-01-02
+
+**A round of bug fixes and layout fixes.** You can cancel something that was already confirmed for you, such as a court
+or a plan, and remove requests, tracks, films and lost items that were answered. The oldest answered one also makes room
+when you reach the limit. Quick taps on the kitchens' stock all count, court bookings always start from today, and
+notices say when they came. Everyone in a private quiz room hears when it is closed. On the pages: photo rows fill the
+width again, initials of people without a colour are visible in team lists, map pins are no longer cut off, requests
+are no longer a box inside a box, and food weeks are named by their date. The library no longer claims to be connected
+to BMU's database.
+
 ## v1.2.1.0 — 2026-12-28
 
 **BMU's class timetable in the calendar.** The Classes tab shows your own group's week from the timetable BMU publishes
