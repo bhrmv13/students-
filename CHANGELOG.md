@@ -11,6 +11,16 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.3.1.0 — 2027-01-02
+
+**Access levels that match the real portal.** Three levels mean the same in every console, and the server decides them
+in one place. A member sees the console and who is in it. What students send, the coordinator's spreadsheet and student
+chats are for officers and leads. Leads add, change and remove people on the People tab, the clubs office appoints club
+leads, and the owner does both for everyone on the admin page, where the last changes are listed. A change works at once,
+also on a page that is already open. Somebody who loses a position leaves its student chats straight away, not at their
+next sign-in. A club's page names its leads by itself. The unused administrator account type is gone, a people file with
+a wrong level or organisation is refused, and a chat can no longer be opened with an ID nobody has.
+
 ## v1.2.2.0 — 2027-01-02
 
 **A round of bug fixes and layout fixes.** You can cancel something that was already confirmed for you, such as a court

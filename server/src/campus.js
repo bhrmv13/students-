@@ -1,6 +1,7 @@
 import { Shared, SHARED_SQL } from './shared.js';
 import { DurableObject } from 'cloudflare:workers';
-import { cleanUpload, holds, visibleTo } from './private.js';
+import { cleanUpload, visibleTo } from './private.js';
+import { holds, Roles, ROLES_SQL } from './roles.js';
 import { birthdayText, campusDay, campusHour, datesOn, goodDate } from './birthdays.js';
 import { deviceName, goodPublicKey, makeNonce, newNonceKey, proven } from './devices.js';
 import { goodSubscription, newPushKey, sendPush } from './push.js';
@@ -110,6 +111,8 @@ export class Campus extends DurableObject {
       CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
     `);
     this.sql.exec(SHARED_SQL);
+    this.sql.exec(ROLES_SQL);
+    this.roles = new Roles(this, Refusal);
     this.shared = new Shared(this, Refusal);
     /* added after the first release, so an existing database needs it too */
     if (!this.all('PRAGMA table_info(messages)').some((c) => c.name === 'file')) {
@@ -137,7 +140,10 @@ export class Campus extends DurableObject {
     for (let n = 0; n * CHUNK < text.length; n++) this.sql.exec('INSERT INTO docs(name,n,data) VALUES(?,?,?)', name, n, text.slice(n * CHUNK, (n + 1) * CHUNK));
   }
   table(name) {
-    if (!this.tables.has(name)) this.tables.set(name, this.readDoc('table:' + name) || []);
+    if (!this.tables.has(name)) {
+      const rows = this.readDoc('table:' + name) || [];
+      this.tables.set(name, name === 'org_members' ? this.roles.over(rows) : rows);
+    }
     return this.tables.get(name);
   }
   account(id) { return this.table('accounts').find((a) => a.id === id && a.login_enabled !== false) || null; }
@@ -255,7 +261,7 @@ export class Campus extends DurableObject {
       if (body.picture && !bytes) throw new Refusal('That picture cannot be used. Try another one.');
       if (bytes && this.sql.databaseSize + bytes.byteLength > ALL_STORAGE) throw new Refusal('The server has no room for more pictures.');
       s.post(user, body, bytes);
-    } else if (['remove', 'answer', 'mark', 'set', 'enterRoom', 'leaveRoom'].includes(body.do)) s[body.do](user, body);
+    } else if (['remove', 'answer', 'mark', 'set', 'enterRoom', 'leaveRoom', 'role'].includes(body.do)) s[body.do](user, body);
     else if (body.do) throw new Refusal('This cannot be shared.');
     return { status: 200, data: s.all(user) };
   }
@@ -383,10 +389,10 @@ export class Campus extends DurableObject {
     if (!user) return SIGNED_OUT;
     const org = String(body.org || '');
     const table = (t) => this.table(t);
-    if (org === 'student' || !holds(table, user, org)) throw new Refusal('You do not hold a position there.');
+    /* it names people and holds private notes, so looking takes the same level as changing it */
+    if (org === 'student' || !holds(table, user, org, 2)) throw new Refusal('Only an officer or a lead there can open this.');
     const name = 'desk:' + org;
     if (body.doc !== undefined) {
-      if (!holds(table, user, org, 2)) throw new Refusal('Your level is view-only.');
       if (body.doc !== null && (typeof body.doc !== 'object' || JSON.stringify(body.doc).length > MAX_DOC)) throw new Refusal('That is too large to keep.');
       this.ctx.storage.transactionSync(() => this.writeDoc(name, body.doc));
     }
@@ -397,6 +403,8 @@ export class Campus extends DurableObject {
     if (error) throw new Refusal(error);
     this.ctx.storage.transactionSync(() => { for (const [t, rows] of Object.entries(clean)) this.writeDoc('table:' + t, rows); });
     this.tables.clear();
+    this.roles.dropLeavers();
+    this.openRooms();
     /* somebody taken off the list is signed out now, not when their session ends */
     for (const s of this.all('SELECT user FROM sessions UNION SELECT user FROM devices')) if (!this.account(s.user)) this.dropSessions(s.user);
     return Object.fromEntries(Object.entries(clean).map(([t, rows]) => [t, rows.length]));
@@ -486,6 +494,8 @@ export class Campus extends DurableObject {
       for (const a of waiting) people.push({ id: a.id, name: a.name, kind: a.kind, code: await this.joinCode(a.id) });
       return { status: 200, data: { people, joined: this.one('SELECT count(*) AS n FROM users').n } };
     }
+    if (path === 'admin/roles') return { status: 200, data: this.roles.list() };
+    if (path === 'admin/role') { this.roles.change(null, body); return { status: 200, data: this.roles.list() }; }
     const id = String(body.id || '').toLowerCase();
     if (!ID_RE.test(id)) throw new Refusal('A BMU ID is one letter then six digits.');
     if (!this.account(id)) throw new Refusal('No account has that ID. Load the accounts first.');
@@ -638,6 +648,7 @@ export class Campus extends DurableObject {
   forget(id) {
     this.dropSessions(id);
     this.shared.forget(id);
+    this.roles.forget(id);
     for (const f of this.all('SELECT id FROM files WHERE owner=?', id)) this.dropFile(f.id);
     this.sql.exec('DELETE FROM reactions WHERE user=? OR seq IN (SELECT seq FROM messages WHERE sender=?)', id, id);
     this.sql.exec('DELETE FROM messages WHERE sender=?', id);
@@ -691,6 +702,21 @@ export class Campus extends DurableObject {
       this.sql.exec('INSERT OR IGNORE INTO convs(id,kind,created) VALUES(?,?,?)', conv, 'room', Date.now());
       this.sql.exec('INSERT INTO members(user,conv,last_read) VALUES(?,?,?)', id, conv, this.lastSeq(conv));
     }
+  }
+
+  /* After a change of position or class: puts the person in the shared chats they now belong to and takes them
+     out of the others, also on the pages they have open. */
+  syncRooms(id) {
+    const list = () => this.all('SELECT conv FROM members WHERE user=?', id).map((r) => r.conv);
+    const before = list();
+    this.ctx.storage.transactionSync(() => this.enterRooms(id));
+    const after = list();
+    for (const conv of before) if (!after.includes(conv)) this.push([id], { t: 'gone', conv });
+    for (const conv of after) if (!before.includes(conv)) this.push([id], { t: 'conv', conv: this.view(id, conv) });
+  }
+  openRooms() {
+    for (const r of this.all("SELECT DISTINCT m.user FROM members m JOIN convs c ON c.id=m.conv WHERE c.kind IN ('room','support') UNION SELECT user FROM sessions")) this.syncRooms(r.user);
+    this.shared.tell('role');
   }
 
   /* ── connections ── */
@@ -844,6 +870,7 @@ export class Campus extends DurableObject {
       throw new Refusal('You are not in this chat.');
     }
     if (this.one('SELECT 1 AS x FROM convs WHERE id=?', conv)) return false;
+    if (!this.account(other)) throw new Refusal('There is no such person.');
     this.sql.exec('INSERT INTO convs(id,kind,owner,created) VALUES(?,?,?,?)', conv, 'dm', user, Date.now());
     for (const id of ids) this.sql.exec('INSERT INTO members(user,conv) VALUES(?,?)', id, conv);
     return true;
@@ -1088,7 +1115,7 @@ const OPS = {
   group(user, m, ws) {
     const title = this.title(m.title);
     const ids = this.ids(m.members).filter((x) => x !== user);
-    if (ids.some((x) => this.blocked(user, x))) throw new Refusal('Someone you picked cannot be added.');
+    if (ids.some((x) => this.blocked(user, x) || !this.account(x))) throw new Refusal('Someone you picked cannot be added.');
     if (!ids.length) throw new Refusal('Pick at least one person for the group.');
     if (ids.length >= MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
     const conv = 'g:' + random(12);
@@ -1102,7 +1129,7 @@ const OPS = {
     this.group(user, conv, true);
     const now = this.members(conv);
     const ids = this.ids(m.members).filter((x) => !now.includes(x));
-    if (ids.some((x) => this.blocked(user, x))) throw new Refusal('Someone you picked cannot be added.');
+    if (ids.some((x) => this.blocked(user, x) || !this.account(x))) throw new Refusal('Someone you picked cannot be added.');
     if (now.length + ids.length > MAX_GROUP) throw new Refusal('A group can have up to ' + MAX_GROUP + ' people.');
     const from = this.lastSeq(conv);
     for (const id of ids) this.sql.exec('INSERT INTO members(user,conv,from_seq,last_read) VALUES(?,?,?,?)', id, conv, from, from);

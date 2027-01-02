@@ -5,15 +5,8 @@
 
 let SESSION=null, ORG=null, ME=null;
 
-/* Vertical access ladder. Level is carried on the membership row, so the same
-   person can be a lead in one org and an ordinary member in another. */
-const LEVELS={
-  1:{name:'Member',  can:['view']},
-  2:{name:'Officer', can:['view','act']},
-  3:{name:'Lead',    can:['view','act','publish','manage']}
-};
-function levelName(l){ return (LEVELS[l]||LEVELS[1]).name; }
-function can(action){ return ((LEVELS[ME&&ME.level]||LEVELS[1]).can.indexOf(action)!==-1); }
+/* Levels are in core.js (LEVELS). The same person can lead one org and be an ordinary member of another. */
+function can(action){ return levelCan(ME&&ME.level,action); }
 
 function showOrgTab(name){ switchTab('#page-console','svc-tab-content','org','org-',name); }
 function switchTab(scopeSel,contentClass,group,idPrefix,name){
@@ -38,6 +31,7 @@ function renderOrgIdentity(){
     ? 'Catering console — what goes out to students, and what is left in the store'
     : (ORG.kind==='club'?'Club console':'Organisation console')+': what students sent you, and who can act on it';
   renderAccountMenu(ORG.id);
+  document.getElementById('orgTabInbox').style.display=can('act')?'':'none';   /* what students send is for officers and leads */
   /* the mirror: jump straight to the student-facing side of this same org */
   /* Staff have no student account, so only offer the mirror to people who do —
      otherwise it is a door onto someone else's portal. */
@@ -61,23 +55,22 @@ function renderOrgOverview(){
        ORG.id==='canteen'
          ? {n:residentCount(), l:'Residents to feed'}
          : {n:(DB.cafeteria_items||[]).filter(function(i){return cafeAvailable(i);}).length, l:'Items on the counter'}]
-    : [{n:members.length, l:'People with access'},
-       {n:inbox.length,   l:'Waiting for an answer'},
-       {n:levelName(ME.level), l:'Your access level'}];
+    : [{n:members.length, l:'People with access'}].concat(can('act')?[{n:inbox.length, l:'Waiting for an answer'}]:[],[
+       {n:levelLabel(ME.level), l:'Your access level'}]);
   document.getElementById('orgStats').innerHTML=stats.map(function(s){
     return '<div class="org-stat"><b>'+escapeHtml(String(s.n))+'</b>'+escapeHtml(s.l)+'</div>';
   }).join('');
 
+  const gives=(SHARED.gives||{})[ORG.id]||0;
   const rows=[
-    ['View this console',            can('view')],
-    ['Act on inbox items',           can('act')],
-    ['Publish to the student side',  can('publish')],
-    ['Manage people and positions',  can('manage')]
+    ['See this console and who is in it', can('view')],
+    ['Read and answer what students send', can('act')],
+    ['Publish to the student side', can('publish')],
+    ['Add and remove people'+(gives===3?', also leads':gives?', up to officer':''), gives>0]
   ];
   document.getElementById('orgAccess').innerHTML=
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You are signed in as <b>'+escapeHtml(ORG.name)+
-    '</b> (the organisation) acting as <b>'+escapeHtml(ME.name)+'</b> — '+escapeHtml(ME.position)+
-    '. Your position sets the level below.</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">You are signed in as <b>'+escapeHtml(ME.name)+'</b>, '+escapeHtml(ME.position)+
+    ' at '+escapeHtml(ORG.name)+'. Your access level is <b>'+escapeHtml(levelLabel(ME.level))+'</b>.</div>'+
     rows.map(function(r){
       return '<div class="org-perm'+(r[1]?' yes':'')+'"><span class="org-perm-mark">'+(r[1]?'✓':'✕')+'</span>'+
              escapeHtml(r[0])+'</div>';
@@ -142,10 +135,27 @@ async function publishOrgPost(btn){
   btn.disabled=false;
 }
 
+/* A lead may change this person's level, or take it away, while the console is open. */
+function refreshMe(){
+  const now=(DB.org_members||[]).find(function(m){return m.org_id===ORG.id&&m.account_id===ME.account_id;});
+  if(!now){
+    drawn=false;
+    leaveConsole();
+    return false;
+  }
+  const changed=now.level!==ME.level||now.position!==ME.position;
+  ME=now;
+  if(changed){
+    setSession(Object.assign(getSession(),{position:now.position,level:now.level}));
+    location.reload();                                     /* chats and the spreadsheet come with the level */
+    return false;
+  }
+  return true;
+}
 /* Everything here that somebody else may have changed. */
 let drawn=false;
 function drawShared(){
-  if(!drawn) return;
+  if(!drawn||!refreshMe()) return;
   const n=waitingItems().length, badge=document.getElementById('inboxBadge');
   badge.textContent=n; badge.style.display=n?'':'none';
   renderOrgOverview(); renderOrgInbox(); renderOrgPosts(); renderOrgPeople(); renderOrgCatering(); renderClubsDesk();
@@ -155,23 +165,84 @@ function drawShared(){
 function renderOrgPeople(){
   const members=(DB.org_members||[]).filter(function(m){return m.org_id===ORG.id;})
     .slice().sort(function(a,b){return b.level-a.level;});
-  document.getElementById('orgPeople').innerHTML=members.map(function(m){
-    const me=m.account_id===ME.account_id;
-    return '<div class="st-card">'+
-      '<div class="st-top"><div class="st-ico" style="background:var(--navy)">'+escapeHtml(m.initials||'')+'</div>'+
-      '<div><div class="st-course">'+escapeHtml(levelName(m.level))+' · level '+escapeHtml(m.level)+'</div>'+
-      '<div class="st-title">'+escapeHtml(m.name)+(me?' (you)':'')+'</div></div></div>'+
-      '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
-      '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
-      (can('manage')?'<span class="st-tag">Can manage</span>':'')+'</div></div>';
-  }).join('')+(function(){
+  const most=(SHARED.gives||{})[ORG.id]||0;
+  document.getElementById('orgPeople').innerHTML=
+    (most?'<div style="grid-column:1/-1"><button class="pg-action" onclick="openAddPerson('+jsArg(ORG.id)+')">Add a person</button></div>':'')+
+    members.map(function(m){ return personCard(m,most); }).join('')+(function(){
     /* students who pressed Join on the club's page */
     const joined=(SHARED.members[ORG.id]||[]).filter(function(id){return !members.some(function(m){return m.account_id===id;});});
     if(ORG.kind!=='club'||!can('act')) return '';
     return '<div class="card" style="grid-column:1/-1;margin:0"><div class="card-hd"><div class="card-title">Joined on the portal ('+joined.length+')</div></div>'+
-      (joined.map(function(id){ return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(sharedName(id))+'</div><div class="ct-d">'+escapeHtml(id)+'</div></div></div>'; }).join('')||
+      (joined.map(function(id){ return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(sharedName(id))+'</div><div class="ct-d">'+escapeHtml(id)+'</div></div>'+
+        (most?'<button class="jbtn joined" onclick="openPosition('+jsArg(ORG.id)+','+jsArg(id)+')">Give a position</button>':'')+'</div>'; }).join('')||
       '<div class="cv-pv-empty" style="padding:0 var(--sp-2) var(--sp-1h)">Nobody has joined yet.</div>')+'</div>';
   })();
+  renderClubLeads();
+}
+function personCard(m,most){
+  const me=m.account_id===ME.account_id;
+  return '<div class="st-card">'+
+    '<div class="st-top"><div class="st-ico" style="background:var(--navy)">'+escapeHtml(m.initials||'')+'</div>'+
+    '<div><div class="st-course">'+escapeHtml(levelLabel(m.level))+' · level '+escapeHtml(m.level)+'</div>'+
+    '<div class="st-title">'+escapeHtml(m.name)+(me?' (you)':'')+'</div></div></div>'+
+    '<div class="st-desc">'+escapeHtml(m.position)+'</div>'+
+    '<div class="st-foot"><span class="st-meta">ID '+escapeHtml(m.account_id||'—')+'</span>'+
+    (!me&&m.level<=most?'<button class="jbtn joined" onclick="openPosition('+jsArg(m.org_id)+','+jsArg(m.account_id)+')">Change</button>':'')+'</div></div>';
+}
+/* The clubs office appoints the people who run each club. The server sends the office only its own roster, so
+   this names whoever it has appointed or finds on the club's public page. */
+function renderClubLeads(){
+  const box=document.getElementById('orgClubLeads'), gives=SHARED.gives||{};
+  const clubs=ORG.id==='clubs'?(DB.orgs||[]).filter(function(o){return o.kind==='club'&&gives[o.id]===3;}):[];
+  box.style.display=clubs.length?'':'none';
+  box.innerHTML='<div class="card-hd"><div class="card-title">Who leads each club</div></div>'+clubs.map(function(o){
+    const leads=(SHARED.leads||[]).filter(function(m){return m.org_id===o.id;});
+    return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(o.emoji+' '+o.name)+'</div>'+
+      '<div class="ct-d">'+(leads.map(function(m){return escapeHtml(m.name+' · '+m.position);}).join(', ')||'No leader with an account yet')+'</div></div>'+
+      leads.map(function(m){ return m.account_id===ME.account_id?'':'<button class="jbtn joined" aria-label="Change '+escapeHtml(m.name)+'" onclick="openPosition('+jsArg(o.id)+','+jsArg(m.account_id)+')">Change</button>'; }).join('')+
+      '<button class="jbtn join" onclick="openAddPerson('+jsArg(o.id)+')">Add a lead</button></div>';
+  }).join('');
+}
+function orgName(id){ return ((DB.orgs||[]).find(function(o){return o.id===id;})||{}).name||id; }
+function positionOf(org,id){
+  return (DB.org_members||[]).concat(SHARED.leads||[]).find(function(m){return m.org_id===org&&m.account_id===id;})||null;
+}
+function openAddPerson(org){
+  openModal('Add a person to '+orgName(org),
+    '<input class="form-input" id="addWho" type="search" autocomplete="off" placeholder="Name or BMU ID" aria-label="Name or BMU ID">'+
+    '<div id="addFound" style="margin-top:var(--sp-1h)"></div>');
+  const box=document.getElementById('addWho');
+  box.oninput=function(){
+    const q=box.value.trim().toLowerCase();
+    const hits=q.length<2?[]:(DB.accounts||[]).filter(function(a){
+      return a.id!==ME.account_id&&!positionOf(org,a.id)&&(a.name.toLowerCase().indexOf(q)!==-1||a.id.indexOf(q)===0);
+    }).slice(0,8);
+    document.getElementById('addFound').innerHTML=hits.map(function(a){
+      return '<button class="ct-row cl-row" onclick="openPosition('+jsArg(org)+','+jsArg(a.id)+')"><span class="ct-main"><span class="ct-t">'+escapeHtml(a.name)+'</span><span class="ct-d">'+escapeHtml(a.id)+'</span></span></button>';
+    }).join('')||(q.length<2?'':'<div class="cv-pv-empty">Nobody else with that name or ID has an account here.</div>');
+  };
+  box.focus();
+}
+const LEVEL_TEXT={1:'sees the console and who is in it',2:'also reads and answers what students send',3:'also publishes and manages people'};
+function openPosition(org,id){
+  const now=positionOf(org,id), most=(SHARED.gives||{})[org]||0, usual=now?now.level:most===3?3:1;
+  openModal(sharedName(id)+' at '+orgName(org),
+    '<div class="form-row"><label class="form-label" for="posName">Position</label><input class="form-input" id="posName" maxlength="60" placeholder="Event Officer" value="'+escapeHtml(now?now.position:most===3?'Club Leader':'')+'"></div>'+
+    '<div class="form-row"><label class="form-label" for="posLevel">Access level</label><select class="form-select" id="posLevel">'+
+      [1,2,3].filter(function(l){return l<=most;}).map(function(l){ return '<option value="'+l+'"'+(l===usual?' selected':'')+'>'+levelLabel(l)+': '+LEVEL_TEXT[l]+'</option>'; }).join('')+'</select></div>'+
+    '<div class="login-error" id="posErr" role="alert"></div>'+
+    '<div style="display:flex;gap:var(--sp-1);align-items:center"><button class="pg-action" id="posSave">Save</button>'+
+      (now?'<button class="msg-link danger" id="posGone">Remove from '+escapeHtml(orgName(org))+'</button>':'')+'</div>');
+  const send=async function(btn,level){
+    btn.disabled=true;
+    const problem=await share({do:'role',org:org,id:id,level:level,position:document.getElementById('posName').value});
+    if(!problem) return closeModal();
+    btn.disabled=false;
+    const err=document.getElementById('posErr');
+    err.textContent=problem; err.classList.add('show');
+  };
+  document.getElementById('posSave').onclick=function(){ send(this,Number(document.getElementById('posLevel').value)); };
+  if(now) document.getElementById('posGone').onclick=function(){ send(this,0); };
 }
 
 /* ── catering consoles ───────────────────────────────────────────────────────
@@ -348,6 +419,16 @@ async function initOrgChats(){
   initMessenger(ME.account_id,desk.id);
 }
 
+/* No position here any more: to the student account, or to another console, or out. */
+function leaveConsole(){
+  if(hasStudentAccount(SESSION.account_id)) return openStudentAccount();
+  const h=consolesFor(SESSION.account_id)[0];
+  if(!h){ serverSignOut(); clearSession(); location.replace('staff.html'); return; }
+  const o=DB.orgs.find(function(x){return x.id===h.org_id;});
+  setSession({org:o.id,orgName:o.name,portal:'org',account_id:SESSION.account_id,name:SESSION.name,initials:SESSION.initials,position:h.position,level:h.level});
+  location.replace('org.html');
+}
+
 async function bootstrapOrg(){
   SESSION=getSession();
   /* getSession() refuses a session naming anyone who is not a valid BMU ID, so a
@@ -375,14 +456,7 @@ async function bootstrapOrg(){
   }
   ORG=(DB.orgs||[]).find(function(o){return o.id===SESSION.org;});
   ME=(DB.org_members||[]).find(function(m){return m.org_id===SESSION.org&&m.account_id===SESSION.account_id;});
-  /* Held by tag rather than by membership — the admin tag opens every console
-     without appearing on any roster, so ME comes from the session instead. */
-  if(!ME&&hasTag(SESSION.account_id,SESSION.org)){
-    ME={org_id:SESSION.org, account_id:SESSION.account_id, name:SESSION.name,
-        initials:SESSION.initials, position:SESSION.position||'Administrator',
-        level:SESSION.level||3, via:'tag'};
-  }
-  if(!ORG||!ME){ clearSession(); location.replace('index.html'); return; }
+  if(!ORG||!ME) return leaveConsole();
   applyThemeMode(themeMode);
   renderOrgIdentity();
   drawn=true;

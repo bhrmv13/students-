@@ -44,8 +44,7 @@ Staff sign in at `staff.html`. There is **no link between the two pages in eithe
 reach the staff door because you were told where it is, which is how a staff entrance should work.
 
 The staff login is deliberately basic. `aBBCCCC` is a *student* rule, so nothing is imposed on the
-shape of a staff identifier — only that it is not blank, since blank is the parked admin row's id and
-nothing may inherit its authority. It also goes **straight through**: identifier, password, console.
+shape of a staff identifier — only that it is not blank. It also goes **straight through**: identifier, password, console.
 No authenticator step, and no student portal on the way, because staff do not have one. Only a staff
 member holding more than one position is asked which console they want.
 
@@ -55,7 +54,7 @@ to discover whether an account exists on the other side.
 
 **Consoles are never a destination a student types their way to.** They open from inside the portal —
 by the account menu in the header, which is also in every console, or by the *Moderate* control that
-appears on a page when you hold the tag of the organisation running it. Both ask for the password (the
+appears on a page when you hold a position in the organisation running it. Both ask for the password (the
 authenticator code in demo mode) only when 30 minutes have passed since it was typed or a console was
 opened. That guards a screen left unattended; what a person may do is decided by the server. An organisation has
 no login of its own: a club is not something you sign in *as*, it is something a signed-in person
@@ -65,8 +64,9 @@ Guards run both ways: a student session opening `org.html` is returned to `app.h
 session opening `app.html` is returned to its console.
 
 No session exists until every step it reaches has passed, and a session naming anyone who is not a
-valid BMU ID is refused by `getSession()` and cleared — which is what keeps the credential-less admin
-row, parked with an empty id, from being inherited by anything.
+valid BMU ID is refused by `getSession()` and cleared. What each access level may do is in
+[SCHEMA.md](SCHEMA.md) and decided by `server/src/roles.js`; a new organisation goes there as well as in
+`data/orgs.json`, and a test compares the two.
 
 `app.html` runs its guard in `<head>`, before any markup parses:
 

@@ -31,6 +31,8 @@ Durable Object that holds the database and every open connection.
    They use it once, on the sign-in page, and choose a password.
 
 If a student forgets the password, or someone else got their code, press **Reset** on the same page.
+Under **Access** on the same page you give somebody a position, change it or take it away, without loading a file.
+
 Changing `ADMIN_KEY` changes every code that has not been used yet.
 
 If the portal moves to another address, change `ALLOWED_ORIGINS` in `wrangler.jsonc` and deploy again.
