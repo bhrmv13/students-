@@ -233,7 +233,7 @@ function renderOrgMenu(){
   pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+
     weeks.map(function(w){
       return '<div class="tab'+(w.id===viewing?' active':'')+'" onclick="viewOrgWeek('+jsArg(w.id)+')">'+
-        escapeHtml(w.label.replace('Week of ',''))+(w.id===liveId?' · live':'')+'</div>';
+        escapeHtml(weekStart(w))+(w.id===liveId?' · live':'')+'</div>';
     }).join('')+'</div>'+
     (viewing!==liveId
       ? (can('publish')
@@ -280,12 +280,12 @@ function renderOrgStock(){
   const list=document.getElementById('orgStockList');
   if(!list) return;
   const rows=orgStockRows();
-  const low=rows.filter(function(r){return stockQty(r)<r.par;}).length;
+  const low=rows.filter(function(r){return shownStock(r)<r.par;}).length;
   note.innerHTML='Counted against the par level each line should not drop below. '+
     (low?('<b>'+low+' '+(low===1?'line is':'lines are')+' below par.</b>'):'Everything is at or above par.')+
     (can('act')?'':' <b>Your level is view-only.</b>');
   list.innerHTML=rows.map(function(r){
-    const q=stockQty(r), under=q<r.par;
+    const q=shownStock(r), under=q<r.par;
     return '<div class="ct-row">'+
       '<div class="ct-main"><div class="ct-t">'+escapeHtml(r.item)+(under?' <span class="ct-low">Low</span>':'')+'</div>'+
       '<div class="ct-d">par '+escapeHtml(r.par)+' '+escapeHtml(r.unit)+'</div></div>'+
@@ -295,9 +295,24 @@ function renderOrgStock(){
     '</div>';
   }).join('')||'<div class="cv-pv-empty">No stock lines for this organisation.</div>';
 }
+/* Quick taps add up and are saved once: the number on the page is only as new as the last answer. */
+const stockSteps=new Map();      /* line -> {add, timer} */
+function shownStock(row){ return Math.max(0,stockQty(row)+(stockSteps.has(row.id)?stockSteps.get(row.id).add:0)); }
 function stepStock(id,delta){
   const row=(DB.catering_stock||[]).find(function(r){return r.id===id;});
-  if(row&&can('act')) changeSetting(row.org_id,'stock:'+id,Math.max(0,stockQty(row)+delta));
+  if(!row||!can('act')) return;
+  const s=stockSteps.get(id)||{add:0,timer:null};
+  s.add=shownStock(row)+delta-stockQty(row);
+  clearTimeout(s.timer);
+  stockSteps.set(id,s);
+  s.timer=setTimeout(async function(){
+    const add=s.add;
+    await changeSetting(row.org_id,'stock:'+id,Math.max(0,stockQty(row)+add));
+    s.add-=add;                     /* what was tapped while it was being saved has its own timer */
+    if(!s.add) stockSteps.delete(id);
+    renderOrgStock();
+  },600);
+  renderOrgStock();
 }
 
 /* ── student chats ───────────────────────────────────────────────────────────
