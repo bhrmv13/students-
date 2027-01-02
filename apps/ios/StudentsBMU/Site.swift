@@ -9,6 +9,7 @@ enum Site {
 
     /// Runs in every page before its own scripts. `in-app` hides what has no use here, such as "Get the app".
     /// The page reaches the bottom edge of the screen, and keeps its content above the Home bar.
+    /// On a narrow screen the page's own bar at the bottom does that (.botbar in look.css).
     /// It says what it has at its top, so that the strip behind the clock matches: the colour of its header, or
     /// "sign-in" where the page is see-through and the app paints the blue behind it, edge to edge.
     static let pageScript = """
@@ -16,7 +17,7 @@ enum Site {
     (function(){
       const style=document.createElement('style');
       style.textContent='html:has(.login-screen),body:has(.login-screen),.login-screen{background:transparent!important}'+
-        '.main-area{padding-bottom:env(safe-area-inset-bottom)!important}';
+        '@media (min-width:769px){.main-area{padding-bottom:env(safe-area-inset-bottom)!important}}';
       document.documentElement.appendChild(style);
       let last='';
       function tell(){

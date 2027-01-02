@@ -134,11 +134,11 @@ function mediaFileUrl(id){
    (server/src/lists.js says which fields each list has), and they are laid over those here, so the
    pages read DB as before. LIST_ROW turns an office's row into the shape its page draws. */
 const EV_COLOR={social:'#16A34A',academic:'#2563EB',deadline:'#DC2626'};
-const NAVY_GRAD='linear-gradient(135deg,#0B2444,#16366A)';
+const NAVY_GRAD='linear-gradient(135deg,#25356F,#3C50A0)';
 const WEEK_DAYS={mon:['Monday','Понедельник'],tue:['Tuesday','Вторник'],wed:['Wednesday','Среда'],thu:['Thursday','Четверг'],fri:['Friday','Пятница'],sat:['Saturday','Суббота'],sun:['Sunday','Воскресенье']};
 const DAY_ORDER=Object.keys(WEEK_DAYS);
 const JOB_KIND={internship:'Internship',fulltime:'Full-time',remote:'Remote'};
-const ART_KIND={news:['News','📰','#0EA5E9'],lifestyle:['Lifestyle','🌿','#16A34A'],studies:['Study','🔬','#7C3AED'],issues:['Issue','🗞️','#0B2444']};
+const ART_KIND={news:['News','📰','#0EA5E9'],lifestyle:['Lifestyle','🌿','#16A34A'],studies:['Study','🔬','#7C3AED'],issues:['Issue','🗞️','#25356F']};
 function dayOf(iso){ const p=iso.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
 function longDay(iso){ return dayOf(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }
 function somText(n){ return n?n.toLocaleString('en-US')+" so'm":'Free'; }
@@ -161,7 +161,7 @@ const LIST_ROW={
   sport_classes:function(d,old){ return {place:d.place||'',color:old.color||'#0EA5E9'}; },
   jobs:function(d){ return {logo_letter:d.company[0].toUpperCase(),logo_gradient:NAVY_GRAD,description:d.description||'',deadline_label:'Apply by '+longDay(d.deadline),link_url:d.link_url||null,
     tags:[{text:JOB_KIND[d.job_type],cls:'p-navy'}].concat(d.place?[{text:d.place,cls:'p-blue'}]:[])}; },
-  library_items:function(d,old){ return {emoji:old.emoji||'📗',color:old.color||'#0B2444',tags:[d.tag],journal_tab:null,action:d.copies?'borrow':'borrowed',
+  library_items:function(d,old){ return {emoji:old.emoji||'📗',color:old.color||'#25356F',tags:[d.tag],journal_tab:null,action:d.copies?'borrow':'borrowed',
     status:d.copies?d.copies+(d.copies===1?' copy available':' copies available'):'On loan'}; },
   journal_articles:function(d,old,r){ const k=ART_KIND[d.category]; return {emoji:old.emoji||k[1],color:old.color||k[2],label:old.category===d.category&&old.label||k[0],authors:d.authors||null,link_page:null,stats:null,
     meta:old.meta||longDay(new Date(r.at+5*36e5).toISOString().slice(0,10)),body:d.excerpt,excerpt:d.excerpt.length>220?d.excerpt.slice(0,200).replace(/\s+\S*$/,'')+'…':d.excerpt}; },

@@ -12,7 +12,7 @@ namespace StudentsBMU;
 sealed class PortalWindow : Form
 {
     const string Home = "https://bhrmv13.github.io/students-/index.html";
-    static readonly Color Navy = Color.FromArgb(7, 26, 51);
+    static readonly Color Navy = Color.FromArgb(24, 36, 79);
 
     /* `in-app` hides what has no use here, such as "Get the app". The page may not exist yet when this runs. */
     const string PageScript = @"(function(){

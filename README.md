@@ -30,8 +30,8 @@ staff.html      staff sign-in — a separate door
 app.html        the student portal
 get.html        how to install the app on each device
 org.html        organisation console (one page, renders whichever org you signed in as)
-assets/css/     app.css — every style, shared by both pages
-assets/js/      core.js (shared) · login.js · staff.js · app.js · messenger.js · sudoku.js · org.js
+assets/css/     app.css (each page's layout) · look.css (sizes, colours and shared parts)
+assets/js/      core.js (shared) · login.js · staff.js · app.js · menu.js · messenger.js · sudoku.js · org.js
 server/         sign-in, private data and messages, for Cloudflare's free plan (see server/README.md)
 apps/           the Android, iPhone, Windows and Mac apps (see apps/README.md)
 downloads/      the installers

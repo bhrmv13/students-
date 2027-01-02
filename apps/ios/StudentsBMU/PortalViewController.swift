@@ -187,7 +187,7 @@ extension PortalViewController: WKDownloadDelegate {
     }
 }
 
-/// Hears from the page what it has at its top: "sign-in", or a colour written as "rgb(7, 26, 51)".
+/// Hears from the page what it has at its top: "sign-in", or a colour written as "rgb(24, 36, 79)".
 final class PageTop: NSObject, WKScriptMessageHandler {
     enum Kind: Equatable { case signIn, colour(UIColor) }
 
@@ -208,14 +208,14 @@ final class PageTop: NSObject, WKScriptMessageHandler {
     }
 }
 
-/// The blue of the site's sign-in page (.login-screen in app.css), under the clock and the Home bar too.
+/// The blue of the site's sign-in page (.login-screen in app.css, colours in look.css), under the clock and the Home bar too.
 private final class BlueView: UIView {
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         let gradient = layer as! CAGradientLayer
-        gradient.colors = [(7, 26, 51), (22, 54, 106), (59, 90, 143)].map { (r, g, b) in
+        gradient.colors = [(24, 36, 79), (60, 80, 160), (59, 90, 143)].map { (r, g, b) in
             UIColor(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: 1).cgColor
         }
         gradient.locations = [0, 0.55, 1]
