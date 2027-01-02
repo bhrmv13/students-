@@ -1,8 +1,9 @@
 /* Who holds which position, and who may give one. This file is the only place that decides it.
-     level 1  member   sees the console, its roster and what is public anyway
-     level 2  officer  also reads and answers what students send, and makes the daily changes
-     level 3  lead     also publishes, and manages the people of the organisation
-   Positions come from the org_members table the owner loads. A change made later, by a lead or on the admin
+     level 3  leader     publishes, manages the people of the organisation, and does all a moderator does
+     level 2  moderator  reads and answers what students send, and makes the daily changes
+     level 1  observer   looks: the console, its roster and what is public anyway. Nobody is given this one.
+                         The clubs coordinator, who leads the clubs office, has it in every club.
+   Positions come from the org_members table the owner loads. A change made later, by a leader or on the admin
    page, is a row in roles and comes before the loaded one, so loading a file again does not undo it. */
 
 export const ROLES_SQL = `
@@ -22,19 +23,21 @@ export const CLUBS = ['finance', 'analytics', 'intellectual', 'football', 'media
 export const isOrg = (org) => OFFICES.includes(org) || CLUBS.includes(org);
 const MAX_POSITION = 60;
 
-export const levelOf = (table, user, org) =>
+const given = (table, user, org) =>
   table('org_members').reduce((n, m) => (m.account_id === user && m.org_id === org ? Math.max(n, m.level) : n), 0);
+export const levelOf = (table, user, org) =>
+  given(table, user, org) || (CLUBS.includes(org) && given(table, user, 'clubs') === 3 ? 1 : 0);
 export const holds = (table, user, org, level = 1) => levelOf(table, user, org) >= level;
 
-/* The rows somebody may see: their own, and the roster of every organisation they belong to. */
+/* The rows somebody may see: their own, and the roster of every console they can open. */
 export function rosterFor(table, user) {
   const rows = table('org_members');
   const orgs = new Set(rows.filter((m) => m.account_id === user && m.org_id !== 'student').map((m) => m.org_id));
-  return rows.filter((m) => m.account_id === user || orgs.has(m.org_id));
+  return rows.filter((m) => m.account_id === user || orgs.has(m.org_id) || (m.org_id !== 'student' && holds(table, user, m.org_id)));
 }
 
-/* The highest level this person may give or take away there; 0 is none. A lead names officers and members,
-   and the clubs office names the leads of clubs. Leads of an office are named by the owner. */
+/* The highest level this person may give or take away there; 0 is none. A leader names moderators, and
+   the clubs coordinator names the leaders of clubs. Leaders of an office are named by the owner. */
 export function mayGive(table, user, org) {
   if (CLUBS.includes(org) && holds(table, user, 'clubs', 3)) return 3;
   return isOrg(org) && holds(table, user, org, 3) ? 2 : 0;
@@ -46,7 +49,7 @@ export function badRoster(rows) {
   for (const m of rows) {
     const who = String(m.account_id).slice(0, 20) + ' in "' + String(m.org_id).slice(0, 20) + '"';
     if (m.org_id !== 'student' && !isOrg(m.org_id)) return 'There is no organisation for ' + who + '.';
-    if (![1, 2, 3].includes(m.level)) return 'The level of ' + who + ' must be 1, 2 or 3.';
+    if (m.org_id === 'student' ? m.level !== 1 : ![2, 3].includes(m.level)) return 'The level of ' + who + ' must be ' + (m.org_id === 'student' ? '1.' : '2 (moderator) or 3 (leader).');
     const key = m.account_id + ' ' + m.org_id;
     if (seen.has(key)) return 'There are two rows for ' + who + '.';
     seen.add(key);
@@ -73,20 +76,20 @@ export class Roles {
     const org = String(b.org || ''), id = String(b.id || '').trim().toLowerCase(), level = Number(b.level);
     const table = (t) => this.c.table(t);
     if (!isOrg(org)) this.no('There is no such organisation.');
-    if (b.level === undefined || b.level === null || ![0, 1, 2, 3].includes(level)) this.no('Choose an access level.');
-    const before = levelOf(table, id, org);
+    if (b.level === undefined || b.level === null || ![0, 2, 3].includes(level)) this.no('Choose an access level.');
+    const before = given(table, id, org);
     if (by !== null) {
       const most = mayGive(table, by, org);
-      if (!most) this.no('Only a lead can manage people here.');
+      if (!most) this.no('Only a leader can manage people here.');
       if (id === by) this.no('You cannot change your own access.');
       if (Math.max(before, level) > most) {
-        this.no(CLUBS.includes(org) ? 'Only the clubs office can appoint or change a club lead.' : 'Only the owner of the portal can appoint or change a lead here.');
+        this.no(CLUBS.includes(org) ? 'Only the clubs coordinator can appoint or change a club leader.' : 'Only the owner of the portal can appoint or change a leader here.');
       }
     }
     if (!this.c.account(id)) this.no('Nobody with that ID has an account here.');
     if (!level && !before) this.no('This person has no position here.');
     const position = level ? String(b.position ?? '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim() : '';
-    if (level && !position) this.no('Write what this person does, such as Event Officer.');
+    if (level && !position) this.no('Write what this person does, such as Event Manager.');
     if (position.length > MAX_POSITION) this.no('The position can have up to ' + MAX_POSITION + ' characters.');
     const now = Date.now();
     this.c.ctx.storage.transactionSync(() => {

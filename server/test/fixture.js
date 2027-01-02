@@ -20,7 +20,7 @@ export const TABLES = {
   org_members: [
     hat('1', A, 'student', 1), hat('2', T, 'student', 1), hat('3', D, 'student', 1), hat('4', M, 'student', 1),
     hat('5', 's010001', 'helpdesk', 3), hat('6', 's010002', 'helpdesk', 2), hat('7', 's040001', 'career', 3),
-    hat('8', 's060001', 'canteen', 3), hat('9', 's070001', 'clubs', 3), hat('10', 's070002', 'clubs', 1),
+    hat('8', 's060001', 'canteen', 3), hat('9', 's070001', 'clubs', 3),
     hat('11', T, 'su', 3), hat('12', 's010002', 'su', 3),
   ],
   conversations: [

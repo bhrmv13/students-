@@ -28,7 +28,7 @@ const unionTeam = (table) => table('org_members').filter((m) => m.org_id === 'su
   return a ? [{ id: a.id, name: a.name, role: m.position, initials: a.initials, gradient: p.avatar_gradient }] : [];
 });
 
-/* Who runs each club, for the club's page: its leads, and anybody in the loaded table who has no account here. */
+/* Who runs each club, for the club's page: its leaders, and anybody in the loaded table who has no account here. */
 const clubTeam = (table) => {
   const names = new Set(table('accounts').map((a) => a.name));
   return table('club_team').filter((t) => !names.has(t.name)).concat(table('org_members').filter((m) => m.level === 3 && CLUBS.includes(m.org_id)).map((m) => {

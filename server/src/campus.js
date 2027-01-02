@@ -393,7 +393,7 @@ export class Campus extends DurableObject {
     const org = String(body.org || '');
     const table = (t) => this.table(t);
     /* it names people and holds private notes, so looking takes the same level as changing it */
-    if (org === 'student' || !holds(table, user, org, 2)) throw new Refusal('Only an officer or a lead there can open this.');
+    if (org === 'student' || !holds(table, user, org, 2)) throw new Refusal('Only a moderator or a leader there can open this.');
     const name = 'desk:' + org;
     if (body.doc !== undefined) {
       if (body.doc !== null && (typeof body.doc !== 'object' || JSON.stringify(body.doc).length > MAX_DOC)) throw new Refusal('That is too large to keep.');

@@ -151,6 +151,8 @@
 .pg-action,.pg-action-outline{white-space:nowrap;flex-shrink:0}
 #org-lists .ct-row{gap:var(--sp-1)}
 #org-lists .ct-main{flex-basis:120px}
+#org-people .ct-row{flex-wrap:wrap}
+#org-people .ct-main{flex:1 1 200px}
 .ct-row .msg-link.danger{min-height:36px;padding:0 var(--sp-1);border-radius:var(--rm);font-size:var(--fs-sm);text-decoration:none}
 .ct-row .msg-link.danger:hover{background:var(--red-lt)}
 
@@ -204,6 +206,7 @@
   .tabs{margin-left:calc(var(--sp-2) * -1);margin-right:calc(var(--sp-2) * -1);padding:0 var(--sp-2)!important}
   #sudokuLevels,.card .tabs,.form-card .tabs{margin-left:0;margin-right:0;padding:0!important}
   .clubs-grid{gap:10px}
+  #org-people .ct-main{flex-basis:100%}
   .pg-actions{flex-wrap:wrap;max-width:100%}
   .therapist-detail{padding:var(--sp-2)}
   /* the magazine is a row, so that the articles start on the first screen */

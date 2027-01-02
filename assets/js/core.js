@@ -134,15 +134,24 @@ function orgHatsFor(personId){
 }
 /* ── consoles ──
    A position in org_members opens that organisation's console, and its level says what may be done there:
-   1 member looks, 2 officer also reads and answers what students send, 3 lead also publishes and manages people.
+   2 moderator reads and answers what students send, 3 leader also publishes and manages people. Level 1, observer,
+   only looks; the clubs coordinator has it in every club, without a row for each.
    Nobody holds every console: the owner works on the server's admin page. These only choose what to draw; the
    server decides (server/src/roles.js). */
-const LEVELS={1:{name:'Member',can:['view']},2:{name:'Officer',can:['view','act']},3:{name:'Lead',can:['view','act','publish','manage']}};
+const LEVELS={1:{name:'Observer',can:['view']},2:{name:'Moderator',can:['view','act']},3:{name:'Leader',can:['view','act','publish','manage']}};
 function levelLabel(l){ return (LEVELS[l]||LEVELS[1]).name; }
 function levelCan(l,action){ return (LEVELS[l]||LEVELS[1]).can.indexOf(action)!==-1; }
 /* Only consoles that exist: a position in an organisation this page does not know opens nothing. */
 function consolesFor(personId){
   return orgHatsFor(personId).filter(function(h){return (DB.orgs||[]).some(function(o){return o.id===h.org_id&&o.portal==='org';});});
+}
+/* the position somebody opens a console with: their own there, or the coordinator's view of a club */
+function positionAt(personId,orgId){
+  const hats=consolesFor(personId), own=hats.find(function(h){return h.org_id===orgId;});
+  if(own) return own;
+  const office=hats.find(function(h){return h.org_id==='clubs'&&h.level===3;});
+  return office&&(DB.orgs||[]).some(function(o){return o.id===orgId&&o.kind==='club'&&o.portal==='org';})
+    ? Object.assign({},office,{id:'observer-'+orgId,org_id:orgId,level:1}) : null;
 }
 function hasConsole(personId,orgId){ return consolesFor(personId).some(function(h){return h.org_id===orgId;}); }
 /* Students have a student account; staff (s…) only ever have a console. The server goes by the same field. */
@@ -187,8 +196,8 @@ async function saveClubImport(doc){
   return saveClubsStore(s);
 }
 /* also moves a copy imported before there was a server out of this browser */
-async function loadClubImport(officer){
-  if(!SERVER||!officer) return;   /* a member sees the public copy, without names */
+async function loadClubImport(mayRead){
+  if(!SERVER||!mayRead) return;   /* only the people of the clubs office read it */
   deskDoc=(await serverPost('desk',{token:readToken(),org:'clubs'})).doc||null;
   const s=clubsStore();
   if(!s.import||(!deskDoc&&!await saveClubImport(s.import))) return;
@@ -445,6 +454,9 @@ function renderAccountMenu(here){
     const o=(DB.orgs||[]).find(function(x){return x.id===h.org_id;})||{};
     return {id:h.org_id,tile:tile(o.gradient,o.emoji||'\u{1F3E2}'),name:o.name||h.org_id,role:h.position+' · '+levelLabel(h.level)};
   });
+  /* a club the coordinator is looking into, so the menu says where they are */
+  const seen=here!=='app'&&!hats.some(function(h){return h.org_id===here;})&&positionAt(ss.account_id,here);
+  if(seen){ const o=DB.orgs.find(function(x){return x.id===here;}); places.push({id:here,tile:tile(o.gradient,o.emoji),name:o.name,role:levelLabel(1)}); }
   if(hasStudentAccount(ss.account_id)) places.unshift({id:'app',tile:tile('','\u{1F393}'),name:'My student account',role:'Student'});
   const now=places.find(function(p){return p.id===here;})||{tile:tile('','\u{1F3E2}'),role:ss.position||''};
   box.innerHTML=
@@ -503,7 +515,7 @@ function openStudentAccount(page){
 let PENDING_CONSOLE=null;
 function chooseConsole(orgId){
   const ss=getSession();
-  const hat=consolesFor(ss.account_id).find(function(h){return h.org_id===orgId;});
+  const hat=positionAt(ss.account_id,orgId);
   const org=(DB.orgs||[]).find(function(o){return o.id===orgId;});
   if(!hat||!org) return;
   PENDING_CONSOLE={org:org,hat:hat,session:ss};

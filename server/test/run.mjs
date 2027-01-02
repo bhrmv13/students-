@@ -322,8 +322,8 @@ test('a console document stays with its organisation', async () => {
   const desk = (id, org, doc) => post('desk', { token: tok[id], org, doc });
   await joinAs('s070001'); await joinAs('s070002');
   assert.deepEqual((await desk('s070001', 'clubs', { leader: 'Real Name' })).doc, { leader: 'Real Name' });
-  for (const doc of [undefined, null]) assert.match((await desk('s070002', 'clubs', doc)).error, /Only an officer/, 'a member neither reads nor changes it');
-  for (const [id, org] of [[A, 'clubs'], ['s010001', 'clubs'], [A, 'student'], [A, 'table:accounts']]) assert.match((await desk(id, org)).error, /Only an officer/);
+  for (const doc of [undefined, null]) assert.match((await desk('s070002', 'clubs', doc)).error, /Only a moderator/, 'a colleague without a position neither reads nor changes it');
+  for (const [id, org] of [[A, 'clubs'], ['s010001', 'clubs'], [A, 'student'], [A, 'table:accounts']]) assert.match((await desk(id, org)).error, /Only a moderator/);
   assert.equal((await post('desk', { org: 'clubs' })).status, 401);
   assert.equal((await desk('s070001', 'clubs', null)).doc, null);
 });
@@ -779,7 +779,7 @@ test('shared: consoles change only their own settings, at the right level', asyn
   assert.deepEqual(seen, { live_week: 'menu-a' }, 'the stock is not for students');
   for (const [id, org, key] of [[A, 'canteen', 'live_week'], ['s060001', 'clubs', 'club:x'], ['s070002', 'clubs', 'club:x'], ['s060001', 'canteen', 'other']]) assert.ok((await set(id, org, key, 1)).error, id + key);
   assert.equal((await set('s070001', 'clubs', 'club:chess', { hidden: true })).settings.clubs['club:chess'].hidden, true);
-  assert.match((await share(D, { do: 'post', kind: 'club_post', desk: 'chess', doc: { text: 'x' } })).error, /Only a lead/);
+  assert.match((await share(D, { do: 'post', kind: 'club_post', desk: 'chess', doc: { text: 'x' } })).error, /Only a leader/);
 });
 test('shared: a change is announced to those who may see it', async () => {
   const c = new Client(tok[D]); await c.next('hello');
@@ -915,8 +915,8 @@ test('roles: the server knows every organisation the portal has', () => {
 test('roles: a people file with a wrong position is refused whole', () => {
   const row = { account_id: A, org_id: 'media', level: 3 }, problem = (...org_members) => cleanUpload({ org_members }, () => true).error;
   assert.equal(problem(row, { ...row, org_id: 'student', level: 1 }), undefined);
-  for (const bad of [{ level: 4 }, { level: '3' }, { level: 0 }, { level: undefined }, { org_id: 'everything' }]) assert.ok(problem({ ...row, ...bad }), JSON.stringify(bad));
-  assert.match(problem(row, { ...row, level: 1 }), /two rows/);
+  for (const bad of [{ level: 4 }, { level: '3' }, { level: 0 }, { level: 1 }, { level: undefined }, { org_id: 'everything' }]) assert.ok(problem({ ...row, ...bad }), JSON.stringify(bad));
+  assert.match(problem(row, { ...row, level: 2 }), /two rows/);
   assert.match(cleanUpload({ accounts: [{ id: A, kind: 'admin' }] }, () => true).error, /student or staff/);
 });
 test('roles: every level against every console action', async () => {
@@ -924,7 +924,7 @@ test('roles: every level against every console action', async () => {
   const track = await send(D, 'track', { title: 'T', artist: 'B' });
   const hall = await send(D, 'request', { what: 'community', title: 'Join us' }, { desk: 'volunteers' });
   const can = {};
-  for (const level of [0, 1, 2, 3]) {
+  for (const level of [0, 2, 3]) {
     for (const org of ['podcast', 'volunteers']) if (level) assert.equal((await owner('role', { org, id: A, level, position: 'x' })).error, undefined);
     const ok = async (change) => !(await share(A, change)).error;
     can[level] = [
@@ -932,30 +932,44 @@ test('roles: every level against every console action', async () => {
       await sees(A, hall), await ok({ do: 'answer', id: track.id, status: 'Played' }),
       !(await post('desk', { token: tok[A], org: 'podcast' })).error,
       await ok({ do: 'post', kind: 'club_post', desk: 'podcast', doc: { text: 'x' } }),
-      await ok({ do: 'role', org: 'podcast', id: T, level: 1, position: 'x' }),
+      await ok({ do: 'role', org: 'podcast', id: T, level: 2, position: 'x' }),
       await ok({ do: 'saveRows', org: 'podcast', list: 'calendar_events', rows: [{ doc: { title: 'x', date: '2027-03-01', category: 'social' } }] }),
       await ok({ do: 'set', org: 'clubs', key: 'club:podcast', value: { schedule: 'x' } }),
     ].map(Number).join('');
   }
-  assert.deepEqual(can, { 0: '00000000', 1: '10000000', 2: '11110000', 3: '11111111' });
+  assert.deepEqual(can, { 0: '00000000', 2: '11110000', 3: '11111111' });
   for (const [id, org] of [[A, 'podcast'], [A, 'volunteers'], [T, 'podcast']]) await owner('role', { org, id, level: 0 });
   assert.ok(!(await sees(A, hall)), 'and nothing after it is taken away');
 });
+test('roles: the clubs coordinator looks into every club, and only there', async () => {
+  const club = await send(D, 'request', { what: 'community', title: 'Look' }, { desk: 'volunteers' });
+  await owner('role', { org: 'volunteers', id: A, level: 2, position: 'Helper' });
+  const office = await share('s070001');
+  assert.ok(office.team.some((m) => m.org_id === 'volunteers' && m.account_id === A), 'the roster');
+  assert.ok(!office.team.some((m) => m.org_id === 'su' || m.org_id === 'student'), 'not of an office');
+  assert.ok(!(await sees('s070001', club)), 'not what students sent');
+  for (const change of [{ do: 'answer', id: club.id, status: 'Confirmed' }, { do: 'remove', id: club.id }, { do: 'post', kind: 'club_post', desk: 'volunteers', doc: { text: 'x' } }]) assert.ok((await share('s070001', change)).error, change.do);
+  assert.ok((await post('desk', { token: tok['s070001'], org: 'volunteers' })).error);
+  await owner('role', { org: 'clubs', id: D, level: 2, position: 'Assistant' });
+  assert.ok(!(await share(D)).team.some((m) => m.org_id === 'volunteers'), 'a moderator of the clubs office does not');
+  for (const [id, org] of [[A, 'volunteers'], [D, 'clubs']]) await owner('role', { org, id, level: 0 });
+  await share(D, { do: 'remove', id: club.id });
+});
 test('roles: nobody gives more than they may', async () => {
   const no = async (r, why) => assert.match((await r).error || 'allowed', why);
-  await no(give(A, 'media', D, 1), /Only a lead/);
-  await no(give(A, 'media', A, 3), /Only a lead/);
-  await no(give('s010002', 'helpdesk', D, 1), /Only a lead/);
-  await no(give('s010001', 'career', D, 1), /Only a lead/);
+  await no(give(A, 'media', D, 2), /Only a leader/);
+  await no(give(A, 'media', A, 3), /Only a leader/);
+  await no(give('s010002', 'helpdesk', D, 2), /Only a leader/);
+  await no(give('s010001', 'career', D, 2), /Only a leader/);
   await no(give('s010001', 'helpdesk', 's010001', 2), /your own/);
   await no(give('s010001', 'helpdesk', D, 3), /Only the owner/);
-  await no(give('s070001', 'helpdesk', D, 1), /Only a lead/);
+  await no(give('s070001', 'helpdesk', D, 2), /Only a leader/);
   await no(give('s070001', 'clubs', D, 3), /Only the owner/);
-  for (const level of [4, -1, 1.5, 'x', null, undefined]) await no(give('s010001', 'helpdesk', D, level), /access level/);
-  for (const org of ['student', 'toString', '', 'nowhere']) await no(give('s070001', org, D, 1), /no such org/);
-  await no(give('s010001', 'helpdesk', 'u999999', 1), /Nobody with that ID/);
-  await no(give('s010001', 'helpdesk', D, 1, ' '), /what this person does/);
-  await no(give('s010001', 'helpdesk', D, 1, 'x'.repeat(61)), /up to 60/);
+  for (const level of [1, 4, -1, 1.5, 'x', null, undefined]) await no(give('s010001', 'helpdesk', D, level), /access level/);
+  for (const org of ['student', 'toString', '', 'nowhere']) await no(give('s070001', org, D, 2), /no such org/);
+  await no(give('s010001', 'helpdesk', 'u999999', 2), /Nobody with that ID/);
+  await no(give('s010001', 'helpdesk', D, 2, ' '), /what this person does/);
+  await no(give('s010001', 'helpdesk', D, 2, 'x'.repeat(61)), /up to 60/);
   await no(give('s010001', 'helpdesk', D, 0), /no position here/);
   assert.match((await post('admin/role', { key: 'nope', org: 'media', id: D, level: 3, position: 'x' })).error, /not right/);
   assert.match((await post('admin/roles', { key: 'nope' })).error, /not right/);
@@ -970,10 +984,10 @@ test('roles: the clubs office appoints a lead, the lead builds a team, and it sh
   assert.equal((await share(A)).leads.length, 0, 'the list of leads is for the office');
   assert.ok((await data(A)).tables.club_team.some((t) => t.club_id === 'chess' && t.name === 'Dan' && !t.account_id), 'the club page names the lead');
   assert.equal((await give(D, 'chess', A, 2, 'Deputy')).error, undefined);
-  assert.match((await give(D, 'chess', A, 3)).error, /Only the clubs office/);
-  assert.match((await give(A, 'chess', D, 0)).error, /Only a lead/);
+  assert.match((await give(D, 'chess', A, 3)).error, /Only the clubs coordinator/);
+  assert.match((await give(A, 'chess', D, 0)).error, /Only a leader/);
   await give('s070001', 'chess', A, 3, 'Co-leader');
-  assert.match((await give(D, 'chess', A, 0)).error, /Only the clubs office/, 'one lead cannot remove the other');
+  assert.match((await give(D, 'chess', A, 0)).error, /Only the clubs coordinator/, 'one lead cannot remove the other');
   /* the people file does not undo it */
   await owner('load', { tables: { org_members: TABLES.org_members } });
   assert.deepEqual((await share(D)).gives, { chess: 2 });
@@ -990,8 +1004,6 @@ test('roles: the clubs office appoints a lead, the lead builds a team, and it sh
 test('roles: student chats open and close with the position, on the open page too', async () => {
   const live = new Client(tok[T]); await live.next('hello');
   const HD = 'support:helpdesk:' + A;
-  await give('s010001', 'helpdesk', T, 1);
-  await live.quiet('conv');
   await give('s010001', 'helpdesk', T, 2);
   assert.equal((await live.next('conv')).conv.id, HD);
   await give('s010001', 'helpdesk', T, 0);

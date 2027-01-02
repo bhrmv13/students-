@@ -24,6 +24,13 @@ and filters are small pills, so the two no longer look alike. A club is a small 
 - **The map** has solid buildings with readable names. On a phone it can be moved sideways.
 - **A page with nothing on it yet** says so in a box of its own. Green and amber labels are darker, so they can be read.
 
+## v1.3.3.0 — 2027-01-02
+
+**Leader and Moderator.** Everyone with a position is one of the two, in every console alike. Moderators read and answer
+what students send; leaders also publish and appoint moderators. The Member level is gone. Instead the clubs coordinator
+can open every club's console to look, with *Open* beside the club on the People tab, and sees who is in it but not what
+students sent there.
+
 ## v1.3.2.0 — 2027-01-02
 
 **The consoles run the student pages.** A new tab, Student page, lets the lead of an office keep what students see
