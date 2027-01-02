@@ -80,7 +80,7 @@ function renderClubActivity(){
   document.getElementById('clubsActNote').innerHTML=(t.at
       ? 'Imported on <b>'+escapeHtml(new Date(t.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+'</b> by '+escapeHtml(t.by)+'. Names and notes from the file '+(SERVER?'are kept on the server, for the clubs office only.':'stay in this browser.')
       : 'The copy that came with the site, without names or notes. Import the spreadsheet to refresh it.')+
-    ' Active means 4 or more sessions in the last 30 days, low is 1 to 3.'+(can('act')?'':' <b>Your level is view-only.</b>');
+    ' Active means 4 or more sessions in the last 30 days, low is 1 to 3.'+(can('act')?'':' <b>You can look, but not change anything.</b>');
   document.getElementById('clubsActTools').innerHTML=can('act')
     ? '<button class="pg-action" onclick="document.getElementById(\'clubsFile\').click()">Import spreadsheet</button>'+
       (t.at?'<button class="pg-action-outline" onclick="clearClubImport()">Remove imported copy</button>':'')
@@ -133,7 +133,7 @@ function openTrackedClub(id){
 /* ── the student Clubs page ── */
 function renderClubsList(){
   document.getElementById('clubsListNote').innerHTML='What students read on the Clubs page. Changes show there straight away.'+
-    (can('act')?'':' <b>Your level is view-only.</b>');
+    (can('act')?'':' <b>You can look, but not change anything.</b>');
   document.getElementById('clubsAdd').innerHTML=mayKeep('clubs')?'<button class="pg-action" onclick="openRowForm(\'clubs\')">Add a club</button>':'';
   document.getElementById('clubsList').innerHTML=clubsWithEdits().map(function(c){
     return '<div class="ct-row"><div class="ct-main"><div class="ct-t">'+escapeHtml(c.emoji+' '+c.name)+'</div>'+
@@ -146,7 +146,7 @@ function renderClubsList(){
       (c.hidden?'<span class="pill p-red">Hidden</span>':'')+'</div>';
   }).join('');
 }
-/* the clubs office edits every club, and a club's own lead edits theirs */
+/* the clubs office edits every club, and a club's own leader edits theirs */
 function mayEditClub(id){ return isClubsDesk()?can('act'):ORG.id===id&&can('publish'); }
 function openClubEditor(id){
   const c=clubsWithEdits().find(function(x){return x.id===id;});
