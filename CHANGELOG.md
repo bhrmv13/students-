@@ -11,13 +11,26 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
-## v1.3.4.0 — 2027-01-02
+## v1.4.1.0 — 2027-01-02
 
 **Phone notifications for messages.** A message that stays unread for a few seconds rings your phone, even when the site
 is closed. Tapping it opens that chat, and reading the chat anywhere clears it. Settings has a choice for each device:
 nothing, only who wrote, or the words too. It stays quiet while you are using the site, for muted chats, and for the
 shared campus and class chats. Mute now follows you to all your devices. Devices that already had birthday notifications
 keep only those until you tick *New messages*.
+
+## v1.4.0.0 — 2027-01-02
+
+**A new look for every page.** Text is larger and the same size on every screen, and buttons are easier to hit. The
+colours are built on the blue of the BMU crest, as in Messages, in both themes. The sections of a page are underlined
+and filters are small pills, so the two no longer look alike. A club is a small coloured tile beside its text.
+
+- **Clubs** show their own pictures, taken from their Telegram channels. The ones without a picture keep the emoji tile.
+- **Phones** have a bar at the bottom with Journal, Calendar, Messages, Notifications and Menu. It shows unread numbers.
+- **On a computer** the page list is open from the start. Close it, and it stays closed in that browser.
+- **Lists** of people, books and communities stand side by side where there is room, and forms keep a comfortable width.
+- **The map** has solid buildings with readable names. On a phone it can be moved sideways.
+- **A page with nothing on it yet** says so in a box of its own. Green and amber labels are darker, so they can be read.
 
 ## v1.3.3.0 — 2027-01-02
 
