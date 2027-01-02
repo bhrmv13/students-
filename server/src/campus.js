@@ -24,6 +24,9 @@ const MAX_DEVICES = 10; /* per person, for notifications */
 const SEEN_MS = 10 * 60000; /* how often a device's last use is written down */
 const PUSH_BATCH = 40; /* one run may call 50 outside addresses on the free plan */
 const PUSH_TRIES = 3;
+const NOTICE_MS = 8000; /* a message read within this time rings no phone */
+const QUIET_MS = 5 * 60000; /* an unread chat rings again after this at the earliest */
+const AWAY_MS = 75000; /* the portal pings every 30 seconds while it is connected */
 const enc = new TextEncoder();
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -101,6 +104,8 @@ export class Campus extends DurableObject {
       CREATE TABLE IF NOT EXISTS devices(
         endpoint TEXT PRIMARY KEY, user TEXT NOT NULL, session TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL, text TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS notices(  -- unread chats that a phone should hear about: due while one is waiting, told once it rang
+        user TEXT NOT NULL, conv TEXT NOT NULL, due INTEGER, told INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user, conv)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS cards(
         user TEXT PRIMARY KEY, headline TEXT NOT NULL DEFAULT '', bio TEXT NOT NULL DEFAULT '',
         photo TEXT, cover TEXT);  -- photo and cover name a picture; a cover can also be a colour
@@ -119,10 +124,17 @@ export class Campus extends DurableObject {
       this.sql.exec('ALTER TABLE messages ADD COLUMN file TEXT');
     }
     if (!this.all('PRAGMA table_info(posts)').some((c) => c.name === 'note')) this.sql.exec('ALTER TABLE posts ADD COLUMN note TEXT');
-    const has = this.all('PRAGMA table_info(sessions)').map((c) => c.name);
-    for (const [name, type] of [['device', 'TEXT'], ['started', 'INTEGER'], ['seen', 'INTEGER'], ['pub', 'TEXT']]) {
-      if (!has.includes(name)) this.sql.exec(`ALTER TABLE sessions ADD COLUMN ${name} ${type}`);
+    const later = {
+      sessions: { device: 'TEXT', started: 'INTEGER', seen: 'INTEGER', pub: 'TEXT' },
+      members: { muted: 'INTEGER' }, /* null until the person chooses */
+      devices: { chats: 'INTEGER NOT NULL DEFAULT 0' }, /* new messages: 0 no, 1 who wrote, 2 what they wrote too */
+      outbox: { conv: 'TEXT', due: 'INTEGER NOT NULL DEFAULT 0' },
+    };
+    for (const [table, columns] of Object.entries(later)) {
+      const has = this.all(`PRAGMA table_info(${table})`).map((c) => c.name);
+      for (const [name, type] of Object.entries(columns)) if (!has.includes(name)) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
     }
+    this.sql.exec('CREATE INDEX IF NOT EXISTS devices_user ON devices(user)');
   }
 
   one(q, ...args) { return this.sql.exec(q, ...args).toArray()[0] || null; }
@@ -303,60 +315,120 @@ export class Campus extends DurableObject {
     }
     return this.readDoc('push:key');
   }
-  /* {} asks for the public key, {sub} turns a device on, {off: endpoint} turns it off */
+  /* {} asks for the public key, {sub} turns a device on, {off: endpoint} turns it off. chats is this device's
+     choice about new messages (see the devices table); left out, it stays as it was. */
   async notify(body) {
     const user = await this.signedIn(body.token);
     if (!user) return SIGNED_OUT;
     if (body.off) this.sql.exec('DELETE FROM devices WHERE endpoint=?', String(body.off));
+    let chats = 0;
     if (body.sub) {
       const sub = goodSubscription(body.sub, this.env.PUSH_TEST_ORIGIN);
       if (!sub) throw new Refusal('This browser cannot get notifications from here.');
       const session = await tokenHash(body.token);
-      this.sql.exec('INSERT OR REPLACE INTO devices(endpoint,user,session,p256dh,auth,at) VALUES(?,?,?,?,?,?)',
-        sub.endpoint, user, session, sub.p256dh, sub.auth, Date.now());
+      const old = this.one('SELECT chats FROM devices WHERE endpoint=? AND user=?', sub.endpoint, user);
+      chats = [0, 1, 2].includes(body.chats) ? body.chats : old ? old.chats : 0;
+      this.sql.exec('INSERT OR REPLACE INTO devices(endpoint,user,session,p256dh,auth,at,chats) VALUES(?,?,?,?,?,?,?)',
+        sub.endpoint, user, session, sub.p256dh, sub.auth, Date.now(), chats);
       this.sql.exec('DELETE FROM devices WHERE user=? AND endpoint NOT IN (SELECT endpoint FROM devices WHERE user=? ORDER BY at DESC LIMIT ?)', user, user, MAX_DEVICES);
-      if (!(await this.ctx.storage.getAlarm())) await this.nextAlarm();
+      await this.nextAlarm();
     }
-    return { status: 200, data: { key: (await this.pushKey()).pub } };
+    return { status: 200, data: { key: (await this.pushKey()).pub, chats } };
   }
   pushHour() { return Number(this.env.PUSH_HOUR ?? 9); }
+  /* There is one alarm for everything, so it is set for whatever comes first. */
   async nextAlarm() {
     if (!this.one('SELECT 1 AS x FROM devices LIMIT 1')) return;
     const done = this.readDoc('push:day') === campusDay();
-    await this.ctx.storage.setAlarm(Math.max(Date.now() + 2000, campusHour(this.pushHour(), done ? 1 : 0)));
+    const times = [Math.max(Date.now() + 2000, campusHour(this.pushHour(), done ? 1 : 0)),
+      this.one('SELECT min(due) AS t FROM outbox').t, this.one('SELECT min(due) AS t FROM notices').t].filter((t) => t !== null);
+    const at = Math.max(Date.now() + 100, Math.min(...times));
+    const set = await this.ctx.storage.getAlarm();
+    if (set === null || at < set) await this.ctx.storage.setAlarm(at);
   }
-  /* Every morning: work out what each device should hear, then send it in batches. */
+  /* Every morning the day's birthdays, and during the day the chats left unread. Sent in batches. */
   async alarm() {
     const day = campusDay();
     if (this.readDoc('push:day') !== day && Date.now() >= campusHour(this.pushHour())) {
       this.ctx.storage.transactionSync(() => {
-        this.sql.exec('DELETE FROM outbox'); /* yesterday's news */
+        this.sql.exec('DELETE FROM outbox WHERE conv IS NULL'); /* yesterday's news */
+        this.sql.exec('DELETE FROM notices WHERE due IS NULL AND told<?', Date.now() - 864e5);
         for (const d of this.all('SELECT endpoint, user FROM devices')) {
           if (!this.account(d.user)) continue;
           const today = this.celebrating(d.user, day), others = today.filter((p) => p.id !== d.user);
-          if (others.length < today.length) this.queue(d.endpoint, 'Happy birthday! 🎉', 'Everyone at BMU wishes you a wonderful day.', 'own');
-          if (others.length) this.queue(d.endpoint, 'Birthday today 🎂', birthdayText(others.map((p) => p.name)), 'others');
+          if (others.length < today.length) this.queue(d.endpoint, { title: 'Happy birthday! 🎉', body: 'Everyone at BMU wishes you a wonderful day.', tag: 'birthday-own' });
+          if (others.length) this.queue(d.endpoint, { title: 'Birthday today 🎂', body: birthdayText(others.map((p) => p.name)), tag: 'birthday-others' });
         }
         this.writeDoc('push:day', day);
       });
     }
+    this.ctx.storage.transactionSync(() => this.queueChats());
     const key = await this.pushKey();
-    const batch = this.all('SELECT o.id, o.text, o.tries, d.* FROM outbox o JOIN devices d ON d.endpoint=o.endpoint ORDER BY o.id LIMIT ?', PUSH_BATCH);
+    const batch = this.all('SELECT o.id, o.text, o.tries, o.conv, d.* FROM outbox o JOIN devices d ON d.endpoint=o.endpoint WHERE o.due<=? ORDER BY o.id LIMIT ?', Date.now(), PUSH_BATCH);
     /* counted before sending, so a crash cannot repeat a notification for ever */
-    for (const o of batch) this.sql.exec('UPDATE outbox SET tries=tries+1 WHERE id=?', o.id);
-    let retry = false;
+    for (const o of batch) this.sql.exec('UPDATE outbox SET tries=tries+1, due=? WHERE id=?', Date.now() + 60000, o.id);
     await Promise.all(batch.map(async (o) => {
-      const result = await sendPush(o, o.text, key, 'https://bhrmv13.github.io/students-/');
+      /* read, muted or left since it was queued */
+      const stale = o.conv && !this.one('SELECT 1 AS x FROM notices WHERE user=? AND conv=?', o.user, o.conv);
+      const result = stale ? 'stale' : await sendPush(o, o.text, key, 'https://bhrmv13.github.io/students-/', o.conv ? 'high' : 'normal');
       if (result === 'gone') this.sql.exec('DELETE FROM devices WHERE endpoint=?', o.endpoint);
-      if (result === 'later' && o.tries + 1 < PUSH_TRIES) retry = true;
-      else this.sql.exec('DELETE FROM outbox WHERE id=?', o.id);
+      if (result !== 'later' || o.tries + 1 >= PUSH_TRIES) this.sql.exec('DELETE FROM outbox WHERE id=?', o.id);
     }));
     this.sql.exec('DELETE FROM outbox WHERE endpoint NOT IN (SELECT endpoint FROM devices)');
-    if (this.one('SELECT 1 AS x FROM outbox LIMIT 1')) await this.ctx.storage.setAlarm(Date.now() + (retry ? 60000 : 1000));
-    else await this.nextAlarm();
+    await this.nextAlarm();
   }
-  queue(endpoint, title, body, tag) {
-    this.sql.exec('INSERT INTO outbox(endpoint,text) VALUES(?,?)', endpoint, JSON.stringify({ title, body, tag: 'birthday-' + tag }));
+  queue(endpoint, note, conv = null) {
+    this.sql.exec('INSERT INTO outbox(endpoint,text,conv) VALUES(?,?,?)', endpoint, JSON.stringify(note), conv);
+  }
+
+  /* ── phone notifications for messages ──
+     Only chats between people, groups and help desks. The shared campus and class chats would ring all day. */
+
+  /* A message arrived: everyone else's phone rings in a few seconds, unless they read it first. */
+  noteUnread(conv, sender) {
+    const now = Date.now(), due = now + Number(this.env.NOTICE_MS ?? NOTICE_MS), quiet = Number(this.env.QUIET_MS ?? QUIET_MS);
+    const rows = this.all(`INSERT INTO notices(user,conv,due)
+      SELECT user, conv, ? FROM members WHERE conv=? AND user<>? AND muted IS NOT 1 AND user IN (SELECT user FROM devices WHERE chats>0)
+      ON CONFLICT(user,conv) DO UPDATE SET due=max(excluded.due, told+?) WHERE due IS NULL RETURNING user`, due, conv, sender, quiet);
+    if (rows.length) this.rings = true;
+  }
+  unnote(user, conv) { this.sql.exec('DELETE FROM notices WHERE user=? AND conv=?', user, conv); }
+  /* somebody using the portal right now sees new messages there */
+  looking(user) {
+    return this.sockets().some(([ws, a]) => a.user === user && a.look &&
+      Date.now() - Math.max(a.look, Number(this.ctx.getWebSocketAutoResponseTimestamp(ws)) || 0) < AWAY_MS);
+  }
+  queueChats() {
+    const now = Date.now();
+    for (const n of this.all('SELECT user, conv FROM notices WHERE due<=?', now)) {
+      const note = this.looking(n.user) ? null : this.chatNote(n.user, n.conv);
+      if (!note) { this.unnote(n.user, n.conv); continue; }
+      for (const d of this.all('SELECT d.endpoint, d.chats, s.expires FROM devices d LEFT JOIN sessions s ON s.token=d.session WHERE d.user=? AND d.chats>0', n.user)) {
+        this.queue(d.endpoint, note(d.chats === 2, d.expires > now), n.conv);
+      }
+      this.sql.exec('UPDATE notices SET due=NULL, told=? WHERE user=? AND conv=?', now, n.user, n.conv);
+    }
+  }
+  /* What to say about a chat, or null when there is nothing to say: a function of whether this device
+     shows the words, and whether the person is still signed in there. */
+  chatNote(user, conv) {
+    const m = this.one('SELECT m.from_seq, m.last_read, m.muted, c.kind, c.title FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND m.conv=?', user, conv);
+    if (!m || m.muted || m.kind === 'room' || !this.account(user) || !this.dmOpen(user, conv)) return null;
+    const rows = this.all(`SELECT m.sender, m.text, f.name, f.type FROM messages m LEFT JOIN files f ON f.id=m.file
+      WHERE m.conv=? AND m.seq>? AND m.sender<>? AND m.deleted=0 AND m.sender NOT IN (SELECT other FROM blocks WHERE user=?)
+      ORDER BY m.seq DESC LIMIT 100`, conv, Math.max(m.last_read, m.from_seq), user, user);
+    if (!rows.length) return null;
+    const last = rows[0], name = (id) => this.account(id)?.name || 'Someone';
+    const [, first, student] = conv.split(':');
+    const from = m.kind === 'group' ? m.title : m.kind === 'dm' ? name(last.sender)
+      : student === user ? this.desks().find((d) => d.id === first)?.title || 'Help desk' : name(student);
+    const words = last.text || (/^image\//.test(last.type || '') ? '📷 Photo' : '📎 ' + (last.name || 'File'));
+    const many = rows.length > 1 ? (rows.length > 99 ? '99+' : rows.length) + ' new messages' : 'New message';
+    const tag = 'chat-' + conv;
+    return (show, signedIn) => !signedIn
+      ? { title: "Students' BMU", body: 'You have new messages. Sign in to read them.', tag: 'chat-signed-out' }
+      : { title: from + (show && rows.length > 1 ? ' (' + (rows.length > 99 ? '99+' : rows.length) + ')' : ''),
+        body: show ? Array.from((m.kind === 'group' ? name(last.sender).split(' ')[0] + ': ' : '') + words).slice(0, 200).join('') : many, tag, conv };
   }
   /* ── class timetable ── */
 
@@ -657,6 +729,7 @@ export class Campus extends DurableObject {
     this.sql.exec('DELETE FROM messages WHERE sender=?', id);
     const convs = this.all('SELECT c.id, c.kind, c.owner FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=?', id);
     this.sql.exec('DELETE FROM members WHERE user=?', id);
+    this.sql.exec('DELETE FROM notices WHERE user=?', id);
     for (const c of convs) {
       const rest = this.members(c.id);
       if (!rest.length && c.kind !== 'room') this.dropConv(c.id);
@@ -669,6 +742,7 @@ export class Campus extends DurableObject {
     this.sql.exec('DELETE FROM reactions WHERE seq IN (SELECT seq FROM messages WHERE conv=?)', conv);
     for (const f of this.all('SELECT id FROM files WHERE conv=?', conv)) this.dropFile(f.id);
     this.sql.exec('DELETE FROM messages WHERE conv=?', conv);
+    this.sql.exec('DELETE FROM notices WHERE conv=?', conv);
     this.sql.exec('DELETE FROM convs WHERE id=?', conv);
   }
   dropSessions(id, keep = '') {
@@ -763,9 +837,10 @@ export class Campus extends DurableObject {
     try {
       this.throttle(a.user);
       this.ctx.storage.transactionSync(() => op.call(this, a.user, m, ws));
+      if (this.rings) { this.rings = false; await this.nextAlarm(); }
     } catch (e) {
       if (!(e instanceof Refusal)) console.error(e);
-      if (m.t === 'typing' || m.t === 'read') return; /* nothing the person asked for */
+      if (['typing', 'read', 'look', 'mute'].includes(m.t)) return; /* nothing the person asked for */
       ws.send(JSON.stringify({ t: 'error', op: m.t, cid: typeof m.cid === 'string' ? m.cid : undefined,
         conv: typeof m.conv === 'string' ? m.conv : undefined,
         error: e instanceof Refusal ? e.message : 'Something went wrong. Please try again.' }));
@@ -814,7 +889,7 @@ export class Campus extends DurableObject {
   members(conv) { return this.all('SELECT user FROM members WHERE conv=?', conv).map((r) => r.user); }
   lastSeq(conv) { return this.one('SELECT max(seq) AS s FROM messages WHERE conv=?', conv).s || 0; }
   member(user, conv) {
-    const m = this.one('SELECT m.from_seq, m.last_read, c.kind, c.title, c.owner FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND m.conv=?',
+    const m = this.one('SELECT m.from_seq, m.last_read, m.muted, c.kind, c.title, c.owner FROM members m JOIN convs c ON c.id=m.conv WHERE m.user=? AND m.conv=?',
       user, String(conv));
     if (!m) throw new Refusal('You are not in this chat.');
     return m;
@@ -850,7 +925,7 @@ export class Campus extends DurableObject {
     const m = this.member(user, conv);
     const last = this.one('SELECT * FROM messages WHERE conv=? AND seq>? ORDER BY seq DESC LIMIT 1', conv, m.from_seq);
     const out = {
-      id: conv, kind: m.kind, title: m.title, owner: m.owner, last_read: m.last_read,
+      id: conv, kind: m.kind, title: m.title, owner: m.owner, last_read: m.last_read, muted: m.muted === null ? null : !!m.muted,
       unread: this.one('SELECT count(*) AS n FROM (SELECT 1 FROM messages WHERE conv=? AND seq>? AND sender<>? AND deleted=0 LIMIT 100)',
         conv, Math.max(m.last_read, m.from_seq), user).n,
       last: last ? this.shown(this.msg(last), m.from_seq) : null,
@@ -1044,6 +1119,8 @@ const OPS = {
     }
     ws.send(JSON.stringify({ t: 'ack', cid, msg: this.shown({ ...msg }, me.from_seq) }));
     this.sendMsg(msg, 'msg', ws);
+    this.unnote(user, conv); /* writing counts as reading */
+    if (me.kind !== 'room') this.noteUnread(conv, user);
   },
   history(user, m, ws) {
     const conv = String(m.conv || '');
@@ -1095,7 +1172,16 @@ const OPS = {
     const seq = Math.min(Number(m.seq) || 0, this.lastSeq(conv));
     if (seq <= me.last_read) return;
     this.sql.exec('UPDATE members SET last_read=? WHERE user=? AND conv=?', seq, user, conv);
+    this.unnote(user, conv);
     this.push(me.kind === 'room' || !this.dmOpen(user, conv) ? [user] : this.members(conv), { t: 'read', conv, user, seq });
+  },
+  /* whether this window is in front of somebody: see looking() */
+  look(user, m, ws) { ws.serializeAttachment({ ...ws.deserializeAttachment(), look: m.on ? Date.now() : 0 }); },
+  mute(user, m) {
+    const conv = String(m.conv || ''), on = !!m.on;
+    if (!this.one('UPDATE members SET muted=? WHERE user=? AND conv=? RETURNING 1 AS x', on ? 1 : 0, user, conv)) return;
+    if (on) this.unnote(user, conv);
+    this.push([user], { t: 'muted', conv, on });
   },
   typing(user, m) {
     const conv = String(m.conv || '');

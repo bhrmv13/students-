@@ -284,8 +284,38 @@ function netLost(code){
   net.timer=setTimeout(netConnect,wait);
   redraw();
 }
+/* ── phone notifications ── */
+
+/* The server leaves the phone alone while its owner is using the portal. A window left open on a desk
+   does not count: after two minutes without a touch the phone rings again. */
+let lastTouch=Date.now();
+function tellLook(){
+  if(isLocal()||net.state!=='on') return;
+  const on=document.visibilityState==='visible'&&Date.now()-lastTouch<120000;
+  if(on!==net.look){ net.look=on; chatSend({t:'look',on:on}); }
+}
+function touched(){ lastTouch=Date.now(); if(net.look===false) tellLook(); }
+/* what has been read, here or on another device, leaves the phone's notification list */
+function clearNotices(){
+  if(DESK||!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.getRegistration().then(function(reg){ return reg&&reg.getNotifications?reg.getNotifications():[]; }).then(function(all){
+    all.forEach(function(n){
+      const c=CHATS.get(String(n.tag).slice(5));
+      if(n.tag==='chat-signed-out'||(String(n.tag).indexOf('chat-')===0&&(!c||!c.unread))) n.close();
+    });
+  }).catch(function(){ /* none to close */ });
+}
+/* A chat named by a notification. One this browser does not know yet arrives when the connection opens. */
+function openChatLink(id){
+  try{ id=decodeURIComponent(id); }catch(e){ /* as it is */ }
+  closeModal();
+  showPage('groups');
+  if(CHATS.get(id)) selectChat(id);
+  else if(net.state!=='on') net.wanted=id;
+}
 function netBeat(){
   if(net.state!=='on') return;
+  tellLook();
   if(!net.alive){ netLost(0); return; }      /* no answer since the last beat */
   net.alive=false;
   net.ws.send('ping');
@@ -308,7 +338,19 @@ function takeView(v){
   if(!c) return null;              /* a room this copy of the portal does not know */
   c.unread=v.unread; c.last=v.last; c.lastRead=v.last_read; c.reads=v.reads||{};
   c.joined=v.joined!==false;
+  takeMute(c,v.muted);
   return c;
+}
+/* Mute belongs to the person, not the browser, so that it also keeps their phone quiet. What was muted
+   here before the server knew about it is sent once: null means they have never chosen. */
+function takeMute(c,muted){
+  const here=!!chatPrefs(c.id).muted;
+  if(muted===null&&here) chatSend({t:'mute',conv:c.id,on:true});
+  else if(typeof muted==='boolean'&&muted!==here) setChatPrefs(c.id,{muted:muted});
+}
+function muteChat(id,on){
+  if(!isLocal()&&!chatSend({t:'mute',conv:id,on:on})){ chatWarn('You are offline, so this was not changed.'); return; }
+  setChatPrefs(id,{muted:on});
 }
 function dropChat(id){
   CHATS.delete(id);
@@ -339,6 +381,9 @@ function receive(e){
     BLOCKED=new Set(e.blocked||[]);
     onlineIds.clear();
     e.online.forEach(function(id){ onlineIds.add(id); });
+    net.look=null; tellLook();
+    clearNotices();
+    if(net.wanted){ const id=net.wanted; net.wanted=null; if(CHATS.get(id)) selectChat(id); }
   }
   else if(e.t==='conv') takeView(e.conv);
   else if(e.t==='gone') dropChat(e.conv);
@@ -360,6 +405,7 @@ function receive(e){
     else chatWarn(e.error);
   }
   else if(!c) return;
+  else if(e.t==='muted') takeMute(c,e.on);
   else if(e.t==='ack'){
     c.pending=c.pending.filter(function(p){return p.cid!==e.cid;});
     if(!c.last||e.msg.seq>=c.last.seq) c.last=e.msg;
@@ -396,7 +442,7 @@ function receive(e){
     c.reads[e.user]=e.seq;
     if(isMe(e.user)&&e.seq>c.lastRead){
       c.lastRead=e.seq;
-      if(!c.last||e.seq>=c.last.seq){ c.unread=0; c.told=false; }
+      if(!c.last||e.seq>=c.last.seq){ c.unread=0; c.told=false; clearNotices(); }
     }
   }
   else if(e.t==='typing'){
@@ -461,6 +507,7 @@ function markRead(c){
   if(c.seedUnread){ c.seedUnread=0; setChatPrefs(c.id,{seen:true}); drawChatList(); }
   if(c.unread&&c.loaded&&c.last&&c.last.seq>c.lastRead){
     c.unread=0; c.lastRead=c.last.seq;
+    clearNotices();
     drawChatList();
     if(isLocal()){ chatSend({t:'read',conv:c.id,seq:c.lastRead}); return; }
     /* a busy chat needs one receipt for the latest message, not one for each */
@@ -1196,7 +1243,7 @@ function openChatMenu(btn){
     switch(b.dataset.do){
       case 'info': showChatParticipants(); break;
       case 'find': focusChatSearch(); break;
-      case 'mute': setChatPrefs(c.id,{muted:!muted}); redraw(); break;
+      case 'mute': muteChat(c.id,!muted); redraw(); break;
       case 'look': openChatCustomize();
     }
   });
@@ -1447,7 +1494,7 @@ function openChatCustomize(){
       CUST_COLORS.map(function(x){return '<div class="cust-color-swatch'+(x===cust.color?' sel':'')+'" style="background:'+escapeHtml(x)+'" onclick="pickCustColor(this,'+jsArg(x)+')"></div>';}).join('')+
     '</div></div>'+
     '<div class="form-row" style="display:flex;align-items:center;gap:var(--sp-1)"><input type="checkbox" id="custMute"'+(cust.muted?' checked':'')+' style="width:16px;height:16px"><label for="custMute" style="font-size:var(--fs-sm);color:var(--t2)">Mute notifications for this chat</label></div>'+
-    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Only you see these, in this browser.</div>'+
+    '<div class="pg-sub" style="margin:0 0 var(--sp-1h)">Only you see these. The nickname and colour stay in this browser.</div>'+
     '<div class="pg-action" onclick="saveChatCustomization('+jsArg(c.id)+')">Save</div>');
 }
 function pickCustColor(el,color){
@@ -1457,7 +1504,9 @@ function pickCustColor(el,color){
   custSelectedColor=on?null:color;
 }
 function saveChatCustomization(id){
-  setChatPrefs(id,{nickname:document.getElementById('custNickname').value.trim()||null,color:custSelectedColor,muted:document.getElementById('custMute').checked});
+  setChatPrefs(id,{nickname:document.getElementById('custNickname').value.trim()||null,color:custSelectedColor});
+  const mute=document.getElementById('custMute').checked;
+  if(mute!==!!chatPrefs(id).muted) muteChat(id,mute);
   closeModal();
   redraw();
 }
@@ -1532,7 +1581,13 @@ function initMessenger(who,desk){
   initPhoneChat();
   box.ondragover=function(e){ e.preventDefault(); };
   box.ondrop=function(e){ e.preventDefault(); if(document.getElementById('chatComposer').style.display!=='none') attachFile(e.dataTransfer.files[0]); };
+  if(net.url){
+    ['pointerdown','keydown','wheel','touchmove'].forEach(function(t){ document.addEventListener(t,touched,{passive:true,capture:true}); });
+    if(!DESK&&'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.chat) openChatLink(e.data.chat); });
+  }
   document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible') lastTouch=Date.now();
+    tellLook();
     if(document.visibilityState!=='visible') return;
     markActiveChatRead();
     netCheck();

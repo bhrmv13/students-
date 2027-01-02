@@ -11,6 +11,14 @@ Bumping a tier resets every tier to its right to `0`. Each entry below correspon
 
 **Entry policy:** `D`-tier bumps don't get a changelog entry — the git commit message is the record for those. Only `C`/`B`/`A` bumps are logged here, with detail scaling up by tier: `C` entries stay brief (matching the style below), `B` entries go fuller, and `A` entries are the most thorough — a real milestone deserves a real write-up.
 
+## v1.4.1.0 — 2027-01-02
+
+**Phone notifications for messages.** A message that stays unread for a few seconds rings your phone, even when the site
+is closed. Tapping it opens that chat, and reading the chat anywhere clears it. Settings has a choice for each device:
+nothing, only who wrote, or the words too. It stays quiet while you are using the site, for muted chats, and for the
+shared campus and class chats. Mute now follows you to all your devices. Devices that already had birthday notifications
+keep only those until you tick *New messages*.
+
 ## v1.4.0.0 — 2027-01-02
 
 **A new look for every page.** Text is larger and the same size on every screen, and buttons are easier to hit. The
