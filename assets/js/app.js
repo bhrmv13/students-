@@ -277,11 +277,16 @@ function renderWeekAhead(){
     });
   }
 }
+/* a club's own picture, or a coloured tile with an emoji while there is none */
+function clubTile(c){
+  return '<div class="club-cover" style="background:'+escapeHtml(c.logo_url?'none':c.gradient)+'">'+
+    (c.logo_url?'<img src="'+escapeHtml(c.logo_url)+'" alt="" loading="lazy">':escapeHtml(c.emoji))+'</div>';
+}
 function renderMyClubMeetings(){
   const mine=(DB.clubs||[]).filter(function(c){return c.schedule&&ME.clubIds.indexOf(c.id)!==-1;});
   document.getElementById('calClubs').innerHTML=mine.map(function(c){
     return '<div class="club-card" onclick="openClub('+jsArg(c.id)+')">'+
-      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      clubTile(c)+
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+
       '<div class="tt-class" style="border-left-color:var(--navy-ink);margin-left:0;margin-right:0"><div class="tt-time">'+escapeHtml(c.schedule)+'</div>'+
       '<div class="tt-meta">'+escapeHtml(c.location||'Place not announced yet')+'</div></div></div></div>';
@@ -1179,8 +1184,10 @@ function openClub(key){
 }
 function drawClub(key){
   const c=clubsData[key];
-  document.getElementById('clubCover').style.background=c.gradient;
-  document.getElementById('clubEmoji').textContent=c.emoji;
+  document.getElementById('clubCover').style.background=c.logo_url?'var(--accent-lt)':c.gradient;
+  const pic=document.getElementById('clubEmoji');
+  pic.textContent=c.logo_url?'':c.emoji;
+  if(c.logo_url){ const i=new Image(); i.src=c.logo_url; i.alt=''; pic.appendChild(i); }
   document.getElementById('clubName').textContent=c.name;
   document.getElementById('clubCategory').textContent=c.category;
   document.getElementById('clubMemberCount').textContent=memberLabel(c.members);
@@ -1542,7 +1549,7 @@ function renderClubsGrid(){
     const go=c.target_page?'showPage('+jsArg(c.target_page)+')':'openClub('+jsArg(c.id)+')';
     const mod=c.moderates_tab?'<div class="club-mod-tag">Runs: '+escapeHtml(MOD_TAB_LABEL[c.moderates_tab]||c.moderates_tab)+'</div>':'';
     return '<div class="club-card" data-cat="'+escapeHtml(c.category)+'" onclick="'+go+'">'+
-      '<div class="club-cover" style="background:'+escapeHtml(c.gradient)+'">'+escapeHtml(c.emoji)+'</div>'+
+      clubTile(c)+
       '<div class="club-body"><div class="club-name">'+escapeHtml(c.name)+'</div>'+mod+
       '<div class="club-desc">'+escapeHtml(c.description)+'</div>'+
       '<div class="club-foot"><div class="club-mems">'+escapeHtml(memberLabel(c.members))+'</div>'+
@@ -2362,7 +2369,7 @@ function assembleClubs(){
   clubsData={};
   DB.clubs.forEach(function(c){
     clubsData[c.id]={
-      name:c.name,emoji:c.emoji,gradient:c.gradient,category:c.category,members:c.members,
+      name:c.name,emoji:c.emoji,gradient:c.gradient,logo_url:c.logo_url,category:c.category,members:c.members,
       desc:c.description,schedule:c.schedule,location:c.location,
       moderates:c.moderates_label?{label:c.moderates_label,tab:c.moderates_tab}:null,
       posts:sharedPosts('club_post').filter(function(p){return p.desk===c.id;}).map(function(p){

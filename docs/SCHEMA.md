@@ -102,6 +102,7 @@ create table clubs (
   name             text not null,
   emoji            text,
   gradient         text,
+  logo_url         text,                     -- the club's own picture, in assets/clubs; the emoji on its gradient shows without one
   category         text not null,            -- Academic | Sports | Arts & Media | Tech | Cultural | Charity
   members          integer,                  -- null when nobody has given a number
   description      text,
@@ -827,7 +828,7 @@ held in memory and vanish on reload); each maps to a bucket of the same name.
 | `avatars`     | profile pictures                         | `people.avatar_url` *(to add)*    |
 | `banners`     | profile cover images                     | `people.banner_url` *(to add)*    |
 | `media`       | uploaded photos and video                | `media_items.file` → `media_files` on the server |
-| `club-logos`  | club artwork beyond the emoji fallback   | `clubs.logo_url` *(to add)*       |
+| `club-logos`  | club artwork beyond the emoji fallback   | `clubs.logo_url`                  |
 | `uploads`     | attachments and anything uncategorised   | —                                 |
 
 Brand artwork (`assets/brand/`) is version-controlled rather than uploaded, since it ships with the
