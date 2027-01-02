@@ -98,7 +98,7 @@ function renderMyProposals(){
 function mineRow(p,about){
   const v=KIND_VIEW[p.kind](p.doc);
   return '<div class="lf-item"><div class="lf-thumb">'+escapeHtml(v.icon)+'</div><div class="lf-body"><div class="lf-hd"><div class="lf-title">'+escapeHtml(v.title)+'</div>'+
-    answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
+    answerPill(p.status)+'</div><div class="lf-meta">'+escapeHtml(about+' · sent '+sharedDay(p.at))+(p.status?' · Answered by '+escapeHtml(sharedName(p.by)):'')+'</div>'+
     '<div class="lf-foot"><div class="lf-poster"></div>'+takeBack(p)+'</div></div></div>';
 }
 /* Before the answer you take it back, something promised to you is cancelled, and the rest is only cleared away. */
@@ -803,7 +803,7 @@ function renderPlaces(){
   document.querySelectorAll('#mapCanvas .map-pin').forEach(function(el){ el.remove(); });
   document.getElementById('mapCanvas').insertAdjacentHTML('beforeend',here.map(function(p){
     const at=MAP_PLACES[p.doc.place], n=seen[p.doc.place]=(seen[p.doc.place]||0)+1, me=isMe(p.owner);
-    return '<div class="map-pin'+(me?' pin-me':'')+'" style="left:'+(at[0]+(n-1)*5)+'%;top:'+at[1]+'%"><div class="pin-dot"><span>'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</span></div>'+
+    return '<div class="map-pin'+(me?' pin-me':'')+'" style="left:'+(at[0]+(n-1)*5)+'%;top:max('+at[1]+'%,62px)"><div class="pin-dot"><span>'+escapeHtml((accountFor(p.owner)||{}).initials||'')+'</span></div>'+
       '<div class="pin-label">'+escapeHtml(me?'You':shortName(sharedName(p.owner)))+'</div></div>';
   }).join(''));
   document.getElementById('mapLegendMe').style.display=mine?'':'none';
@@ -1207,10 +1207,10 @@ function drawClub(key){
     modCard.style.display='none';
   }
   document.getElementById('clubFeedList').innerHTML=c.posts.map(p=>
-    '<div class="lf-item"><div class="lf-thumb" style="background:'+escapeHtml(p.grad)+';color:#fff;font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
+    '<div class="lf-item"><div class="lf-thumb" style="color:#fff;'+escapeHtml(avatarStyle(p.grad))+';font-family:\'Space Grotesk\',sans-serif;font-weight:700">'+escapeHtml(p.init)+'</div><div class="lf-body"><div class="lf-title">'+escapeHtml(p.name)+'</div><div class="lf-meta">'+escapeHtml(p.time)+'</div><div class="lf-desc">'+escapeHtml(p.text)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No posts yet.</div>';
   document.getElementById('clubMembersList').innerHTML=c.team.map(m=>
-    '<div class="on-item"><div class="on-av" style="background:'+escapeHtml(m.grad)+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
+    '<div class="on-item"><div class="on-av" style="'+escapeHtml(avatarStyle(m.grad))+'">'+escapeHtml(m.init)+'</div><div><div class="on-name">'+escapeHtml(m.name)+'</div><div class="on-st">'+escapeHtml(m.role)+'</div></div></div>'
   ).join('')||'<div class="cv-pv-empty">No team listed yet.</div>';
   drawClubJoin(document.getElementById('clubJoinBtn'),key);
 }
@@ -1486,7 +1486,7 @@ function renderSUContacts(){
     const c=clubsData[key];
     const lead=c.team&&c.team[0];
     if(!lead) return '';
-    return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="background:'+escapeHtml(lead.grad)+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
+    return '<div class="on-item on-item-link" onclick="openClub('+jsArg(key)+')"><div class="on-av" style="'+escapeHtml(avatarStyle(lead.grad))+'">'+escapeHtml(lead.init)+'</div><div><div class="on-name">'+escapeHtml(lead.name)+'</div><div class="on-st">'+escapeHtml(lead.role)+' · '+escapeHtml(c.name)+'</div></div></div>';
   }).join('')||'<div class="cv-pv-empty">No club leaders have been added yet.</div>';
 }
 async function submitSUFeedback(){
@@ -1635,7 +1635,7 @@ function applyMediaFilter(){
 /* Rows of whole photos: every row fills the width, and each photo keeps its own shape.
    Of all the ways to break the list into rows, this takes the one whose heights are closest to the target. */
 function layoutMedia(){
-  const grid=document.getElementById('mediaGrid'), width=grid.clientWidth;
+  const grid=document.getElementById('mediaGrid'), width=Math.floor(grid.getBoundingClientRect().width);   /* clientWidth can round up, and the last photo of a row no longer fits */
   if(!width) return;
   const items=Array.from(grid.querySelectorAll('.med-item')).filter(function(el){return el.style.display!=='none';});
   const ratio=items.map(function(el){return Number(el.dataset.ratio)||1;});
@@ -1796,7 +1796,7 @@ function renderSUTeam(){
     const el=document.createElement('div');
     el.className='on-item on-item-link';
     el.innerHTML='<div class="on-av"></div><div><div class="on-name"></div><div class="on-st"></div></div>';
-    const av=el.querySelector('.on-av'); av.style.background=m.gradient; av.textContent=m.initials;
+    const av=el.querySelector('.on-av'); av.style.cssText=avatarStyle(m.gradient); av.textContent=m.initials;
     el.querySelector('.on-name').textContent=m.name;
     el.querySelector('.on-st').textContent=m.role;
     el.onclick=function(){openDirectChat(m.id);};
@@ -1815,7 +1815,7 @@ function renderSUElections(){
       '<span class="pill p-green">🏆 Winner</span></div><div class="on-st"></div></div></div>'+
       '<div class="elect-also"><b>Also stood:</b> <span class="also-txt"></span></div>';
     card.querySelector('.elect-year').textContent=e.year_label;
-    const av=card.querySelector('.on-av'); av.style.background=e.winner_gradient; av.textContent=e.winner_initials;
+    const av=card.querySelector('.on-av'); av.style.cssText=avatarStyle(e.winner_gradient); av.textContent=e.winner_initials;
     card.querySelector('.win-name').textContent=e.winner_name;
     card.querySelector('.on-st').textContent=e.ticket_name;
     card.querySelector('.also-txt').textContent=e.also_stood;
@@ -2460,7 +2460,7 @@ function renderFoodToday(){
   /* Everyone gets the counter: it is the service that is actually open to them. */
   let html='<div class="fd-today-hd"><div><div class="fd-today-date">'+escapeHtml(nice)+'</div>'+
     '<div class="pg-sub" style="margin:0">'+(v.resident
-      ? 'You live in the dormitory, so tonight\'s set meal is yours at no charge.'
+      ? 'You live in the dormitory, so the set meal is yours at no charge.'
       : 'Everything open to you today. The Canteen counter is yours as normal — only the set weekly sheet is for dorm residents.')+
     '</div></div></div>';
 
@@ -2525,10 +2525,10 @@ function renderFoodWeek(){
   const current=foodWeekId||liveWeekId();
   picker.innerHTML=weeks.map(function(w){
     return '<div class="tab'+(w.id===current?' active':'')+'" data-g="fweek" onclick="pickFoodWeek('+jsArg(w.id)+',this)">'+
-      escapeHtml(w.label.replace('Week of ',''))+(liveWeek()===w?' · now':'')+'</div>';
+      escapeHtml(weekStart(w))+(liveWeek()===w?' · now':'')+'</div>';
   }).join('');
   const week=weeks.find(function(w){return w.id===current;})||weeks[0];
-  note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for '+escapeHtml(week.label.toLowerCase())+
+  note.innerHTML='Published by <b>'+escapeHtml(week.published_by)+'</b> for the week of '+escapeHtml(weekStart(week))+
     '. '+escapeHtml(week.cost_note||'')+(liveWeek()?'':' <b>This is an older sheet. This week\'s has not been published yet.</b>');
   const svcs=weekServices(week.id);
   box.innerHTML='<div class="fd-grid">'+svcs.map(function(m){return serviceCard(m,week,false);}).join('')+'</div>';

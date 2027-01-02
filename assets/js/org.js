@@ -233,7 +233,7 @@ function renderOrgMenu(){
   pub.innerHTML='<div class="tabs" style="background:transparent;border:none;padding:0">'+
     weeks.map(function(w){
       return '<div class="tab'+(w.id===viewing?' active':'')+'" onclick="viewOrgWeek('+jsArg(w.id)+')">'+
-        escapeHtml(w.label.replace('Week of ',''))+(w.id===liveId?' · live':'')+'</div>';
+        escapeHtml(weekStart(w))+(w.id===liveId?' · live':'')+'</div>';
     }).join('')+'</div>'+
     (viewing!==liveId
       ? (can('publish')

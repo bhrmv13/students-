@@ -125,6 +125,8 @@ function weekCovers(w,d){
   const p=w.starts_on.split('-').map(Number), days=Math.round((d-new Date(p[0],p[1]-1,p[2]))/864e5);
   return days>=0&&days<7;
 }
+/* the Monday a menu begins on, as people say it */
+function weekStart(w){ return sharedDay(w.starts_on+'T12:00'); }
 /* a service the kitchen has run out of: students see it struck through, not hidden */
 function serviceSoldOut(id){ return !!setting('canteen','out:'+id,false); }
 function cafeAvailable(item){ return !!setting('cafeteria','cafe:'+item.id,item.available); }
